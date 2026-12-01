@@ -188,6 +188,17 @@
       "solo": true,
       "enLigne": false,
       "version": "e6373e94"
+    },
+    {
+      "id": "jmwk7qbac",
+      "titre": "Le Petit Bac",
+      "genre": "Jeu de mots",
+      "description": "Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie (prénom, animal, pays…), crie STOP, puis corrigez ensemble au tableau.",
+      "fichier": "jeux/le-petit-bac-k7q2m.html",
+      "image": "images/le-petit-bac-jaquette-k7q2m.jpg",
+      "captures": [],
+      "solo": true,
+      "enLigne": true
     }
   ],
   "blocs": [
