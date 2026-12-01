@@ -332,6 +332,7 @@ const hasard = (t) => t[Math.floor(Math.random() * t.length)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TEST = /[?&]test=1/.test(location.search);
+const remplacerURL = (u) => { try { remplacerURL(u); } catch {} };
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const DIFFICILES = ["K", "Q", "W", "X", "Y", "Z"];
@@ -424,10 +425,10 @@ const Transport = {
       const bc = new BroadcastChannel("bac-test");
       bc.onmessage = (e) => { const { t, s } = e.data || {}; if (t && t.startsWith(base)) surMessage(t.slice(base.length), s); };
       // messages « retenus » : gardés dans le stockage local partagé par les onglets
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("ret:" + base)) surMessage(k.slice(4 + base.length), localStorage.getItem(k)); }
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("ret:" + base)) surMessage(k.slice(4 + base.length), localStorage.getItem(k)); } } catch {}
       surEtat("ok");
       let ouvert = true;
-      const publier = (t, s, retenu) => { if (!ouvert) return; if (retenu) { if (s) localStorage.setItem("ret:" + base + t, s); else localStorage.removeItem("ret:" + base + t); } bc.postMessage({ t: base + t, s }); surMessage(t, s); };
+      const publier = (t, s, retenu) => { if (!ouvert) return; if (retenu) { try { if (s) localStorage.setItem("ret:" + base + t, s); else localStorage.removeItem("ret:" + base + t); } catch {} } bc.postMessage({ t: base + t, s }); surMessage(t, s); };
       addEventListener("pagehide", () => publier("p/" + cid, "", true));
       return { publier, fermer: () => { publier("p/" + cid, "", true); ouvert = false; bc.close(); } };
     },
@@ -505,7 +506,7 @@ const Jeu = {
       joueurs: [{ id: Moi.id, n: Moi.nom }], scores: {}, manche: 0, lettres: [], tirees: [] };
     Net.publierEtat();
     this.demarrer();
-    history.replaceState(null, "", location.pathname + "?code=" + code + (TEST ? "&test=1" : ""));
+    remplacerURL(location.pathname + "?code=" + code + (TEST ? "&test=1" : ""));
   },
   async rejoindre(code) {
     await Net.rejoindre(code);
@@ -514,7 +515,7 @@ const Jeu = {
     if (!Net.etat || Date.now() + Net.decalage - Net.etat.t > 15 * 60000) { Net.fermer(); return false; }
     this.E = Net.etat;
     this.demarrer();
-    history.replaceState(null, "", location.pathname + "?code=" + code + (TEST ? "&test=1" : ""));
+    remplacerURL(location.pathname + "?code=" + code + (TEST ? "&test=1" : ""));
     return true;
   },
   demarrer() { clearInterval(this.minuteur); this.minuteur = setInterval(() => this.boucle(), 200); this.dernierRendu = ""; afficher(); },
@@ -523,7 +524,7 @@ const Jeu = {
     const restants = Net.joueursPresents().filter((p) => p.cid !== Moi.cid);
     if (this.estHote() && !restants.length) Net.effacerEtat();
     Net.fermer(); this.E = null; this.dernierRendu = "";
-    history.replaceState(null, "", location.pathname + (TEST ? "?test=1" : ""));
+    remplacerURL(location.pathname + (TEST ? "?test=1" : ""));
     afficher();
   },
   surEtat(e) { if (!e) return; if (this.estHote() && e.hote !== Moi.cid && e.seq <= this.E.seq) return; this.E = e; afficher(); },
