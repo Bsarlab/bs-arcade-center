@@ -72,6 +72,7 @@
       setTimeout(() => window.BS_PLATEFORME.verifierNouveautes?.(), 1200);
       window.dispatchEvent(new CustomEvent("bs-session"));
       setTimeout(rafraichirPastilleObjectifs, 2500);
+      setTimeout(() => window.BS_PLATEFORME.demarrerFil?.(), 3000);
       sb.auth.onAuthStateChange(async (evt, s) => {
         session = s;
         if (evt === "PASSWORD_RECOVERY") { etat.mode = "nouveau-mdp"; }
@@ -1208,6 +1209,52 @@
     montrer(); zone.hidden = false;
     if (evts.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) minuterieDirect = setInterval(() => { if (!document.body.contains(zone)) return clearInterval(minuterieDirect); montrer(); }, 4800);
   };
+  // ---------- Fil d'activité en direct : une petite carte en bas de l'écran, sur toutes les pages ----------
+  const fil = { evts: [], i: 0, vu: 0, minuterie: null, sondage: null, ferme: false };
+  try { fil.ferme = sessionStorage.getItem("bs-fil-ferme") === "1"; } catch {}
+  const iconeEvt = { record: "🏆", avis: "💬", top: "👑" };
+  function carteFil(e) {
+    let el = $("filDirect");
+    if (!el) {
+      el = document.createElement("aside"); el.id = "filDirect"; el.className = "fil-direct"; el.setAttribute("aria-live", "polite"); el.setAttribute("aria-label", "Activité en direct");
+      document.body.appendChild(el);
+      el.addEventListener("click", (ev) => { if (ev.target.closest("[data-fil-fermer]")) { ev.preventDefault(); fil.ferme = true; try { sessionStorage.setItem("bs-fil-ferme", "1"); } catch {} el.classList.remove("visible"); clearTimeout(fil.minuterie); } });
+    }
+    const j = (donnees.jeux || []).find((x) => x.id === e.jeu), img = j?.image ? (typeof lien === "function" ? lien(j.image) : j.image) : "";
+    el.innerHTML = `<a class="fil-carte${e.neuf ? " neuf" : ""}" href="#/jeu/${esc(e.jeu)}">
+      <span class="fil-visuel">${img ? `<img src="${esc(img)}" alt="">` : ""}<i>${iconeEvt[e.type] || "⚡"}</i></span>
+      <span class="fil-texte"><small><span class="fil-point"></span>${e.neuf ? "À l'instant" : "En direct"} · ${esc(ilYa(e.d))}</small><b>${e.html}</b></span></a>
+      <button class="fil-fermer" type="button" data-fil-fermer aria-label="Masquer l'activité">×</button>`;
+    el.classList.remove("visible"); void el.offsetWidth; el.classList.add("visible");
+  }
+  function boucleFil() {
+    clearTimeout(fil.minuterie);
+    if (fil.ferme || !fil.evts.length) return;
+    const el = $("filDirect"), bloque = document.getElementById("lecteur")?.open || document.hidden || document.documentElement.classList.contains("g6-fige");
+    if (!bloque) { carteFil(fil.evts[fil.i % fil.evts.length]); fil.i++; }
+    fil.minuterie = setTimeout(() => { $("filDirect")?.classList.remove("visible"); fil.minuterie = setTimeout(boucleFil, 9000); }, 6500);
+  }
+  async function chargerFil() {
+    if (!(await pret())) return;
+    const jeux = new Map((donnees.jeux || []).map((j) => [j.id, j])), evts = [];
+    try {
+      const [sc, ms] = await Promise.all([
+        sb.from("scores").select("score, ordre, libelle, jeu, maj, profils(pseudo)").order("maj", { ascending: false }).limit(12),
+        sb.from("messages").select("jeu, cree, profils(pseudo)").order("cree", { ascending: false }).limit(5),
+      ]);
+      (sc.data || []).forEach((l) => jeux.has(l.jeu) && evts.push({ type: "record", d: l.maj, jeu: l.jeu, html: phrase("direct_record", { joueur: l.profils?.pseudo || "Quelqu'un", jeu: jeux.get(l.jeu).titre, score: texteScore(l) }) }));
+      (ms.data || []).forEach((l) => jeux.has(l.jeu) && evts.push({ type: "avis", d: l.cree, jeu: l.jeu, html: phrase("direct_avis", { joueur: l.profils?.pseudo || "Quelqu'un", jeu: jeux.get(l.jeu).titre }) }));
+    } catch (e) { console.warn(e); return; }
+    evts.sort((a, b) => new Date(b.d) - new Date(a.d));
+    const dernier = evts[0] ? +new Date(evts[0].d) : 0;
+    const nouveaux = fil.vu ? evts.filter((e) => +new Date(e.d) > fil.vu).map((e) => ({ ...e, neuf: true })) : [];
+    fil.vu = Math.max(fil.vu, dernier);
+    const premier = !fil.evts.length;
+    fil.evts = [...nouveaux, ...evts.slice(0, 10)]; fil.i = 0;
+    if (nouveaux.length || premier) { clearTimeout(fil.minuterie); fil.minuterie = setTimeout(boucleFil, premier ? 5000 : 300); }
+  }
+  P.demarrerFil = () => { if (fil.sondage || matchMedia("(prefers-reduced-motion: reduce)").matches) return; chargerFil(); fil.sondage = setInterval(() => { if (!document.hidden) chargerFil(); }, 60000); };
+  P.montrerFil = (evts) => { fil.ferme = false; fil.evts = evts; fil.i = 0; boucleFil(); }; // aussi utilisé pour les démos
   P.statsJeu = async (id) => {
     const zone = $("jeuChiffres"); if (!zone) return;
     const dd = zone.querySelectorAll("dd");
