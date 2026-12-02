@@ -503,3 +503,5 @@ html.design-neo.vt-page.vt-jaquette::view-transition-new(root) { animation: .5s 
 @keyframes page-fond { to { opacity: 0; transform: scale(.96); filter: blur(4px); } }
 @keyframes page-fond-in { from { opacity: 0; transform: scale(1.02); } }
 html.design-neo.vt-page::view-transition-group(root) { animation-duration: .7s; }
+.chiffre-pop { animation: chiffre-pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes chiffre-pop { 40% { transform: scale(1.12); filter: brightness(1.4); } }

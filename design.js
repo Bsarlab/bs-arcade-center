@@ -323,6 +323,28 @@
     o.style.left = e.clientX - r.left + "px"; o.style.top = e.clientY - r.top + "px"; el.appendChild(o); setTimeout(() => o.remove(), 700);
   });
 
+  // ---------- Les chiffres défilent jusqu'à leur valeur quand ils arrivent à l'écran ----------
+  const CHIFFRES = ".compteur-nb, .chiffres b, .chiffres strong, .chiffres dd, .jeu-chiffres dd, .points, .donne-compteur b, .pastille, .jp-case b, .to-resume b, .g6-nav em, .classement-score, .stat-nb";
+  const animerNombre = (el) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n = null;
+    while (w.nextNode()) { if (/\d/.test(w.currentNode.nodeValue)) { n = w.currentNode; break; } }
+    if (!n) return;
+    const m = n.nodeValue.match(/^(\D*?)(\d(?:[\d\s  ]*\d)?(?:[.,]\d+)?)(.*)$/s); if (!m) return;
+    const brut = m[2].replace(/[\s  ]/g, ""), dec = (brut.split(/[.,]/)[1] || "").length, fin = parseFloat(brut.replace(",", "."));
+    if (!isFinite(fin) || fin < 2) return;
+    const fmt = (v) => dec ? v.toFixed(dec).replace(".", m[2].includes(",") ? "," : ".") : Math.round(v).toLocaleString("fr-FR");
+    const t0 = performance.now(), duree = Math.min(1400, 500 + Math.log10(fin + 1) * 260);
+    const pas = (now) => { const p = Math.min(1, (now - t0) / duree), e = 1 - Math.pow(2, -10 * p); n.nodeValue = m[1] + fmt(fin * (p >= 1 ? 1 : e)) + m[3]; if (p < 1) requestAnimationFrame(pas); else { delete el.dataset.anim; el.dataset.chiffre = el.textContent; el.classList.remove("chiffre-pop"); void el.offsetWidth; el.classList.add("chiffre-pop"); } };
+    el.dataset.anim = 1; n.nodeValue = m[1] + fmt(0) + m[3]; requestAnimationFrame(pas);
+  };
+  if (!reduit && "IntersectionObserver" in window) {
+    const ioC = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { ioC.unobserve(e.target); animerNombre(e.target); } }), { threshold: .6 });
+    let attente = false;
+    const scanner = () => { attente = false; document.querySelectorAll(CHIFFRES).forEach((el) => { if (el.dataset.anim) return; const sig = el.textContent; if (el.dataset.chiffre === sig) return; el.dataset.chiffre = sig; ioC.observe(el); }); };
+    new MutationObserver((ms) => { if (!attente) { attente = true; setTimeout(scanner, 60); } }).observe(document.body, { childList: true, subtree: true });
+    scanner();
+  }
+
   // ---------- La salle prend la couleur de la fiche du jeu ouverte ----------
   const majTeintePage = () => {
     const pj = document.querySelector("#vue .page-jeu, #vue [data-couleur].jeu-visuel, #vue .jeu-ambiance, #vue [data-teinte]");
