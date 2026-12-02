@@ -175,7 +175,7 @@ function appliquerApparence(a = {}) {
   const v = a.v >= 4 ? { ...DEFAUT, ...a, effets: { ...DEFAUT.effets, ...(a.effets || {}) } } : { ...DEFAUT, css: a.css };
   reglages = v;
   const choix = themeVisiteur();
-  const h = document.documentElement, r = h.style, sombre = choix ? choix === "sombre" : v.mode === "sombre" || (v.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const h = document.documentElement, r = h.style, sombre = choix && choix !== "auto" ? choix === "sombre" : choix === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : v.mode === "sombre" || (v.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   const tons = tonsDe(v.teinte, sombre);
   Object.entries(tons).forEach(([k, val]) => r.setProperty("--" + k, val));
   r.setProperty("--r", Math.max(0, Math.min(40, Number(v.arrondi) || 0)) + "px");
@@ -223,7 +223,7 @@ function basculerTheme() {
   }
 }
 // Mode automatique : le site change de thème quand l'appareil passe en sombre ou en clair
-matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (reglages.mode === "auto" && donnees) appliquerApparence(donnees.apparence); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if ((reglages.mode === "auto" || themeVisiteur() === "auto") && donnees) appliquerApparence(donnees.apparence); });
 // Dernière visite : retenue pour montrer ce qui est nouveau depuis (une fois par session)
 const derniereVisite = (() => {
   try {
@@ -1128,6 +1128,7 @@ function afficherCommun() {
   const blocsMenu = blocsPerso().filter((b) => b.dansMenu && b.titre && htmlBloc(b));
   $("menuLiens").innerHTML = pages.map(([p, href], i) => `<li><a href="${href}" data-page="${p}"><span class="menu-num">0${i + 1}</span>${NOMS_PAGES[p]}${p === "jeux" && jeux.length ? `<small>${jeux.length}</small>` : ""}</a></li>`).join("")
     + blocsMenu.map((b, i) => `<li><a href="#bloc-${echapper(b.id)}"><span class="menu-num">0${pages.length + i + 1}</span>${echapper(b.titre.trim())}</a></li>`).join("")
+    + `<li class="menu-outil"><a href="#" class="menu-reglages" data-ouvrir-reglages><span class="menu-gta-logo reg" aria-hidden="true">⚙</span><span><b>Réglages</b><small>Couleurs, souris, effets : à ton goût</small></span></a></li>`
     + (PAGES.gta6 ? `<li class="menu-outil"><a href="#/gta6" class="menu-gta"><span class="menu-gta-logo" aria-hidden="true">VI</span><span><b>GTA6-100%</b><small>Missions, carte, secrets : ne rien rater</small></span></a></li>` : "");
   $("menuJeux").innerHTML = jeux.slice(0, 3).map((j) => `<a class="menu-jeu" href="#/jeu/${echapper(j.id)}" ${attrCouleur(j)}><span class="menu-jeu-image">${imageJeu(j)}</span><span><b>${echapper(j.titre)}</b><small>${echapper(majuscule(j.genre || T("jeu_genre_defaut")))}</small></span></a>`).join("");
   $("menuReseaux").innerHTML = liens.map(pastilleReseau).join("");
@@ -1476,6 +1477,7 @@ function ouvrirKickoff() {
   $("scene").appendChild(f);
 }
 $("btnKickoff")?.addEventListener("click", ouvrirKickoff);
+document.addEventListener("click", (e) => { const r = e.target.closest("[data-ouvrir-reglages]"); if (!r) return; e.preventDefault(); ouvrirMenu(false); window.BS_REGLAGES?.ouvrir(); });
 $("btnFermer").addEventListener("click", () => $("lecteur").close());
 $("btnRejouer").addEventListener("click", () => jeuActuel && ouvrirJeu(jeuActuel.id));
 $("btnPartager").addEventListener("click", () => jeuActuel && inviter(jeuActuel.id));

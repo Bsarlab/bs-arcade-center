@@ -583,3 +583,67 @@ html.design-neo .badge-jeu.obtenu:hover .badge-medaille { animation: medaille-to
 .recap-vide { color: rgba(255, 255, 255, .8); }
 .recap-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; animation: vitrine-titre .6s 1.6s both; }
 .recap .btn:not(.plein) { color: #fff !important; }
+
+/* =========================================================
+   Réglages du visiteur : souris, survol, fond, animations
+   ========================================================= */
+html:not([data-curseur="halo"]) .lueur-souris { display: none; }
+.souris-anneau, .souris-trainee { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; display: none; will-change: transform; }
+html[data-curseur="anneau"] .souris-anneau { display: block; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 2px solid var(--rose); box-shadow: 0 0 14px -2px var(--rose), inset 0 0 10px -4px var(--cyan); transition: width .25s, height .25s, margin .25s, border-color .25s, background .25s; }
+html[data-curseur="anneau"] .souris-anneau.actif { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, transparent); }
+html[data-curseur="anneau"] .souris-anneau.presse { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+html[data-curseur="trainee"] .souris-trainee { display: block; width: calc(12px - var(--i) * .9px); height: calc(12px - var(--i) * .9px); margin: calc((12px - var(--i) * .9px) / -2) 0 0 calc((12px - var(--i) * .9px) / -2); border-radius: 50%;
+  background: color-mix(in srgb, var(--rose) calc(100% - var(--i) * 9%), var(--cyan)); opacity: calc(1 - var(--i) * .09); box-shadow: 0 0 10px color-mix(in srgb, var(--rose) 70%, transparent); }
+html[data-curseur="pixel"], html[data-curseur="pixel"] * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath d='M2 2h2v2h2v2h2v2h2v2h2v2h2v2h-4v2h2v2h-2v2h-2v-2h-2v-2h-2v2H2z' fill='%23ff2e88' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 2 2, auto; }
+html[data-curseur="pixel"] :is(a, button, [role=button], label, .carte-jeu, summary) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath d='M8 2h2v8h2V8h2v2h2v2h2v8H8v-2H6v-2H4v-4h4z' fill='%2319e3ff' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 9 2, pointer; }
+html[data-curseur="pixel"] :is(input, textarea) { cursor: text; }
+
+/* Survol « Lueur » (par défaut) : le contour s'allume là où passe la souris, la carte se soulève */
+html[data-survol="lueur"].design-neo :is(.carte-jeu, .atout, .tuile, .prochain, .carte-reseau, .coordonnee, .pourtoi-jeu, .reprise, .chrono-carte, .jeu-visuel, .podium-carte, .carte-classement).incline { transform: translateY(-6px); }
+html[data-survol="lueur"].design-neo .carte-jeu.incline { transform: translateY(-8px); }
+html[data-survol="lueur"].design-neo .carte-jeu::before { inset: -1px; filter: none; border-radius: inherit; animation: none !important; opacity: 0;
+  background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 50%), var(--rose), var(--cyan) 45%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding: 2px; }
+html[data-survol="lueur"].design-neo .carte-jeu.incline::before { opacity: 1; }
+html[data-survol="lueur"].design-neo .carte-jeu-media::after { display: none; }
+html[data-survol="lueur"].design-neo .carte-jeu.incline .carte-jeu-media img { transform: scale(1.06); }
+/* Survol « Zoom » : la carte avance sans basculer */
+html[data-survol="zoom"].design-neo .carte-jeu.incline { transform: scale(1.04); }
+html[data-survol="zoom"].design-neo :is(.atout, .tuile, .prochain, .pourtoi-jeu, .reprise, .jeu-visuel).incline { transform: scale(1.03); }
+html[data-survol="zoom"].design-neo .carte-jeu::before, html[data-survol="zoom"].design-neo .carte-jeu-media::after { display: none; }
+/* Survol « Aucun » */
+html[data-survol="aucun"].design-neo .carte-jeu::before, html[data-survol="aucun"].design-neo .carte-jeu-media::after { display: none; }
+/* Fond 3D coupé */
+html[data-fond="off"] #salle3d { display: none; }
+html[data-fond="off"] .ciel :is(.filante, .laser, .bulle, .rayons) { display: none; }
+/* Animations réduites */
+html.anim-reduites *, html.anim-reduites *::before, html.anim-reduites *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+
+/* ---------- Le panneau Réglages ---------- */
+.reglages { width: min(720px, calc(100vw - 20px)); max-height: calc(100dvh - 30px); padding: 0; border: 1px solid var(--verre-bord); border-radius: 28px; color: var(--encre); background: var(--verre-plein); box-shadow: var(--ombre-forte), 0 0 80px -20px var(--violet); overflow: auto; overscroll-behavior: contain; }
+.reglages::backdrop { background: rgba(5, 3, 20, .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html:not(.theme-sombre) .reglages { background: #fff; }
+.reglages[open] { animation: to-entree .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+.reg-tete { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 24px 26px 12px; background: inherit; }
+.reg-tete h2 { margin: 4px 0; font-size: clamp(28px, 4vw, 40px); }
+.reg-qui { margin: 0; font-size: 13px; color: var(--pale); }
+#regEtat[data-etat="compte"]::before { content: "● "; color: #2dbf73; }
+.reg-bloc { padding: 10px 26px 14px; }
+.reg-bloc h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--doux); }
+.reg-couleurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.reg-couleur { position: relative; display: grid; justify-items: center; gap: 8px; padding: 12px 6px 10px; border-radius: 16px; border: 2px solid transparent; background: color-mix(in srgb, var(--encre) 5%, transparent); cursor: pointer; font: inherit; color: inherit; }
+.reg-couleur i { width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--a), var(--b), var(--c), var(--a)); box-shadow: 0 6px 18px -6px var(--a); transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); }
+.reg-couleur span { font-size: 12.5px; font-weight: 700; text-align: center; }
+.reg-couleur:hover i { transform: scale(1.1) rotate(20deg); }
+.reg-couleur.on { border-color: var(--a); background: color-mix(in srgb, var(--a) 14%, transparent); }
+.reg-couleur input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.reg-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.reg-opt { display: grid; gap: 3px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--verre-bord); background: color-mix(in srgb, var(--encre) 4%, transparent); cursor: pointer; font: inherit; color: inherit; transition: border-color .2s, background .2s, transform .2s; }
+.reg-opt:hover { transform: translateY(-2px); border-color: var(--rose); }
+.reg-opt b { font-size: 14.5px; } .reg-opt small { font-size: 12px; color: var(--pale); line-height: 1.3; }
+.reg-opt.on { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 14%, transparent); box-shadow: 0 8px 20px -12px var(--rose); }
+.reg-pied { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 10px; padding: 14px 26px 20px; background: inherit; border-top: 1px solid var(--verre-bord); }
+.menu-reglages { display: flex !important; align-items: center; gap: 14px; padding: 12px 14px !important; border-radius: 18px; border: 1px solid var(--verre-bord); }
+.menu-gta-logo.reg { background: linear-gradient(160deg, var(--cyan), var(--violet)); font-size: 22px; }
+.menu-reglages b { display: block; font-size: 18px; } .menu-reglages small { display: block; font-size: 13px; font-weight: 500; opacity: .75; background: none !important; padding: 0 !important; color: inherit !important; }
+@media (max-width: 600px) { .btn-reglages { display: none !important; } }

@@ -10,6 +10,11 @@
   const tactile = matchMedia("(hover: none), (pointer: coarse)").matches;
   const html = document.documentElement;
   html.classList.add("design-neo");
+  // Réglages du visiteur (couleurs, souris, survol, fond, animations) : voir plus bas « Réglages »
+  const REG_DEFAUT = { accent: "neon", perso: "#ff2e88", curseur: "halo", survol: "lueur", fond: "complet", anim: "normales", theme: "" };
+  const cleReg = () => "bs-reglages:" + (window.BS_PROFIL?.id || "invite");
+  let REG = { ...REG_DEFAUT };
+  try { REG = { ...REG_DEFAUT, ...JSON.parse(localStorage.getItem(cleReg()) || localStorage.getItem("bs-reglages:invite") || "{}") }; } catch {}
 
   // ---------- Petites maths 3D ----------
   const M4 = {
@@ -163,7 +168,8 @@
     const taille = () => { const dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1 : 1.25) * qualite; L = innerWidth; H = innerHeight; canvas.width = Math.round(L * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height); };
     taille(); addEventListener("resize", taille);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
-    const couleursBase = [hex(PAL.rose), hex(PAL.cyan), hex(PAL.or)];
+    let couleursBase = [hex(PAL.rose), hex(PAL.cyan), hex(PAL.or)];
+    window.BS_SALLE.palette = (l) => { couleursBase = (l || [PAL.rose, PAL.cyan, PAL.or]).map(hex); };
     let lumieres = couleursBase.map((c) => c.slice());
     let projVue = null;
     // position écran d'un point du monde (pour la répulsion de la souris)
@@ -242,11 +248,11 @@
     // Qualité adaptative : si l'appareil peine, on baisse la résolution puis on dessine une image sur deux
     let mesures = [], derniere = 0, economie = 0, saut = false;
     const boucle = (now) => {
-      const enPause = document.hidden || (lecteur() && lecteur().open);
+      const enPause = document.hidden || (lecteur() && lecteur().open) || REG.fond === "off";
       if (!enPause) {
         if (derniere && now - derniere < 200) { mesures.push(now - derniere); if (mesures.length >= 90) { const moy = mesures.reduce((a, b) => a + b) / mesures.length; mesures = []; if (moy > 26 && economie < 2) { economie++; if (economie === 1) { qualite = .75; taille(); } } } }
         derniere = now; saut = !saut;
-        if (economie < 2 || saut) dessiner(now);
+        if (REG.fond === "leger" ? saut : (economie < 2 || saut)) dessiner(now);
       } else derniere = 0;
       if (!reduit) requestAnimationFrame(boucle);
     };
@@ -285,7 +291,8 @@
       if (actuel && actuel !== el) { relacher(actuel); actuel = null; window.BS_SALLE.teinter(window.BS_TEINTE_PAGE || null); }
       if (!el) return;
       const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      const fort = el.matches(".jeu-visuel") ? 6 : el.matches(".carte-jeu, .donne-carte") ? 11 : 8;
+      if (REG.survol === "aucun") return;
+      const fort = REG.survol !== "inclinaison" ? 0 : el.matches(".jeu-visuel") ? 6 : el.matches(".carte-jeu, .donne-carte") ? 11 : 8;
       el.style.setProperty("--rx", ((.5 - y) * fort).toFixed(2) + "deg"); el.style.setProperty("--ry", ((x - .5) * fort).toFixed(2) + "deg");
       el.style.setProperty("--gx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
       if (actuel !== el) {
@@ -311,7 +318,7 @@
     const aimanter = (e) => {
       const el = e.target.closest?.(AIMANT);
       if (cible && cible !== el) { cible.style.removeProperty("--ax"); cible.style.removeProperty("--ay"); cible = null; }
-      if (!el) return; cible = el;
+      if (!el || REG.survol !== "inclinaison") return; cible = el;
       const r = el.getBoundingClientRect(), f = el.matches(".nav a") ? .12 : .28;
       el.style.setProperty("--ax", ((e.clientX - r.left - r.width / 2) * f).toFixed(1) + "px"); el.style.setProperty("--ay", ((e.clientY - r.top - r.height / 2) * f).toFixed(1) + "px");
       el.style.setProperty("--bx", (e.clientX - r.left) + "px"); el.style.setProperty("--by", (e.clientY - r.top) + "px");
@@ -362,6 +369,110 @@
     else if (e.target.closest("input[type=checkbox]")) SONS.coche();
     else if (e.target.closest("a, button")) SONS.clic();
   }, true);
+
+  // =========================================================
+  // Réglages du visiteur : couleurs, souris, survol, fond, animations, thème
+  // Gardés sur l'appareil, et sur le compte quand on est connecté (chaque profil a les siens).
+  // =========================================================
+  const ACCENTS = {
+    neon: ["Néon", "#ff2e88", "#19e3ff", "#9b5cff"], lagon: ["Lagon", "#00d4b8", "#3d8bff", "#7a5cff"], soleil: ["Coucher de soleil", "#ff7a1a", "#ffcc33", "#ff3d6e"],
+    acide: ["Acide", "#9cff2e", "#19e3ff", "#00c27a"], royal: ["Royal", "#9b5cff", "#4f8cff", "#e04bff"], rubis: ["Rubis", "#ff2e4d", "#ff9e3d", "#b3135f"], glace: ["Glace", "#7fd4ff", "#c9b8ff", "#4f8cff"],
+  };
+  const teinteDecalee = (h, d) => { const n = parseInt(h.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s2 = mx === mn ? 0 : l > .5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn);
+    let t = mx === mn ? 0 : mx === r ? (g - b) / (mx - mn) + (g < b ? 6 : 0) : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; t = (t * 60 + d + 360) % 360; return `hsl(${t.toFixed(0)} ${Math.round(s2 * 100)}% ${Math.round(l * 100)}%)`; };
+  const couleursAccent = () => REG.accent === "perso" ? [REG.perso, teinteDecalee(REG.perso, 150), teinteDecalee(REG.perso, -60)] : (ACCENTS[REG.accent] || ACCENTS.neon).slice(1);
+  function appliquerAccent() {
+    const r = html.style, [a, b, c] = couleursAccent();
+    if (REG.accent === "neon") ["--rose", "--cyan", "--violet", "--principal"].forEach((k) => r.removeProperty(k));
+    else { r.setProperty("--rose", a, "important"); r.setProperty("--cyan", b, "important"); r.setProperty("--violet", c, "important"); r.setProperty("--principal", a, "important"); }
+    const enHex = (x) => { if (x.startsWith("#")) return x; const t = document.createElement("i"); t.style.color = x; document.body.appendChild(t); const m = getComputedStyle(t).color.match(/\d+/g); t.remove(); return "#" + m.slice(0, 3).map((v) => (+v).toString(16).padStart(2, "0")).join(""); };
+    try { window.BS_SALLE?.palette?.(REG.accent === "neon" ? null : [enHex(a), enHex(b), "#ffc93c"]); } catch {}
+  }
+  // Souris : normale, halo, anneau, traînée, pixel
+  const anneau = document.createElement("div"); anneau.className = "souris-anneau"; anneau.setAttribute("aria-hidden", "true");
+  const trainee = Array.from({ length: 10 }, (_, i) => { const d = document.createElement("i"); d.className = "souris-trainee"; d.style.setProperty("--i", i); d.setAttribute("aria-hidden", "true"); return d; });
+  const pts = Array.from({ length: 10 }, () => [innerWidth / 2, innerHeight / 2]); let sx2 = innerWidth / 2, sy2 = innerHeight / 2, ax2 = sx2, ay2 = sy2, anime = false, repos = 0;
+  if (!tactile) { document.body.append(anneau, ...trainee); }
+  const suivre = () => {
+    anime = false; let bouge = false;
+    if (REG.curseur === "anneau") { ax2 += (sx2 - ax2) * .25; ay2 += (sy2 - ay2) * .25; anneau.style.transform = `translate(${ax2}px, ${ay2}px)`; bouge = Math.hypot(sx2 - ax2, sy2 - ay2) > .5; }
+    if (REG.curseur === "trainee") { pts[0] = [sx2, sy2]; for (let i = 1; i < pts.length; i++) { const p = pts[i], q = pts[i - 1]; p[0] += (q[0] - p[0]) * .45; p[1] += (q[1] - p[1]) * .45; if (Math.hypot(q[0] - p[0], q[1] - p[1]) > .5) bouge = true; } trainee.forEach((d, i) => (d.style.transform = `translate(${pts[i][0]}px, ${pts[i][1]}px)`)); }
+    if (bouge && ++repos < 400) { anime = true; requestAnimationFrame(suivre); }
+  };
+  if (!tactile) addEventListener("pointermove", (e) => { sx2 = e.clientX; sy2 = e.clientY; repos = 0; if (!anime && (REG.curseur === "anneau" || REG.curseur === "trainee")) { anime = true; requestAnimationFrame(suivre); } }, { passive: true });
+  if (!tactile) { document.addEventListener("pointerover", (e) => { if (REG.curseur !== "anneau") return; anneau.classList.toggle("actif", !!e.target.closest?.("a, button, [role=button], input, label, .carte-jeu")); }, { passive: true });
+    document.addEventListener("pointerdown", () => anneau.classList.add("presse")); document.addEventListener("pointerup", () => anneau.classList.remove("presse")); }
+
+  function appliquerReglages() {
+    html.dataset.curseur = tactile ? "normal" : REG.curseur;
+    html.dataset.survol = REG.survol;
+    html.dataset.fond = REG.fond;
+    html.classList.toggle("anim-reduites", REG.anim === "reduites");
+    appliquerAccent();
+  }
+  // Le site ré-applique ses couleurs quand le thème change : on repasse nos réglages derrière
+  if (typeof window.appliquerApparence === "function") { const orig = window.appliquerApparence; window.appliquerApparence = function () { const r = orig.apply(this, arguments); appliquerAccent(); return r; }; }
+  appliquerReglages();
+
+  const sauverReglages = (() => { let m = null; return () => {
+    try { localStorage.setItem(cleReg(), JSON.stringify(REG)); } catch {}
+    clearTimeout(m); m = setTimeout(() => { if (window.BS_PLATEFORME?.connecte?.()) window.BS_PLATEFORME.outilEcrire("reglages", { v: 1, R: REG }).then(() => majEtatReglages("compte")).catch(() => majEtatReglages("erreur")); }, 700);
+    majEtatReglages(window.BS_PLATEFORME?.connecte?.() ? "envoi" : "local");
+  }; })();
+  async function chargerReglagesCompte() {
+    try { REG = { ...REG_DEFAUT, ...JSON.parse(localStorage.getItem(cleReg()) || "{}") }; } catch {}
+    if (window.BS_PLATEFORME?.connecte?.()) { try { const r = await window.BS_PLATEFORME.outilLire("reglages"); if (r?.donnees?.R) { REG = { ...REG_DEFAUT, ...r.donnees.R }; try { localStorage.setItem(cleReg(), JSON.stringify(REG)); } catch {} } } catch (e) { console.warn(e); } }
+    if (REG.theme && REG.theme !== (localStorage.getItem("bs-theme") || "")) { try { localStorage.setItem("bs-theme", REG.theme); } catch {} if (typeof donnees !== "undefined" && donnees) window.appliquerApparence?.(donnees.apparence || {}); }
+    appliquerReglages(); if (document.getElementById("reglages")?.open) dessinerReglages();
+  }
+  addEventListener("bs-session", chargerReglagesCompte);
+
+  // ---------- Le panneau « Réglages » ----------
+  const OPTIONS = [
+    ["curseur", "Souris", [["normal", "Normale", "Le curseur de ton ordinateur, rien de plus"], ["halo", "Halo", "Une lueur douce suit la souris"], ["anneau", "Anneau", "Un anneau coloré suit le curseur"], ["trainee", "Traînée", "Une comète de points derrière la souris"], ["pixel", "Pixel", "Curseur rétro façon borne d'arcade"]]],
+    ["survol", "Effet au survol des cartes", [["lueur", "Lueur", "Le bord s'illumine là où passe la souris"], ["inclinaison", "Inclinaison 3D", "Les cartes basculent et les boutons sont aimantés"], ["zoom", "Zoom", "Les cartes avancent doucement"], ["aucun", "Aucun", "Rien ne bouge au survol"]]],
+    ["fond", "Fond 3D", [["complet", "Complet", "Tous les objets et les lumières"], ["leger", "Léger", "Moins d'images par seconde, plus économe"], ["off", "Désactivé", "Fond fixe, idéal sur un vieil ordi"]]],
+    ["anim", "Animations", [["normales", "Normales", "Tout bouge"], ["reduites", "Réduites", "Presque tout s'arrête, pour le confort"]]],
+    ["theme", "Mode", [["", "Celui du site", "Nuit par défaut"], ["clair", "Jour", ""], ["sombre", "Nuit", ""], ["auto", "Comme mon appareil", ""]]],
+  ];
+  function majEtatReglages(e) { const el = document.getElementById("regEtat"); if (!el) return; el.dataset.etat = e; el.textContent = { local: "Enregistré sur cet appareil · connecte-toi pour le garder sur ton compte", envoi: "Enregistrement sur ton compte…", compte: "Enregistré sur ton compte", erreur: "Gardé sur cet appareil (compte injoignable)" }[e]; }
+  function dessinerReglages() {
+    const d = document.getElementById("reglages"); if (!d) return;
+    const pr = window.BS_PROFIL;
+    d.innerHTML = `<header class="reg-tete"><div><p class="etiquette">Ton profil</p><h2>Réglages</h2><p class="reg-qui">${pr ? `Réglages de <b>${pr.pseudo.replace(/[<>&]/g, "")}</b>` : "Visiteur"} · <span id="regEtat"></span></p></div><button class="bouton-rond" type="button" data-fermer aria-label="Fermer">✕</button></header>
+      <section class="reg-bloc"><h3>Couleur du site</h3><div class="reg-couleurs">${Object.entries(ACCENTS).map(([k, [n, a, b, c]]) => `<button type="button" class="reg-couleur${REG.accent === k ? " on" : ""}" data-accent="${k}" style="--a:${a};--b:${b};--c:${c}"><i></i><span>${n}</span></button>`).join("")}
+        <label class="reg-couleur perso${REG.accent === "perso" ? " on" : ""}" style="--a:${REG.perso};--b:${teinteDecalee(REG.perso, 150)};--c:${teinteDecalee(REG.perso, -60)}"><i></i><span>Ma couleur</span><input type="color" value="${REG.perso}" data-perso></label></div></section>
+      ${OPTIONS.map(([cle, titre, choix]) => (cle === "curseur" && tactile) ? "" : `<section class="reg-bloc"><h3>${titre}</h3><div class="reg-choix">${choix.map(([v, n, aide]) => `<button type="button" class="reg-opt${REG[cle] === v ? " on" : ""}" data-reg="${cle}" data-val="${v}"><b>${n}</b>${aide ? `<small>${aide}</small>` : ""}</button>`).join("")}</div></section>`).join("")}
+      <footer class="reg-pied"><button class="btn petit" type="button" data-reg-defaut>Remettre par défaut</button><button class="btn plein petit" type="button" data-fermer>C'est bon</button></footer>`;
+    majEtatReglages(window.BS_PLATEFORME?.connecte?.() ? "compte" : "local");
+  }
+  function ouvrirReglages() {
+    let d = document.getElementById("reglages");
+    if (!d) {
+      d = document.createElement("dialog"); d.id = "reglages"; d.className = "reglages"; d.setAttribute("aria-label", "Réglages"); document.body.appendChild(d);
+      d.addEventListener("click", (e) => {
+        if (e.target === d || e.target.closest("[data-fermer]")) { d.close(); return; }
+        const ac = e.target.closest("[data-accent]"); if (ac) { REG.accent = ac.dataset.accent; appliquerReglages(); sauverReglages(); dessinerReglages(); return; }
+        const op = e.target.closest("[data-reg]"); if (op) {
+          REG[op.dataset.reg] = op.dataset.val;
+          if (op.dataset.reg === "theme") { try { op.dataset.val ? localStorage.setItem("bs-theme", op.dataset.val) : localStorage.removeItem("bs-theme"); } catch {} if (typeof donnees !== "undefined" && donnees) window.appliquerApparence?.(donnees.apparence || {}); }
+          appliquerReglages(); sauverReglages(); dessinerReglages(); return; }
+        if (e.target.closest("[data-reg-defaut]")) { REG = { ...REG_DEFAUT }; try { localStorage.removeItem("bs-theme"); } catch {} if (typeof donnees !== "undefined" && donnees) window.appliquerApparence?.(donnees.apparence || {}); appliquerReglages(); sauverReglages(); dessinerReglages(); }
+      });
+      d.addEventListener("input", (e) => { if (e.target.matches("[data-perso]")) { REG.accent = "perso"; REG.perso = e.target.value; appliquerReglages(); const l = e.target.closest(".reg-couleur"); l.style.setProperty("--a", REG.perso); d.querySelectorAll(".reg-couleur").forEach((x) => x.classList.toggle("on", x === l)); } });
+      d.addEventListener("change", (e) => { if (e.target.matches("[data-perso]")) { sauverReglages(); dessinerReglages(); } });
+    }
+    dessinerReglages(); if (!d.open) d.showModal();
+  }
+  window.BS_REGLAGES = { ouvrir: ouvrirReglages };
+  const boutonReglages = () => {
+    if (document.getElementById("btnReglages")) return;
+    const ref = document.getElementById("btnTheme"); if (!ref) return;
+    const b = document.createElement("button"); b.type = "button"; b.id = "btnReglages"; b.className = "bouton-rond btn-reglages"; b.title = "Réglages"; b.setAttribute("aria-label", "Réglages : couleurs, souris, effets");
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+    ref.before(b); b.addEventListener("click", ouvrirReglages);
+  };
+  boutonReglages(); setTimeout(boutonReglages, 1500);
 
   // ---------- Les chiffres défilent jusqu'à leur valeur quand ils arrivent à l'écran ----------
   const CHIFFRES = ".compteur-nb, .chiffres b, .chiffres strong, .chiffres dd, .jeu-chiffres dd, .points, .donne-compteur b, .pastille, .jp-case b, .to-resume b, .g6-nav em, .classement-score, .stat-nb";
