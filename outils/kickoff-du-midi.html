@@ -412,6 +412,7 @@ details.step .sd{margin-top:14px}
 .sheet td{padding:7px 6px;text-align:center;border-top:1px solid rgba(255,255,255,.05)}
 .sheet td:first-child{text-align:left;font-family:var(--display)}
 .mvpb{font-family:var(--body);font-size:10px;font-weight:700;color:#05081a;background:#ffd60a;border-radius:5px;padding:1px 5px;vertical-align:middle}
+.autobadge{color:#ffd27a}.autobadge .btn{padding:4px 10px;font-size:12px}
 .aliases{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);padding-left:60px}
 .alias{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--text)}
 .alias button{background:none;border:none;color:var(--mute);cursor:pointer;font-size:12px;padding:0 4px}.alias button:hover{color:var(--bad)}
@@ -709,7 +710,8 @@ const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let state={players:JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),present:DEFAULT_PLAYERS.map(p=>p.id),format:null,bench:{},colorMode:"rank"};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.players))state=Object.assign(state,s);}catch(e){}
 state.bench=state.bench||{};state.matches=Array.isArray(state.matches)?state.matches:[];state.useForm=!!state.useForm;state.live=!!state.live;
-state.filtres=Object.assign({prive:true,midi:true,debut:"11:30",fin:"14:30",min2:true},state.filtres||{});
+state.filtres=Object.assign({prive:true,midi:true,debut:"11:30",fin:"14:30",min2:true,autoAdd:true},state.filtres||{});
+state.ignoredNames=Array.isArray(state.ignoredNames)?state.ignoredNames:[];
 state.vus=Array.isArray(state.vus)?state.vus:[];state.ignores=state.ignores||{n:0,dernier:""};state.colorMode=state.colorMode||"rank";
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(state));$("saveWarn").textContent="";}
@@ -1176,8 +1178,10 @@ function importGame(g,explode){
     state.ignores={n:(state.ignores.n||0)+1,dernier:why};save();renderFiltres();return false;
   }
   const blue=[],orange=[],goals={},stats={},names={b:[],o:[]},win=g.sb>g.so?0:1;let mvp=null,best=-1;
-  const mm=matchNames(g.players.map(p=>p.name));
+  let mm=matchNames(g.players.map(p=>p.name));
   mm.fuzzy.forEach(c=>{if(learnAlias(c.p,c.n))toast(`🔗 « ${c.n} » reconnu comme ${c.p.name}`);});
+  const nouveaux=addNewcomers(g.players.map(p=>p.name).filter(n=>!mm.map.has(n)));
+  if(nouveaux.length){mm=matchNames(g.players.map(p=>p.name));renderAll();setTimeout(()=>toast(`🆕 Nouveau joueur ajouté : ${nouveaux.map(p=>p.name).join(", ")}`),1200);}
   g.players.forEach(pl=>{
     const side=pl.team===1?"o":"b",p=mm.map.get(pl.name);names[side].push(pl.name);
     if(pl.team===win&&pl.score>best){best=pl.score;mvp=p?p.id:pl.name;}
@@ -1196,6 +1200,7 @@ function renderFiltres(){
     <label><input type="checkbox" data-f="prive" ${f.prive?"checked":""}> Seulement les parties privées</label>
     <label><input type="checkbox" data-f="midi" ${f.midi?"checked":""}> Seulement le midi, entre <input type="time" data-t="debut" value="${esc(f.debut)}"> et <input type="time" data-t="fin" value="${esc(f.fin)}"></label>
     <label><input type="checkbox" data-f="min2" ${f.min2?"checked":""}> Seulement si au moins 2 joueurs de ta liste sont dans la partie</label>
+    <label><input type="checkbox" data-f="autoAdd" ${f.autoAdd?"checked":""}> Ajouter tout seul les nouveaux venus (pseudo qui ne ressemble à aucun joueur de ta liste)</label>
     ${ig.n?`<div class="ign">🚫 ${ig.n} match${ig.n>1?"s":""} ignoré${ig.n>1?"s":""} · dernier : ${esc(ig.dernier)} <button class="btn" id="reexam" title="Utile après avoir corrigé un pseudo ou changé un réglage">↻ Réexaminer les matchs ignorés</button></div>`:""}`;
   $("filtresBox").querySelectorAll("[data-f]").forEach(el=>el.onchange=()=>{state.filtres[el.dataset.f]=el.checked;save();});
   $("filtresBox").querySelectorAll("[data-t]").forEach(el=>el.onchange=()=>{if(el.value){state.filtres[el.dataset.t]=el.value;save();}});
@@ -1398,6 +1403,29 @@ function matchNames(list){
 function learnAlias(p,n){const k=norm(n);if(!k||k===norm(p.tag)||k===norm(p.name))return false;p.alias=p.alias||[];
   if(p.alias.some(a=>norm(a)===k))return false;p.alias.push(String(n));return true;}
 // Rattrape les matchs déjà enregistrés : seuls les joueurs qui n'y ont pas encore leurs stats sont complétés
+/* ---------- Nouveaux venus : un pseudo qui ne ressemble à personne devient un joueur ---------- */
+const BOTS=new Set("bot armstrong bandit beast boomer buzz cblock casper caveman centice chipper cougar dude foamer fury gerwin goose heater hollywood hound iceman imp jester junker khan marley maverick merlin middy mountain myrtle outlaw poncho rainmaker raja rex roundhouse sabretooth saltie samara scout shepard slider squall sticks stinger storm sultan sundown swabbie tex tusk viper wolfman yuri".split(" "));
+const isBot=n=>{const k=simKey(n);return !k||BOTS.has(k)||/^bot\d*$/.test(k)||/^(joueur|player)\d*$/.test(k);};
+const isIgnored=n=>state.ignoredNames.some(x=>simil(x,n)>=.9);
+const NEW_COLORS=["#ff5ad1","#2bffc6","#ffd60a","#7dff5a","#ff7b54","#00e5ff","#a86bff","#ff3d6e","#9ef01a","#4cc9f0"];
+function medianRank(){const r=state.players.map(p=>+p.rank).sort((a,b)=>a-b);return r.length?r[Math.floor(r.length/2)]:12;}
+function createNewcomer(name){
+  const id=Math.max(0,...state.players.map(p=>p.id))+1,used=new Set(state.players.map(p=>p.color));
+  const color=NEW_COLORS.find(c=>!used.has(c))||NEW_COLORS[id%NEW_COLORS.length];
+  const p={id,name:String(name).slice(0,24),rank:medianRank(),color,platform:"epic",tag:String(name).slice(0,40),photo:"",auto:true};
+  state.players.push(p);return p;
+}
+// Regroupe les pseudos inconnus (« Lucas_RL » et « LucasRL » = la même personne) et crée un joueur par groupe
+function addNewcomers(names){
+  if(!state.filtres.autoAdd)return [];
+  const groups=[];
+  names.filter(n=>!isBot(n)&&!isIgnored(n)&&!rosterByName(n)).forEach(n=>{
+    const g=groups.find(g=>g.some(x=>simil(x,n)>=FUZZY_MIN));g?g.push(n):groups.push([n]);});
+  return groups.map(g=>{
+    const counts={};g.forEach(n=>counts[n]=(counts[n]||0)+1);
+    const best=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+    const p=createNewcomer(best);g.forEach(n=>learnAlias(p,n));return p;});
+}
 function reconcileHistory(){
   let changed=0;const learned=[];
   state.matches.forEach(m=>{
@@ -1413,8 +1441,21 @@ function reconcileHistory(){
       if(fuzzy.some(c=>c.n===n)&&learnAlias(p,n))learned.push(`« ${n} » → ${p.name}`);
     });
   });
-  if(changed||learned.length){save();renderStandings();renderRoster();}
-  return {changed,learned};
+  // pseudos encore inconnus dans l'historique → nouveaux joueurs, puis second passage pour leurs stats
+  const left=[];state.matches.forEach(m=>{if(!m.names)return;const all=[...(m.names.b||[]),...(m.names.o||[])];
+    const {map}=matchNames(all);all.forEach(n=>{if(!map.has(n))left.push(n);});});
+  const added=addNewcomers(left);
+  if(added.length){
+    state.matches.forEach(m=>{if(!m.names)return;
+      [...(m.names.b||[]).map(n=>[n,0]),...(m.names.o||[]).map(n=>[n,1])].forEach(([n,team])=>{
+        const p=rosterByName(n);if(!p||!added.includes(p)||m.blue.includes(p.id)||m.orange.includes(p.id))return;
+        (team===1?m.orange:m.blue).push(p.id);changed++;
+        const fe=(m.feuille||[]).find(x=>x.n===n);
+        if(fe){m.stats=m.stats||{};m.stats[p.id]={score:fe.sc,buts:fe.b,tirs:fe.t,passes:fe.p,arrets:fe.a,demos:fe.d};m.goals=m.goals||{};m.goals[p.id]=fe.b;}
+        if(m.mvp===n)m.mvp=p.id;});});
+  }
+  if(changed||learned.length||added.length){save();renderAll();}
+  return {changed,learned,added};
 }
 function unlearnAlias(p,a){
   p.alias=(p.alias||[]).filter(x=>norm(x)!==norm(a));p.pasMoi=p.pasMoi||[];if(!p.pasMoi.some(x=>norm(x)===norm(a)))p.pasMoi.push(a);
@@ -1614,12 +1655,14 @@ function renderRoster(){
       <a class="btn" target="_blank" rel="noopener" href="${esc(trackerUrl(p))}" title="Voir son rank sur RL Tracker">🔍 Rank</a>
       ${p.photo?`<button class="btn" data-nophoto title="Retirer la photo">🗑️ Photo</button>`:""}
       <button class="btn danger" data-del title="Supprimer">✕</button>
+      ${p.auto?`<div class="aliases autobadge">🆕 Ajouté tout seul depuis les matchs (rank estimé, à vérifier) <button class="btn" data-okauto>✓ C'est bon</button> <span style="opacity:.8">ou ✕ à droite si c'est quelqu'un en trop</span></div>`:""}
       ${(p.alias||[]).length?`<div class="aliases">🔗 Aussi reconnu comme : ${p.alias.map(a=>`<span class="alias">${esc(a)}<button data-unalias="${esc(a)}" title="Ce n'est pas lui : retirer cette association (et ses matchs)">✕</button></span>`).join("")}</div>`:""}
     </div>`).join("")||`<div class="empty">Personne pour l'instant.</div>`;
   $("roster").querySelectorAll(".rrow").forEach(row=>{
     const id=+row.dataset.id,p=state.players.find(x=>x.id===id);
     row.querySelector(".avbtn").onclick=()=>pickPhoto(p);
     row.querySelectorAll("[data-unalias]").forEach(b=>b.onclick=()=>unlearnAlias(p,b.dataset.unalias));
+    const ok=row.querySelector("[data-okauto]");if(ok)ok.onclick=()=>{delete p.auto;save();renderRoster();toast(`✓ ${p.name} validé`);};
     const np=row.querySelector("[data-nophoto]");if(np)np.onclick=()=>{p.photo="";save();renderAll();};
     row.querySelectorAll("[data-k]").forEach(el=>{
       const ev=el.type==="color"?"input":"change";
@@ -1635,6 +1678,8 @@ function renderRoster(){
     const del=row.querySelector("[data-del]");
     del.onclick=()=>{
       if(!del.dataset.arm){del.dataset.arm=1;del.textContent="Sûr ?";setTimeout(()=>{if(del.isConnected){delete del.dataset.arm;del.textContent="✕";}},2200);return;}
+      [p.name,p.tag,...(p.alias||[])].filter(Boolean).forEach(n=>{if(!state.ignoredNames.some(x=>norm(x)===norm(n)))state.ignoredNames.push(n);});
+      state.matches.forEach(m=>{m.blue=m.blue.filter(i=>i!==id);m.orange=m.orange.filter(i=>i!==id);if(m.stats)delete m.stats[id];if(m.goals)delete m.goals[id];if(m.mvp===id)m.mvp=p.name;});
       state.players=state.players.filter(x=>x.id!==id);state.present=state.present.filter(x=>x!==id);save();renderAll();
     };
   });
@@ -1706,9 +1751,12 @@ $("useForm").onchange=e=>{state.useForm=e.target.checked;save();};
 $("liveBtn").onclick=()=>{if(state.live)liveStop();else{state.live=true;save();liveConnect();}};
 $("gx").onclick=()=>$("gx").classList.remove("show");
 renderAll();renderFiltres();renderAgent();autoDraft();
-function runReconcile(){const r=reconcileHistory();if(r.learned.length)setTimeout(()=>toast(`🔗 ${r.learned.length===1?r.learned[0]:r.learned.length+" pseudos reconnus"} · ${r.changed} résultat${r.changed>1?"s":""} ajouté${r.changed>1?"s":""} au classement`),900);}
+function runReconcile(){const r=reconcileHistory();
+  const parts=[];if(r.learned.length)parts.push(r.learned.length===1?"🔗 "+r.learned[0]:`🔗 ${r.learned.length} pseudos reconnus`);
+  if(r.added.length)parts.push(`🆕 ${r.added.length} nouveau${r.added.length>1?"x":""} joueur${r.added.length>1?"s":""} : ${r.added.map(p=>p.name).join(", ")}`);
+  if(parts.length)setTimeout(()=>toast(parts.join(" · ")+` · ${r.changed} résultat${r.changed>1?"s":""} ajouté${r.changed>1?"s":""}`),900);}
 // Une fois : redonner une chance aux matchs ignorés à cause d'un pseudo inconnu
-if(!state.fuzzyV){state.fuzzyV=1;state.vus=[];state.ignores={n:0,dernier:""};save();}
+if((state.fuzzyV||0)<2){state.fuzzyV=2;state.vus=[];state.ignores={n:0,dernier:""};save();}
 runReconcile();
 if(!reduceMotion&&"IntersectionObserver" in window){
   document.documentElement.classList.add("js-reveal");
