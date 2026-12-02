@@ -719,8 +719,10 @@ PAGES.jeu = (id) => {
         <div class="jeu-infos">
           <p class="etiquette">${estNouveau(j) ? `<span class="badge">${t("carte_nouveau")}</span>` : ""}${echapper(majuscule(j.genre || T("jeu_genre_defaut")))}</p>
           <h1>${echapper(j.titre)}</h1>
+          ${j.accroche ? `<p class="jeu-accroche">${echapper(j.accroche)}</p>` : ""}
           ${aUneDate(j) ? `<p class="meta">${t("jeu_ajoute")} ${formatDate(j)}</p>` : ""}
           ${pastillesJoueurs(j, true)}
+          ${profilJeu(j)}
           ${window.BS_PLATEFORME?.actif?.() ? `<dl class="jeu-chiffres" id="jeuChiffres" aria-live="polite">
             <div><dt>${t("jeu_stat_record")}</dt><dd><span class="squelette"></span></dd></div>
             <div><dt>${t("jeu_stat_joueurs")}</dt><dd><span class="squelette"></span></dd></div>
@@ -1168,6 +1170,17 @@ function htmlCarte(s) {
 
 let slideActuelle = 0, pos = 0, nbCartes = 0, glisse = null, aGlisse = false;
 const cartes = () => ($("piste") ? [...$("piste").children] : []);
+// Fiche d'un jeu : durée, joueurs, difficulté et ambiance en un coup d'œil
+const NIVEAUX = ["Très facile", "Facile", "Moyen", "Corsé", "Expert"];
+function profilJeu(j) {
+  const p = j.profil; if (!p) return "";
+  const d = Math.max(1, Math.min(5, Number(p.difficulte) || 0));
+  return `<div class="jeu-profil">
+    ${p.duree ? `<div class="jp-case"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><small>Une partie</small><b>${echapper(p.duree)}</b></div>` : ""}
+    ${p.joueurs ? `<div class="jp-case"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 4.7 2 5.4 4.9"/></svg><small>Joueurs</small><b>${echapper(p.joueurs)}</b></div>` : ""}
+    ${p.difficulte ? `<div class="jp-case"><span class="jp-jauge" style="--n:${d}" aria-hidden="true">${"<i></i>".repeat(5)}</span><small>Difficulté</small><b>${NIVEAUX[d - 1]}</b></div>` : ""}
+  </div>${(p.ambiance || []).length ? `<ul class="jeu-tags">${p.ambiance.map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>` : ""}`;
+}
 // Vitrine de l'accueil : le jeu de la semaine change chaque lundi, puis deux autres jeux défilent
 function jeuxVitrine(jeux) {
   const avec = jeux.filter((j) => j.video || j.image);

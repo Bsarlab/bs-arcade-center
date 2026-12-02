@@ -58,8 +58,8 @@
     {
       "id": "jmvgdsi5v",
       "titre": "Golf with TEC3H",
-      "genre": "",
-      "description": "",
+      "genre": "Mini-golf",
+      "description": "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.\n\nDes parcours de plus en plus tordus, et un tableau des scores qui ne pardonne rien.",
       "fichier": "jeux/golf-with-tec3h-rxnk6.html",
       "image": "images/golf-with-tec3h-jaquette-5g9vp.png",
       "captures": [
@@ -71,13 +71,24 @@
       "video": "images/golf-with-tec3h-apercu.mp4",
       "solo": true,
       "enLigne": true,
-      "nbJoueurs": "1 à 10 joueurs"
+      "nbJoueurs": "1 à 10 joueurs",
+      "accroche": "Un trou, dix potes, zéro excuse.",
+      "profil": {
+        "duree": "10 à 20 min",
+        "difficulte": 2,
+        "joueurs": "1 à 10",
+        "ambiance": [
+          "Détente",
+          "Adresse",
+          "Entre amis"
+        ]
+      }
     },
     {
       "id": "jmvgplix8",
       "titre": "BRELAN",
-      "genre": "",
-      "description": "",
+      "genre": "Poker",
+      "description": "Le poker version salle d'arcade : des jetons, des cartes et des visages fermés.\n\nAffronte les bots ou invite tes amis à ta table, et apprends à lire un bluff avant qu'on lise le tien.",
       "fichier": "jeux/brelan-qetlw.html",
       "image": "images/brelan-jaquette-jt8bc.png",
       "captures": [
@@ -88,13 +99,24 @@
       ],
       "video": "images/brelan-apercu.mp4",
       "solo": true,
-      "enLigne": true
+      "enLigne": true,
+      "accroche": "Bluffe, mise, rafle tout.",
+      "profil": {
+        "duree": "15 à 30 min",
+        "difficulte": 3,
+        "joueurs": "Solo ou en ligne",
+        "ambiance": [
+          "Stratégie",
+          "Bluff",
+          "Cartes"
+        ]
+      }
     },
     {
       "id": "jmvhuwavm",
       "titre": "Loup-Garou de Brumeval",
-      "genre": "",
-      "description": "",
+      "genre": "Jeu de rôle",
+      "description": "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.\n\nVingt-trois cartes, de quatre à seize joueurs autour d'un feu qui ne s'éteint jamais. Pas assez de monde ? Lance une veillée solo avec les gens du hameau.",
       "fichier": "jeux/loup-garou-de-brumeval-601vc.html",
       "image": "images/loup-garou-de-brumeval-jaquette-tgpei.png",
       "captures": [
@@ -106,13 +128,24 @@
       "video": "images/loup-garou-de-brumeval-apercu.mp4",
       "solo": true,
       "enLigne": true,
-      "nbJoueurs": "4 à 16 joueurs"
+      "nbJoueurs": "4 à 16 joueurs",
+      "accroche": "Cette nuit, quelqu'un ne se réveillera pas.",
+      "profil": {
+        "duree": "20 à 45 min",
+        "difficulte": 3,
+        "joueurs": "4 à 16",
+        "ambiance": [
+          "Bluff",
+          "Ambiance",
+          "Entre amis"
+        ]
+      }
     },
     {
       "id": "jmvp0a0wh",
       "titre": "Bal Masqué",
-      "genre": "",
-      "description": "",
+      "genre": "Espionnage",
+      "description": "Un espion se fond parmi les invités d'une soirée chic. En face, un sniper l'observe, une seule balle dans le canon.\n\nJoue l'un ou l'autre, contre un bot ou un ami : que le meilleur comédien gagne.",
       "fichier": "jeux/bal-masque-15ka7.html",
       "image": "images/bal-masque-jaquette-0yvso.webp",
       "captures": [
@@ -123,13 +156,24 @@
       ],
       "video": "images/bal-masque-apercu.mp4",
       "solo": true,
-      "enLigne": true
+      "enLigne": true,
+      "accroche": "Un espion, un sniper, une seule balle.",
+      "profil": {
+        "duree": "5 à 10 min",
+        "difficulte": 3,
+        "joueurs": "1 contre 1",
+        "ambiance": [
+          "Tension",
+          "Duel",
+          "Observation"
+        ]
+      }
     },
     {
       "id": "jmvz9p0v8",
       "titre": "La Bousculade",
-      "genre": "",
-      "description": "",
+      "genre": "Course",
+      "description": "Une course d'obstacles déjantée où tout le monde se rentre dedans.\n\nDessine ton maillot, rejoins un salon public ou privé, et grimpe plus vite que les autres sans finir dans le décor.",
       "fichier": "jeux/la-bousculade-b1io5.html",
       "image": "images/la-bousculade-jaquette-duzib.png",
       "captures": [
@@ -140,13 +184,24 @@
       ],
       "video": "images/la-bousculade-apercu.mp4",
       "solo": true,
-      "enLigne": true
+      "enLigne": true,
+      "accroche": "Plonge, agrippe, bouscule : le premier en haut gagne.",
+      "profil": {
+        "duree": "5 à 15 min",
+        "difficulte": 2,
+        "joueurs": "Salons en ligne",
+        "ambiance": [
+          "Chaos",
+          "Rires",
+          "Entre collègues"
+        ]
+      }
     },
     {
       "id": "jmw0lc154",
       "titre": "Zone 777",
-      "genre": "",
-      "description": "",
+      "genre": "Casino",
+      "description": "Un casino perdu dans le désert, tenu par des extraterrestres. Six nuits pour remplir ton quota avant 5 h du matin, entre machines à sous, piratages et coups de fil de ta femme.\n\nEnvie de souffler ? Soirée libre avec 1 000 € en poche, ou partie entre amis avec un seul quota pour tous.",
       "fichier": "jeux/zone-777-brxvr.html",
       "image": "images/zone-777-jaquette-fe7f3.jpg",
       "captures": [
@@ -158,13 +213,24 @@
       "video": "images/zone-777-apercu.mp4",
       "solo": true,
       "enLigne": true,
-      "version": "dafc08cc"
+      "version": "dafc08cc",
+      "accroche": "Tiens le quota, ou les aliens t'embarquent.",
+      "profil": {
+        "duree": "15 à 40 min",
+        "difficulte": 3,
+        "joueurs": "Solo ou entre amis",
+        "ambiance": [
+          "Humour",
+          "Gestion",
+          "Mises"
+        ]
+      }
     },
     {
       "id": "jmw0rvbcc",
       "titre": "Cul Sec !",
-      "genre": "",
-      "description": "",
+      "genre": "Party game",
+      "description": "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.\n\nLève-toi quand tu veux, le chrono tourne déjà. Contre les habitués ou entre amis, sept joueurs maximum.",
       "fichier": "jeux/cul-sec-mz6i4.html",
       "image": "images/cul-sec-jaquette-m8tsp.jpg",
       "captures": [
@@ -175,7 +241,18 @@
       ],
       "video": "images/cul-sec-apercu.mp4",
       "solo": true,
-      "enLigne": true
+      "enLigne": true,
+      "accroche": "Boire ou courir, il faut choisir.",
+      "profil": {
+        "duree": "3 à 10 min",
+        "difficulte": 2,
+        "joueurs": "1 à 7",
+        "ambiance": [
+          "Rires",
+          "Réflexes",
+          "Entre amis"
+        ]
+      }
     },
     {
       "id": "jmwdr0y57",
@@ -188,7 +265,18 @@
       "solo": true,
       "enLigne": false,
       "version": "e6373e94",
-      "video": "images/cards-center-apercu.mp4"
+      "video": "images/cards-center-apercu.mp4",
+      "accroche": "Déchire, collectionne, défie.",
+      "profil": {
+        "duree": "5 min par jour",
+        "difficulte": 1,
+        "joueurs": "Solo et duels",
+        "ambiance": [
+          "Collection",
+          "Duels",
+          "Chaque jour"
+        ]
+      }
     },
     {
       "id": "jmwk7qbac",
@@ -200,7 +288,18 @@
       "captures": [],
       "solo": true,
       "enLigne": true,
-      "video": "images/le-petit-bac-apercu.mp4"
+      "video": "images/le-petit-bac-apercu.mp4",
+      "accroche": "La lettre tombe, à vos stylos !",
+      "profil": {
+        "duree": "10 à 20 min",
+        "difficulte": 1,
+        "joueurs": "À plusieurs, en ligne",
+        "ambiance": [
+          "Culture G",
+          "Rapidité",
+          "Entre potes"
+        ]
+      }
     }
   ],
   "blocs": [

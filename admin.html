@@ -1964,6 +1964,7 @@ grant execute on function public.tcg_repondre(bigint, boolean) to authenticated;
         </div>
         <span class="aide">Affiche les pastilles « Solo » / « À plusieurs » sur le jeu et active les filtres de la page Jeux.</span></div>
       ${champJeu(j, "nbJoueurs", "Nombre de joueurs (facultatif)", 30)}
+      ${champJeu(j, "accroche", "Phrase d'accroche (sur la carte du jeu)", 70)}
       <div class="champ"><label for="j-${j.id}-description">Description</label><textarea id="j-${j.id}-description" data-jeu="${j.id}" data-cle="description" maxlength="1500" style="min-height:110px">${echapper(j.description)}</textarea><span class="aide">Affichée sur la fiche du jeu. Laisse une ligne vide entre deux paragraphes.</span></div>
       <div class="champ"><span class="lbl">Jaquette</span><div class="image">
         ${j.image ? `<img class="vignette" src="${echapper(url(j.image))}" alt="">` : `<span class="vignette"></span>`}

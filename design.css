@@ -460,3 +460,22 @@ html.design-neo .vitrine h2 { margin: 0; max-width: 14ch; font: 900 clamp(46px, 
   .vitrine-point b { display: none; } .vitrine-nav { bottom: 22px; } .vitrine .boutons .btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .vitrine * { animation: none !important; } }
+
+/* ---------- Fiche d'un jeu : accroche, profil en jauges, ambiance ---------- */
+.jeu-accroche { margin: 8px 0 14px; font: 700 clamp(18px, 2vw, 24px)/1.25 var(--f-titres); letter-spacing: -.02em; background: linear-gradient(100deg, var(--c, var(--rose)), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: vitrine-titre .8s .1s cubic-bezier(.2, .9, .2, 1) both; }
+.jeu-profil { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 18px 0 10px; }
+.jp-case { position: relative; display: grid; gap: 2px; padding: 14px 16px; border-radius: 18px; background: var(--verre); border: 1px solid var(--verre-bord); overflow: hidden; animation: vitrine-titre .7s cubic-bezier(.2, .9, .2, 1) both; }
+.jp-case:nth-child(2) { animation-delay: .08s; } .jp-case:nth-child(3) { animation-delay: .16s; }
+.jp-case::before { content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c, var(--rose)) 35%, transparent), transparent); }
+.jp-case svg { width: 22px; height: 22px; color: var(--c, var(--rose)); margin-bottom: 4px; }
+.jp-case small { font-size: 12px; font-weight: 700; color: var(--pale); }
+.jp-case b { font: 800 16px/1.2 var(--f-titres); letter-spacing: -.02em; }
+.jp-jauge { display: flex; gap: 4px; height: 22px; align-items: flex-end; margin-bottom: 4px; }
+.jp-jauge i { flex: 1; max-width: 12px; border-radius: 3px; background: color-mix(in srgb, var(--encre) 14%, transparent); height: 40%; }
+.jp-jauge i:nth-child(2) { height: 55%; } .jp-jauge i:nth-child(3) { height: 70%; } .jp-jauge i:nth-child(4) { height: 85%; } .jp-jauge i:nth-child(5) { height: 100%; }
+.jp-jauge i:nth-child(-n + 1) { background: var(--c, var(--rose)); }
+.jp-jauge[style*="--n:2"] i:nth-child(-n + 2), .jp-jauge[style*="--n:3"] i:nth-child(-n + 3), .jp-jauge[style*="--n:4"] i:nth-child(-n + 4), .jp-jauge[style*="--n:5"] i:nth-child(-n + 5) { background: var(--c, var(--rose)); }
+.jp-jauge i { transform-origin: bottom; animation: jauge .6s cubic-bezier(.3, 1.6, .5, 1) both; } .jp-jauge i:nth-child(2) { animation-delay: .08s; } .jp-jauge i:nth-child(3) { animation-delay: .16s; } .jp-jauge i:nth-child(4) { animation-delay: .24s; } .jp-jauge i:nth-child(5) { animation-delay: .32s; }
+@keyframes jauge { from { transform: scaleY(0); } }
+.jeu-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; }
+.jeu-tags li { padding: 6px 13px; border-radius: 99px; font-weight: 700; font-size: 13px; background: color-mix(in srgb, var(--c, var(--rose)) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c, var(--rose)) 40%, transparent); }
