@@ -323,6 +323,46 @@
     o.style.left = e.clientX - r.left + "px"; o.style.top = e.clientY - r.top + "px"; el.appendChild(o); setTimeout(() => o.remove(), 700);
   });
 
+  // ---------- Sons d'arcade (coupés par défaut, interrupteur dans l'en-tête) ----------
+  // Tout est synthétisé à la volée : aucun fichier à charger.
+  const SON = { actif: false, ctx: null, dernier: 0 };
+  try { SON.actif = localStorage.getItem("bs-sons") === "1"; } catch {}
+  const audio = () => { if (!SON.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; SON.ctx = new C(); } if (SON.ctx.state === "suspended") SON.ctx.resume(); return SON.ctx; };
+  const bip = (f1, f2, duree, type = "square", vol = .05, debut = 0) => { const c = audio(); if (!c) return; const t = c.currentTime + debut, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + duree); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + duree + .02); };
+  const souffle = () => { const c = audio(); if (!c) return; const t = c.currentTime, n = c.sampleRate * .45, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "bandpass"; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3200, t + .42); g.gain.value = .12; s.connect(f).connect(g).connect(c.destination); s.start(t); };
+  const SONS = {
+    survol: () => bip(1250, 1600, .045, "triangle", .025),
+    clic: () => bip(520, 880, .07, "square", .035),
+    piece: () => { bip(988, 988, .09, "square", .05); bip(1319, 1319, .32, "square", .05, .085); },
+    theme: () => souffle(),
+    coche: () => { bip(660, 660, .07, "triangle", .05); bip(990, 990, .14, "triangle", .05, .07); },
+  };
+  window.BS_SONS = { jouer: (n) => { if (SON.actif && SONS[n]) try { SONS[n](); } catch {} } };
+  const boutonSon = () => {
+    if (document.getElementById("btnSons")) return;
+    const ref = document.getElementById("btnTheme"); if (!ref) return;
+    const b = document.createElement("button"); b.type = "button"; b.id = "btnSons"; b.className = "bouton-rond btn-sons";
+    const maj = () => { b.setAttribute("aria-pressed", SON.actif); b.title = SON.actif ? "Couper les sons" : "Activer les sons d'arcade"; b.setAttribute("aria-label", b.title);
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${SON.actif ? '<path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`; };
+    maj(); ref.after(b);
+    b.addEventListener("click", () => { SON.actif = !SON.actif; try { localStorage.setItem("bs-sons", SON.actif ? "1" : "0"); } catch {} maj(); if (SON.actif) SONS.piece(); });
+  };
+  boutonSon(); setTimeout(boutonSon, 1500);
+  if (!tactile) document.addEventListener("pointerover", (e) => {
+    if (!SON.actif) return; const el = e.target.closest?.(".btn, .bouton-rond, .nav a, .carte-jeu, .puce, .g6-nav button, .vitrine-point"); if (!el || el.contains(e.relatedTarget)) return;
+    const now = performance.now(); if (now - SON.dernier < 70) return; SON.dernier = now; SONS.survol();
+  });
+  document.addEventListener("click", (e) => {
+    if (!SON.actif) return;
+    if (e.target.closest("[data-jouer], .jeu-visuel, .jouer-rapide")) SONS.piece();
+    else if (e.target.closest("#btnTheme")) SONS.theme();
+    else if (e.target.closest("input[type=checkbox]")) SONS.coche();
+    else if (e.target.closest("a, button")) SONS.clic();
+  }, true);
+
   // ---------- Les chiffres défilent jusqu'à leur valeur quand ils arrivent à l'écran ----------
   const CHIFFRES = ".compteur-nb, .chiffres b, .chiffres strong, .chiffres dd, .jeu-chiffres dd, .points, .donne-compteur b, .pastille, .jp-case b, .to-resume b, .g6-nav em, .classement-score, .stat-nb";
   const animerNombre = (el) => {
