@@ -469,6 +469,24 @@ PAGES.accueil = () => {
     <div class="conteneur vitrine-nav">${choix.map((j, i) => `<button type="button" class="vitrine-point${i ? "" : " active"}" data-vitrine="${i}" aria-label="${echapper(j.titre)}"><b>${echapper(j.titre)}</b><i></i></button>`).join("")}</div>
   </section>`;
     },
+    defijour: () => {
+      const j = jeuDuJour(jeux); if (!j) return "";
+      return `
+  <section class="section serree">
+    <div class="conteneur">
+      <div class="defi-jour" ${attrCouleur(j)} id="defiJour" data-jeu="${echapper(j.id)}">
+        ${j.image ? `<img class="defi-jour-fond" src="${echapper(lien(j.image))}" alt="" loading="lazy">` : ""}
+        <div class="defi-jour-texte">
+          <p class="defi-jour-sur"><span>⚡</span>Défi du jour · fin dans <b id="defiChrono">--:--:--</b></p>
+          <h2>Pose le meilleur score sur <em>${echapper(j.titre)}</em> aujourd'hui</h2>
+          <p>Un jeu tiré chaque jour à minuit. Le classement repart de zéro : tout le monde a sa chance.</p>
+          <button class="btn plein grand" type="button" data-jouer="${echapper(j.id)}">${I.jouer}Relever le défi</button>
+        </div>
+        <div class="defi-jour-podium" id="defiJourListe" aria-live="polite"><p class="defi-jour-vide">${window.BS_PLATEFORME?.actif?.() ? "Chargement du classement du jour…" : "Personne n'a encore relevé le défi. La voie est libre."}</p></div>
+      </div>
+    </div>
+  </section>`;
+    },
     pourtoi: () => {
       if (apercu) return "";
       const rep = recents.map(trouverJeu).filter(Boolean).slice(0, 3);
@@ -1037,7 +1055,7 @@ function afficherPage(page, id, sansEntree = false) {
   const j = page === "jeu" ? trouverJeu(id) : null;
   document.title = (j ? j.titre + " · " : page === "joueur" ? T("joueur_etiquette") + " · " : page === "amis" ? T("nav_amis") + " · " : NOMS_PAGES[page] && page !== "accueil" ? NOMS_PAGES[page] + " · " : "") + (donnees.site.nom || "");
   majNav();
-  if (page === "accueil") { initCarrousel(); initVitrine(); window.BS_PLATEFORME?.afficherActivite?.(); }
+  if (page === "accueil") { initCarrousel(); initVitrine(); initDefiJour(); window.BS_PLATEFORME?.afficherActivite?.(); }
   if (page === "jeux") majListeJeux();
   if (page === "jeu") { window.BS_PLATEFORME?.statsJeu?.(id); window.BS_PLATEFORME?.afficherClassement?.(id); window.BS_PLATEFORME?.afficherAvis?.(id); if (invitation?.jeu === id) window.BS_PLATEFORME?.afficherInvitation?.(invitation.de, trouverJeu(id)); }
   if (page === "classements") window.BS_PLATEFORME?.afficherClassements?.();
@@ -1206,6 +1224,22 @@ function profilJeu(j) {
     ${p.difficulte ? `<div class="jp-case"><span class="jp-jauge" style="--n:${d}" aria-hidden="true">${"<i></i>".repeat(5)}</span><small>Difficulté</small><b>${NIVEAUX[d - 1]}</b></div>` : ""}
   </div>${(p.ambiance || []).length ? `<ul class="jeu-tags">${p.ambiance.map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>` : ""}`;
 }
+// Défi du jour : un jeu à classement tiré au sort chaque jour (le même pour tout le monde)
+const JEUX_DEFI = ["jmvgdsi5v", "jmvgplix8", "jmvhuwavm", "jmvp0a0wh", "jmvz9p0v8", "jmw0lc154", "jmw0rvbcc"];
+function jeuDuJour(jeux) {
+  const l = jeux.filter((j) => JEUX_DEFI.includes(j.id)); if (!l.length) return null;
+  const d = new Date(), n = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate();
+  return l[(n * 7 + 3) % l.length];
+}
+let defiMinuterie = null;
+function initDefiJour() {
+  clearInterval(defiMinuterie);
+  const z = $("defiJour"); if (!z) return;
+  const tic = () => { if (!z.isConnected) return clearInterval(defiMinuterie); const f = new Date(); f.setHours(24, 0, 0, 0); const s = Math.max(0, Math.floor((f - Date.now()) / 1000)); $("defiChrono").textContent = [s / 3600, (s % 3600) / 60, s % 60].map((x) => String(Math.floor(x)).padStart(2, "0")).join(":"); };
+  tic(); defiMinuterie = setInterval(tic, 1000);
+  window.BS_PLATEFORME?.defiDuJour?.(z.dataset.jeu);
+}
+
 // Vitrine de l'accueil : le jeu de la semaine change chaque lundi, puis deux autres jeux défilent
 function jeuxVitrine(jeux) {
   const avec = jeux.filter((j) => j.video || j.image);

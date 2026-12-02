@@ -1256,6 +1256,20 @@
   }
   P.demarrerFil = () => { if (fil.sondage || matchMedia("(prefers-reduced-motion: reduce)").matches) return; chargerFil(); fil.sondage = setInterval(() => { if (!document.hidden) chargerFil(); }, 60000); };
   P.montrerFil = (evts) => { fil.ferme = false; fil.evts = evts; fil.i = 0; boucleFil(); }; // aussi utilisé pour les démos
+  // Classement du jour pour le défi de l'accueil : les meilleurs scores posés depuis minuit
+  P.defiDuJour = async (id) => {
+    const zone = $("defiJourListe"); if (!zone || !(await pret())) return;
+    const minuit = new Date(); minuit.setHours(0, 0, 0, 0);
+    try {
+      const { data, error } = await sb.from("scores").select("joueur, score, ordre, libelle, maj, profils(pseudo, avatar)").eq("jeu", id).gte("maj", minuit.toISOString()).limit(50);
+      if (error) throw error;
+      if (!document.body.contains(zone)) return;
+      const l = trier(data || []).slice(0, 5);
+      if (!l.length) { zone.innerHTML = `<p class="defi-jour-vide">Personne n'a encore relevé le défi aujourd'hui. Prends la première place !</p>`; return; }
+      const moi = session?.user?.id;
+      zone.innerHTML = `<p class="defi-jour-titre">Classement du jour</p><ol>${l.map((x, i) => `<li class="${x.joueur === moi ? "moi" : ""}"><span class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</span><img src="${esc(imageSure(x.profils?.avatar) || AVATARS[0])}" alt=""><a href="#/joueur/${esc(x.joueur)}">${esc(x.profils?.pseudo || "Joueur")}</a><b>${esc(texteScore(x))}</b></li>`).join("")}</ol>`;
+    } catch (e) { console.warn(e); zone.innerHTML = `<p class="defi-jour-vide">Le classement du jour est indisponible pour l'instant.</p>`; }
+  };
   P.statsJeu = async (id) => {
     const zone = $("jeuChiffres"); if (!zone) return;
     const dd = zone.querySelectorAll("dd");

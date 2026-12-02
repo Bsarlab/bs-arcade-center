@@ -302,7 +302,7 @@ window.TEXTES_SITE = [
 // Sections de chaque page : on peut les masquer et changer leur ordre (onglet « Mise en page »)
 window.SECTIONS_SITE = {
   accueil: { nom: "Accueil", lien: "#/", sections: [
-    ["hero", "Grand titre et mosaïque"], ["vitrine", "Vitrine : le jeu de la semaine en vidéo"], ["pourtoi", "« Content de te revoir » (visiteurs qui reviennent)"], ["defilant", "Bande de mots qui défile"], ["atouts", "4 blocs d'atouts"], ["une", "Carrousel « À la une »"],
+    ["hero", "Grand titre et mosaïque"], ["vitrine", "Vitrine : le jeu de la semaine en vidéo"], ["defijour", "Défi du jour (un jeu tiré chaque jour + classement du jour)"], ["pourtoi", "« Content de te revoir » (visiteurs qui reviennent)"], ["defilant", "Bande de mots qui défile"], ["atouts", "4 blocs d'atouts"], ["une", "Carrousel « À la une »"],
     ["derniers", "Liste des jeux"], ["genres", "Par genre"], ["galerie", "Galerie d'images"], ["citation", "Bande foncée avec citation"], ["etapes", "Comment ça marche"],
     ["prochains", "Prochains jeux"], ["blocs", "Tes blocs (onglet Blocs)"], ["apropos", "Aperçu À propos"], ["contact", "Bandeau contact"]] },
   jeux: { nom: "Jeux", lien: "#/jeux", sections: [
