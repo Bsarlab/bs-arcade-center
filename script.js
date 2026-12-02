@@ -449,6 +449,25 @@ PAGES.accueil = () => {
       ${!option("collage") ? "" : jeux.length >= 2 ? donneHero(jeux) : a || s.banniere ? `<div class="mosaique seule"><a class="mosaique-case" href="${a ? "#/jeu/" + echapper(a.id) : "#/jeux"}">${a ? imageJeu(a) : `<img src="${echapper(lien(s.banniere))}" alt="">`}</a></div>` : ""}
     </div>
   </section>`,
+    vitrine: () => {
+      const choix = jeuxVitrine(jeux); if (!choix.length) return "";
+      return `
+  <section class="vitrine" id="vitrine" aria-roledescription="carrousel" aria-label="Le jeu de la semaine">
+    ${choix.map((j, i) => `<article class="vitrine-diapo${i ? "" : " active"}" ${attrCouleur(j)} aria-hidden="${i ? "true" : "false"}">
+      ${j.image ? `<img class="vitrine-poster" src="${echapper(lien(j.image))}" alt="" ${i ? 'loading="lazy"' : ""}>` : ""}
+      ${j.video && !mouvementReduit ? `<video class="vitrine-video" data-src="${echapper(lien(j.video))}" muted loop playsinline preload="none" aria-hidden="true"></video>` : ""}
+      <div class="vitrine-voile"></div>
+      <div class="conteneur vitrine-texte">
+        <p class="vitrine-sur"><span></span>${i ? "À essayer aussi" : "Le jeu de la semaine"}</p>
+        <h2>${echapper(j.titre)}</h2>
+        <p class="vitrine-desc">${echapper(String(j.description || "").split(/(?<=[.!?])\s/)[0] || "")}</p>
+        <ul class="vitrine-infos">${[j.genre ? majuscule(j.genre) : "", String(j.nbJoueurs || "").trim() ? j.nbJoueurs + " joueur" + (/^1$/.test(String(j.nbJoueurs).trim()) ? "" : "s") : "", j.enLigne ? "En ligne" : "", j.solo ? "Solo" : ""].filter(Boolean).map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>
+        <div class="boutons"><button class="btn plein grand" type="button" data-jouer="${echapper(j.id)}" tabindex="${i ? -1 : 0}">${I.jouer}Jouer maintenant</button><a class="btn grand" href="#/jeu/${echapper(j.id)}" tabindex="${i ? -1 : 0}">Voir le jeu</a></div>
+      </div>
+    </article>`).join("")}
+    <div class="conteneur vitrine-nav">${choix.map((j, i) => `<button type="button" class="vitrine-point${i ? "" : " active"}" data-vitrine="${i}" aria-label="${echapper(j.titre)}"><b>${echapper(j.titre)}</b><i></i></button>`).join("")}</div>
+  </section>`;
+    },
     pourtoi: () => {
       if (apercu) return "";
       const rep = recents.map(trouverJeu).filter(Boolean).slice(0, 3);
@@ -1010,7 +1029,7 @@ function afficherPage(page, id, sansEntree = false) {
   const j = page === "jeu" ? trouverJeu(id) : null;
   document.title = (j ? j.titre + " · " : page === "joueur" ? T("joueur_etiquette") + " · " : page === "amis" ? T("nav_amis") + " · " : NOMS_PAGES[page] && page !== "accueil" ? NOMS_PAGES[page] + " · " : "") + (donnees.site.nom || "");
   majNav();
-  if (page === "accueil") { initCarrousel(); window.BS_PLATEFORME?.afficherActivite?.(); }
+  if (page === "accueil") { initCarrousel(); initVitrine(); window.BS_PLATEFORME?.afficherActivite?.(); }
   if (page === "jeux") majListeJeux();
   if (page === "jeu") { window.BS_PLATEFORME?.statsJeu?.(id); window.BS_PLATEFORME?.afficherClassement?.(id); window.BS_PLATEFORME?.afficherAvis?.(id); if (invitation?.jeu === id) window.BS_PLATEFORME?.afficherInvitation?.(invitation.de, trouverJeu(id)); }
   if (page === "classements") window.BS_PLATEFORME?.afficherClassements?.();
@@ -1149,6 +1168,31 @@ function htmlCarte(s) {
 
 let slideActuelle = 0, pos = 0, nbCartes = 0, glisse = null, aGlisse = false;
 const cartes = () => ($("piste") ? [...$("piste").children] : []);
+// Vitrine de l'accueil : le jeu de la semaine change chaque lundi, puis deux autres jeux défilent
+function jeuxVitrine(jeux) {
+  const avec = jeux.filter((j) => j.video || j.image);
+  if (!avec.length) return [];
+  const semaine = Math.floor((Date.now() / 864e5 + 3) / 7), debut = semaine % avec.length;
+  return [...avec.slice(debut), ...avec.slice(0, debut)].slice(0, 3);
+}
+let vitrineMinuterie = null, vitrineObs = null;
+function initVitrine() {
+  const z = $("vitrine"); clearInterval(vitrineMinuterie); vitrineObs?.disconnect();
+  if (!z) return;
+  const diapos = [...z.querySelectorAll(".vitrine-diapo")], points = [...z.querySelectorAll(".vitrine-point")];
+  let i = 0, visible = true;
+  const jouer = (d, oui) => { const v = d.querySelector("video"); if (!v) return; if (oui && visible) { if (!v.src) v.src = v.dataset.src; v.play().then(() => d.classList.add("video-prete")).catch(() => {}); } else v.pause(); };
+  const aller = (n) => {
+    diapos[i].classList.remove("active"); diapos[i].setAttribute("aria-hidden", "true"); diapos[i].querySelectorAll("a, button").forEach((b) => (b.tabIndex = -1)); points[i].classList.remove("active"); jouer(diapos[i], false);
+    i = (n + diapos.length) % diapos.length;
+    diapos[i].classList.add("active"); diapos[i].setAttribute("aria-hidden", "false"); diapos[i].querySelectorAll("a, button").forEach((b) => (b.tabIndex = 0)); points[i].classList.remove("active"); void points[i].offsetWidth; points[i].classList.add("active"); jouer(diapos[i], true);
+  };
+  const relancer = () => { clearInterval(vitrineMinuterie); if (diapos.length > 1 && !mouvementReduit) vitrineMinuterie = setInterval(() => { if (!z.isConnected) { clearInterval(vitrineMinuterie); vitrineObs?.disconnect(); return; } if (visible && !z.matches(":hover")) aller(i + 1); }, 9000); };
+  points.forEach((p, n) => p.addEventListener("click", () => { aller(n); relancer(); }));
+  vitrineObs = new IntersectionObserver(([e]) => { visible = e.isIntersecting; jouer(diapos[i], visible); }, { threshold: .25 });
+  vitrineObs.observe(z);
+  jouer(diapos[0], true); relancer();
+}
 function initCarrousel() {
   if (!$("piste")) return;
   const html = slidesDe();
