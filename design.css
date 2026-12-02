@@ -1,0 +1,276 @@
+/* =========================================================
+   BS arcade center · design « Salle d'arcade de nuit »
+   VOICE  : une salle d'arcade la nuit, joyeuse, débordante, premium.
+   IDEA   : le site est une salle de jeux en 3D : jetons et néons flottent derrière les pages.
+   PICTURE: la scène WebGL du fond (design.js) + jaquettes en relief qui s'inclinent.
+   COLOUR : nuit d'encre violette ; rose néon, cyan, or, vert acide en lumières.
+   TYPE   : Unbounded (titres larges, chromés) + Figtree (texte).
+   Ce fichier se pose par-dessus style.css : il ne casse rien, il habille tout.
+   ========================================================= */
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap");
+
+html.design-neo {
+  --rose: #ff2e88; --cyan: #19e3ff; --or: #ffc93c; --vert: #b4ff39; --violet: #9b5cff; --orange: #ff7a2e;
+  --fond: #f9f1ff !important; --carte: rgba(255, 255, 255, .78) !important; --surface: #f1e4ff !important; --clair: #e2ccff !important;
+  --trait: rgba(60, 20, 110, .12) !important; --moyen: #8a2be2 !important; --principal: #e0156f !important; --fonce: #150c33 !important;
+  --encre: #170d35 !important; --doux: #4b3f72 !important; --pale: #7d72a3 !important; --sur-principal: #fff !important; --sur-fonce: #f6f1ff !important;
+  --f-titres: "Unbounded", system-ui, sans-serif !important; --f-corps: "Figtree", system-ui, -apple-system, sans-serif !important;
+  --poids-titres: 800 !important; --r: 24px !important;
+  --verre: rgba(255, 255, 255, .62); --verre-plein: rgba(255, 255, 255, .86); --verre-bord: rgba(120, 60, 200, .18);
+  --lueur: 0 0 0 1px rgba(255, 255, 255, .6) inset, 0 24px 60px -24px rgba(90, 30, 160, .45);
+  --degrade: linear-gradient(100deg, var(--rose), var(--violet) 45%, var(--cyan));
+  --degrade-chaud: linear-gradient(100deg, var(--or), var(--rose));
+  --ombre: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 18px 40px -20px rgba(70, 20, 140, .4) !important;
+  --ombre-forte: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 40px 90px -34px rgba(70, 20, 140, .55) !important;
+}
+html.design-neo.theme-sombre {
+  --fond: #07051a !important; --carte: rgba(24, 15, 60, .66) !important; --surface: #1a1242 !important; --clair: #2e2270 !important;
+  --trait: rgba(190, 160, 255, .14) !important; --moyen: #c9a2ff !important; --principal: #ff2e88 !important; --fonce: #0d0826 !important;
+  --encre: #f6f2ff !important; --doux: #cfc6f2 !important; --pale: #9a90c6 !important; --sur-fonce: #f6f2ff !important;
+  --verre: rgba(28, 18, 70, .58); --verre-plein: rgba(24, 14, 62, .86); --verre-bord: rgba(200, 170, 255, .16);
+  --lueur: 0 0 0 1px rgba(255, 255, 255, .06) inset, 0 30px 70px -30px rgba(0, 0, 0, .9);
+  --ombre: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 50px -24px rgba(0, 0, 0, .85) !important;
+  --ombre-forte: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 50px 100px -40px rgba(0, 0, 0, .95) !important;
+}
+
+/* ---------- Le fond : 3D + moquette d'arcade + lumière qui suit la souris ---------- */
+html.design-neo body { background: var(--fond); font-feature-settings: "ss01"; }
+html.design-neo .decor { display: none; }
+#salle3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; }
+html.design-neo body::before {
+  content: ""; position: fixed; inset: -10%; z-index: -3; pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 15% 10%, rgba(255, 46, 136, .16), transparent 60%),
+    radial-gradient(50% 50% at 90% 30%, rgba(25, 227, 255, .14), transparent 60%),
+    radial-gradient(70% 60% at 50% 110%, rgba(155, 92, 255, .22), transparent 60%),
+    var(--fond);
+}
+html.design-neo body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: screen; opacity: .9;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(255, 46, 136, .10), rgba(25, 227, 255, .05) 40%, transparent 70%);
+}
+html.design-neo:not(.theme-sombre) body::after { mix-blend-mode: multiply; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(155, 92, 255, .08), transparent 70%); }
+/* motif « moquette d'arcade » phosphorescent très discret, qui dérive */
+html.design-neo .moquette { position: fixed; inset: -200px; z-index: -2; pointer-events: none; opacity: .04; animation: moquette 90s linear infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M20 40q20-20 40 0t40 0' stroke='%23ff2e88'/%3E%3Ccircle cx='180' cy='50' r='16' stroke='%2319e3ff'/%3E%3Cpath d='M150 160l12 24 26 4-19 18 5 26-24-12-23 12 4-26-19-18 26-4z' stroke='%23ffc93c' transform='scale(.6) translate(90 80)'/%3E%3Cpath d='M30 170l30 30M60 170l-30 30' stroke='%23b4ff39'/%3E%3Ccircle cx='110' cy='110' r='5' fill='%239b5cff' stroke='none'/%3E%3Cpath d='M170 200q15 10 30 0' stroke='%239b5cff'/%3E%3C/g%3E%3C/svg%3E"); }
+html.design-neo:not(.theme-sombre) .moquette { opacity: .06; }
+@keyframes moquette { to { transform: translate(240px, 240px); } }
+
+/* ---------- Curseur lumineux, étincelles, onde de choc ---------- */
+.souris-fine.design-neo, .souris-fine.design-neo * { cursor: none !important; }
+.souris-fine.design-neo input, .souris-fine.design-neo textarea { cursor: text !important; }
+.curseur-point, .curseur-anneau { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; border-radius: 50%; }
+.curseur-point { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #fff; box-shadow: 0 0 10px var(--rose), 0 0 20px var(--cyan); mix-blend-mode: difference; }
+.curseur-anneau { width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 2px solid transparent; background: conic-gradient(from var(--tour, 0deg), var(--rose), var(--or), var(--cyan), var(--violet), var(--rose)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  transition: width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease), opacity .3s; animation: tour 3s linear infinite; }
+.curseur-actif .curseur-anneau { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+.curseur-texte .curseur-anneau { opacity: 0; }
+.curseur-anneau.presse { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+@property --tour { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@keyframes tour { to { --tour: 360deg; } }
+.etincelle { position: fixed; z-index: 9998; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 2px; pointer-events: none; background: var(--c); box-shadow: 0 0 8px var(--c), 0 0 16px var(--c); animation: etincelle .75s ease-out forwards; }
+@keyframes etincelle { to { transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(0); opacity: 0; } }
+.onde-choc { position: fixed; z-index: 9997; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; border: 3px solid var(--cyan); box-shadow: 0 0 20px var(--rose), inset 0 0 20px var(--cyan); animation: onde .9s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes onde { to { transform: scale(26); opacity: 0; border-width: .5px; } }
+
+/* ---------- Typographie : titres chromés en relief ---------- */
+html.design-neo h1, html.design-neo h2, html.design-neo h3 { font-family: var(--f-titres); letter-spacing: -.035em; }
+html.design-neo h1 { font-weight: 900; font-size: calc(clamp(40px, 6.2vw, 86px) * var(--echelle-titres)); line-height: .98; letter-spacing: -.045em;
+  background: linear-gradient(180deg, #fff 0%, #e8deff 42%, #a58ad8 50%, #fff 58%, #f2eaff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #5b2bb0) drop-shadow(0 4px 0 #3d1a7e) drop-shadow(0 8px 0 rgba(10, 4, 40, .55)) drop-shadow(0 0 28px rgba(255, 46, 136, .35)); }
+html.design-neo:not(.theme-sombre) h1 { background: linear-gradient(180deg, #2a1660 0%, #4b2aa8 45%, #170d35 52%, #3a1f88 100%); -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 2px 0 #ffb3d6) drop-shadow(0 4px 0 #ff7ab6) drop-shadow(0 10px 18px rgba(155, 92, 255, .35)); }
+html.design-neo h1 .ton, html.design-neo h2 .ton { background: linear-gradient(100deg, var(--or), var(--rose) 40%, var(--violet) 70%, var(--cyan)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: chrome 6s ease-in-out infinite alternate; }
+@keyframes chrome { to { background-position: 100% 0; } }
+html.design-neo h2 { font-weight: 800; }
+html.design-neo .section-tete h2, html.design-neo .entete-page h1 + p { text-wrap: balance; }
+html.design-neo .section-tete h2 { background: linear-gradient(180deg, var(--encre), color-mix(in srgb, var(--encre) 70%, var(--violet))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.design-neo .etiquette { font-family: var(--f-titres); font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--cyan); text-shadow: 0 0 12px rgba(25, 227, 255, .6); }
+html.design-neo:not(.theme-sombre) .etiquette { color: #7b2ff2; text-shadow: none; }
+html.design-neo .etiquette::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--rose); box-shadow: 0 0 10px var(--rose); transform: rotate(45deg); animation: pulse-pt 2s ease-in-out infinite; }
+@keyframes pulse-pt { 50% { transform: rotate(225deg) scale(.7); } }
+html.design-neo .accroche { color: var(--doux); font-size: clamp(17px, 1.7vw, 20px); }
+.mot { display: inline-block; white-space: nowrap; }
+.lettre-onde { display: inline-block; -webkit-background-clip: text; background-clip: text; background-image: inherit; transition: transform .5s cubic-bezier(.3, 1.8, .5, 1); }
+html.design-neo h1:hover .lettre-onde, html.design-neo .section-tete h2:hover .lettre-onde { animation: onde-lettre .7s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--l) * 28ms); }
+@keyframes onde-lettre { 40% { transform: translateY(-.18em) rotate(-4deg) scale(1.08); } }
+html.design-neo h1 .lettre-onde { background-image: linear-gradient(180deg, #fff 0%, #e8deff 42%, #a58ad8 50%, #fff 58%, #f2eaff 100%); background-size: 100% 1em; }
+html.design-neo:not(.theme-sombre) h1 .lettre-onde { background-image: linear-gradient(180deg, #2a1660 0%, #4b2aa8 45%, #170d35 52%, #3a1f88 100%); }
+html.design-neo h1 .ton .lettre-onde, html.design-neo h2 .ton .lettre-onde { background-image: linear-gradient(100deg, var(--or), var(--rose), var(--cyan)); }
+html.design-neo .section-tete h2 .lettre-onde { background-image: linear-gradient(180deg, var(--encre), color-mix(in srgb, var(--encre) 70%, var(--violet))); }
+
+/* ---------- En-tête : capsule de verre flottante ---------- */
+html.design-neo .entete { background: transparent !important; box-shadow: none !important; }
+html.design-neo .entete-int { margin-top: 12px; padding: 10px 14px !important; border-radius: 26px; max-width: calc(var(--largeur) + 20px);
+  background: var(--verre); border: 1px solid var(--verre-bord); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: var(--lueur), 0 0 0 1px rgba(255, 46, 136, .0); transition: box-shadow .4s, transform .4s var(--ease); }
+html.design-neo .entete.defile .entete-int { box-shadow: var(--lueur), 0 0 40px -10px rgba(255, 46, 136, .45); }
+html.design-neo .marque-nom { font-family: var(--f-titres); font-weight: 800; letter-spacing: -.03em; font-size: 17px; }
+html.design-neo .marque-initiales svg.illu { width: 46px; height: 46px; filter: drop-shadow(0 4px 10px rgba(255, 46, 136, .45)); transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); }
+html.design-neo .marque:hover .marque-initiales svg.illu { transform: rotateY(360deg) scale(1.08); }
+html.design-neo .marque-initiales { perspective: 300px; }
+html.design-neo .nav { background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px var(--verre-bord); }
+html.design-neo:not(.theme-sombre) .nav { background: rgba(120, 60, 200, .07); }
+html.design-neo .nav a { font-weight: 700; transform: translate(var(--ax, 0), var(--ay, 0)); transition: color .25s, transform .3s var(--ease); }
+html.design-neo .nav a[aria-current="page"], html.design-neo .nav a.actif { color: #fff !important; }
+html.design-neo .nav-pastille, html.design-neo #navPastille { background: var(--degrade) !important; box-shadow: 0 6px 20px -6px var(--rose), inset 0 1px 0 rgba(255, 255, 255, .4); }
+
+/* ---------- Boutons : gélules néon aimantées ---------- */
+html.design-neo .btn { position: relative; overflow: hidden; isolation: isolate; font-family: var(--f-titres); font-weight: 700; letter-spacing: -.01em;
+  transform: translate(var(--ax, 0), var(--ay, 0)); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s, background .3s; }
+html.design-neo .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(120px circle at var(--bx, 50%) var(--by, 50%), rgba(255, 255, 255, .45), transparent 70%); }
+html.design-neo .btn:hover::after { opacity: 1; }
+html.design-neo .btn.plein, html.design-neo .btn.noir { background: var(--degrade) !important; background-size: 200% 100% !important; color: #fff !important; border: 0;
+  box-shadow: 0 10px 30px -10px var(--rose), 0 0 0 1px rgba(255, 255, 255, .25) inset, 0 -3px 0 rgba(0, 0, 0, .18) inset; animation: degrade-glisse 6s ease-in-out infinite alternate; }
+html.design-neo .btn.plein::before, html.design-neo .btn.noir::before { display: none; }
+html.design-neo .btn.plein:hover, html.design-neo .btn.noir:hover { box-shadow: 0 16px 40px -10px var(--rose), 0 0 30px -4px var(--cyan), 0 0 0 1px rgba(255, 255, 255, .35) inset; }
+@keyframes degrade-glisse { to { background-position: 100% 0; } }
+html.design-neo .btn.contour, html.design-neo .btn:not(.plein):not(.noir) { background: var(--verre); border: 1px solid transparent;
+  background-image: linear-gradient(var(--verre), var(--verre)), var(--degrade); background-origin: border-box; background-clip: padding-box, border-box; color: var(--encre); }
+html.design-neo .bouton-rond, html.design-neo .jouer-rapide, html.design-neo .bouton-fav { transform: translate(var(--ax, 0), var(--ay, 0)); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), background .3s, box-shadow .3s; }
+html.design-neo .bouton-rond { background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord); }
+html.design-neo .bouton-rond:hover { box-shadow: inset 0 0 0 1px var(--rose), 0 0 22px -4px var(--rose); }
+.eclabousse { position: absolute; z-index: 2; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none; background: #fff; animation: eclabousse .7s ease-out forwards; }
+@keyframes eclabousse { to { transform: scale(30); opacity: 0; } }
+
+/* ---------- Héros : la main de jaquettes en 3D ---------- */
+html.design-neo .hero { padding-top: clamp(40px, 7vh, 90px); }
+html.design-neo .hero-atouts li, html.design-neo .hero-atouts span { font-weight: 700; }
+html.design-neo .donne-main { perspective: 1100px; }
+html.design-neo .donne-carte { transform-style: preserve-3d; }
+html.design-neo .donne-face { box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 50px -10px var(--c); border-radius: 22px; overflow: hidden; position: relative; }
+html.design-neo .donne-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .45) 45%, transparent 55%); transform: translateX(-120%); animation: reflet 5s ease-in-out infinite; animation-delay: calc(var(--k) * .4s); }
+@keyframes reflet { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+html.design-neo .donne-carte.incline .donne-face { transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(30px) scale(1.04); transition: transform .12s linear; }
+html.design-neo .donne-badge { background: var(--degrade-chaud) !important; color: #1a0a2e !important; font-family: var(--f-titres); box-shadow: 0 8px 20px -6px var(--rose); }
+html.design-neo .donne-hasard { background: var(--verre) !important; }
+html.design-neo .donne-compteur b { font-family: var(--f-titres); background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.4em; }
+
+/* ---------- Bandeau défilant : enseigne LED ---------- */
+html.design-neo .defilant { border: 0; position: relative; padding: 22px 0; background: linear-gradient(90deg, rgba(255, 46, 136, .12), rgba(155, 92, 255, .12), rgba(25, 227, 255, .12)); transform: rotate(-1.5deg); margin-left: -2%; margin-right: -2%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08) inset, 0 20px 50px -30px var(--violet); }
+html.design-neo .defilant::before, html.design-neo .defilant::after { content: ""; position: absolute; left: 0; right: 0; height: 6px; background: radial-gradient(circle, var(--or) 0 2px, transparent 2.5px) 0 0 / 18px 6px repeat-x; animation: ampoules 1s steps(2) infinite; filter: drop-shadow(0 0 4px var(--or)); }
+html.design-neo .defilant::before { top: 4px; } html.design-neo .defilant::after { bottom: 4px; animation-delay: -.5s; }
+@keyframes ampoules { 50% { background-position: 9px 0; } }
+html.design-neo .defilant-piste span, html.design-neo .defilant-piste b { font-family: var(--f-titres); font-weight: 900; text-transform: none; }
+html.design-neo .defilant-piste > *:nth-child(3n+1) { color: var(--rose); text-shadow: 0 0 18px rgba(255, 46, 136, .7); }
+html.design-neo .defilant-piste > *:nth-child(3n+2) { color: var(--cyan); text-shadow: 0 0 18px rgba(25, 227, 255, .7); }
+html.design-neo .defilant-piste > *:nth-child(3n) { color: var(--or); text-shadow: 0 0 18px rgba(255, 201, 60, .7); }
+html.design-neo:not(.theme-sombre) .defilant-piste > * { text-shadow: none !important; filter: saturate(1.2) brightness(.85); }
+
+/* ---------- Cartes de jeux : cartouches holographiques ---------- */
+html.design-neo .grille-jeux { perspective: 1400px; gap: 26px; }
+html.design-neo .carte-jeu { background: var(--verre-plein) !important; border: 1px solid var(--verre-bord);
+  transform-style: preserve-3d; transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) translateZ(0);
+  transition: transform .5s var(--ease), box-shadow .4s, border-color .4s; box-shadow: var(--lueur); overflow: visible; }
+html.design-neo .carte-jeu.incline { transition: transform .08s linear, box-shadow .3s, border-color .3s; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-8px) scale(1.025);
+  border-color: color-mix(in srgb, var(--c) 70%, transparent); box-shadow: var(--lueur), 0 30px 60px -20px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent); }
+html.design-neo .carte-jeu::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: calc(var(--r-l) + 2px); opacity: 0; transition: opacity .4s;
+  background: conic-gradient(from var(--tour), var(--rose), var(--or), var(--vert), var(--cyan), var(--violet), var(--rose)); filter: blur(14px); animation: tour 4s linear infinite; }
+html.design-neo .carte-jeu.incline::before, html.design-neo .carte-jeu:focus-within::before { opacity: .65; }
+html.design-neo .carte-jeu-media { transform: translateZ(40px); border-radius: 18px; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .7); }
+html.design-neo .carte-jeu-media::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .3s; mix-blend-mode: color-dodge;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .55), transparent 45%),
+    linear-gradient(115deg, transparent 20%, rgba(255, 46, 136, .35) 35%, rgba(255, 201, 60, .3) 45%, rgba(180, 255, 57, .25) 52%, rgba(25, 227, 255, .35) 60%, rgba(155, 92, 255, .3) 70%, transparent 85%);
+  background-size: 100% 100%, 250% 250%; background-position: 0 0, var(--gx, 50%) var(--gy, 50%); }
+html.design-neo .carte-jeu.incline .carte-jeu-media::after { opacity: 1; }
+html.design-neo .carte-jeu.incline .carte-jeu-media img { transform: scale(1.1) translate(calc((var(--gx, 50%) - 50%) * -.06), calc((var(--gy, 50%) - 50%) * -.06)); }
+html.design-neo .carte-jeu-texte { transform: translateZ(26px); }
+html.design-neo .carte-jeu h3 { font-family: var(--f-titres); font-size: 17px; font-weight: 800; }
+html.design-neo .carte-jeu .badge { background: var(--degrade-chaud) !important; color: #1a0a2e !important; font-family: var(--f-titres); font-weight: 800; box-shadow: 0 6px 18px -4px var(--rose); animation: badge 2.4s ease-in-out infinite; }
+@keyframes badge { 50% { transform: rotate(-4deg) scale(1.06); } }
+html.design-neo .jouer-rapide { background: var(--degrade) !important; color: #fff !important; box-shadow: 0 8px 20px -6px var(--rose); }
+html.design-neo .jouer-rapide:hover { box-shadow: 0 0 0 6px color-mix(in srgb, var(--rose) 25%, transparent), 0 10px 24px -6px var(--rose); }
+html.design-neo .bouton-fav { background: var(--verre-plein) !important; transform: translate(var(--ax, 0), var(--ay, 0)) translateZ(60px); }
+html.design-neo .bouton-fav[aria-pressed="true"] { color: var(--rose) !important; filter: drop-shadow(0 0 8px var(--rose)); }
+
+/* ---------- Toutes les tuiles : verre + inclinaison ---------- */
+html.design-neo :is(.atout, .etape, .tuile, .prochain, .carte-reseau, .coordonnee, .pourtoi-jeu, .reprise, .chrono-carte, .galerie-case, .mosaique-case) {
+  background: var(--verre-plein) !important; border: 1px solid var(--verre-bord); box-shadow: var(--lueur) !important;
+  transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .5s var(--ease), box-shadow .4s, border-color .4s; position: relative; overflow: hidden; }
+html.design-neo :is(.atout, .etape, .tuile, .prochain, .carte-reseau, .coordonnee, .pourtoi-jeu, .reprise, .chrono-carte, .galerie-case, .mosaique-case).incline {
+  transition: transform .08s linear, box-shadow .3s; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-6px); border-color: rgba(255, 46, 136, .5); box-shadow: var(--lueur), 0 24px 50px -20px rgba(255, 46, 136, .5) !important; }
+html.design-neo :is(.atout, .etape, .tuile, .prochain, .carte-reseau, .coordonnee, .pourtoi-jeu, .reprise, .chrono-carte)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .18), transparent 60%); }
+html.design-neo :is(.atout, .etape, .tuile, .prochain, .carte-reseau, .coordonnee, .pourtoi-jeu, .reprise, .chrono-carte).incline::after { opacity: 1; }
+html.design-neo .atout b, html.design-neo .etape b, html.design-neo .tuile-nom { font-family: var(--f-titres); font-weight: 800; }
+html.design-neo .atout svg, html.design-neo .coordonnee svg { color: var(--rose); filter: drop-shadow(0 0 8px currentColor); }
+html.design-neo .grille-atouts > :nth-child(4n+2) svg { color: var(--cyan); } html.design-neo .grille-atouts > :nth-child(4n+3) svg { color: var(--or); } html.design-neo .grille-atouts > :nth-child(4n) svg { color: var(--vert); }
+html.design-neo .etape-num { font-family: var(--f-titres); background: var(--degrade) !important; color: #fff !important; box-shadow: 0 8px 20px -6px var(--rose); }
+html.design-neo .menu-num { font-family: var(--f-titres); color: var(--rose); }
+html.design-neo .galerie-case img, html.design-neo .mosaique-case img { transition: transform .8s var(--ease); }
+html.design-neo .galerie-case.incline img, html.design-neo .mosaique-case.incline img { transform: scale(1.08); }
+
+/* ---------- Puces / filtres / champs ---------- */
+html.design-neo .puce { background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord); font-family: var(--f-titres); font-weight: 700; font-size: 13px; transform: translate(var(--ax, 0), var(--ay, 0)); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), background .3s, box-shadow .3s; }
+html.design-neo .puce:hover { box-shadow: inset 0 0 0 1px var(--rose), 0 0 20px -6px var(--rose); }
+html.design-neo .puce[aria-pressed="true"], html.design-neo .puce.actif, html.design-neo .puce.on { background: var(--degrade) !important; color: #fff !important; box-shadow: 0 8px 20px -8px var(--rose); }
+html.design-neo input:not([type=checkbox]):not([type=radio]):not([type=range]), html.design-neo select, html.design-neo textarea { background-color: var(--verre); border-color: var(--verre-bord); }
+html.design-neo input:focus, html.design-neo select:focus, html.design-neo textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose) 35%, transparent), 0 0 30px -8px var(--rose) !important; outline: none; }
+html.design-neo :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; box-shadow: 0 0 20px -2px var(--cyan); }
+
+/* ---------- Fiche d'un jeu : la salle prend sa couleur ---------- */
+html.design-neo .page-jeu::before { background: radial-gradient(70% 70% at 30% 20%, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%) !important; height: 900px; }
+html.design-neo .jeu-visuel { transform-style: preserve-3d; transform: perspective(1200px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .6s var(--ease), box-shadow .4s;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .3), 0 50px 100px -40px color-mix(in srgb, var(--c) 80%, #000), 0 0 80px -20px var(--c) !important; border-radius: 28px; }
+html.design-neo .jeu-visuel.incline { transition: transform .1s linear, box-shadow .4s; }
+html.design-neo .jeu-visuel::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 50%); opacity: 0; transition: opacity .3s; }
+html.design-neo .jeu-visuel.incline::after { opacity: 1; }
+html.design-neo .jeu-visuel-jouer { background: var(--degrade) !important; color: #fff !important; box-shadow: 0 0 0 10px rgba(255, 255, 255, .15), 0 0 60px var(--rose) !important; animation: battement 1.8s ease-in-out infinite; }
+@keyframes battement { 50% { transform: scale(1.08); box-shadow: 0 0 0 18px rgba(255, 255, 255, .06), 0 0 80px var(--cyan); } }
+html.design-neo .page-jeu h1 { font-size: calc(clamp(38px, 5vw, 70px) * var(--echelle-titres)); }
+html.design-neo .jeu-infos { position: relative; }
+html.design-neo .jeu-chiffres > * { background: var(--verre); border: 1px solid var(--verre-bord); border-radius: 18px; }
+
+/* ---------- Pages : en-têtes, sections, citation, pied ---------- */
+html.design-neo .entete-page .entete-dessin, html.design-neo .entete-dessin { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .35)); animation: flotte 6s ease-in-out infinite; }
+@keyframes flotte { 50% { transform: translateY(-12px) rotate(-1deg); } }
+html.design-neo .citation { background: linear-gradient(135deg, #1b0b44, #3a0f5c 50%, #0b2a4f) !important; position: relative; overflow: hidden; }
+html.design-neo .citation::before { content: ""; position: absolute; inset: -50%; background: conic-gradient(from var(--tour), transparent, rgba(255, 46, 136, .25), transparent 30%, rgba(25, 227, 255, .2), transparent 60%); animation: tour 14s linear infinite; }
+html.design-neo .citation > * { position: relative; }
+html.design-neo .pied { background: linear-gradient(180deg, rgba(13, 8, 38, .85), #05030f) !important; color: #cfc6f2 !important; position: relative; border-top: 1px solid rgba(255, 255, 255, .08); }
+html.design-neo .pied::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--degrade); box-shadow: 0 0 20px var(--rose); }
+html.design-neo .pied a:hover { color: #fff; text-shadow: 0 0 12px var(--cyan); }
+html.design-neo .section-tete { position: relative; }
+html.design-neo .lien-fleche { font-family: var(--f-titres); font-weight: 700; color: var(--rose); }
+html.design-neo .lien-fleche:hover { text-shadow: 0 0 14px var(--rose); }
+
+/* ---------- Menu, palette de recherche, notifications, lecteur ---------- */
+html.design-neo .menu, html.design-neo #palette, html.design-neo .panneau-notifs, html.design-neo #panneauNotifs { background: var(--verre) !important; -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); border: 1px solid var(--verre-bord); box-shadow: var(--ombre-forte), 0 0 60px -20px var(--violet) !important; }
+html.design-neo #palette::backdrop, html.design-neo #lecteur::backdrop { background: rgba(5, 3, 20, .7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html.design-neo .menu-lien:hover, html.design-neo .menu a:hover { color: var(--rose); }
+html.design-neo .toast, html.design-neo #toast { background: var(--degrade) !important; color: #fff !important; font-family: var(--f-titres); box-shadow: 0 20px 50px -10px var(--rose) !important; }
+html.design-neo .progression, html.design-neo #progression { background: var(--degrade) !important; box-shadow: 0 0 12px var(--rose); }
+html.design-neo #btnHaut { background: var(--degrade) !important; color: #fff !important; box-shadow: 0 10px 30px -8px var(--rose); }
+
+/* ---------- Apparition des sections en 3D ---------- */
+html.design-neo.js-revele .revele { opacity: 0; transform: perspective(1000px) translateY(60px) rotateX(18deg) scale(.96); filter: blur(6px); transform-origin: 50% 100%;
+  transition: opacity .9s ease, transform 1.1s cubic-bezier(.2, .9, .2, 1), filter .9s ease; transition-delay: calc(var(--i, 0) * 80ms); }
+html.design-neo.js-revele .revele.vu { opacity: 1; transform: none; filter: none; }
+
+/* ---------- Illustrations (nouvelles) ---------- */
+html.design-neo svg.illu.neo { overflow: visible; }
+html.design-neo .illu .flotte { animation: flotte 5s ease-in-out infinite; transform-box: fill-box; }
+html.design-neo .illu .flotte.d2 { animation-delay: -1.6s; animation-duration: 6s; } html.design-neo .illu .flotte.d3 { animation-delay: -3s; animation-duration: 7s; }
+html.design-neo .illu .clignote { animation: clignote 1.6s steps(1) infinite; } html.design-neo .illu .clignote.d2 { animation-delay: -.8s; }
+@keyframes clignote { 50% { opacity: .25; } }
+html.design-neo .illu .tourne { animation: tour-svg 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tour-svg { to { transform: rotate(360deg); } }
+html.design-neo .illu .pulse { animation: pulse-svg 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse-svg { 50% { transform: scale(1.12); opacity: .7; } }
+
+/* ---------- Téléphone et mouvements réduits ---------- */
+@media (max-width: 760px) {
+  html.design-neo .entete-int { margin: 8px 8px 0; border-radius: 20px; }
+  html.design-neo h1 { filter: drop-shadow(0 2px 0 #5b2bb0) drop-shadow(0 4px 0 rgba(10, 4, 40, .55)); }
+  html.design-neo .defilant { transform: none; margin: 0; }
+  html.design-neo .carte-jeu, html.design-neo :is(.atout, .etape, .tuile) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.design-neo .carte-jeu { background: color-mix(in srgb, var(--fond) 78%, transparent) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.design-neo *, html.design-neo *::before, html.design-neo *::after { animation: none !important; }
+  html.design-neo .moquette { animation: none; }
+}
+html.sans-3d.design-neo body::before { background: radial-gradient(60% 50% at 15% 10%, rgba(255, 46, 136, .25), transparent 60%), radial-gradient(50% 50% at 90% 30%, rgba(25, 227, 255, .22), transparent 60%), radial-gradient(70% 60% at 50% 110%, rgba(155, 92, 255, .3), transparent 60%), var(--fond); }
