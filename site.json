@@ -87,8 +87,8 @@
     {
       "id": "jmvgplix8",
       "titre": "BRELAN",
-      "genre": "Poker",
-      "description": "Le poker version salle d'arcade : des jetons, des cartes et des visages fermés.\n\nAffronte les bots ou invite tes amis à ta table, et apprends à lire un bluff avant qu'on lise le tien.",
+      "genre": "Jeux de cartes",
+      "description": "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte, Coup d'œil, Colonnes et bien d'autres.\n\nJoue contre les bots ou ouvre ta table à tes collègues avec un code, et change de jeu entre deux parties.",
       "fichier": "jeux/brelan-qetlw.html",
       "image": "images/brelan-jaquette-jt8bc.png",
       "captures": [
@@ -100,15 +100,15 @@
       "video": "images/brelan-apercu.mp4",
       "solo": true,
       "enLigne": true,
-      "accroche": "Bluffe, mise, rafle tout.",
+      "accroche": "Dix jeux de cartes, une seule table.",
       "profil": {
         "duree": "15 à 30 min",
         "difficulte": 3,
         "joueurs": "Solo ou en ligne",
         "ambiance": [
-          "Stratégie",
-          "Bluff",
-          "Cartes"
+          "Cartes",
+          "Entre collègues",
+          "Variété"
         ]
       }
     },
