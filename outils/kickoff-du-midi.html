@@ -412,6 +412,9 @@ details.step .sd{margin-top:14px}
 .sheet td{padding:7px 6px;text-align:center;border-top:1px solid rgba(255,255,255,.05)}
 .sheet td:first-child{text-align:left;font-family:var(--display)}
 .mvpb{font-family:var(--body);font-size:10px;font-weight:700;color:#05081a;background:#ffd60a;border-radius:5px;padding:1px 5px;vertical-align:middle}
+.aliases{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);padding-left:60px}
+.alias{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--text)}
+.alias button{background:none;border:none;color:var(--mute);cursor:pointer;font-size:12px;padding:0 4px}.alias button:hover{color:var(--bad)}
 .hnote{font-size:13px;color:var(--mute);padding:4px 0 2px}
 .mfoot{display:flex;justify-content:flex-end;margin-top:12px}
 .btn.more{display:flex;margin:6px auto 0}
@@ -644,7 +647,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:30px;letter
 
   <details class="step" id="rosterBox">
     <summary><span class="sh" style="margin:0"><span class="num">⚙</span><h2>Joueurs, ranks & photos</h2></span><span class="ar">▾</span></summary>
-    <p class="sd">Ajoute un collègue, règle son rank (le rank 2v2 est le plus juste), sa photo et son pseudo exact dans Rocket League : c'est ce pseudo qui permet de lui attribuer ses buts et ses victoires.</p>
+    <p class="sd">Ajoute un collègue, règle son rank (le rank 2v2 est le plus juste), sa photo et son pseudo exact dans Rocket League : c'est ce pseudo qui permet de lui attribuer ses buts et ses victoires. Si son pseudo en jeu est un peu différent, il est reconnu tout seul (🔗) ; clique sur ✕ si c'était une erreur.</p>
     <div class="addrow">
       <input type="text" id="newName" placeholder="Pseudo du nouveau joueur" maxlength="24">
       <select id="newRank"></select>
@@ -1158,7 +1161,7 @@ function rejet(g){
   if(f.prive&&g.playlist!=null&&g.playlist!==PRIVATE_PLAYLIST)return `mode « ${PLAYLISTS[g.playlist]||"n°"+g.playlist} »`;
   if(f.midi){const d=new Date(g.t),mn=d.getHours()*60+d.getMinutes();
     if(mn<minutes(f.debut)||mn>minutes(f.fin))return `joué à ${d.getHours()}h${String(d.getMinutes()).padStart(2,"0")}, hors du créneau`;}
-  if(f.min2&&g.players.filter(p=>rosterByName(p.name)).length<2)return "moins de 2 joueurs de ta liste";
+  if(f.min2&&matchNames(g.players.map(p=>p.name)).map.size<2)return "moins de 2 joueurs de ta liste";
   return null;
 }
 function dejaVu(g){
@@ -1173,8 +1176,10 @@ function importGame(g,explode){
     state.ignores={n:(state.ignores.n||0)+1,dernier:why};save();renderFiltres();return false;
   }
   const blue=[],orange=[],goals={},stats={},names={b:[],o:[]},win=g.sb>g.so?0:1;let mvp=null,best=-1;
+  const mm=matchNames(g.players.map(p=>p.name));
+  mm.fuzzy.forEach(c=>{if(learnAlias(c.p,c.n))toast(`🔗 « ${c.n} » reconnu comme ${c.p.name}`);});
   g.players.forEach(pl=>{
-    const side=pl.team===1?"o":"b",p=rosterByName(pl.name);names[side].push(pl.name);
+    const side=pl.team===1?"o":"b",p=mm.map.get(pl.name);names[side].push(pl.name);
     if(pl.team===win&&pl.score>best){best=pl.score;mvp=p?p.id:pl.name;}
     if(p){(side==="b"?blue:orange).push(p.id);goals[p.id]=pl.goals;
       stats[p.id]={score:pl.score,buts:pl.goals,tirs:pl.shots,passes:pl.assists,arrets:pl.saves,demos:pl.demos};}
@@ -1223,6 +1228,7 @@ async function syncAgent(verbose){
     });
     if(n)toast(`⚡ ${n} match${n>1?"s":""} récupéré${n>1?"s":""} depuis ton PC`);
     else if(verbose)toast("Aucun nouveau match à récupérer");
+    runReconcile();
   }catch(e){agent.ok=false;}
   agent.enCours=false;agent.checked=true;renderAgent();
 }
@@ -1359,7 +1365,63 @@ function liveConnect(){
 function liveRetry(){setLive("retry");live.retryT=setTimeout(liveConnect,5000);}
 function liveStop(){state.live=false;save();clearTimeout(live.retryT);if(ws){const w=ws;ws=null;w.close();}setLive("off");}
 const norm=s=>String(s||"").toLowerCase().replace(/\s+/g,"").trim();
-const rosterByName=n=>{const k=norm(n);return state.players.find(p=>norm(p.tag)===k||norm(p.name)===k);};
+const rosterByName=n=>{const k=norm(n);if(!k)return undefined;return state.players.find(p=>norm(p.tag)===k||norm(p.name)===k||(p.alias||[]).some(a=>norm(a)===k));};
+/* ---------- Pseudos approchants : « Bapt_RL » ou « BAPT SRLBT » → BAPT_SRLBT ---------- */
+function simKey(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[013457$@]/g,c=>({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","$":"s","@":"a"})[c]).replace(/[^a-z0-9]/g,"");}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[n];}
+function simil(a,b){
+  a=simKey(a);b=simKey(b);if(!a||!b)return 0;if(a===b)return 1;
+  const ratio=1-lev(a,b)/Math.max(a.length,b.length);
+  const sh=a.length<b.length?a:b,lo=a.length<b.length?b:a;
+  const cont=sh.length>=3&&lo.includes(sh)?.72+.28*sh.length/lo.length:0;           // l'un contient l'autre
+  let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;
+  const pre=k>=4?.62+.38*k/Math.max(a.length,b.length):0;                          // même début
+  return Math.max(ratio,cont,pre);
+}
+const FUZZY_MIN=.62;
+// Associe les pseudos d'une partie aux joueurs de la liste : d'abord les exacts,
+// puis, pour les pseudos inconnus, le joueur pas encore pris dans ce match qui ressemble le plus.
+function matchNames(list){
+  const map=new Map(),used=new Set(),fuzzy=[];
+  list.forEach(n=>{const p=rosterByName(n);if(p&&!used.has(p.id)){map.set(n,p);used.add(p.id);}});
+  const cands=[];
+  list.filter(n=>!map.has(n)&&simKey(n)).forEach(n=>state.players.forEach(p=>{
+    if(used.has(p.id)||(p.pasMoi||[]).some(a=>norm(a)===norm(n)))return;
+    const sc=Math.max(simil(n,p.tag),simil(n,p.name),...(p.alias||[]).map(a=>simil(n,a)))+(state.present.includes(p.id)?.04:0);
+    if(sc>=FUZZY_MIN)cands.push({n,p,sc});}));
+  cands.sort((a,b)=>b.sc-a.sc);
+  cands.forEach(c=>{if(map.has(c.n)||used.has(c.p.id))return;map.set(c.n,c.p);used.add(c.p.id);fuzzy.push(c);});
+  return {map,fuzzy};
+}
+function learnAlias(p,n){const k=norm(n);if(!k||k===norm(p.tag)||k===norm(p.name))return false;p.alias=p.alias||[];
+  if(p.alias.some(a=>norm(a)===k))return false;p.alias.push(String(n));return true;}
+// Rattrape les matchs déjà enregistrés : seuls les joueurs qui n'y ont pas encore leurs stats sont complétés
+function reconcileHistory(){
+  let changed=0;const learned=[];
+  state.matches.forEach(m=>{
+    if(!m.names)return;
+    const all=[...(m.names.b||[]).map(n=>[n,0]),...(m.names.o||[]).map(n=>[n,1])];
+    const {map,fuzzy}=matchNames(all.map(x=>x[0]));
+    all.forEach(([n,team])=>{
+      const p=map.get(n);if(!p||m.blue.includes(p.id)||m.orange.includes(p.id))return;
+      (team===1?m.orange:m.blue).push(p.id);changed++;
+      const fe=(m.feuille||[]).find(x=>x.n===n);
+      if(fe){m.stats=m.stats||{};m.stats[p.id]={score:fe.sc,buts:fe.b,tirs:fe.t,passes:fe.p,arrets:fe.a,demos:fe.d};m.goals=m.goals||{};m.goals[p.id]=fe.b;}
+      if(m.mvp===n)m.mvp=p.id;
+      if(fuzzy.some(c=>c.n===n)&&learnAlias(p,n))learned.push(`« ${n} » → ${p.name}`);
+    });
+  });
+  if(changed||learned.length){save();renderStandings();renderRoster();}
+  return {changed,learned};
+}
+function unlearnAlias(p,a){
+  p.alias=(p.alias||[]).filter(x=>norm(x)!==norm(a));p.pasMoi=p.pasMoi||[];if(!p.pasMoi.some(x=>norm(x)===norm(a)))p.pasMoi.push(a);
+  state.matches.forEach(m=>{const raw=[...((m.names||{}).b||[]),...((m.names||{}).o||[])];if(!raw.some(x=>norm(x)===norm(a))||raw.some(x=>rosterByName(x)===p))return;
+    m.blue=m.blue.filter(i=>i!==p.id);m.orange=m.orange.filter(i=>i!==p.id);if(m.stats)delete m.stats[p.id];if(m.goals)delete m.goals[p.id];if(m.mvp===p.id)m.mvp=a;});
+  save();renderStandings();renderRoster();toast(`« ${a} » n'est plus associé à ${p.name}`);
+}
 const scoreOf=g=>[0,1].map(n=>((g&&g.Teams||[]).find(t=>t.TeamNum===n)||{}).Score||0);
 /* minute façon foot : 2'14 (temps écoulé), +0'35 en prolongation */
 function fmtMin(sec,ot){sec=Math.max(0,Math.round(sec||0));return `${ot?"+":""}${Math.floor(sec/60)}'${String(sec%60).padStart(2,"0")}`;}
@@ -1552,10 +1614,12 @@ function renderRoster(){
       <a class="btn" target="_blank" rel="noopener" href="${esc(trackerUrl(p))}" title="Voir son rank sur RL Tracker">🔍 Rank</a>
       ${p.photo?`<button class="btn" data-nophoto title="Retirer la photo">🗑️ Photo</button>`:""}
       <button class="btn danger" data-del title="Supprimer">✕</button>
+      ${(p.alias||[]).length?`<div class="aliases">🔗 Aussi reconnu comme : ${p.alias.map(a=>`<span class="alias">${esc(a)}<button data-unalias="${esc(a)}" title="Ce n'est pas lui : retirer cette association (et ses matchs)">✕</button></span>`).join("")}</div>`:""}
     </div>`).join("")||`<div class="empty">Personne pour l'instant.</div>`;
   $("roster").querySelectorAll(".rrow").forEach(row=>{
     const id=+row.dataset.id,p=state.players.find(x=>x.id===id);
     row.querySelector(".avbtn").onclick=()=>pickPhoto(p);
+    row.querySelectorAll("[data-unalias]").forEach(b=>b.onclick=()=>unlearnAlias(p,b.dataset.unalias));
     const np=row.querySelector("[data-nophoto]");if(np)np.onclick=()=>{p.photo="";save();renderAll();};
     row.querySelectorAll("[data-k]").forEach(el=>{
       const ev=el.type==="color"?"input":"change";
@@ -1642,6 +1706,10 @@ $("useForm").onchange=e=>{state.useForm=e.target.checked;save();};
 $("liveBtn").onclick=()=>{if(state.live)liveStop();else{state.live=true;save();liveConnect();}};
 $("gx").onclick=()=>$("gx").classList.remove("show");
 renderAll();renderFiltres();renderAgent();autoDraft();
+function runReconcile(){const r=reconcileHistory();if(r.learned.length)setTimeout(()=>toast(`🔗 ${r.learned.length===1?r.learned[0]:r.learned.length+" pseudos reconnus"} · ${r.changed} résultat${r.changed>1?"s":""} ajouté${r.changed>1?"s":""} au classement`),900);}
+// Une fois : redonner une chance aux matchs ignorés à cause d'un pseudo inconnu
+if(!state.fuzzyV){state.fuzzyV=1;state.vus=[];state.ignores={n:0,dernier:""};save();}
+runReconcile();
 if(!reduceMotion&&"IntersectionObserver" in window){
   document.documentElement.classList.add("js-reveal");
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vis");io.unobserve(e.target);}}),{threshold:.08,rootMargin:"0px 0px -40px 0px"});
