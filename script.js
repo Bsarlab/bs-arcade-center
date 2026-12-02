@@ -244,7 +244,7 @@ function carteJeu(j, { grande = false } = {}) {
   return `<article class="carte-jeu ${grande ? "grande" : ""}" ${attrCouleur(j)}>
     <a class="carte-jeu-media" href="#/jeu/${echapper(j.id)}" aria-label="${echapper(j.titre)}">
       ${imageJeu(j)}
-      ${j.video ? `<video class="apercu-video" src="${echapper(lien(j.video))}" muted loop playsinline preload="none" aria-hidden="true"></video>` : ""}
+      ${j.video ? `<video class="apercu-video" src="${echapper(lien(j.video.replace(/\.mp4$/, "-carte.mp4")))}" muted loop playsinline preload="none" aria-hidden="true"></video><span class="apercu-tag" aria-hidden="true"><i></i>Aperçu</span><span class="apercu-prog" aria-hidden="true"><i></i></span>` : ""}
       ${estNouveau(j) ? `<span class="badge">${t("carte_nouveau")}</span>` : nouveauPourToi(j) ? `<span class="badge">${t("pourtoi_badge")}</span>` : ""}
     </a>
     <button class="bouton-fav" type="button" data-favori="${echapper(j.id)}" aria-pressed="${fav}" aria-label="${fav ? "Retirer des" : "Ajouter aux"} favoris">${I.coeur}</button>
@@ -1437,18 +1437,43 @@ function activerRevele() {
   if (compteurs) document.querySelectorAll("#vue [data-compteur]").forEach((el) => observateur.observe(el));
 }
 
-// Vidéo d'aperçu : se lance au survol d'une carte de jeu
+// Vidéo d'aperçu : se lance au survol d'une carte de jeu (et toute seule sur téléphone, pour la carte au centre de l'écran)
+const lancerApercu = (carte) => {
+  const v = carte?.querySelector(".apercu-video"); if (!v) return;
+  carte.classList.add("apercu-charge");
+  const montrer = () => { carte.classList.add("apercu-actif"); v.classList.add("visible"); };
+  if (v.readyState >= 3) montrer(); else v.addEventListener("playing", montrer, { once: true });
+  if (!v.dataset.suivi) { v.dataset.suivi = 1; v.addEventListener("timeupdate", () => { if (v.duration) carte.style.setProperty("--avance", (v.currentTime / v.duration).toFixed(3)); }); }
+  v.play?.().catch(() => {});
+};
+const arreterApercu = (carte) => {
+  const v = carte?.querySelector(".apercu-video"); if (!v) return;
+  carte.classList.remove("apercu-actif", "apercu-charge"); v.classList.remove("visible"); v.pause?.(); try { v.currentTime = 0; } catch {}
+};
 document.addEventListener("pointerover", (e) => {
   if (e.pointerType !== "mouse" || mouvementReduit) return;
-  const carte = e.target.closest?.(".carte-jeu"), v = carte?.querySelector(".apercu-video");
-  if (!v || carte.contains(e.relatedTarget)) return;
-  v.classList.add("visible"); v.play?.().catch(() => {});
+  const carte = e.target.closest?.(".carte-jeu");
+  if (!carte || carte.contains(e.relatedTarget)) return;
+  lancerApercu(carte);
 });
 document.addEventListener("pointerout", (e) => {
-  const carte = e.target.closest?.(".carte-jeu"), v = carte?.querySelector(".apercu-video");
-  if (!v || carte.contains(e.relatedTarget)) return;
-  v.classList.remove("visible"); v.pause?.(); try { v.currentTime = 0; } catch {}
+  const carte = e.target.closest?.(".carte-jeu");
+  if (!carte || carte.contains(e.relatedTarget)) return;
+  arreterApercu(carte);
 });
+if (matchMedia("(hover: none)").matches && !mouvementReduit && "IntersectionObserver" in window) {
+  let enCours = null;
+  const visibles = new Map();
+  const io = new IntersectionObserver((entrees) => {
+    entrees.forEach((en) => { if (en.intersectionRatio > .6) visibles.set(en.target, en); else visibles.delete(en.target); });
+    let meilleure = null, ecart = Infinity;
+    visibles.forEach((en, c) => { const r = c.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (d < ecart) { ecart = d; meilleure = c; } });
+    if (meilleure !== enCours) { arreterApercu(enCours); enCours = meilleure; lancerApercu(enCours); }
+  }, { threshold: [0, .6, 1] });
+  let attente = false;
+  const brancher = () => { attente = false; document.querySelectorAll(".carte-jeu:not([data-observe])").forEach((c) => { if (c.querySelector(".apercu-video")) { c.dataset.observe = 1; io.observe(c); } }); };
+  new MutationObserver(() => { if (!attente) { attente = true; requestAnimationFrame(brancher); } }).observe(document.getElementById("vue") || document.body, { childList: true, subtree: true });
+}
 
 // Effets qui suivent la souris : inclinaison 3D et halo lumineux sur les cartes
 let carteSurvolee = null;

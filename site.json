@@ -187,7 +187,8 @@
       "captures": [],
       "solo": true,
       "enLigne": false,
-      "version": "e6373e94"
+      "version": "e6373e94",
+      "video": "images/cards-center-apercu.mp4"
     },
     {
       "id": "jmwk7qbac",
@@ -198,7 +199,8 @@
       "image": "images/le-petit-bac-jaquette-k7q2m.jpg",
       "captures": [],
       "solo": true,
-      "enLigne": true
+      "enLigne": true,
+      "video": "images/le-petit-bac-apercu.mp4"
     }
   ],
   "blocs": [

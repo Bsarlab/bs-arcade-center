@@ -405,3 +405,16 @@ html.design-neo:not(.theme-sombre) .to-anneau b { background: #fff; }
 .menu-gta-logo { transition: transform .4s cubic-bezier(.3, 1.8, .5, 1); }
 
 .menu-gta small { background: none !important; color: inherit !important; padding: 0 !important; margin: 2px 0 0 !important; min-width: 0 !important; height: auto !important; font-size: 13px !important; font-weight: 500 !important; opacity: .75; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- Jaquettes animées : l'aperçu vidéo s'ouvre en cercle depuis la souris ---------- */
+html.design-neo .carte-jeu-media .apercu-video { z-index: 1; opacity: 1; clip-path: circle(0% at var(--gx, 50%) var(--gy, 50%)); transition: clip-path .75s cubic-bezier(.2, .9, .2, 1); }
+html.design-neo .carte-jeu-media .apercu-video.visible { clip-path: circle(150% at var(--gx, 50%) var(--gy, 50%)); }
+html.design-neo .carte-jeu-media .badge { z-index: 3; }
+.apercu-tag { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgba(8, 4, 20, .7); color: #fff; font: 800 11px/1 var(--f-titres); letter-spacing: .04em;
+  opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.apercu-tag i { width: 7px; height: 7px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; animation: clignote 1s steps(1) infinite; }
+.carte-jeu.apercu-actif .apercu-tag { opacity: 1; transform: none; }
+.apercu-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 3; background: rgba(255, 255, 255, .18); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.apercu-prog i { display: block; height: 100%; transform-origin: left; transform: scaleX(var(--avance, 0)); background: linear-gradient(90deg, var(--rose), var(--cyan)); }
+.carte-jeu.apercu-actif .apercu-prog { opacity: 1; }
+.carte-jeu.apercu-charge:not(.apercu-actif) .carte-jeu-media::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .25) 50%, transparent 70%) 0 0 / 250% 100%; animation: fantome 1s linear infinite; pointer-events: none; }
