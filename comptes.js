@@ -845,6 +845,9 @@
     flamme: '<path d="M12 21c-4 0-6-2.7-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 2 2.5 4.5 2.5 7 0 3.3-2 6-6 6z"/>',
     cible: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
     plume: '<path d="M20 4c-8 0-13 5-14 13l-2 3M20 4c0 7-5 12-12 12M9 13l4-4"/>',
+    eclair: '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
+    lune: '<path d="M19 15.5A8 8 0 0 1 8.5 5a8 8 0 1 0 10.5 10.5z"/>',
+    manette: '<path d="M7 9h10a4 4 0 0 1 4 4v2a3 3 0 0 1-5.4 1.8L14 15h-4l-1.6 1.8A3 3 0 0 1 3 15v-2a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/>',
   };
   const BADGES = [
     ["premier", "Premier score", "Marque des points dans un jeu", "etoile", (c) => c.jeux >= 1],
@@ -857,9 +860,13 @@
     ["serie", "Inarrêtable", "Cumule 10 victoires", "flamme", (c) => c.victoires >= 10],
     ["defi", "Défi relevé", "Bats ton record sur le jeu du défi de la semaine", "cible", (c) => c.defi],
     ["plume", "Belle plume", "Écris dans un livre d'or", "plume", (c) => c.messages >= 1],
+    ["habitue", "Habitué", "Sois classé dans 5 jeux différents", "manette", (c) => c.jeux >= 5],
+    ["defijour", "Défi du jour", "Pose un score sur le jeu du défi du jour", "eclair", (c) => c.defiJour],
+    ["nuit", "Oiseau de nuit", "Bats un record entre minuit et 5 h", "lune", (c) => c.nuit],
   ];
   function statsDe(id, parJeu, messages = 0) {
-    const c = { jeux: 0, podiums: 0, premiers: 0, victoires: 0, defi: false, messages, total: (donnees.jeux || []).length };
+    const c = { jeux: 0, podiums: 0, premiers: 0, victoires: 0, defi: false, defiJour: false, nuit: false, messages, total: (donnees.jeux || []).length };
+    const duJour = typeof jeuDuJour === "function" ? jeuDuJour(donnees.jeux || []) : null, minuit = new Date(); minuit.setHours(0, 0, 0, 0);
     const defi = jeuDuDefi(), debut = semaine().debut;
     parJeu.forEach((l, jeu) => {
       if (!trouverJeu(jeu)) return;
@@ -867,6 +874,8 @@
       c.jeux++; if (i < 3) c.podiums++; if (i === 0) c.premiers++;
       if (l[i].ordre === "cumul") c.victoires += Number(l[i].score) || 0;
       if (defi && jeu === defi.id && new Date(l[i].maj) >= debut) c.defi = true;
+      if (duJour && jeu === duJour.id && new Date(l[i].maj) >= minuit) c.defiJour = true;
+      const h = new Date(l[i].maj).getHours(); if (l[i].maj && h < 5) c.nuit = true;
     });
     return c;
   }
