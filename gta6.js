@@ -32,7 +32,9 @@
     motel: ["Fort_Lauderdale_Motel,_Florida,_1980.jpg", "Sir Hectimere", "Motel de bord de route"],
     canne: ["Cut_sugarcane.jpg", "Rufino Uribe", "Champs de canne à sucre"],
   };
-  const photoUrl = (cle, l = 640) => `${COMMONS}Special:FilePath/${encodeURIComponent(PHOTOS[cle][0])}?width=${l}`;
+  // Les panoramas (très larges) sont demandés plus grands pour rester nets une fois recadrés
+  const PANO = { keys: 3, mer: 3.5 };
+  const photoUrl = (cle, l = 640) => `${COMMONS}Special:FilePath/${encodeURIComponent(PHOTOS[cle][0])}?width=${Math.min(3200, Math.round(l * (PANO[cle] || 1)))}`;
   const photo = (cle, l = 640, pos = 50, cls = "") => `<img class="g6-photo ${cls}" src="${photoUrl(cle, l)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:${pos}% 50%">`;
   const REGLES = [
     ["foret", /ovni|extraterr|alien|météor|souterrain|stonehenge/], ["route", /prison|conseillère|correctional|libéré|free call/], ["tour", /hôpital|discharge/],
