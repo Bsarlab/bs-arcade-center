@@ -253,6 +253,7 @@ function carteJeu(j, { grande = false } = {}) {
         <h3><a href="#/jeu/${echapper(j.id)}">${echapper(j.titre)}</a></h3>
         <button class="jouer-rapide" type="button" data-jouer="${echapper(j.id)}" aria-label="Jouer à ${echapper(j.titre)}">${I.jouer}</button>
       </div>
+      ${j.accroche ? `<p class="carte-accroche">${echapper(j.accroche)}</p>` : ""}
       <p class="meta">${[j.genre ? echapper(majuscule(j.genre)) : "", formatDate(j, { day: "numeric", month: "short", year: "numeric" })].filter(Boolean).join(" · ")}</p>
       ${pastillesJoueurs(j)}
     </div>

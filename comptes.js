@@ -419,9 +419,10 @@
     const avant = etatObjectifs[id]; etatObjectifs[id] = d;
     if (avant) {
       const nom = (window.BS_CADRES?.trouver?.(d.cadre) || {}).nom || "du jeu";
-      if (d.debloque && !avant.debloque) notifier(`🎉 Nouveau cadre débloqué : « ${nom} » ! Va dans ton profil pour l'afficher.`, 7000);
-      else if (d.complet && !avant.complet) notifier(`✅ Objectifs du jour réussis (${d.jours} / ${d.jours_but} jours pour le cadre)`, 6000);
-      else d.objectifs.forEach((o, i) => { if (o.fait && !avant.objectifs?.[i]?.fait) notifier(`✅ Objectif réussi : ${o.nom}`, 4500); });
+      const auHasard = (l) => l[Math.floor(Math.random() * l.length)];
+      if (d.debloque && !avant.debloque) notifier(auHasard([`🎉 Nouveau cadre débloqué : « ${nom} » ! Va dans ton profil pour l'afficher.`, `🖼️ Le cadre « ${nom} » est à toi. Il t'attend dans ton profil.`, `👑 Trois jours parfaits : « ${nom} » rejoint ta collection !`]), 7000);
+      else if (d.complet && !avant.complet) notifier(auHasard([`✅ Tous les objectifs du jour sont faits (${d.jours} / ${d.jours_but} jours pour le cadre)`, `🔥 Journée parfaite ! ${d.jours} / ${d.jours_but} jours pour le cadre`, `🏁 Carton plein aujourd'hui : ${d.jours} / ${d.jours_but} vers le cadre`]), 6000);
+      else d.objectifs.forEach((o, i) => { if (o.fait && !avant.objectifs?.[i]?.fait) notifier(auHasard([`✅ Objectif réussi : ${o.nom}`, `🎯 Dans le mille : ${o.nom}`, `⭐ Un de moins : ${o.nom}`, `💪 Bien joué, c'est fait : ${o.nom}`, `🕹️ Objectif validé : ${o.nom}`]), 4500); });
     }
     if (document.getElementById("objectifsJeu")?.dataset.jeu === id) dessinerObjectifs(id, d);
   }
