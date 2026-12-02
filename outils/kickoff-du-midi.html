@@ -713,9 +713,19 @@ state.bench=state.bench||{};state.matches=Array.isArray(state.matches)?state.mat
 state.filtres=Object.assign({prive:true,midi:true,debut:"11:30",fin:"14:30",min2:true,autoAdd:true},state.filtres||{});
 state.ignoredNames=Array.isArray(state.ignoredNames)?state.ignoredNames:[];
 state.vus=Array.isArray(state.vus)?state.vus:[];state.ignores=state.ignores||{n:0,dernier:""};state.colorMode=state.colorMode||"rank";
+let backupT=null;
+function backupToAgent(){
+  clearTimeout(backupT);
+  backupT=setTimeout(()=>{
+    if(!agent||!agent.ok||(agent.version||1)<3)return;
+    const json=JSON.stringify({app:"kickoff-du-midi",t:Date.now(),state}).replace(/[\u007f-\uffff]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+    fetch(AGENT+"/sauvegarde",{method:"POST",headers:{"Content-Type":"text/plain"},body:json}).catch(()=>{});
+  },4000);
+}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(state));$("saveWarn").textContent="";}
   catch(e){$("saveWarn").textContent="⚠️ Impossible d'enregistrer (stockage du navigateur plein ou bloqué). Essaie des photos plus légères.";}
+  try{backupToAgent();}catch(e){}   // l'agent n'est peut-être pas encore prêt au démarrage
 }
 
 /* ================= Visuels réutilisables ================= */
@@ -1222,6 +1232,7 @@ async function syncAgent(verbose){
   if(agent.enCours)return;agent.enCours=true;
   try{
     const etat=await agentGet("/etat");agent.ok=true;agent.jeu=etat.jeu||"";agent.version=num(etat.version)||1;
+    if(agent.version>=3)await maybeRestore();
     const list=[].concat(await agentGet("/matchs")||[]);
     let n=0;
     list.slice().reverse().forEach(m=>{
@@ -1234,8 +1245,29 @@ async function syncAgent(verbose){
     if(n)toast(`⚡ ${n} match${n>1?"s":""} récupéré${n>1?"s":""} depuis ton PC`);
     else if(verbose)toast("Aucun nouveau match à récupérer");
     runReconcile();
+    if(agent.version>=3){await applyRanks();backupToAgent();}
   }catch(e){agent.ok=false;}
   agent.enCours=false;agent.checked=true;renderAgent();
+}
+/* Ranks vérifiés sur RL Tracker (fichier rangs.json déposé à côté de l'agent) */
+async function applyRanks(){
+  let data;try{data=await agentGet("/rangs");}catch(e){return;}
+  const list=(data&&data.joueurs)||{};let n=0;
+  Object.entries(list).forEach(([pseudo,info])=>{
+    const p=rosterByName(pseudo)||state.players.find(x=>simil(x.name,pseudo)>=.9);
+    if(!p||info==null||info.rank==null)return;const stamp=String(info.date||"")+"|"+info.rank;
+    if(p.rankStamp===stamp)return;
+    p.rank=Math.max(0,Math.min(21,+info.rank));p.rankStamp=stamp;p.rankVerif=info.source||"RL Tracker";n++;
+  });
+  if(n){save();renderAll();autoDraft();toast(`🔍 ${n} rank${n>1?"s":""} mis à jour depuis RL Tracker`);}
+}
+/* Si le navigateur a perdu les données, on reprend la copie gardée par l'agent */
+async function maybeRestore(){
+  if(state.matches.length)return;
+  let b;try{b=await agentGet("/sauvegarde");}catch(e){return;}
+  const st=b&&b.state;if(!st||!Array.isArray(st.matches)||!st.matches.length)return;
+  state=Object.assign(state,st);save();renderAll();renderFiltres();autoDraft();
+  toast(`♻️ Kickoff restauré depuis ton PC : ${st.matches.length} matchs et ${st.players.length} joueurs`);
 }
 function renderAgent(){
   const box=$("agentBox");if(!box)return;
@@ -1243,7 +1275,7 @@ function renderAgent(){
   if(agent.ok){
     const jeu={deconnecte:"Rocket League fermé",connecte:"connecté au jeu","en-match":"match en cours"}[agent.jeu]||agent.jeu;
     box.innerHTML=`<div class="agentcard ok"><span class="ic">🟢</span><div class="grow"><b>Agent PC actif</b> (${esc(jeu)}). Tes matchs sont enregistrés même quand cette page est fermée : ils arrivent ici dès que tu l'ouvres.</div><button class="btn" id="syncBtn">↻ Récupérer maintenant</button>
-      ${agent.version<2?`<div style="flex-basis:100%;font-size:13px;color:#ffd27a">⬆️ <b>Mise à jour de l'agent disponible</b> : elle ajoute les buts minute par minute (buteur et passeur) dans l'historique. Ouvre PowerShell, colle la commande, puis Entrée.</div><button class="btn share" id="copyCmd">📋 Copier la commande de mise à jour</button>`:""}</div>`;
+      ${agent.version<3?`<div style="flex-basis:100%;font-size:13px;color:#ffd27a">⬆️ <b>Mise à jour importante de l'agent</b> : elle corrige sa connexion à Rocket League (il n'enregistrait rien), sauvegarde tout ton Kickoff sur ton PC et applique les ranks vérifiés. Ouvre PowerShell, colle la commande, puis Entrée.</div><button class="btn share" id="copyCmd">📋 Copier la commande de mise à jour</button>`:""}</div>`;
     $("syncBtn").onclick=()=>syncAgent(true);
     if($("copyCmd"))$("copyCmd").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(AGENT_CMD):Promise.reject()).then(()=>toast("✅ Commande copiée : colle-la dans PowerShell")).catch(()=>prompt("Copie cette commande :",AGENT_CMD));};
   }else{
@@ -1655,7 +1687,8 @@ function renderRoster(){
       <a class="btn" target="_blank" rel="noopener" href="${esc(trackerUrl(p))}" title="Voir son rank sur RL Tracker">🔍 Rank</a>
       ${p.photo?`<button class="btn" data-nophoto title="Retirer la photo">🗑️ Photo</button>`:""}
       <button class="btn danger" data-del title="Supprimer">✕</button>
-      ${p.auto?`<div class="aliases autobadge">🆕 Ajouté tout seul depuis les matchs (rank estimé, à vérifier) <button class="btn" data-okauto>✓ C'est bon</button> <span style="opacity:.8">ou ✕ à droite si c'est quelqu'un en trop</span></div>`:""}
+      ${p.rankVerif?`<div class="aliases" style="color:var(--ok)">✔ Rank vérifié sur ${esc(p.rankVerif)}</div>`:""}
+      ${p.auto&&!p.rankVerif?`<div class="aliases autobadge">🆕 Ajouté tout seul depuis les matchs (rank estimé, à vérifier) <button class="btn" data-okauto>✓ C'est bon</button> <span style="opacity:.8">ou ✕ à droite si c'est quelqu'un en trop</span></div>`:p.auto?`<div class="aliases autobadge">🆕 Ajouté tout seul depuis les matchs <button class="btn" data-okauto>✓ C'est bon</button></div>`:""}
       ${(p.alias||[]).length?`<div class="aliases">🔗 Aussi reconnu comme : ${p.alias.map(a=>`<span class="alias">${esc(a)}<button data-unalias="${esc(a)}" title="Ce n'est pas lui : retirer cette association (et ses matchs)">✕</button></span>`).join("")}</div>`:""}
     </div>`).join("")||`<div class="empty">Personne pour l'instant.</div>`;
   $("roster").querySelectorAll(".rrow").forEach(row=>{
@@ -1668,7 +1701,7 @@ function renderRoster(){
       const ev=el.type==="color"?"input":"change";
       el.addEventListener(ev,e=>{
         const k=el.dataset.k,v=e.target.value;
-        if(k==="rank")p.rank=+v;else if(k==="name")p.name=v.trim()||p.name;else p[k]=v.trim();
+        if(k==="rank"){p.rank=+v;delete p.rankVerif;}else if(k==="name")p.name=v.trim()||p.name;else p[k]=v.trim();
         save();renderPlayers();
         row.querySelector("a.btn").href=trackerUrl(p);
         if(k==="color"||k==="rank"){row.style.setProperty("--c",colorOf(p));row.querySelector(".av").style.setProperty("--c",colorOf(p));}
