@@ -62,7 +62,27 @@
   const lireLocal = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch { return {}; } };
   const ecrireLocal = () => { try { localStorage.setItem(cleLocale(), JSON.stringify(S)); } catch {} };
   const fusion = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) { if (v === true) o[k] = true; else if (typeof v === "number") o[k] = Math.max(+o[k] || 0, v); else if (!(k in o)) o[k] = v; } return o; };
+  // Tes propres captures du jeu, une par mission/quête : privées, sur ton compte (ligne séparée) + copie locale
+  let CAP = {};
+  const cleCap = (id) => "bs-gta6-cap:" + (id || P()?.joueurId?.() || "invite");
+  async function chargerCaptures() {
+    CAP = lireLocal(cleCap());
+    if (!P()?.joueurId?.()) return;
+    try { const r = await P().outilLire("gta6-captures"); CAP = { ...(r?.donnees?.C || {}), ...CAP }; } catch (e) { console.warn(e); }
+  }
+  function sauverCaptures() {
+    try { localStorage.setItem(cleCap(), JSON.stringify(CAP)); } catch {}
+    if (P()?.connecte?.()) P().outilEcrire("gta6-captures", { v: 1, C: CAP }).catch((e) => console.warn(e));
+  }
+  async function reduireImage(fichier) {
+    const bmp = await createImageBitmap(fichier), l = Math.min(1100, bmp.width), h = Math.round(bmp.height * (l / bmp.width));
+    const c = document.createElement("canvas"); c.width = l; c.height = h; c.getContext("2d").drawImage(bmp, 0, 0, l, h);
+    return c.toDataURL("image/jpeg", .72);
+  }
+  const imgDe = (e, l, pos, cls = "") => CAP[e.k] ? `<img class="g6-photo cap ${cls}" src="${CAP[e.k]}" alt="Ta capture" decoding="async">` : photo(e.photo, l, pos, cls);
+
   async function chargerProgression() {
+    await chargerCaptures();
     S = lireLocal(cleLocale());
     if (!P()?.joueurId?.()) { sync.statut = "local"; return; }
     sync.statut = "lecture";
@@ -130,7 +150,7 @@
   const ICONES = {
     histoire: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/>', carte: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
     annexes: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', collectibles: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.5 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
-    secrets: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>', cent: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M16 3h5v5"/>',
+    secrets: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>', session: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', cent: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M16 3h5v5"/>',
   };
   const icone = (k) => `<svg class="g6-ico" viewBox="0 0 24 24" aria-hidden="true">${ICONES[k]}</svg>`;
   const tag = (t, cls) => `<span class="g6-tag ${cls}">${esc(t)}</span>`;
@@ -143,7 +163,7 @@
     return `<li class="g6-ligne${fait(k) ? " fait" : ""}" data-texte="${esc(texte)}" data-etat="${e.ratable ? "ratable " : ""}${fait(k) ? "fait" : "afaire"}">
       ${coche(k, (e.type || "") + " : " + e.titre)}
       <button type="button" class="g6-ligne-ouvrir" data-ouvrir="${esc(k)}" data-liste="${esc(liste)}">
-        ${num !== undefined ? `<span class="g6-num">${num}</span>` : ""}<span class="g6-mini-photo">${photo(e.photo, 240, hash(k) % 100)}</span>
+        ${num !== undefined ? `<span class="g6-num">${num}</span>` : ""}<span class="g6-mini-photo">${imgDe(e, 240, hash(k) % 100)}${CAP[k] ? '<i class="g6-cap-ico" title="Ta capture">📷</i>' : ""}</span>
         <span class="g6-ligne-texte"><b>${e.spoil ? "Mission de fin de chapitre (masquée)" : esc(e.titre)}</b><small>${e.spoil ? "Ouvre pour la révéler" : esc(e.resume)}</small></span>
         <span class="g6-ligne-tags">${tagsDe(e)}</span><span class="g6-fleche" aria-hidden="true">›</span></button></li>`; };
   const outils = (place) => `<div class="g6-outils"><label class="g6-cherche">${icone("secrets")}<input type="search" id="g6q" placeholder="${esc(place)}" value="${esc(etat.q)}" autocomplete="off"></label>
@@ -165,6 +185,40 @@
         <p class="g6-argent"><b>Argent facile :</b> ${esc(c.cash)}</p></details>
       ${outils("Chercher une mission, un lieu, un personnage…")}
       <ol class="g6-lignes">${cles.map((k, i) => ligne(k, i + 1, c.id)).join("")}</ol></div></div>`;
+  }
+
+  // ---------------- Onglet Ma session : « j'ai 1 h, je fais quoi ? » ----------------
+  const DUREE = { m: 20, sf: 15, x: 10, c: 5, a: 5 };
+  const dureeDe = (k) => /^ch\dm/.test(k) ? DUREE.m : /^sf/.test(k) ? DUREE.sf : /x\d+$/.test(k) ? DUREE.x : /a\d+$/.test(k) ? DUREE.a : DUREE.c;
+  const chapNum = (txt) => { if (/tout/i.test(txt || "")) return 0; const m = String(txt || "").match(/(\d)/); return m ? +m[1] : 9; };
+  function planSession(minutes) {
+    const plan = [], pris = new Set(); let total = 0;
+    const ajoute = (k) => { if (pris.has(k) || fait(k) || total >= minutes) return false; pris.add(k); plan.push(k); total += dureeDe(k); return true; };
+    const k0 = prochaine(); if (!k0) return { plan, total };
+    const cId = k0.match(/^ch\d/)[0], cn = +cId[2];
+    const annexes = () => { for (let i = 0; i < D.SF.length; i++) { const s = D.SF[i]; if (chapNum(s.ch) > cn) continue; const j = s.q.findIndex((q, jj) => !fait("sf" + i + "-" + jj)); if (j >= 0 && !pris.has("sf" + i + "-" + j)) return "sf" + i + "-" + j; } return null; };
+    let n = 0;
+    for (const c of D.CH.filter((c) => +c.id[2] >= cn)) {
+      for (let i = 0; i < c.m.length && total < minutes; i++) {
+        const k = c.id + "m" + i; if (fait(k)) continue;
+        if (i === c.m.length - 1) { // avant la dernière mission du chapitre : les ratables d'abord
+          c.col.forEach((x, j) => /M/.test(x[2] || "") && ajoute(c.id + "c" + j)); c.x.forEach((x, j) => /M|O/.test(x[2] || "") && ajoute(c.id + "x" + j)); c.avant.forEach((x, j) => ajoute(c.id + "a" + j));
+        }
+        ajoute(k); n++;
+        if (n % 2 === 0) { const a = annexes(); if (a) ajoute(a); }
+      }
+      if (total >= minutes) break;
+    }
+    while (total < minutes) { const a = annexes(); if (!a || !ajoute(a)) break; }
+    return { plan, total };
+  }
+  function vueSession() {
+    const t = etat.temps || 60, { plan, total } = planSession(t);
+    const h = (m) => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) : ""}` : `${m} min`;
+    return `<div class="g6-intro"><h2>Ma session</h2><p>Dis combien de temps tu as : je te prépare la liste de ce qu'il faut faire, dans le bon ordre. Les éléments ratables passent avant la fin du chapitre, et des quêtes annexes s'intercalent pour varier.</p></div>
+      <div class="g6-temps" role="group" aria-label="Temps disponible">${[30, 60, 120, 180].map((m) => `<button type="button" class="g6-temps-btn${t === m ? " on" : ""}" data-temps="${m}"><b>${h(m)}</b><small>${m <= 30 ? "Petite session" : m <= 60 ? "Une soirée" : m <= 120 ? "Grosse soirée" : "Marathon"}</small></button>`).join("")}</div>
+      ${plan.length ? `<div class="g6-session-tete"><b>${plan.length} étape${plan.length > 1 ? "s" : ""}</b><span>≈ ${h(total)} de jeu</span></div>
+      <ol class="g6-lignes g6-session">${plan.map((k, i) => ligne(k, i + 1, "session").replace('<span class="g6-ligne-tags">', `<span class="g6-ligne-tags"><span class="g6-tag duree">≈ ${dureeDe(k)} min</span>`)).join("")}</ol>` : `<p class="g6-note">Tout est fait ! Passe à la checklist 100 % pour la suite.</p>`}`;
   }
 
   // ---------------- Onglet Annexes ----------------
@@ -268,7 +322,8 @@
         <span><small>Où aller</small><b>${esc(d.w || pts.map((p) => p[3]).join(", "))}</b><em>${esc(pts[0][4])} · voir sur la carte ›</em></span></button>`; })();
     const sec = (titre, html) => (html ? `<section><h4>${titre}</h4>${html}</section>` : "");
     const ul = (a, t = "ul") => (a && a.length ? `<${t}>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</${t}>` : "");
-    return `<div class="g6-fiche-photo">${photo(e.photo, 1280, hash(k) % 100, "grande")}<button type="button" class="g6-fermer" data-fermer aria-label="Fermer la fiche">✕</button>
+    return `<div class="g6-fiche-photo">${imgDe(e, 1280, hash(k) % 100, "grande")}<button type="button" class="g6-fermer" data-fermer aria-label="Fermer la fiche">✕</button>
+        <div class="g6-cap-actions"><label class="g6-cap-btn">📷 ${CAP[k] ? "Changer ma capture" : "Ajouter ma capture"}<input type="file" accept="image/*" data-capture="${esc(k)}" hidden></label>${CAP[k] ? `<button type="button" class="g6-cap-btn" data-retirer-cap="${esc(k)}">Retirer</button>` : ""}</div>
         <div><span class="g6-fiche-type">${esc(e.type)}</span><h2>${e.spoil ? "Mission masquée" : esc(e.titre)}</h2><p>${esc(e.sous)}</p><div class="g6-tags">${tagsDe(e)}</div></div></div>
       <div class="g6-fiche-corps">
         <label class="g6-gros-bouton${fait(k) ? " fait" : ""}"><input type="checkbox" data-k="${esc(k)}"${fait(k) ? " checked" : ""}><span class="g6-gb-case"></span><span class="g6-gb-texte">${fait(k) ? "Fait ! (clique pour annuler)" : "Marquer comme fait"}</span></label>
@@ -283,7 +338,7 @@
         ${d.ch ? `<div class="g6-encadre choix"><b>Choix à faire</b><p>${esc(d.ch)}</p></div>` : ""}
         ${sec("Astuces", ul(d.a))}${d.note ? `<p class="g6-note">${esc(d.note)}</p>` : ""}
         <div class="g6-liens"><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent("GTA 6 " + e.titre)}" target="_blank" rel="noopener">Captures du jeu</a>${e.u ? `<a href="${esc(D.V + e.u)}/" target="_blank" rel="noopener">Guide pas à pas (VGC)</a>` : ""}</div>`}
-        <p class="g6-credit-photo">Photo d'ambiance : ${esc(PHOTOS[e.photo][2])}, Wikimedia Commons</p>
+        <p class="g6-credit-photo">${CAP[k] ? "Ta capture, visible seulement par toi" : `Photo d'ambiance : ${esc(PHOTOS[e.photo][2])}, Wikimedia Commons · ajoute ta propre capture du jeu avec le bouton 📷`}</p>
       </div>
       ${i >= 0 && etat.liste.length > 1 ? `<nav class="g6-fiche-nav"><button type="button" data-pas-fiche="-1"${i === 0 ? " disabled" : ""}>‹ Précédente</button><span>${i + 1} / ${etat.liste.length}</span><button type="button" data-pas-fiche="1"${i === etat.liste.length - 1 ? " disabled" : ""}>Suivante ›</button></nav>` : ""}`;
   }
@@ -300,11 +355,19 @@
     const actuelle = () => t.querySelector(".g6-fiche").dataset.k;
     t.addEventListener("click", (e) => {
       if (e.target.closest("[data-fermer]")) { fermerFiche(); return; }
+      const rc = e.target.closest("[data-retirer-cap]"); if (rc) { delete CAP[rc.dataset.retirerCap]; sauverCaptures(); ouvrirFiche(rc.dataset.retirerCap); rafraichirCompteurs(); majEntete(); return; }
       const pf = e.target.closest("[data-pas-fiche]"); if (pf) { const i = etat.liste.indexOf(actuelle()) + +pf.dataset.pasFiche; if (etat.liste[i]) ouvrirFiche(etat.liste[i]); return; }
       const rv = e.target.closest("[data-reveler]"); if (rv) { etat.reveles[rv.dataset.reveler] = true; ouvrirFiche(rv.dataset.reveler); rafraichirCompteurs(); return; }
       const v = e.target.closest("[data-voir]"); if (v) { fermerFiche(); etat.onglet = "carte"; etat.lieu = v.dataset.voir; const p = D.LOC[etat.lieu]; etat.vue = { x: p[0] - 80, y: p[1] - 105, w: 160, h: 209 }; dessinerOnglet(); racine.querySelector(".g6-nav")?.scrollIntoView({ behavior: "smooth" }); }
     });
-    t.addEventListener("change", (e) => { if (e.target.dataset.k) basculer(e.target.dataset.k, e.target.checked); });
+    t.addEventListener("change", async (e) => {
+      if (e.target.dataset.k) { basculer(e.target.dataset.k, e.target.checked); return; }
+      const k = e.target.dataset.capture, f = e.target.files?.[0];
+      if (k && f) {
+        try { CAP[k] = await reduireImage(f); } catch (er) { console.warn(er); return; }
+        sauverCaptures(); ouvrirFiche(k); rafraichirCompteurs(); majEntete();
+      }
+    });
     addEventListener("keydown", (e) => {
       if (!t.classList.contains("ouvert")) return;
       if (e.key === "Escape") fermerFiche();
@@ -337,8 +400,31 @@
     document.body.appendChild(el); setTimeout(() => el.remove(), 2100);
   }
 
+  // ---------------- Partager sa progression : une image prête à envoyer (sans le détail des cases) ----------------
+  async function partagerProgression() {
+    const p = pourcents(), pr = window.BS_PROFIL, L = 1080, H = 1350, c = document.createElement("canvas"); c.width = L; c.height = H;
+    const g = c.getContext("2d");
+    try { await document.fonts.load("400 120px Anton"); } catch {}
+    const fond = g.createLinearGradient(0, 0, L, H); fond.addColorStop(0, "#1a0b3d"); fond.addColorStop(.55, "#5a1650"); fond.addColorStop(1, "#ff7a45"); g.fillStyle = fond; g.fillRect(0, 0, L, H);
+    const soleil = g.createRadialGradient(L * .72, H * .78, 10, L * .72, H * .78, 520); soleil.addColorStop(0, "rgba(255,190,90,.8)"); soleil.addColorStop(1, "rgba(255,120,90,0)"); g.fillStyle = soleil; g.fillRect(0, 0, L, H);
+    g.fillStyle = "rgba(255,255,255,.06)"; for (let y = 0; y < H; y += 6) g.fillRect(0, y, L, 2);
+    const titre = (t, x, y, taille, coul) => { g.font = `400 ${taille}px Anton, Impact, sans-serif`; g.fillStyle = coul; g.fillText(t, x, y); };
+    g.textAlign = "left"; titre("GTA6-100%", 80, 190, 150, "#fff");
+    g.font = "700 38px system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.8)"; g.fillText("Ma progression dans Grand Theft Auto VI", 84, 250);
+    g.textAlign = "center"; titre(p.cent + "%", L / 2, 610, 300, "#ffcf5a"); g.font = "700 42px system-ui, sans-serif"; g.fillStyle = "#fff"; g.fillText("du jeu terminé", L / 2, 680);
+    const barres = [["Histoire", compte(histoireCles())], ["Quêtes annexes", compte(annexeCles())], ["Collectibles", compte(colCles())], ["Secrets", compte(secretCles())]];
+    barres.forEach(([n, [d, t]], i) => { const y = 790 + i * 110; g.textAlign = "left"; g.font = "700 36px system-ui, sans-serif"; g.fillStyle = "#fff"; g.fillText(n, 100, y); g.textAlign = "right"; g.fillText(`${d} / ${t}`, L - 100, y);
+      g.fillStyle = "rgba(255,255,255,.2)"; g.beginPath(); g.roundRect(100, y + 22, L - 200, 18, 9); g.fill(); const gr = g.createLinearGradient(100, 0, L - 100, 0); gr.addColorStop(0, "#2de2c8"); gr.addColorStop(1, "#7cf0a8"); g.fillStyle = gr; g.beginPath(); g.roundRect(100, y + 22, Math.max(18, (L - 200) * (t ? d / t : 0)), 18, 9); g.fill(); });
+    g.textAlign = "center"; g.font = "800 40px system-ui, sans-serif"; g.fillStyle = "#fff"; g.fillText(pr?.pseudo ? pr.pseudo : "Viens comparer ta progression", L / 2, H - 120);
+    g.font = "600 30px system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.75)"; g.fillText("BS arcade center · GTA6-100%", L / 2, H - 70);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/png")), fichier = new File([blob], "ma-progression-gta6.png", { type: "image/png" });
+    const texte = `J'en suis à ${p.cent} % de GTA VI (histoire : ${p.histoire} %). Et toi ?`;
+    try { if (navigator.canShare?.({ files: [fichier] })) { await navigator.share({ files: [fichier], text: texte }); return; } } catch (e) { if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fichier.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
   // ---------------- Page ----------------
-  const ONGLETS = [["histoire", "Histoire", () => compte(histoireCles())], ["carte", "Carte", null], ["annexes", "Annexes", () => compte(annexeCles())], ["collectibles", "Collectibles", () => compte([...colCles(), ...tacheCles()])], ["secrets", "Secrets", () => compte(secretCles())], ["cent", "Checklist 100 %", null]];
+  const ONGLETS = [["histoire", "Histoire", () => compte(histoireCles())], ["session", "Ma session", null], ["carte", "Carte", null], ["annexes", "Annexes", () => compte(annexeCles())], ["collectibles", "Collectibles", () => compte([...colCles(), ...tacheCles()])], ["secrets", "Secrets", () => compte(secretCles())], ["cent", "Checklist 100 %", null]];
   const texteSync = () => ({ local: "Sauvegardé sur cet appareil", lecture: "Lecture de ta progression…", attente: "Enregistrement…", envoi: "Enregistrement…", compte: "Sauvegardé sur ton compte (privé)", erreur: "Hors ligne : gardé sur cet appareil" }[sync.statut]);
   function majSync() { racine?.querySelectorAll("[data-sync]").forEach((el) => { el.textContent = texteSync(); el.dataset.statut = sync.statut; }); }
   function majEntete() {
@@ -355,12 +441,12 @@
     const k = prochaine(); if (!k) return `<div class="g6-reprendre-fin"><b>Histoire terminée</b><span>Passe à la checklist 100 % pour finir le jeu.</span></div>`;
     const e = element(k), c = k.match(/^ch\d/)[0], ch = c === "ch5" ? null : chap(c);
     const ratables = ch ? ch.m.filter((m, i) => m.m && !fait(c + "m" + i)).length + ch.col.filter((x, i) => /M/.test(x[2] || "") && !fait(c + "c" + i)).length + ch.x.filter((x, i) => /M|O/.test(x[2] || "") && !fait(c + "x" + i)).length : 0;
-    return `<button type="button" class="g6-reprendre-carte" data-ouvrir="${esc(k)}" data-liste="${c}">${photo(e.photo, 480, hash(k) % 100)}<span><small>Prochaine étape · ${esc(e.sous)}</small><b>${e.spoil ? "Mission de fin de chapitre" : esc(e.titre)}</b><em>${esc(e.resume)}</em></span><i aria-hidden="true">›</i></button>
+    return `<button type="button" class="g6-reprendre-carte" data-ouvrir="${esc(k)}" data-liste="${c}">${imgDe(e, 480, hash(k) % 100)}<span><small>Prochaine étape · ${esc(e.sous)}</small><b>${e.spoil ? "Mission de fin de chapitre" : esc(e.titre)}</b><em>${esc(e.resume)}</em></span><i aria-hidden="true">›</i></button>
       ${ratables ? `<button type="button" class="g6-reprendre-alerte" data-aller="collectibles"><b>${ratables}</b><span>élément${ratables > 1 ? "s" : ""} ratable${ratables > 1 ? "s" : ""} dans ce chapitre</span></button>` : ""}`;
   }
   function dessinerOnglet(calme) {
     const zone = racine.querySelector("#g6vue"); if (!zone) return;
-    zone.innerHTML = { histoire: vueHistoire, annexes: vueAnnexes, collectibles: vueCollectibles, secrets: vueSecrets, cent: vueCent, carte: vueCarte }[etat.onglet]();
+    zone.innerHTML = { histoire: vueHistoire, session: vueSession, annexes: vueAnnexes, collectibles: vueCollectibles, secrets: vueSecrets, cent: vueCent, carte: vueCarte }[etat.onglet]();
     if (!calme) { zone.classList.remove("entree"); void zone.offsetWidth; zone.classList.add("entree"); }
     racine.querySelectorAll("[data-onglet]").forEach((b) => { const on = b.dataset.onglet === etat.onglet; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     filtrer();
@@ -378,7 +464,7 @@
             <p class="g6-hero-texte">Toutes les missions dans l'ordre, les annexes, les collectibles et les secrets de Leonida. Coche au fur et à mesure : rien ne t'échappe.</p>
             <div class="g6-compte">${pr ? `<img src="${esc(pr.avatar)}" alt="">` : `<span class="g6-anonyme">?</span>`}<span><b>${esc(pr?.pseudo || "Invité")}</b><small data-sync data-statut="${sync.statut}">${esc(texteSync())}</small></span>${pr ? "" : `<a class="g6-btn" href="#/compte">Se connecter pour sauvegarder</a>`}</div></div>
           <div class="g6-hero-stats"><div class="g6-anneau-hero" style="--p:${p.cent}"><b><span data-stat="cent">${p.cent}</span><small>%</small></b><span>du jeu</span></div>
-            <div class="g6-hero-histoire" style="--p:${p.histoire}%"><span>Histoire</span><b><span data-stat="histoire">${p.histoire}</span> %</b><i></i></div></div>
+            <div class="g6-hero-histoire" style="--p:${p.histoire}%"><span>Histoire</span><b><span data-stat="histoire">${p.histoire}</span> %</b><i></i><button type="button" class="g6-partager" data-partager-prog>Partager ma progression</button></div></div>
         </div>
         <div class="g6-reprendre" id="g6reprendre">${reprendre()}</div>
       </header>
@@ -439,6 +525,8 @@
       const cc = t.closest("[data-chapcarte]"); if (cc) { etat.chapCarte = cc.dataset.chapcarte; racine.querySelectorAll("[data-chapcarte]").forEach((b) => b.classList.toggle("on", b === cc)); redessinerCarte(); racine.querySelector("#g6lieu").innerHTML = panneauLieu(); return; }
       if (t.closest("[data-lieu-retour]")) { etat.lieu = null; redessinerCarte(); racine.querySelector("#g6lieu").innerHTML = panneauLieu(); return; }
       const li = t.closest(".g6-lieux [data-lieu]"); if (li) { const p = D.LOC[li.dataset.lieu]; etat.vue = { x: p[0] - 90, y: p[1] - 118, w: 180, h: 235 }; const z = racine.querySelector("#g6zone"); z.querySelector("svg")?.setAttribute("viewBox", `${etat.vue.x} ${etat.vue.y} ${etat.vue.w} ${etat.vue.h}`); z.style.setProperty("--zoom", "2"); choisirLieu(li.dataset.lieu); return; }
+      const tp = t.closest("[data-temps]"); if (tp) { etat.temps = +tp.dataset.temps; dessinerOnglet(true); return; }
+      if (t.closest("[data-partager-prog]")) { partagerProgression(); return; }
       const pas = t.closest("[data-pas]"); if (pas) { const i = +pas.dataset.i, nv = Math.max(0, VAL(i) + +pas.dataset.pas); if (nv) S["p" + i] = nv; else delete S["p" + i]; sauver(); rafraichirCompteurs(); majEntete(); return; }
     });
     racine.addEventListener("change", (e) => {
@@ -454,7 +542,7 @@
   async function monter() {
     racine = document.getElementById("g6racine"); if (!racine) return;
     document.title = "GTA6-100% · BS arcade center";
-    if (!document.getElementById("g6css")) { const l = document.createElement("link"); l.id = "g6css"; l.rel = "stylesheet"; l.href = "gta6.css?v=2"; document.head.appendChild(l); }
+    if (!document.getElementById("g6css")) { const l = document.createElement("link"); l.id = "g6css"; l.rel = "stylesheet"; l.href = "gta6.css?v=3"; document.head.appendChild(l); }
     try { const v = JSON.parse(localStorage.getItem("bs-gta6-vue") || "{}"); if (v.onglet) etat.onglet = v.onglet; if (v.chap) etat.chap = v.chap; } catch {}
     dessiner(); brancher();
     try {
