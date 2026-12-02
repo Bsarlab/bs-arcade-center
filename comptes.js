@@ -73,6 +73,7 @@
       window.dispatchEvent(new CustomEvent("bs-session"));
       setTimeout(rafraichirPastilleObjectifs, 2500);
       setTimeout(() => window.BS_PLATEFORME.demarrerFil?.(), 3000);
+      setTimeout(() => { if (new Date().getDay() === 1) window.BS_PLATEFORME.recapSemaine?.(false); }, 6000);
       sb.auth.onAuthStateChange(async (evt, s) => {
         session = s;
         if (evt === "PASSWORD_RECOVERY") { etat.mode = "nouveau-mdp"; }
@@ -532,7 +533,7 @@
     if (!dlg) {
       dlg = document.createElement("dialog"); dlg.id = "tableauObjectifs"; dlg.className = "tableau-objectifs"; dlg.setAttribute("aria-labelledby", "toTitre");
       document.body.appendChild(dlg);
-      dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-fermer]") || e.target.closest("a[href^='#']")) dlg.close(); });
+      dlg.addEventListener("click", (e) => { if (e.target.closest("[data-recap]")) { dlg.close(); P.recapSemaine(true); return; } if (e.target === dlg || e.target.closest("[data-fermer]") || e.target.closest("a[href^='#']")) dlg.close(); });
     }
     const tete = (sous) => `<header class="to-tete"><div><p class="etiquette">Tous tes objectifs</p><h2 id="toTitre">Objectifs</h2><p class="to-resume">${sous}</p></div>
       <button class="bouton-rond" type="button" data-fermer aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>`;
@@ -547,8 +548,9 @@
     const reste = resteDuJour(o); majPastilleObjectifs(reste);
     const fin = o.cartes?.fin_jour;
     const tri = o.jeux.slice().sort((a, b) => Number(!!a.d?.complet) - Number(!!b.d?.complet));
+    const btnRecap = `<button class="btn petit" type="button" data-recap>📊 Ma semaine</button>`;
     dlg.innerHTML = tete(reste ? `<b>${total - reste} / ${total}</b> objectifs du jour réussis${fin ? ` · tout se renouvelle dans ${tempsRestant(fin)}` : ""}` : `<b>Tout est fait pour aujourd'hui.</b> Reviens demain pour de nouveaux objectifs.`)
-      + `<div class="to-jauge" style="--p:${total ? (total - reste) / total * 100 : 0}%"><i></i></div>`
+      + `<div class="to-jauge" style="--p:${total ? (total - reste) / total * 100 : 0}%"><i></i></div><div class="to-actions">${btnRecap}</div>`
       + `<div class="to-grille">${carteCartes(o.cartes)}${tri.map((j) => carteJeuObjectifs(j.id, j.d, o.hebdo[j.id])).join("")}</div>`;
   }
   async function rafraichirPastilleObjectifs() {
@@ -1278,6 +1280,37 @@
       const moi = session?.user?.id;
       zone.innerHTML = `<p class="defi-jour-titre">Classement du jour</p><ol>${l.map((x, i) => `<li class="${x.joueur === moi ? "moi" : ""}"><span class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</span><img src="${esc(imageSure(x.profils?.avatar) || AVATARS[0])}" alt=""><a href="#/joueur/${esc(x.joueur)}">${esc(x.profils?.pseudo || "Joueur")}</a><b>${esc(texteScore(x))}</b></li>`).join("")}</ol>`;
     } catch (e) { console.warn(e); zone.innerHTML = `<p class="defi-jour-vide">Le classement du jour est indisponible pour l'instant.</p>`; }
+  };
+  // ---------- « Ta semaine » : le récap animé des 7 derniers jours (auto le lundi, sinon depuis le panneau Objectifs) ----------
+  const numSemaine = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+  P.recapSemaine = async (force) => {
+    if (!(await pret()) || !connecte()) return;
+    const moi = session.user.id, cle = "bs-recap-" + moi, sem = numSemaine();
+    if (!force && lireLS(cle, "") === sem) return;
+    const depuis = new Date(Date.now() - 7 * 864e5);
+    let mes = [];
+    try { const { data } = await sb.from("scores").select("jeu, score, ordre, libelle, maj").eq("joueur", moi); mes = (data || []).filter((x) => new Date(x.maj) >= depuis && trouverJeu(x.jeu)); } catch (e) { console.warn(e); return; }
+    if (!force) { try { localStorage.setItem(cle, JSON.stringify(sem)); } catch {} if (!mes.length) return; }
+    const lignes = await Promise.all(mes.map(async (x) => {
+      let rang = null;
+      try { const { data } = await sb.from("scores").select("joueur, score, ordre").eq("jeu", x.jeu).limit(300); const l = trier(data || []); const i = l.findIndex((y) => y.joueur === moi); if (i >= 0) rang = i + 1; } catch {}
+      return { ...x, rang, j: trouverJeu(x.jeu) };
+    }));
+    lignes.sort((a, b) => (a.rang || 999) - (b.rang || 999));
+    const meilleur = lignes[0];
+    let nbBadges = 0; try { const parJeu = new Map(); await Promise.all((donnees.jeux || []).map(async (j) => { const { data } = await sb.from("scores").select("joueur, score, ordre, maj").eq("jeu", j.id).limit(300); parJeu.set(j.id, trier(data || [])); })); nbBadges = badgesDe(statsDe(moi, parJeu, await nbMessages(moi))).filter((b) => b.obtenu).length; } catch {}
+    let dlg = $("recapSemaine");
+    if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "recapSemaine"; dlg.className = "recap"; document.body.appendChild(dlg); dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-fermer]")) dlg.close(); }); }
+    const pseudo = profil?.pseudo || "Joueur";
+    const texte = `Ma semaine sur BS arcade center : ${lignes.length} record${lignes.length > 1 ? "s" : ""} battu${lignes.length > 1 ? "s" : ""}${meilleur?.rang ? `, ${ordinal(meilleur.rang)} sur ${meilleur.j.titre}` : ""}. Viens me battre !`;
+    dlg.innerHTML = `<button class="bouton-rond recap-fermer" type="button" data-fermer aria-label="Fermer">×</button>
+      <div class="recap-scene r1"><p>Ta semaine, ${esc(pseudo)}</p><b class="recap-grand">${lignes.length}</b><span>record${lignes.length > 1 ? "s" : ""} battu${lignes.length > 1 ? "s" : ""} en 7 jours</span></div>
+      ${meilleur?.rang ? `<div class="recap-scene r2" style="--c:var(--rose)"><p>Ton plus beau coup</p><b class="recap-moyen">${ordinal(meilleur.rang)}</b><span>sur ${esc(meilleur.j.titre)} · ${esc(texteScore(meilleur))}</span></div>` : ""}
+      ${lignes.length ? `<ul class="recap-liste">${lignes.slice(0, 5).map((x, i) => `<li style="--i:${i}"><img src="${esc(lien(x.j.image || ""))}" alt=""><span>${esc(x.j.titre)}</span><b>${esc(texteScore(x))}</b><em>${x.rang ? ordinal(x.rang) : "–"}</em></li>`).join("")}</ul>` : `<p class="recap-vide">Pas de record cette semaine. La salle t'attend !</p>`}
+      <div class="recap-scene r3"><p>Badges</p><b class="recap-moyen">${nbBadges} / ${BADGES.length}</b></div>
+      <div class="recap-actions"><button class="btn plein" type="button" data-partager-recap>Partager ma semaine</button><a class="btn" href="#/jeux" data-fermer>Jouer</a></div>`;
+    dlg.querySelector("[data-partager-recap]").onclick = async () => { try { if (navigator.share) await navigator.share({ text: texte, url: location.origin + location.pathname }); else { await navigator.clipboard.writeText(texte + " " + location.origin + location.pathname); notifier("Récap copié : colle-le à tes potes !"); } } catch {} };
+    if (!dlg.open) dlg.showModal();
   };
   P.statsJeu = async (id) => {
     const zone = $("jeuChiffres"); if (!zone) return;

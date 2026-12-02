@@ -562,3 +562,24 @@ html.design-neo .badge-jeu.obtenu:nth-child(3n+2) .badge-medaille::after { anima
 html.design-neo .badge-jeu.obtenu .badge-medaille svg { stroke: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
 html.design-neo .badge-jeu.obtenu:hover .badge-medaille { animation: medaille-tourne .8s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes medaille-tourne { from { transform: rotate(45deg) rotateY(0); } to { transform: rotate(45deg) rotateY(360deg); } }
+
+/* ---------- « Ta semaine » ---------- */
+.to-actions { display: flex; justify-content: flex-end; padding: 0 28px 14px; margin-top: -6px; }
+.recap { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 30px); overflow: auto; padding: 34px 26px 24px; border: 0; border-radius: 30px; color: #fff; text-align: center;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(255, 46, 136, .55), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(25, 227, 255, .35), transparent 60%), #0e0828; box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .9); }
+.recap::backdrop { background: rgba(5, 3, 20, .75); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.recap[open] { animation: to-entree .6s cubic-bezier(.2, 1.3, .4, 1) both; }
+.recap-fermer { position: absolute; right: 14px; top: 14px; color: #fff; font-size: 22px; }
+.recap-scene { display: grid; gap: 4px; margin-bottom: 18px; animation: vitrine-titre .8s cubic-bezier(.2, .9, .2, 1) both; }
+.recap-scene.r2 { animation-delay: .5s; } .recap-scene.r3 { animation-delay: 1.3s; }
+.recap-scene p { margin: 0; font-weight: 700; color: rgba(255, 255, 255, .75); }
+.recap-grand { font: 900 clamp(90px, 22vw, 130px)/.9 var(--f-titres); letter-spacing: -.05em; background: linear-gradient(180deg, #fff, #ffc93c 55%, #ff2e88); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.recap-moyen { font: 900 52px/1 var(--f-titres); letter-spacing: -.04em; }
+.recap-scene span { font-weight: 600; color: rgba(255, 255, 255, .85); }
+.recap-liste { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; text-align: left; }
+.recap-liste li { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 14px; background: rgba(255, 255, 255, .08); animation: vitrine-titre .6s both; animation-delay: calc(.8s + var(--i) * .1s); }
+.recap-liste img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+.recap-liste span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .recap-liste b { font-family: var(--f-titres); font-size: 14px; } .recap-liste em { font-style: normal; font-weight: 800; color: #ffc93c; }
+.recap-vide { color: rgba(255, 255, 255, .8); }
+.recap-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; animation: vitrine-titre .6s 1.6s both; }
+.recap .btn:not(.plein) { color: #fff !important; }
