@@ -70,11 +70,14 @@
       await lireProfil();
       partagerProfil();
       setTimeout(() => window.BS_PLATEFORME.verifierNouveautes?.(), 1200);
+      window.dispatchEvent(new CustomEvent("bs-session"));
+      setTimeout(rafraichirPastilleObjectifs, 2500);
       sb.auth.onAuthStateChange(async (evt, s) => {
         session = s;
         if (evt === "PASSWORD_RECOVERY") { etat.mode = "nouveau-mdp"; }
         await lireProfil(); partagerProfil();
         if (evt === "SIGNED_IN") setTimeout(() => window.BS_PLATEFORME.verifierNouveautes?.(), 1200);
+        if (evt === "SIGNED_IN" || evt === "SIGNED_OUT") { window.dispatchEvent(new CustomEvent("bs-session")); rafraichirPastilleObjectifs(); }
         if (typeof pageActuelle !== "undefined" && pageActuelle === "compte") rafraichir();
       });
       if (typeof pageActuelle !== "undefined" && pageActuelle === "compte") rafraichir();
@@ -88,6 +91,7 @@
   function majBouton() {
     const b = $("btnCompte"); if (!b) return;
     b.hidden = !actifs();
+    boutonObjectifs(); if ($("btnObjectifs")) $("btnObjectifs").hidden = !actifs();
     if (session && profil) {
       b.innerHTML = `<img src="${esc(avatarDe(profil))}" alt=""><span>${esc(profil.pseudo)}</span>`;
       b.classList.add("connecte"); b.setAttribute("aria-label", "Mon compte : " + profil.pseudo);
@@ -459,8 +463,118 @@
       <ul>${h.missions.map((o) => `<li class="${o.fait ? "fait" : ""}"><span class="coche">${o.fait ? "✓" : ""}</span><div><b>${esc(o.nom)}</b><i style="--p:${Math.round((o.val / o.but) * 100)}%"></i></div><small>${val(o)}</small></li>`).join("")}</ul>
       <p class="meta">Chaque lundi : 3 nouvelles missions et un nouveau skin. Un skin gagné est à toi pour toujours : choisis-le dans la Garde-robe du jeu.</p></div></div>`);
   }
+  // ---------- Tous les objectifs : bouton « cible » de l'en-tête ----------
+  const ID_CARTES = "jmwdr0y57";
+  async function lireTousObjectifs() {
+    const ids = Object.keys(JEUX_OBJECTIFS);
+    const sur = (pr) => pr.then((r) => (r.error ? null : r.data)).catch(() => null);
+    const [jeux, hebdo, cartes] = await Promise.all([
+      Promise.all(ids.map((id) => sur(sb.rpc("jeu_objectifs", { p_jeu: id })).then((d) => ({ id, d })))),
+      Promise.all(Object.keys(JEUX_HEBDO).map((id) => sur(sb.rpc("jeu_hebdo", { p_jeu: id })).then((d) => ({ id, d })))),
+      sur(sb.rpc("tcg_objectifs")),
+    ]);
+    return { jeux, hebdo: Object.fromEntries(hebdo.map((h) => [h.id, h.d])), cartes };
+  }
+  const resteDuJour = (o) => o.jeux.reduce((n, j) => n + (j.d?.objectifs || []).filter((x) => !x.fait).length, 0)
+    + (o.cartes?.objectifs || []).filter((x) => x.type === "jour" && !x.gagne && x.fait < x.cible).length;
+  function majPastilleObjectifs(n) {
+    const b = $("btnObjectifs"); if (!b) return;
+    let p = b.querySelector(".obj-nb");
+    if (!n) { p?.remove(); return; }
+    if (!p) { p = document.createElement("span"); p.className = "obj-nb"; b.appendChild(p); }
+    p.textContent = n > 99 ? "99+" : n;
+  }
+  function boutonObjectifs() {
+    if ($("btnObjectifs") || !$("btnTheme")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "btnObjectifs"; b.className = "bouton-rond btn-objectifs"; b.title = "Mes objectifs"; b.setAttribute("aria-label", "Mes objectifs : tous les jeux");
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="10.5" cy="13.5" r="8"/><circle cx="10.5" cy="13.5" r="4.3"/><circle cx="10.5" cy="13.5" r="1.3" fill="currentColor" stroke="none"/>
+      <g class="cible-fleche"><path d="M10.5 13.5 19.5 4.5"/><path d="M16 3.6l3.5.9.9 3.5"/><path d="M19.5 4.5l2.2-.4M19.5 4.5l.4-2.2"/></g></svg>`;
+    $("btnTheme").before(b);
+    b.addEventListener("click", ouvrirTableauObjectifs);
+  }
+  const tempsRestant = (fin) => { const ms = new Date(fin) - Date.now(); if (!(ms > 0)) return ""; const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`; };
+  function ligneObjectif(nom, val, but, fait, unite) {
+    const p = Math.min(100, Math.round((val / but) * 100) || 0), v = unite === "secondes" ? `${Math.floor(val / 60)} / ${Math.floor(but / 60)} min` : `${Math.min(val, but)} / ${but}`;
+    return `<li class="${fait ? "fait" : ""}"><span class="coche">${fait ? "✓" : ""}</span><div><b>${esc(nom)}</b><i style="--p:${p}%"></i></div><small>${v}</small></li>`;
+  }
+  function carteJeuObjectifs(id, d, hebdo) {
+    const j = typeof trouverJeu === "function" ? trouverJeu(id) : null;
+    const img = j?.image ? (typeof lien === "function" ? lien(j.image) : j.image) : "";
+    const faits = (d?.objectifs || []).filter((o) => o.fait).length, total = (d?.objectifs || []).length;
+    const c = window.BS_CADRES?.trouver?.(d?.cadre);
+    return `<article class="to-carte${d?.complet ? " complet" : ""}" style="--p:${total ? faits / total * 100 : 0}">
+      <a class="to-visuel" href="#/jeu/${esc(id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="to-anneau"><b>${faits}/${total}</b></span></a>
+      <div class="to-corps"><h3>${esc(j?.titre || JEUX_OBJECTIFS[id])}</h3>
+        ${d ? `<ul class="to-liste">${d.objectifs.map((o) => ligneObjectif(o.nom, o.val, o.but, o.fait, o.type)).join("")}</ul>
+        <p class="to-cadre${d.debloque ? " ok" : ""}">${d.debloque ? `Cadre « ${esc(c?.nom || "du jeu")} » débloqué` : `Cadre « ${esc(c?.nom || "du jeu")} » : ${d.jours} / ${d.jours_but} jours parfaits`}</p>` : `<p class="to-vide">Objectifs indisponibles pour l'instant.</p>`}
+        ${hebdo ? `<div class="to-hebdo"><p>Semaine · skin « ${esc(hebdo.skin_nom)} »</p><ul class="to-liste">${hebdo.missions.map((o) => ligneObjectif(o.nom, o.val, o.but, o.fait, o.type)).join("")}</ul></div>` : ""}
+        <a class="btn plein petit" href="#jouer-${esc(id)}">Jouer</a></div></article>`;
+  }
+  function carteCartes(t) {
+    if (!t) return "";
+    const j = typeof trouverJeu === "function" ? trouverJeu(ID_CARTES) : null, img = j?.image ? lien(j.image) : "";
+    const jour = t.objectifs.filter((o) => o.type === "jour"), sem = t.objectifs.filter((o) => o.type === "semaine");
+    const ok = (o) => o.gagne || o.fait >= o.cible, faits = jour.filter(ok).length;
+    const li = (o) => ligneObjectif(o.titre + (o.boosters ? ` · +${o.boosters} booster${o.boosters > 1 ? "s" : ""}` : ""), o.fait, o.cible, ok(o));
+    return `<article class="to-carte large${faits === jour.length ? " complet" : ""}" style="--p:${jour.length ? faits / jour.length * 100 : 0}">
+      <a class="to-visuel" href="#/jeu/${ID_CARTES}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="to-anneau"><b>${faits}/${jour.length}</b></span></a>
+      <div class="to-corps"><h3>${esc(j?.titre || "CARDS CENTER")}</h3>
+        <div class="to-deux"><div><p class="to-sous">Aujourd'hui · encore ${tempsRestant(t.fin_jour)}</p><ul class="to-liste">${jour.map(li).join("")}</ul></div>
+        <div><p class="to-sous">Cette semaine · encore ${tempsRestant(t.fin_semaine)}</p><ul class="to-liste">${sem.map(li).join("")}</ul></div></div>
+        <a class="btn plein petit" href="#jouer-${ID_CARTES}">Ouvrir le CARDS CENTER</a></div></article>`;
+  }
+  async function ouvrirTableauObjectifs() {
+    let dlg = $("tableauObjectifs");
+    if (!dlg) {
+      dlg = document.createElement("dialog"); dlg.id = "tableauObjectifs"; dlg.className = "tableau-objectifs"; dlg.setAttribute("aria-labelledby", "toTitre");
+      document.body.appendChild(dlg);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-fermer]") || e.target.closest("a[href^='#']")) dlg.close(); });
+    }
+    const tete = (sous) => `<header class="to-tete"><div><p class="etiquette">Tous tes objectifs</p><h2 id="toTitre">Objectifs</h2><p class="to-resume">${sous}</p></div>
+      <button class="bouton-rond" type="button" data-fermer aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>`;
+    if (!connecte()) {
+      dlg.innerHTML = tete("Connecte-toi pour suivre tes objectifs du jour, tes missions de la semaine et tes cadres à gagner.") + `<div class="to-connexion"><a class="btn plein" href="#/compte">Me connecter</a></div>`;
+      if (!dlg.open) dlg.showModal(); return;
+    }
+    dlg.innerHTML = tete("Chargement de tes objectifs…") + `<div class="to-grille">${'<div class="to-carte fantome"></div>'.repeat(4)}</div>`;
+    if (!dlg.open) dlg.showModal();
+    const o = await lireTousObjectifs();
+    const total = o.jeux.reduce((n, j) => n + (j.d?.objectifs?.length || 0), 0) + (o.cartes?.objectifs || []).filter((x) => x.type === "jour").length;
+    const reste = resteDuJour(o); majPastilleObjectifs(reste);
+    const fin = o.cartes?.fin_jour;
+    const tri = o.jeux.slice().sort((a, b) => Number(!!a.d?.complet) - Number(!!b.d?.complet));
+    dlg.innerHTML = tete(reste ? `<b>${total - reste} / ${total}</b> objectifs du jour réussis${fin ? ` · tout se renouvelle dans ${tempsRestant(fin)}` : ""}` : `<b>Tout est fait pour aujourd'hui.</b> Reviens demain pour de nouveaux objectifs.`)
+      + `<div class="to-jauge" style="--p:${total ? (total - reste) / total * 100 : 0}%"><i></i></div>`
+      + `<div class="to-grille">${carteCartes(o.cartes)}${tri.map((j) => carteJeuObjectifs(j.id, j.d, o.hebdo[j.id])).join("")}</div>`;
+  }
+  async function rafraichirPastilleObjectifs() {
+    boutonObjectifs();
+    if (!connecte()) { majPastilleObjectifs(0); return; }
+    try { majPastilleObjectifs(resteDuJour(await lireTousObjectifs())); } catch (e) { console.warn(e); }
+  }
+  setInterval(() => { if (document.visibilityState === "visible") rafraichirPastilleObjectifs(); }, 5 * 60000);
+
   window.BS_PLATEFORME = {
     actif: () => actifs(),
+    // Outils du site (ex. suivi GTA 6) : une sauvegarde privée par compte, dans la table « sauvegardes » (chacun ne voit que la sienne)
+    connecte: () => connecte(),
+    joueurId: () => session?.user?.id || null,
+    async outilLire(nom) {
+      if (!sb) { try { await window.demarrerComptes(); } catch {} }
+      if (!connecte()) return null;
+      const { data, error } = await sb.from("sauvegardes").select("donnees, maj").eq("joueur", session.user.id).eq("jeu", "outil:" + nom).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    async outilEcrire(nom, donnees) {
+      if (!connecte()) return false;
+      const { error } = await sb.from("sauvegardes").upsert({ joueur: session.user.id, jeu: "outil:" + nom, donnees, maj: new Date().toISOString() });
+      if (error) throw error;
+      return true;
+    },
+    ouvrirObjectifs: () => ouvrirTableauObjectifs(),
     // Avant d'ouvrir un jeu : on remet la sauvegarde du joueur connecté
     async avantJeu(id) {
       if (partie) await this.apresJeu(partie.id);

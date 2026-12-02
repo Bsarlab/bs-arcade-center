@@ -260,7 +260,7 @@
       },
       {
         "id": "atouts",
-        "visible": true
+        "visible": false
       },
       {
         "id": "une",
@@ -276,7 +276,7 @@
       },
       {
         "id": "galerie",
-        "visible": true
+        "visible": false
       },
       {
         "id": "citation",
@@ -284,11 +284,11 @@
       },
       {
         "id": "etapes",
-        "visible": true
+        "visible": false
       },
       {
         "id": "prochains",
-        "visible": true
+        "visible": false
       },
       {
         "id": "blocs",

@@ -205,8 +205,22 @@ function basculerTheme() {
   const sombre = !document.documentElement.classList.contains("theme-sombre");
   try { localStorage.setItem("bs-theme", sombre ? "sombre" : "clair"); } catch {}
   const faire = () => appliquerApparence(donnees?.apparence || {});
-  if (document.startViewTransition && !mouvementReduit) { document.documentElement.classList.add("vt-theme"); document.startViewTransition(faire).finished.finally(() => document.documentElement.classList.remove("vt-theme")); }
-  else faire();
+  if (mouvementReduit) { faire(); return; }
+  // « Coup de caméra » : la caméra file sur le côté, change de monde, puis revient (sens alterné à chaque fois)
+  const h = document.documentElement, sens = sombre ? 1 : -1;
+  h.style.setProperty("--sens", sens);
+  window.BS_SALLE?.fouet?.(sens);
+  const flash = document.createElement("div");
+  flash.className = "flash-camera"; flash.setAttribute("aria-hidden", "true");
+  flash.innerHTML = `<i></i><i></i><i></i><i></i><b>CAM ${sombre ? "2 · NUIT" : "1 · JOUR"}</b>`;
+  if (document.startViewTransition) {
+    h.classList.add("vt-theme");
+    const vt = document.startViewTransition(() => { faire(); document.body.appendChild(flash); });
+    vt.finished.finally(() => { h.classList.remove("vt-theme"); flash.remove(); });
+  } else {
+    flash.classList.add("seul"); document.body.appendChild(flash); setTimeout(() => flash.remove(), 1100);
+    setTimeout(faire, 280);
+  }
 }
 // Mode automatique : le site change de thème quand l'appareil passe en sombre ou en clair
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (reglages.mode === "auto" && donnees) appliquerApparence(donnees.apparence); });
@@ -942,6 +956,7 @@ function lireAdresse() {
   if ((m = h.match(/^#\/(a-propos|contact)$/))) return { page: m[1] };
   if (h === "#/compte" && PAGES.compte) return { page: "compte" };
   if (h === "#/amis" && PAGES.amis) return { page: "amis" };
+  if (h === "#/gta6" && PAGES.gta6) return { page: "gta6" };
   if (h.startsWith("#/")) return { page: "introuvable" };
   return null; // ancre interne (ex. #contenu) : on ne change pas de page
 }
@@ -1067,7 +1082,8 @@ function afficherCommun() {
   majInstallation();
   const blocsMenu = blocsPerso().filter((b) => b.dansMenu && b.titre && htmlBloc(b));
   $("menuLiens").innerHTML = pages.map(([p, href], i) => `<li><a href="${href}" data-page="${p}"><span class="menu-num">0${i + 1}</span>${NOMS_PAGES[p]}${p === "jeux" && jeux.length ? `<small>${jeux.length}</small>` : ""}</a></li>`).join("")
-    + blocsMenu.map((b, i) => `<li><a href="#bloc-${echapper(b.id)}"><span class="menu-num">0${pages.length + i + 1}</span>${echapper(b.titre.trim())}</a></li>`).join("");
+    + blocsMenu.map((b, i) => `<li><a href="#bloc-${echapper(b.id)}"><span class="menu-num">0${pages.length + i + 1}</span>${echapper(b.titre.trim())}</a></li>`).join("")
+    + (PAGES.gta6 ? `<li class="menu-outil"><a href="#/gta6" class="menu-gta"><span class="menu-gta-logo" aria-hidden="true">VI</span><span><b>Leonida 100 %</b><small>Suivi GTA VI : missions, carte, secrets</small></span></a></li>` : "");
   $("menuJeux").innerHTML = jeux.slice(0, 3).map((j) => `<a class="menu-jeu" href="#/jeu/${echapper(j.id)}" ${attrCouleur(j)}><span class="menu-jeu-image">${imageJeu(j)}</span><span><b>${echapper(j.titre)}</b><small>${echapper(majuscule(j.genre || T("jeu_genre_defaut")))}</small></span></a>`).join("");
   $("menuReseaux").innerHTML = liens.map(pastilleReseau).join("");
   window.majCompte?.();
