@@ -10,7 +10,6 @@
   const tactile = matchMedia("(hover: none), (pointer: coarse)").matches;
   const html = document.documentElement;
   html.classList.add("design-neo");
-  if (!tactile) html.classList.add("souris-fine");
 
   // ---------- Petites maths 3D ----------
   const M4 = {
@@ -72,20 +71,6 @@
       const c = (i, j) => [n[0] + u[0] * i + v[0] * j, n[1] + u[1] * i + v[1] * j, n[2] + u[2] * i + v[2] * j].map((x) => x * .75);
       const q = s > 0 ? [c(-1, -1), c(1, -1), c(1, 1), c(-1, -1), c(1, 1), c(-1, 1)] : [c(-1, -1), c(1, 1), c(1, -1), c(-1, -1), c(-1, 1), c(1, 1)];
       q.forEach((p) => o.push(...p, ...n)); } return plein(o); })();
-  // ----- Formes du monde de jour -----
-  // Nuage : grappe de boules fusionnées
-  F.nuage = (() => { const o = [], s = F.sphere, B = [[0, 0, 0, 1], [-1.05, -.2, .1, .72], [1.05, -.22, -.05, .78], [-.45, .45, .2, .7], [.5, .5, -.1, .62], [1.7, -.4, 0, .48], [-1.7, -.42, 0, .45]];
-    for (const [x, y, z, r] of B) for (let k = 0; k < s.length; k += 6) o.push(s[k] * r + x, s[k + 1] * r * .85 + y, s[k + 2] * r * .9 + z, s[k + 3], s[k + 4], s[k + 5]);
-    for (let k = 0; k < o.length; k += 6) { o[k] *= .62; o[k + 1] *= .62; o[k + 2] *= .62; } return plein(o); })();
-  // Ballon : boule étirée + petit nœud
-  F.ballon = (() => { const o = [], s = F.sphere;
-    for (let k = 0; k < s.length; k += 6) { const y = s[k + 1], w = 1 - Math.max(0, -y) * .22; o.push(s[k] * w * .82, y * 1.02, s[k + 2] * w * .82, s[k + 3], s[k + 4] * .8, s[k + 5]); }
-    const N = 10; for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2; o.push(0, -1.0, 0, 0, -1, 0, Math.cos(a0) * .14, -1.2, Math.sin(a0) * .14, Math.cos(a0), -.3, Math.sin(a0), Math.cos(a1) * .14, -1.2, Math.sin(a1) * .14, Math.cos(a1), -.3, Math.sin(a1)); }
-    return plein(o); })();
-  // Bonbon berlingot (losange arrondi)
-  F.bonbon = (() => { const o = [], N = 16, M = 10, p = (i, j) => { const u = i / N * Math.PI * 2, v = j / M * Math.PI, r = Math.pow(Math.sin(v), .7), x = r * Math.cos(u), y = Math.cos(v) * 1.25, z = r * Math.sin(u); const n = [Math.sin(v) * Math.cos(u), Math.cos(v) * .8, Math.sin(v) * Math.sin(u)], l = Math.hypot(...n) || 1; return [x * .8, y * .8, z * .8, n[0] / l, n[1] / l, n[2] / l]; };
-    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = p(i, j), b = p(i + 1, j), c = p(i + 1, j + 1), d = p(i, j + 1); o.push(...a, ...b, ...c, ...a, ...c, ...d); } return plein(o); })();
-
   // ---------- La scène ----------
   const PAL = { rose: "#ff2e88", cyan: "#19e3ff", or: "#ffc93c", vert: "#b4ff39", violet: "#9b5cff", chrome: "#e9e6ff", orange: "#ff7a2e" };
   const RECETTE = [
@@ -97,16 +82,6 @@
     ["sphere", "chrome", .7, 1], ["sphere", "rose", .45, .7], ["sphere", "cyan", .5, .7], ["sphere", "vert", .35, .7],
     ["cube", "violet", .45, .4], ["cube", "cyan", .38, .4], ["cube", "orange", .42, .4], ["cube", "vert", .32, .4],
   ];
-  // Le jour : une fête foraine en plein ciel, couleurs bonbon, ombrage « dessin animé »
-  const PAL_J = { corail: "#ff6b57", ciel: "#41b6ff", menthe: "#3fe0a0", citron: "#ffd23f", lilas: "#a98bff", rose: "#ff86c8", blanc: "#ffffff", peche: "#ffa463" };
-  const RECETTE_J = [
-    ["nuage", "blanc", 1.5, .2, .05], ["nuage", "blanc", 1.2, .2, .04], ["nuage", "blanc", 1.7, .2, .03], ["nuage", "blanc", 1.0, .2, .06], ["nuage", "blanc", 1.3, .2, .05],
-    ["ballon", "corail", .75, .9, .5], ["ballon", "ciel", .7, .9, .42], ["ballon", "citron", .65, .9, .55], ["ballon", "menthe", .7, .9, .47], ["ballon", "rose", .62, .9, .6], ["ballon", "lilas", .68, .9, .38],
-    ["tore", "corail", .7, .7, .2], ["tore", "citron", .55, .7, .25], ["tore", "menthe", .6, .7, .18],
-    ["bonbon", "rose", .6, .9, .3], ["bonbon", "lilas", .55, .9, .28], ["bonbon", "peche", .5, .9, .33],
-    ["etoile", "citron", .7, .6, .22], ["etoile", "corail", .5, .6, .26],
-    ["de", "ciel", .55, .5, .2], ["de", "blanc", .5, .5, .24], ["sphere", "peche", .5, .9, .3], ["sphere", "menthe", .4, .9, .35],
-  ];
   const HAUT = 26; // hauteur du « couloir » d'objets qui défile sans fin
   let hasard = 7; const rnd = () => ((hasard = (hasard * 16807) % 2147483647) / 2147483647);
   const objets = RECETTE.map(([forme, coul, taille, brillance], i) => {
@@ -114,30 +89,20 @@
     const ax = [rnd() - .5, rnd() - .5, rnd() - .5], l = Math.hypot(...ax);
     return { forme, couleur: hex(PAL[coul]), taille: taille * .9, brillance, base: [x, y, -3 - rnd() * 7], ax: ax.map((v) => v / l), an: rnd() * 6, vit: .25 + rnd() * .5, phase: rnd() * 6, dx: 0, dy: 0, vx: 0, vy: 0, spin: 0 };
   });
-  const objetsJour = RECETTE_J.map(([forme, coul, taille, brillance, monte], i) => {
-    const nuage = forme === "nuage", cote = i % 2 ? 1 : -1, x = nuage ? (rnd() - .5) * 26 : cote * (4.8 + rnd() * 6.5), y = (i / RECETTE_J.length) * HAUT - HAUT / 2 + (rnd() - .5) * 2;
-    const ax = nuage ? [0, 1, 0] : forme === "ballon" ? [rnd() * .3, 1, rnd() * .3] : [rnd() - .5, rnd() - .5, rnd() - .5], l = Math.hypot(...ax);
-    return { forme, couleur: hex(PAL_J[coul]), taille, brillance, monte, nuage, base: [x, y, nuage ? -9 - rnd() * 6 : -2.5 - rnd() * 6], ax: ax.map((v) => v / l), an: rnd() * 6, vit: .2 + rnd() * .4, phase: rnd() * 6, dx: 0, dy: 0, vx: 0, vy: 0, spin: 0 };
-  });
-
   // ---------- Le ciel vivant (derrière la 3D) : deux mondes complets, nuit et jour ----------
   const ciel = document.createElement("div");
   ciel.className = "ciel"; ciel.setAttribute("aria-hidden", "true");
   const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
   ciel.innerHTML = `<div class="ciel-nuit">
       <div class="aurore"></div>
-      ${rep(8, (i) => `<i class="filante" style="--i:${i};--x:${(i * 37) % 100}%;--y:${(i * 23) % 45}%;--d:${5 + (i % 4) * 2.3}s;--r:${-28 - (i % 3) * 9}deg"></i>`)}
-      ${rep(4, (i) => `<i class="laser" style="--i:${i}"></i>`)}
+      ${rep(5, (i) => `<i class="filante" style="--i:${i};--x:${(i * 37) % 100}%;--y:${(i * 23) % 45}%;--d:${5 + (i % 4) * 2.3}s;--r:${-28 - (i % 3) * 9}deg"></i>`)}
+      ${rep(3, (i) => `<i class="laser" style="--i:${i}"></i>`)}
       <div class="enseignes">${["JEU", "BONUS", "x2", "WIN", "★"].map((t, i) => `<b style="--i:${i}">${t}</b>`).join("")}</div>
       <div class="grille-sol"><div></div></div>
     </div>
     <div class="ciel-jour">
-      <div class="soleil"><i></i><b></b></div>
-      ${rep(7, (i) => `<i class="nuage-css" style="--i:${i};--y:${6 + (i * 13) % 55}%;--d:${60 + (i % 4) * 22}s;--s:${.6 + (i % 3) * .35}"></i>`)}
-      ${rep(4, (i) => `<i class="avion-papier" style="--i:${i};--y:${12 + i * 17}%;--d:${16 + i * 5}s"></i>`)}
-      ${rep(5, (i) => `<i class="oiseau" style="--i:${i};--y:${8 + i * 9}%;--d:${22 + i * 4}s"></i>`)}
-      ${rep(16, (i) => `<i class="confetti" style="--i:${i};--x:${(i * 61) % 100}%;--d:${9 + (i % 5) * 2.5}s;--c:${["#ff6b57", "#41b6ff", "#ffd23f", "#3fe0a0", "#ff86c8", "#a98bff"][i % 6]}"></i>`)}
-      <div class="vagues"><i></i><i></i></div>
+      <i class="halo h1"></i><i class="halo h2"></i><i class="halo h3"></i><i class="rayons"></i>
+      ${rep(9, (i) => `<i class="bulle" style="--i:${i};--x:${(i * 37 + 7) % 96}%;--d:${16 + (i % 4) * 5}s;--s:${.5 + (i % 3) * .35}"></i>`)}
     </div>`;
   document.body.prepend(ciel);
 
@@ -158,7 +123,7 @@
         float di = max(dot(n, d), 0.0); float sp = pow(max(dot(n, normalize(d + v)), 0.0), 18.0 + uBr * 70.0);
         return c * a * (di * uC + sp * (0.35 + uBr * 1.4)); }
       void main(){ vec3 n = normalize(vN); vec3 v = normalize(uCam - vW); if (dot(n, v) < 0.0) n = -n;
-        if (uJour > .5) {
+        if (uJour > 1.5) {
           vec3 s = normalize(vec3(-.55, .8, .55)); float d = max(dot(n, s), 0.0); float b = d > .55 ? 1.0 : d > .18 ? .78 : .56;
           float sp = step(.55, pow(max(dot(n, normalize(s + v)), 0.0), 50.0)) * uBr;
           vec3 c = uC * b + vec3(1.0) * sp * .55 + mix(vec3(.25, .3, .55), vec3(.55, .75, 1.0), n.y * .5 + .5) * .12;
@@ -176,10 +141,10 @@
         float tw = .55 + .45 * sin(uTemps * (1.0 + fract(aT * 7.3) * 2.0) + aT * 40.0);
         gl_PointSize = mix((1.2 + fract(aT * 3.1) * 2.4) * tw, 260.0, big) * uH / -v.z * mix(6.0, 1.0, big);
         vA = mix(.9 * tw, .55, big); vC = mix(vec3(1.0, .95, 1.0), aT > 7.0 ? uC2 : aT > 6.0 ? uC1 : uC0, big);
-        if (uJour > .5) { gl_PointSize = (6.0 + fract(aT * 3.1) * 16.0) * uH / -v.z * 6.0; vA = .75; float k = fract(aT * 5.7);
+        if (uJour > 1.5) { gl_PointSize = (6.0 + fract(aT * 3.1) * 16.0) * uH / -v.z * 6.0; vA = .75; float k = fract(aT * 5.7);
           vC = k < .25 ? vec3(1.0, .55, .75) : k < .5 ? vec3(.45, .8, 1.0) : k < .75 ? vec3(1.0, .85, .35) : vec3(.5, .95, .75); } }`;
     const FS2 = `precision mediump float; varying float vA; varying vec3 vC; uniform float uJour; void main(){ vec2 d = gl_PointCoord - .5; float r = length(d) * 2.0;
-      if (uJour > .5) { float bord = smoothstep(.7, .84, r) * smoothstep(1.0, .9, r); float reflet = smoothstep(.28, .0, length(d - vec2(-.16, -.16))) * .9; float a = clamp(bord + reflet + .12 * step(r, .9), 0.0, 1.0) * vA; gl_FragColor = vec4(mix(vC, vec3(1.0), reflet) * a, a); return; }
+      if (uJour > 1.5) { float bord = smoothstep(.7, .84, r) * smoothstep(1.0, .9, r); float reflet = smoothstep(.28, .0, length(d - vec2(-.16, -.16))) * .9; float a = clamp(bord + reflet + .12 * step(r, .9), 0.0, 1.0) * vA; gl_FragColor = vec4(mix(vC, vec3(1.0), reflet) * a, a); return; }
       float a = smoothstep(1.0, 0.0, r); a *= a; gl_FragColor = vec4(vC * a * vA, a * vA); }`;
     const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); } gl.linkProgram(p); return p; };
     const P = prog(VS, FS), P2 = prog(VS2, FS2);
@@ -189,13 +154,13 @@
     const tampons = {};
     for (const [nom, d] of Object.entries(F)) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); tampons[nom] = { b, n: d.length / 6 }; }
     // étoiles : 260 points répartis dans le couloir + 3 halos (aT = 5, 6, 7 → couleurs des lumières)
-    const NB = 260, etoiles = new Float32Array((NB + 3) * 4);
+    const NB = 200, etoiles = new Float32Array((NB + 3) * 4);
     for (let i = 0; i < NB; i++) etoiles.set([(rnd() - .5) * 40, (rnd() - .5) * HAUT * 1.4, -6 - rnd() * 18, rnd() * 4.9], i * 4);
     const bEt = gl.createBuffer();
     const aP = gl.getAttribLocation(P, "aP"), aN = gl.getAttribLocation(P, "aN"), aP2 = gl.getAttribLocation(P2, "aP"), aT2 = gl.getAttribLocation(P2, "aT");
     let L = 1, H = 1;
     let qualite = 1;
-    const taille = () => { const dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5) * qualite; L = innerWidth; H = innerHeight; canvas.width = Math.round(L * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height); };
+    const taille = () => { const dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1 : 1.25) * qualite; L = innerWidth; H = innerHeight; canvas.width = Math.round(L * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height); };
     taille(); addEventListener("resize", taille);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
     const couleursBase = [hex(PAL.rose), hex(PAL.cyan), hex(PAL.or)];
@@ -216,15 +181,15 @@
       if (etat.fouet) { const p = (now - etat.fouet.t) / 1100; if (p >= 1) etat.fouet = null; else { const e = Math.sin(p * Math.PI); fx = etat.fouet.dir * 24 * e * (1 - p * .35); fy = Math.sin(p * Math.PI * 2) * 2.5; } }
       const jourCam = etat.sombre ? 0 : 1;
       const balance = jourCam ? Math.sin(t * .35) * .9 : 0;
-      const cam = [etat.cx * 1.6 + fx + balance, camY + etat.cy * -1.0 + fy + jourCam * 1.2, 14 - jourCam * 1.5];
-      const V = M4.regard(cam, [etat.cx * .4 + fx * 1.25, camY + etat.cy * -.2 + jourCam * 2, -4]), Pm = M4.persp(jourCam ? .86 : .78, L / H, .5, 60);
+      const cam = [etat.cx * 1.6 + fx + balance, camY + etat.cy * -1.0 + fy, 14];
+      const V = M4.regard(cam, [etat.cx * .4 + fx * 1.25, camY + etat.cy * -.2, -4]), Pm = M4.persp(.78, L / H, .5, 60);
       projVue = M4.mul(Pm, V);
       // teinte de la salle (fiche de jeu, carte survolée)
       const cible0 = etat.teinteCible || couleursBase[0];
       lumieres[0] = melange(lumieres[0], cible0, .04);
       lumieres[1] = melange(lumieres[1], etat.teinteCible ? melange(couleursBase[1], etat.teinteCible, .45) : couleursBase[1], .04);
       const Lp = [[Math.cos(t * .23) * 9, camY + Math.sin(t * .31) * 6, 4 + Math.sin(t * .2) * 3], [Math.cos(t * .19 + 2) * 10, camY + Math.sin(t * .27 + 1) * 7, 3], [Math.sin(t * .15) * 6, camY + 6 + Math.cos(t * .21) * 3, 6]];
-      const jour = etat.sombre ? 0 : 1, fond = etat.sombre ? [.03, .02, .1] : [.78, .9, 1];
+      const jour = etat.sombre ? 0 : 1, fond = etat.sombre ? [.03, .02, .1] : [.98, .94, 1];
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(P);
       gl.uniformMatrix4fv(U.uV, false, V); gl.uniformMatrix4fv(U.uP, false, Pm);
@@ -235,12 +200,12 @@
       gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aN);
       let courant = null;
       const sx = etat.px, sy = etat.py;
-      for (const o of (jour ? objetsJour : objets)) {
+      for (const o of objets) {
         // couloir sans fin : on replace l'objet autour de la caméra (le jour, tout s'envole doucement)
-        let y = o.base[1] + (jour && !reduit ? t * (o.monte || 0) : 0);
+        let y = o.base[1];
         const rel = ((y - camY) % HAUT + HAUT * 1.5) % HAUT - HAUT / 2; y = camY + rel;
         const bob = Math.sin(t * o.vit + o.phase) * .45;
-        const derive = jour ? (o.nuage ? ((o.base[0] + t * .35 + 30) % 60) - 30 - o.base[0] : Math.sin(t * o.vit * .7 + o.phase) * .8) : 0;
+        const derive = jour ? Math.sin(t * o.vit * .7 + o.phase) * .7 : 0;
         const p = [o.base[0] + o.dx + derive, y + bob + o.dy, o.base[2]];
         // répulsion de la souris (en pixels écran → monde)
         if (!reduit) {
@@ -250,9 +215,9 @@
           o.vx += -o.dx * .012; o.vy += -o.dy * .012; o.vx *= .9; o.vy *= .9; o.dx += o.vx; o.dy += o.vy;
         }
         o.spin *= .96;
-        o.an += (reduit ? 0 : (o.nuage ? .0006 : o.forme === "ballon" ? .003 : .004 + o.vit * .006) + Math.abs(etat.vitScroll) * .0009 + o.spin * .05);
+        o.an += (reduit ? 0 : (.004 + o.vit * .006) + Math.abs(etat.vitScroll) * .0009 + o.spin * .05);
         const s = o.taille * (o.forme === "tore" ? .9 : 1);
-        gl.uniformMatrix4fv(U.uM, false, o.forme === "ballon" ? M4.objet([Math.sin(t * .6 + o.phase) * .25, 1, 0].map((v, k, a) => v / Math.hypot(...a)), o.an, s, p) : M4.objet(o.ax, o.an, s, p));
+        gl.uniformMatrix4fv(U.uM, false, M4.objet(o.ax, o.an, s, p));
         gl.uniform3fv(U.uC, o.couleur); gl.uniform1f(U.uBr, o.brillance);
         if (courant !== o.forme) { courant = o.forme; const tb = tampons[o.forme]; gl.bindBuffer(gl.ARRAY_BUFFER, tb.b); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12); }
         gl.drawArrays(gl.TRIANGLES, 0, tampons[o.forme].n);
@@ -260,9 +225,8 @@
       etat.ondes = etat.ondes.filter((w) => now - w.t < 1600);
       // halos + étoiles
       gl.disableVertexAttribArray(aN);
-      gl.useProgram(P2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, jour ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); gl.depthMask(false);
+      gl.useProgram(P2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
       for (let i = 0; i < 3; i++) etoiles.set([...Lp[i], 5 + i + .5], (NB + i) * 4);
-      if (jour && !reduit) for (let i = 0; i < NB; i += 3) etoiles[i * 4 + 1] += .012 + (i % 7) * .002;
       for (let i = 0; i < NB; i++) { const yy = etoiles[i * 4 + 1]; const H2 = HAUT * 1.4; etoiles[i * 4 + 1] = camY + (((yy - camY) % H2) + H2 * 1.5) % H2 - H2 / 2; }
       gl.bindBuffer(gl.ARRAY_BUFFER, bEt); gl.bufferData(gl.ARRAY_BUFFER, etoiles, gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(aP2); gl.vertexAttribPointer(aP2, 3, gl.FLOAT, false, 16, 0);
@@ -270,8 +234,7 @@
       gl.uniformMatrix4fv(U2.uV, false, V); gl.uniformMatrix4fv(U2.uP, false, Pm); gl.uniform1f(U2.uH, canvas.height / 900); gl.uniform1f(U2.uTemps, t); gl.uniform1f(U2.uJour, jour);
       gl.uniform3fv(U2.uC0, lumieres[0].map((v) => v * (etat.sombre ? .5 : .35))); gl.uniform3fv(U2.uC1, lumieres[1].map((v) => v * (etat.sombre ? .45 : .3))); gl.uniform3fv(U2.uC2, lumieres[2].map((v) => v * (etat.sombre ? .4 : .3)));
       // la nuit : poussière d'étoiles + halos ; le jour : une bulle de savon sur trois
-      if (etat.sombre) gl.drawArrays(gl.POINTS, 0, NB + 3);
-      else for (let i = 0; i < NB; i += 3) gl.drawArrays(gl.POINTS, i, 1);
+      gl.drawArrays(gl.POINTS, etat.sombre ? 0 : NB, etat.sombre ? NB + 3 : 3);
       gl.disableVertexAttribArray(aT2); gl.disable(gl.BLEND); gl.depthMask(true);
     };
     // Boucle : s'arrête quand l'onglet est caché ou qu'un jeu est ouvert (pas de lag pendant les parties)
@@ -292,10 +255,13 @@
     addEventListener("scroll", () => { const y = scrollY; etat.vitScroll += (y - etat.scroll) * .4; etat.scroll = y; if (reduit) requestAnimationFrame(dessiner); }, { passive: true });
   }
 
-  // ---------- Souris : caméra, lumière qui suit, curseur lumineux ----------
+  // ---------- Souris : caméra et halo de lumière qui suit (déplacé par transform, sans recalcul de la page) ----------
+  const lueur = document.createElement("div"); lueur.className = "lueur-souris"; lueur.setAttribute("aria-hidden", "true");
+  if (!tactile) document.body.appendChild(lueur);
+  let lueurEnAttente = false;
   addEventListener("pointermove", (e) => {
     etat.mx = e.clientX / innerWidth * 2 - 1; etat.my = e.clientY / innerHeight * 2 - 1; etat.px = e.clientX; etat.py = e.clientY;
-    html.style.setProperty("--mx", e.clientX + "px"); html.style.setProperty("--my", e.clientY + "px");
+    if (!lueurEnAttente) { lueurEnAttente = true; requestAnimationFrame(() => { lueurEnAttente = false; lueur.style.transform = `translate(${etat.px}px, ${etat.py}px)`; }); }
   }, { passive: true });
   addEventListener("pointerleave", () => { etat.px = etat.py = -1e4; });
   // Clic dans le vide : onde de choc qui chasse les objets + anneau lumineux
@@ -307,36 +273,15 @@
     document.body.appendChild(r); setTimeout(() => r.remove(), 900);
   });
 
-  if (!tactile && !reduit) {
-    const point = document.createElement("div"), anneau = document.createElement("div");
-    point.className = "curseur-point"; anneau.className = "curseur-anneau";
-    document.body.append(point, anneau);
-    let ax = innerWidth / 2, ay = innerHeight / 2, x = ax, y = ay;
-    addEventListener("pointermove", (e) => { x = e.clientX; y = e.clientY; point.style.transform = `translate(${x}px, ${y}px)`; }, { passive: true });
-    const suivre = () => { ax += (x - ax) * .18; ay += (y - ay) * .18; anneau.style.transform = `translate(${ax}px, ${ay}px)`; requestAnimationFrame(suivre); };
-    requestAnimationFrame(suivre);
-    const INTERACTIF = "a, button, [role=button], input, select, textarea, label, .carte-jeu, .donne-carte";
-    document.addEventListener("pointerover", (e) => { const i = e.target.closest(INTERACTIF); html.classList.toggle("curseur-actif", !!i); html.classList.toggle("curseur-texte", !!e.target.closest("input, textarea")); });
-    document.addEventListener("pointerdown", () => { anneau.classList.add("presse"); }); document.addEventListener("pointerup", () => anneau.classList.remove("presse"));
-    // traînée d'étincelles quand la souris file vite
-    let dernier = 0, lx = 0, ly = 0;
-    addEventListener("pointermove", (e) => {
-      const now = performance.now(), v = Math.hypot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY;
-      if (v < 26 || now - dernier < 28 || document.getElementById("lecteur")?.open) return; dernier = now;
-      const s = document.createElement("i"); s.className = "etincelle"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px";
-      s.style.setProperty("--c", ["#ff2e88", "#19e3ff", "#ffc93c", "#b4ff39", "#9b5cff"][Math.floor(Math.random() * 5)]);
-      s.style.setProperty("--dx", (Math.random() - .5) * 60 + "px"); s.style.setProperty("--dy", 20 + Math.random() * 40 + "px");
-      document.body.appendChild(s); setTimeout(() => s.remove(), 750);
-    }, { passive: true });
-  }
-
   // ---------- Cartes qui s'inclinent en 3D avec reflet holographique ----------
   const INCLINABLE = ".carte-jeu, .donne-carte, .atout, .etape, .tuile, .jeu-visuel, .galerie-case, .mosaique-case, .prochain, .carte-reseau, .coordonnee, .carte-classement, .podium-carte, .pourtoi-jeu, .reprise, .chrono-carte";
   if (!tactile && !reduit) {
     let actuel = null;
     const relacher = (el) => { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); el.classList.remove("incline"); };
-    document.addEventListener("pointermove", (e) => {
-      const el = e.target.closest(INCLINABLE);
+    let evI = null;
+    document.addEventListener("pointermove", (ev) => { if (!evI) requestAnimationFrame(() => { const e = evI; evI = null; inclinerSur(e); }); evI = ev; }, { passive: true });
+    const inclinerSur = (e) => {
+      const el = e.target.closest?.(INCLINABLE);
       if (actuel && actuel !== el) { relacher(actuel); actuel = null; window.BS_SALLE.teinter(window.BS_TEINTE_PAGE || null); }
       if (!el) return;
       const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -348,7 +293,7 @@
         const c = getComputedStyle(el).getPropertyValue("--c").trim();
         if (/^#|^rgb|^hsl/.test(c)) window.BS_SALLE.teinter(couleurEnHex(c));
       }
-    }, { passive: true });
+    };
     document.addEventListener("pointerleave", () => { if (actuel) relacher(actuel); }, true);
   }
   const couleurEnHex = (c) => {
@@ -361,14 +306,16 @@
   const AIMANT = ".btn, .bouton-rond, .jouer-rapide, .bouton-fav, .puce, .donne-hasard, .nav a, .menu-lien, .pastille-reseau";
   if (!tactile && !reduit) {
     let cible = null;
-    document.addEventListener("pointermove", (e) => {
-      const el = e.target.closest(AIMANT);
+    let evA = null;
+    document.addEventListener("pointermove", (ev) => { if (!evA) requestAnimationFrame(() => { const e = evA; evA = null; aimanter(e); }); evA = ev; }, { passive: true });
+    const aimanter = (e) => {
+      const el = e.target.closest?.(AIMANT);
       if (cible && cible !== el) { cible.style.removeProperty("--ax"); cible.style.removeProperty("--ay"); cible = null; }
       if (!el) return; cible = el;
       const r = el.getBoundingClientRect(), f = el.matches(".nav a") ? .12 : .28;
       el.style.setProperty("--ax", ((e.clientX - r.left - r.width / 2) * f).toFixed(1) + "px"); el.style.setProperty("--ay", ((e.clientY - r.top - r.height / 2) * f).toFixed(1) + "px");
       el.style.setProperty("--bx", (e.clientX - r.left) + "px"); el.style.setProperty("--by", (e.clientY - r.top) + "px");
-    }, { passive: true });
+    };
   }
   document.addEventListener("click", (e) => {
     const el = e.target.closest(".btn, .bouton-rond, .puce, .jouer-rapide"); if (!el || reduit) return;
@@ -402,7 +349,7 @@
     h.setAttribute("aria-label", h.textContent); h.innerHTML = morceaux.join("");
     [...h.children].forEach((c) => c.setAttribute("aria-hidden", "true"));
   };
-  const majTitres = () => document.querySelectorAll("#vue h1, #vue .section-tete h2").forEach(decouper);
+  const majTitres = () => document.querySelectorAll("#vue h1:not(.g6 h1), #vue .section-tete h2").forEach(decouper);
   new MutationObserver(() => { clearTimeout(majTitres.t); majTitres.t = setTimeout(majTitres, 60); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 // La barre du navigateur (mobile) suit le thème jour / nuit
