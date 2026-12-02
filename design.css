@@ -479,3 +479,13 @@ html.design-neo .vitrine h2 { margin: 0; max-width: 14ch; font: 900 clamp(46px, 
 @keyframes jauge { from { transform: scaleY(0); } }
 .jeu-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; }
 .jeu-tags li { padding: 6px 13px; border-radius: 99px; font-weight: 700; font-size: 13px; background: color-mix(in srgb, var(--c, var(--rose)) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c, var(--rose)) 40%, transparent); }
+
+/* ---------- Chaque jeu a sa police de titre et son motif de fond ---------- */
+html.design-neo .page-jeu.theme-jeu h1 { font-family: var(--police-jeu), var(--f-titres); letter-spacing: 0; }
+html.design-neo .page-jeu.theme-jeu h1 .lettre-onde { font-family: inherit; }
+.page-jeu.theme-jeu::after { content: ""; position: absolute; inset: 0 0 auto; height: 900px; z-index: -1; pointer-events: none; opacity: .16;
+  background: var(--c); -webkit-mask: var(--motif-jeu) 0 0 / auto repeat, linear-gradient(#000 20%, transparent 85%); mask: var(--motif-jeu) 0 0 / auto repeat, linear-gradient(#000 20%, transparent 85%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+@keyframes motif-jeu { to { -webkit-mask-position: 240px 240px, 0 0; mask-position: 240px 240px, 0 0; } }
+.page-jeu { position: relative; }
+@media (prefers-reduced-motion: reduce) { .page-jeu.theme-jeu::after { animation: none; } }

@@ -701,7 +701,7 @@ PAGES.jeu = (id) => {
   const fav = favoris.has(j.id);
   return assembler("jeu", {
     fiche: () => `
-  <section class="page-jeu" ${attrCouleur(j)}>
+  <section class="page-jeu${THEMES_JEU[j.id] ? " theme-jeu" : ""}" data-couleur="${echapper(j.id)}" style="--c:${couleurJeu(j)};${themeJeu(j)}">
     ${j.image ? `<div class="jeu-ambiance" aria-hidden="true"><img src="${echapper(lien(j.image))}" alt=""></div>` : `<div class="jeu-ambiance" aria-hidden="true"></div>`}
     <div class="conteneur">
       <nav class="fil" aria-label="Fil d'Ariane"><a href="#/jeux">${t("jeu_fil")}</a><span aria-hidden="true">/</span><span aria-current="page">${echapper(j.titre)}</span></nav>
@@ -1170,6 +1170,25 @@ function htmlCarte(s) {
 
 let slideActuelle = 0, pos = 0, nbCartes = 0, glisse = null, aGlisse = false;
 const cartes = () => ($("piste") ? [...$("piste").children] : []);
+// Identité de chaque jeu sur sa fiche : une police de titre et un motif de fond à lui
+const svgMotif = (w, h, corps) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${corps}</svg>`)}")`;
+const THEMES_JEU = {
+  jmvgdsi5v: { police: "Fredoka:wght@600;700", famille: "'Fredoka', sans-serif", motif: svgMotif(60, 60, "<circle cx='15' cy='15' r='3'/><circle cx='45' cy='45' r='3'/><path d='M0 30h60' stroke='#000' stroke-width='2' stroke-dasharray='2 6'/>") },
+  jmvgplix8: { police: "Playfair+Display:wght@800;900", famille: "'Playfair Display', serif", motif: svgMotif(80, 80, "<text x='8' y='30' font-size='22'>♠</text><text x='48' y='30' font-size='22'>♥</text><text x='8' y='70' font-size='22'>♦</text><text x='48' y='70' font-size='22'>♣</text>") },
+  jmvhuwavm: { police: "Cinzel:wght@700;900", famille: "'Cinzel', serif", motif: svgMotif(120, 90, "<path d='M10 90l14-34 14 34zM40 90l18-46 18 46zM80 90l12-28 12 28z'/><circle cx='100' cy='18' r='9'/>") },
+  jmvp0a0wh: { police: "Cormorant+Garamond:ital,wght@1,700", famille: "'Cormorant Garamond', serif", motif: svgMotif(60, 40, "<path d='M0 40a30 30 0 0 1 60 0' fill='none' stroke='#000' stroke-width='2'/><path d='M10 40a20 20 0 0 1 40 0' fill='none' stroke='#000' stroke-width='2'/><path d='M20 40a10 10 0 0 1 20 0' fill='none' stroke='#000' stroke-width='2'/>") },
+  jmvz9p0v8: { police: "Bungee", famille: "'Bungee', sans-serif", motif: svgMotif(40, 40, "<path d='M0 20l10-10 10 10 10-10 10 10v8l-10-10-10 10-10-10-10 10z'/>") },
+  jmw0lc154: { police: "Audiowide", famille: "'Audiowide', sans-serif", motif: svgMotif(90, 90, "<circle cx='10' cy='12' r='1.5'/><circle cx='60' cy='30' r='1'/><circle cx='30' cy='70' r='1.5'/><circle cx='80' cy='80' r='1'/><ellipse cx='55' cy='60' rx='12' ry='4'/><path d='M49 58a6 6 0 0 1 12 0z'/><text x='8' y='45' font-size='14' font-weight='900'>7</text>") },
+  jmw0rvbcc: { police: "Lobster", famille: "'Lobster', cursive", motif: svgMotif(50, 70, "<circle cx='10' cy='60' r='4'/><circle cx='18' cy='42' r='2.5'/><circle cx='12' cy='26' r='1.6'/><circle cx='38' cy='50' r='3'/><circle cx='34' cy='30' r='2'/><circle cx='40' cy='12' r='1.4'/>") },
+  jmwdr0y57: { police: "Rubik+Mono+One", famille: "'Rubik Mono One', sans-serif", motif: svgMotif(56, 76, "<rect x='6' y='6' width='44' height='64' rx='6' fill='none' stroke='#000' stroke-width='2'/><path d='M14 40l8-12 8 12 8-12' fill='none' stroke='#000' stroke-width='2'/>") },
+  jmwk7qbac: { police: "Caveat:wght@700", famille: "'Caveat', cursive", motif: svgMotif(28, 28, "<path d='M28 0H0v28' fill='none' stroke='#000' stroke-width='1'/>") },
+};
+function themeJeu(j) {
+  const th = THEMES_JEU[j.id]; if (!th) return "";
+  if (!document.getElementById("police-" + j.id)) { const l = document.createElement("link"); l.id = "police-" + j.id; l.rel = "stylesheet"; l.href = `https://fonts.googleapis.com/css2?family=${th.police}&display=swap`; document.head.appendChild(l); }
+  return `--police-jeu:${th.famille};--motif-jeu:${th.motif.replace(/"/g, "&quot;")}`;
+}
+
 // Fiche d'un jeu : durée, joueurs, difficulté et ambiance en un coup d'œil
 const NIVEAUX = ["Très facile", "Facile", "Moyen", "Corsé", "Expert"];
 function profilJeu(j) {
