@@ -999,13 +999,18 @@ function naviguer() {
     // La jaquette cliquée « vole » jusqu'à la fiche du jeu
     const source = a.page === "jeu" && derniereJaquette?.isConnected && derniereJaquette.dataset.jeuCible === a.id ? derniereJaquette : null;
     if (source) source.style.viewTransitionName = "jaquette";
+    // Balayage entre les pages : vers la droite quand on « entre » (liste → fiche), vers la gauche quand on revient
+    const PROF = { accueil: 0, jeux: 1, classements: 1, "a-propos": 1, contact: 1, amis: 1, compte: 1, gta6: 1, jeu: 2, joueur: 2 };
+    const h = document.documentElement;
+    h.style.setProperty("--sens-page", (PROF[a.page] ?? 1) >= (PROF[pageActuelle] ?? 1) ? 1 : -1);
+    h.classList.add("vt-page"); if (source) h.classList.add("vt-jaquette");
     const vt = document.startViewTransition(() => {
       if (source) source.style.viewTransitionName = "";
       afficherPage(a.page, a.id, true);
       if (source) document.querySelector("#vue .jeu-visuel")?.style.setProperty("view-transition-name", "jaquette");
       scrollTo({ top: 0, behavior: "instant" });
     });
-    vt.finished.finally(() => { document.querySelector("#vue .jeu-visuel")?.style.removeProperty("view-transition-name"); derniereJaquette = null; if (a.ancre) placer(); });
+    vt.finished.finally(() => { h.classList.remove("vt-page", "vt-jaquette"); document.querySelector("#vue .jeu-visuel")?.style.removeProperty("view-transition-name"); derniereJaquette = null; if (a.ancre) placer(); });
   } else {
     if (changer) afficherPage(a.page, a.id);
     placer();

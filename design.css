@@ -489,3 +489,17 @@ html.design-neo .page-jeu.theme-jeu h1 .lettre-onde { font-family: inherit; }
 @keyframes motif-jeu { to { -webkit-mask-position: 240px 240px, 0 0; mask-position: 240px 240px, 0 0; } }
 .page-jeu { position: relative; }
 @media (prefers-reduced-motion: reduce) { .page-jeu.theme-jeu::after { animation: none; } }
+
+/* =========================================================
+   Passage d'une page à l'autre : un balayage avec profondeur
+   (la page part en arrière et sur le côté, la nouvelle arrive de l'autre côté)
+   ========================================================= */
+html.design-neo.vt-page::view-transition-old(root) { animation: .45s cubic-bezier(.6, 0, .4, 1) both page-sort; transform-origin: 50% 40%; }
+html.design-neo.vt-page::view-transition-new(root) { animation: .6s cubic-bezier(.2, .9, .2, 1) .08s both page-entre; transform-origin: 50% 40%; }
+html.design-neo.vt-page.vt-jaquette::view-transition-old(root) { animation: .4s ease both page-fond; }
+html.design-neo.vt-page.vt-jaquette::view-transition-new(root) { animation: .5s .1s ease both page-fond-in; }
+@keyframes page-sort { to { opacity: 0; transform: translateX(calc(var(--sens-page, 1) * -8%)) scale(.94) rotateY(calc(var(--sens-page, 1) * 6deg)); filter: blur(6px) brightness(.7); } }
+@keyframes page-entre { from { opacity: 0; transform: translateX(calc(var(--sens-page, 1) * 10%)) scale(1.03); filter: blur(8px); } }
+@keyframes page-fond { to { opacity: 0; transform: scale(.96); filter: blur(4px); } }
+@keyframes page-fond-in { from { opacity: 0; transform: scale(1.02); } }
+html.design-neo.vt-page::view-transition-group(root) { animation-duration: .7s; }
