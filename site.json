@@ -300,6 +300,34 @@
           "Entre potes"
         ]
       }
+    },
+    {
+      "id": "jmx7q8d1f",
+      "titre": "ABYSSES",
+      "genre": "Aventure sous-marine",
+      "description": "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires, la lumière s'éteint… et le monde s'allume.\n\nScanne les créatures et les plantes pour remplir ton carnet, remonte des trésors, améliore et agrandis ton sous-marin pour aller toujours plus profond. Au fond de la fosse, une cité engloutie et sa Gardienne t'attendent.",
+      "fichier": "jeux/abysses-d7k2v.html",
+      "image": "images/abysses-jaquette-d7k2v.jpg",
+      "captures": [
+        "images/abysses-capture-1.jpg",
+        "images/abysses-capture-2.jpg",
+        "images/abysses-capture-3.jpg",
+        "images/abysses-capture-4.jpg"
+      ],
+      "solo": true,
+      "enLigne": false,
+      "nbJoueurs": "Solo",
+      "accroche": "Plus on descend, plus le monde s'allume.",
+      "profil": {
+        "duree": "Aventure de 2 à 4 h",
+        "difficulte": 2,
+        "joueurs": "Solo",
+        "ambiance": [
+          "Exploration",
+          "Contemplation",
+          "Découverte"
+        ]
+      }
     }
   ],
   "blocs": [
