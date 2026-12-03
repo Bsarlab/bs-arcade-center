@@ -102,6 +102,12 @@ label.etiq { font: 400 16px/1 var(--f-craie); color: var(--craie-b); }
 .code-in { width: 6.2ch; letter-spacing: .25em; text-transform: uppercase; font-size: clamp(30px, 4vw, 40px); }
 .regles { max-width: 720px; font: 400 clamp(14px, 1.5vw, 17px)/1.45 var(--f-craie); color: rgba(243,241,231,.72); text-align: center; }
 .regles b { color: var(--craie-j); font-weight: 400; }
+.regles-tout { text-align: left; margin-top: -6px; }
+.regles-tout summary { cursor: pointer; text-align: center; color: var(--craie-j); list-style: none; }
+.regles-tout summary::-webkit-details-marker { display: none; }
+.regles-tout summary::after { content: " ▾"; }
+.regles-tout[open] summary::after { content: " ▴"; }
+.regles-tout ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
 
 /* Avatar d'élève */
 .av { position: relative; flex: none; display: grid; place-items: center; width: var(--t, 48px); height: var(--t, 48px); border-radius: 50%; overflow: hidden;
@@ -180,6 +186,8 @@ label.etiq { font: 400 16px/1 var(--f-craie); color: var(--craie-b); }
 .case input::placeholder { color: rgba(29,60,156,.22); }
 .case .ok { width: 22px; font: 700 22px/1 var(--f-main); color: #1a8a3a; opacity: 0; transform: scale(.4); transition: all .3s var(--ease); }
 .case.bon .ok { opacity: 1; transform: none; }
+.case.doute input { text-decoration: dotted underline #e07b1a; }
+.case.doute::after { content: "l'article ne compte pas : la classe jugera"; display: block; font: 700 11px/1.2 var(--f-ui); color: #b5651d; margin-top: 2px; }
 .case.mauvais input { color: #9a3b3b; text-decoration: wavy underline rgba(211,38,46,.6); }
 .copie-pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .stop { position: relative; width: 92px; height: 92px; border: 0; cursor: pointer; font: 900 21px/1 var(--f-ui); letter-spacing: .04em; color: #fff;
@@ -485,11 +493,13 @@ const Net = {
 const sansAccents = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
 const sansArticle = (s) => s.replace(/^(le |la |les |l'|l’|un |une |des |du |de la |de l')/, "");
 function verifier(rep, lettre) {
-  const t = sansArticle(sansAccents(rep));
+  const brut = sansAccents(rep).replace(/^[^a-z0-9]+/, ""), t = sansArticle(brut).replace(/^[^a-z0-9]+/, ""), l = lettre.toLowerCase();
   if (!t) return { ok: false, m: "vide" };
-  if (t[0] !== lettre.toLowerCase()) return { ok: false, m: "lettre" };
   if (t.replace(/[^a-z0-9]/g, "").length < 2) return { ok: false, m: "court" };
-  return { ok: true };
+  if (t[0] === l) return { ok: true };
+  // « La Rochelle » pour L : l'article fait partie du nom ? C'est la classe qui tranche.
+  if (brut[0] === l && brut !== t) return { ok: true, doute: "article" };
+  return { ok: false, m: "lettre" };
 }
 const cleDoublon = (rep) => sansArticle(sansAccents(rep)).replace(/[^a-z0-9]/g, "").replace(/[sx]$/, "");
 
@@ -578,7 +588,9 @@ const Jeu = {
       if (C.etape === "vote") {
         const votants = Net.joueursPresents().filter((p) => E.reps[p.id]);
         const tousOk = votants.length > 0 && votants.every((p) => p.v && p.v.m === E.manche && p.v.c === C.c && p.v.ok);
-        if (now >= C.fin || C.passer || tousOk) { E.res[C.c] = this.decompte(C.c); C.etape = "verdict"; C.fin = now + DUREE_VERDICT; C.passer = false; change = true; }
+        const aJuger = Object.keys(E.reps).filter((id) => verifier(E.reps[id][C.c] || "", E.tirage.lettre).ok).length;
+        const rienAVoter = !aJuger || Object.keys(E.reps).length < 2;
+        if (now >= C.fin || C.passer || tousOk || rienAVoter) { E.res[C.c] = this.decompte(C.c); C.etape = "verdict"; C.fin = now + DUREE_VERDICT; C.passer = false; change = true; }
       } else if (now >= C.fin) {
         if (C.c + 1 < E.reglages.cats.length) { C.c++; C.etape = "vote"; C.fin = now + DUREE_VOTE; }
         else {
@@ -625,7 +637,7 @@ const Jeu = {
     }
     for (const v of valides) {
       const pareil = valides.filter((w) => w.k === v.k).length;
-      res[v.id] = valides.length === 1 ? { p: 20, m: "seul" } : pareil > 1 ? { p: 5, m: "pareil" } : { p: 10, m: "bon" };
+      res[v.id] = valides.length === 1 && Object.keys(E.reps).length > 1 ? { p: 20, m: "seul" } : pareil > 1 ? { p: 5, m: "pareil" } : { p: 10, m: "bon" };
     }
     return res;
   },
@@ -675,7 +687,17 @@ function rendreMenu(el) {
       <div class="menu-carte"><h2>Nouvelle partie</h2><p>Tu reçois un code à donner à tes potes.</p><button class="bouton plein" id="btnCreer" type="button">Créer la salle</button></div>
       <div class="menu-carte"><h2>Rejoindre</h2><input class="champ code-in" id="codeIn" maxlength="4" placeholder="CODE" value="${esc(code.toUpperCase())}" aria-label="Code de la salle" autocomplete="off"><button class="bouton jaune" id="btnRejoindre" type="button">Entrer en classe</button></div>
     </div>
-    <p class="regles">À chaque manche, la <b>roulette</b> tire une lettre (qui ne reviendra plus). Trouve un mot pour chaque catégorie, puis appuie sur <b>STOP</b> : les autres n'ont plus que 5 secondes ! Ensuite on corrige ensemble : <b>20 points</b> si tu es le seul à avoir trouvé, <b>10</b> pour une réponse unique, <b>5</b> si quelqu'un a écrit la même.</p>`;
+    <p class="regles">À chaque manche, la <b>roulette</b> tire une lettre (qui ne reviendra plus). Trouve un mot pour chaque catégorie, puis appuie sur <b>STOP</b> : les autres n'ont plus que 5 secondes ! Ensuite on corrige ensemble : <b>20 points</b> si tu es le seul à avoir trouvé, <b>10</b> pour une réponse unique, <b>5</b> si quelqu'un a écrit la même.</p>
+    <details class="regles regles-tout"><summary>Toutes les règles</summary>
+      <ul>
+        <li><b>La lettre.</b> Chaque réponse doit commencer par la lettre tirée. Les articles ne comptent pas : « le lapin » ne marche pas pour L. Pour un nom propre comme « La Rochelle », c'est la classe qui tranche.</li>
+        <li><b>Les réponses.</b> Un vrai mot ou nom, au moins 2 lettres, qui rentre dans la catégorie. Accents, majuscules, singulier ou pluriel : on n'en tient pas compte.</li>
+        <li><b>Le STOP.</b> Seul un joueur qui a rempli toutes ses cases peut dire STOP. Tout le monde a alors 5 secondes pour finir. Sinon, la manche s'arrête quand le temps est écoulé. En mode « Jusqu'au STOP », l'hôte peut siffler la fin.</li>
+        <li><b>La correction.</b> On corrige une catégorie à la fois. Clique sur une réponse que tu trouves fausse : elle est refusée si plus de la moitié des autres joueurs la refusent. On ne vote jamais pour soi.</li>
+        <li><b>Les points.</b> 20 si tu es le seul de la partie à avoir une réponse valable, 10 pour une réponse que personne d'autre n'a donnée, 5 si un autre joueur a écrit le même mot, 0 si c'est vide, refusé ou pas la bonne lettre. En solo, chaque bonne réponse vaut 10.</li>
+        <li><b>La fin.</b> Après le nombre de manches choisi, le plus de points gagne. En cas d'égalité, les joueurs partagent la place.</li>
+      </ul>
+    </details>`;
   const majAv = () => { $("#monAv").innerHTML = `<span class="av" style="--t:54px;--c:${couleurDe(Moi.id)}">${Moi.av ? `<img src="${Moi.av}" alt="">` : esc((Moi.nom || "?").slice(0, 1).toUpperCase())}</span>`; };
   majAv();
   $("#monNom").oninput = (e) => { Moi.nom = e.target.value.trim().slice(0, 16); LS.set("bac.nom", Moi.nom); majAv(); };
@@ -816,12 +838,12 @@ function rendreEcriture(el) {
     <form class="copie" id="copie" autocomplete="off" onsubmit="return false">
       <h2>Manche ${E.manche} <span>— lettre ${L}</span></h2>
       ${cats.map((c, i) => `<div class="case" data-i="${i}"><label for="rep${i}">${esc(c)}</label><input id="rep${i}" data-i="${i}" maxlength="40" placeholder="${L}…" spellcheck="false" autocapitalize="words" value="${esc((Net.pres.a || [])[i] || "")}"><span class="ok" aria-hidden="true">✓</span></div>`).join("")}
-      <div class="copie-pied"><span class="note-crayon" id="noteCrayon">Remplis toutes les cases pour pouvoir dire STOP.</span><button class="stop" id="btnStop" type="button" disabled>STOP</button></div>
+      <div class="copie-pied"><span class="note-crayon" id="noteCrayon">Remplis toutes les cases pour pouvoir dire STOP.</span>${Jeu.estHote() && !E.reglages.duree ? `<button class="bouton petit" id="btnSiffler" type="button" title="Personne n'arrive à tout remplir ? Lance les 5 dernières secondes pour tout le monde.">Siffler la fin</button>` : ""}<button class="stop" id="btnStop" type="button" disabled>STOP</button></div>
     </form></div>`;
   const champs = $$("#copie input");
   const maj = () => {
     const a = champs.map((x) => x.value.slice(0, 40));
-    champs.forEach((x) => { const c = x.closest(".case"), v = verifier(x.value, L); c.classList.toggle("bon", v.ok); c.classList.toggle("mauvais", !!x.value.trim() && !v.ok); });
+    champs.forEach((x) => { const c = x.closest(".case"), v = verifier(x.value, L); c.classList.toggle("bon", v.ok && !v.doute); c.classList.toggle("doute", !!v.doute); c.classList.toggle("mauvais", !!x.value.trim() && !v.ok); });
     const plein = a.every((x) => x.trim());
     const b = $("#btnStop"); b.disabled = !plein || E.phase !== "ecriture" || !!(E.ecriture && E.ecriture.stop); b.classList.toggle("pret", !b.disabled);
     $("#noteCrayon").textContent = plein ? "Tout est rempli : appuie sur STOP !" : `Encore ${a.filter((x) => !x.trim()).length} case${a.filter((x) => !x.trim()).length > 1 ? "s" : ""} à remplir.`;
@@ -831,6 +853,7 @@ function rendreEcriture(el) {
     x.oninput = () => { maj(); if (Math.random() < .5) Son.note(1800 + Math.random() * 600, .02, "triangle", .015); };
     x.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); (champs[i + 1] || x).focus(); } };
   });
+  const sif = $("#btnSiffler"); if (sif) sif.onclick = () => { Jeu.modifier((E) => { if (E.phase === "ecriture" && !E.ecriture.stop) E.ecriture.stop = { par: Moi.id, fin: Net.maintenant() + DUREE_STOP, hote: 1 }; }); sif.disabled = true; Son.cloche(); };
   $("#btnStop").onclick = () => { if ($("#btnStop").disabled) return; Net.majPres({ stop: E.manche, a: champs.map((x) => x.value.slice(0, 40)) }, true); Son.cloche(); $("#btnStop").disabled = true; };
   maj();
   if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => champs[0] && champs[0].focus({ preventScroll: true }), 500);
@@ -855,9 +878,10 @@ function majEcriture() {
     alerteAffichee = E.manche;
     if (W.stop.par !== Moi.id) Son.cloche();
     const a = document.createElement("div"); a.className = "alerte-stop"; a.id = "alerteStop";
-    a.innerHTML = `<div><b>STOP !</b><span>${esc(nomDe(W.stop.par))} a fini. Plus que…</span><em id="alerteN">5</em></div>`;
+    a.innerHTML = `<div><b>STOP !</b><span>${W.stop.hote ? "L'hôte siffle la fin. Plus que…" : esc(nomDe(W.stop.par)) + " a fini. Plus que…"}</span><em id="alerteN">5</em></div>`;
     document.body.appendChild(a); setTimeout(() => a.remove(), 2200);
     const b = $("#btnStop"); if (b) b.disabled = true;
+    const sf = $("#btnSiffler"); if (sf) sf.disabled = true;
   }
   const an = $("#alerteN"); if (an && W.stop) an.textContent = Math.max(0, Math.ceil((W.stop.fin - now) / 1000));
   if (E.phase === "ramassage" && !$("#copie").dataset.ramasse) {
@@ -887,7 +911,7 @@ function rendreCorrection(el) {
         <span class="qui">${avatar(id, 22)}${esc(nomDe(id))}${mien ? " (toi)" : ""}</span>
         <span class="rep ${rep.trim() ? "" : "vide"}">${rep.trim() ? esc(rep) : "— rien —"}</span>
         <span class="votes" data-votes></span>
-        ${!verdict && !v.ok ? `<span class="astuce" style="color:var(--rouge)">${MOTIFS[v.m]}</span>` : votable ? `<span class="astuce">Clique pour refuser</span>` : ""}
+        ${!verdict && !v.ok ? `<span class="astuce" style="color:var(--rouge)">${MOTIFS[v.m]}</span>` : !verdict && v.doute ? `<span class="astuce" style="color:#b5651d">Article devant le mot : à vous de juger</span>` : votable ? `<span class="astuce">Clique pour refuser</span>` : ""}
         ${r ? tampon(r, i) : ""}
       </button>`; }).join("") : `<p class="attente">Personne n'a rendu de copie.</p>`}</div>
     <div class="corr-pied" id="corrPied"></div>`;
@@ -935,13 +959,13 @@ function majCorrection() {
 }
 
 /* ----- Scores ----- */
-function classement(scores) { return Jeu.E.joueurs.map((j) => ({ id: j.id, s: scores[j.id] || 0 })).sort((a, b) => b.s - a.s); }
+function classement(scores) { const l = Jeu.E.joueurs.map((j) => ({ id: j.id, s: scores[j.id] || 0 })).sort((a, b) => b.s - a.s); l.forEach((x) => (x.rang = 1 + l.filter((y) => y.s > x.s).length)); return l; }
 function rendreScores(el) {
   const E = Jeu.E, apres = classement(E.scores), max = Math.max(1, ...apres.map((x) => x.s));
   el.classList.add("scores-ecran");
   el.innerHTML = `<h2 class="titre craie" style="font-size:clamp(32px,5vw,56px)"><span class="ecrit">Après la manche ${E.manche}</span></h2>
     <div class="histo">${apres.map((x, i) => { const avant = (E.scoresAvant || {})[x.id] || 0, gain = (E.pointsManche || {})[x.id] || 0;
-      return `<div class="histo-l" style="--dl:${i * 90}ms"><span class="rang">${i + 1}</span><span class="nom">${avatar(x.id, 30)}${esc(nomDe(x.id))}</span>
+      return `<div class="histo-l" style="--dl:${i * 90}ms"><span class="rang">${x.rang}</span><span class="nom">${avatar(x.id, 30)}${esc(nomDe(x.id))}</span>
       <span class="barre"><i style="--c:${couleurDe(x.id)};--w:${(avant / max * 82).toFixed(1)}%" data-w="${(x.s / max * 82).toFixed(1)}%"></i><em style="--w:${(avant / max * 82).toFixed(1)}%" data-w="${(x.s / max * 82).toFixed(1)}%">${gain ? "+" + gain : ""}</em></span>
       <span class="total craie" data-total="${x.s}">${avant}</span></div>`; }).join("")}</div>
     <p class="sous" id="suite">${E.manche < E.reglages.manches && E.lettres.length ? "Prochaine lettre dans quelques secondes…" : "Dernière manche terminée !"}</p>
@@ -961,15 +985,15 @@ function rendreFin(el) {
   const E = Jeu.E, cl = classement(E.scores), top = cl.slice(0, 3), ordre = [top[1], top[0], top[2]].filter(Boolean);
   el.classList.add("fin");
   el.innerHTML = `<h2 class="titre craie" style="font-size:clamp(34px,6vw,70px)"><span class="ecrit">Bravo à toute la classe !</span></h2>
-    <div class="podium">${ordre.map((x) => { const r = cl.indexOf(x) + 1; return `<div class="marche p${r}" style="--dl:${(3 - r) * .25}s"><span class="bonpoint" style="font-size:${r === 1 ? 46 : 34}px">${["🥇", "🥈", "🥉"][r - 1]}</span>${avatar(x.id, r === 1 ? 76 : 60)}<span class="nom craie">${esc(nomDe(x.id))}</span><span class="pts">${x.s} pts</span><div class="bloc">${r}</div></div>`; }).join("")}</div>
-    ${cl.length > 3 ? `<div class="autres">${cl.slice(3).map((x, i) => `<span>${i + 4}. ${esc(nomDe(x.id))} · ${x.s} pts</span>`).join("")}</div>` : ""}
+    <div class="podium">${ordre.map((x) => { const r = cl.indexOf(x) + 1, m = x.rang; return `<div class="marche p${r}" style="--dl:${(3 - r) * .25}s"><span class="bonpoint" style="font-size:${m === 1 ? 46 : 34}px">${["🥇", "🥈", "🥉"][m - 1]}</span>${avatar(x.id, r === 1 ? 76 : 60)}<span class="nom craie">${esc(nomDe(x.id))}</span><span class="pts">${x.s} pts</span><div class="bloc">${m}</div></div>`; }).join("")}</div>
+    ${cl.length > 3 ? `<div class="autres">${cl.slice(3).map((x) => `<span>${x.rang}. ${esc(nomDe(x.id))} · ${x.s} pts</span>`).join("")}</div>` : ""}
     <div class="salon-pied">${Jeu.estHote() ? `<button class="bouton plein" id="btnRejouer" type="button">Rejouer avec la classe</button>` : `<span class="attente">L'hôte peut relancer une partie<span class="points-att"></span></span>`}<button class="bouton petit" id="btnQuitter2" type="button">Quitter</button></div>`;
   const cle = E.code + E.seq;
   if (finFetee !== E.code + E.manche) {
     finFetee = E.code + E.manche;
     Son.fanfare(); confettis();
     const moi = cl.findIndex((x) => x.id === Moi.id);
-    if (moi >= 0 && window.BS) { try { BS.score(cl[moi].s); if (moi === 0 && cl.length > 1) BS.victoire(); BS.evenement && BS.evenement("partie"); } catch {} }
+    if (moi >= 0 && window.BS) { try { BS.score(cl[moi].s); if (cl[moi].rang === 1 && cl.length > 1 && cl[moi].s > 0) BS.victoire(); BS.evenement && BS.evenement("partie"); } catch {} }
   }
   const r = $("#btnRejouer"); if (r) r.onclick = () => Jeu.retourSalon();
   $("#btnQuitter2").onclick = () => Jeu.quitter();
