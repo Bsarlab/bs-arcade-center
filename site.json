@@ -199,18 +199,17 @@
     },
     {
       "id": "jmw0lc154",
-      "titre": "Zone 777",
+      "titre": "ZONE 67",
       "genre": "Casino",
-      "description": "Un casino perdu dans le désert, tenu par des extraterrestres. Six nuits pour remplir ton quota avant 5 h du matin, entre machines à sous, piratages et coups de fil de ta femme.\n\nEnvie de souffler ? Soirée libre avec 1 000 € en poche, ou partie entre amis avec un seul quota pour tous.",
-      "fichier": "jeux/zone-777-brxvr.html",
-      "image": "images/zone-777-jaquette-fe7f3.jpg",
+      "description": "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin : enchaîne les gains pour déclencher la Fièvre 67 (tous les gains ×1,67), ramasse les pluies de jetons et vise le triple 67.\n\nEnvie de souffler ? Soirée libre avec 1 000 € en poche, ou partie entre amis avec un seul quota pour tous.",
+      "fichier": "jeux/zone-67-q6s7x.html",
+      "image": "images/zone-67-jaquette-s6x7k.jpg",
       "captures": [
-        "images/zone-777-capture-1.jpg",
-        "images/zone-777-capture-2.jpg",
-        "images/zone-777-capture-3.jpg",
-        "images/zone-777-capture-4.jpg"
+        "images/zone-67-capture-1.jpg",
+        "images/zone-67-capture-2.jpg",
+        "images/zone-67-capture-3.jpg",
+        "images/zone-67-capture-4.jpg"
       ],
-      "video": "images/zone-777-apercu.mp4",
       "solo": true,
       "enLigne": true,
       "version": "dafc08cc",

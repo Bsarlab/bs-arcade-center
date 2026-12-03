@@ -148,7 +148,7 @@
         <g>${anime ? `<animateTransform attributeName="transform" type="translate" values="0 0;-6 0;0 0" dur=".8s" repeatCount="indefinite"/>` : ""}<path d="M-26 70h18M-30 80h22M-24 90h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/></g>
         <g>${anime ? `<animateTransform attributeName="transform" type="translate" values="0 0;6 0;0 0" dur=".8s" repeatCount="indefinite"/>` : ""}<path d="M108 70h18M108 80h22M110 90h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/></g>`);
     },
-    // Zone 777 : des pièces d'or qui tournent et un bandeau 777
+    // ZONE 67 : des pièces d'or qui tournent et un bandeau 777
     z777: () => {
       const piece = (a, r) => { const [x, y] = pt(a, r); return `<g transform="translate(${f(x)} ${f(y)})"><circle r="8" fill="#facc15" stroke="#a16207" stroke-width="1.5"/><circle r="5.5" fill="none" stroke="#fde68a" stroke-width="1"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="900" fill="#a16207" font-family="Arial Black, Arial, sans-serif">$</text></g>`; };
       return svg(`${anneau("cd-z7", ["#fde68a", "#facc15", "#a16207", "#fef08a"], 7)}
@@ -562,7 +562,7 @@
       ligue("god", "Béni des dieux", "Ouvrir un god pack."),
     ] },
     { jeu: "BRELAN", id: "jmvgplix8", cadres: [ligue("brelan", "Cartes volantes", "Réussir tous les objectifs du jour de BRELAN 3 jours différents.")] },
-    { jeu: "Zone 777", id: "jmw0lc154", cadres: [ligue("z777", "Pluie de pièces", "Réussir tous les objectifs du jour de Zone 777 3 jours différents.")] },
+    { jeu: "ZONE 67", id: "jmw0lc154", cadres: [ligue("z777", "Pluie de pièces", "Réussir tous les objectifs du jour de ZONE 67 3 jours différents.")] },
     { jeu: "La Bousculade", id: "jmvz9p0v8", cadres: [ligue("bousc", "Ligne d'arrivée", "Réussir tous les objectifs du jour de La Bousculade 3 jours différents.")] },
     { jeu: "Golf with TEC3H", id: "jmvgdsi5v", cadres: [ligue("golf", "Trou en un", "Réussir tous les objectifs du jour de Golf with TEC3H 3 jours différents.")] },
     { jeu: "Loup-Garou de Brumeval", id: "jmvhuwavm", cadres: [ligue("loup", "Nuit de pleine lune", "Réussir tous les objectifs du jour du Loup-Garou 3 jours différents.")] },

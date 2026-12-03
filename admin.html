@@ -1113,7 +1113,7 @@ create or replace function public.jeu_defs() returns jsonb language sql immutabl
   "jmvhuwavm": {"nom": "Loup-Garou de Brumeval", "cadre": "loup", "obj": [["secondes", 600, "Joue 10 minutes"], ["sessions", 2, "Lance 2 parties d''au moins 1 minute"], ["victoires", 1, "Gagne une partie"]]},
   "jmvp0a0wh": {"nom": "Bal Masqué", "cadre": "bal", "obj": [["secondes", 600, "Joue 10 minutes"], ["sessions", 2, "Lance 2 parties d''au moins 1 minute"], ["victoires", 1, "Gagne une partie"]]},
   "jmvz9p0v8": {"nom": "La Bousculade", "cadre": "bousc", "obj": [["secondes", 600, "Joue 10 minutes"], ["sessions", 2, "Lance 2 parties d''au moins 1 minute"], ["victoires", 1, "Gagne une partie avec des amis"]]},
-  "jmw0lc154": {"nom": "Zone 777", "cadre": "z777", "obj": [["secondes", 600, "Joue 10 minutes"], ["sessions", 2, "Lance 2 parties d''au moins 1 minute"], ["actions", 1, "Termine une nuit"]]},
+  "jmw0lc154": {"nom": "ZONE 67", "cadre": "z777", "obj": [["secondes", 600, "Joue 10 minutes"], ["sessions", 2, "Lance 2 parties d''au moins 1 minute"], ["actions", 1, "Termine une nuit"]]},
   "jmw0rvbcc": {"nom": "Cul Sec !", "cadre": "culsec", "obj": [["secondes", 600, "Joue 10 minutes"], ["sessions", 2, "Lance 2 parties d''au moins 1 minute"], ["secondes", 1200, "Joue 20 minutes au total"]]}
 }'::jsonb $$;
 create or replace function public.jeu_aujourdhui() returns date language sql stable as $$ select (now() at time zone 'Europe/Paris')::date $$;
