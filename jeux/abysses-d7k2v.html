@@ -117,7 +117,7 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 #chargement .prog { width: 220px; height: 2px; background: rgba(255,255,255,.12); margin: 14px auto 0; overflow: hidden; border-radius: 2px; }
 #chargement .prog i { display: block; height: 100%; width: 0; background: var(--cyan); transition: width .3s; }
 #chargement h1, #titre h1 { margin: 0; font: 600 clamp(44px, 10vw, 120px)/1 var(--titre); letter-spacing: .3em; padding-left: .3em; text-align: center; background: linear-gradient(180deg, #e9fbff 20%, #5ff7ff 75%, #1a6f8f); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#titre { pointer-events: none; align-content: end; padding-bottom: calc(9vh + var(--sob)); background: linear-gradient(transparent 40%, rgba(0,10,18,.65)); }
+#titre { pointer-events: none; place-items: center start; padding: 4vh 6vw calc(4vh + var(--sob)); background: linear-gradient(90deg, rgba(0,10,18,.7), rgba(0,10,18,.25) 45%, transparent 70%); }
 #titre .boite { pointer-events: auto; text-align: center; display: grid; gap: 14px; justify-items: center; }
 #titre .accroche { margin: 0; font: italic 500 clamp(17px, 2vw, 22px)/1.4 var(--titre); opacity: .9; }
 .btn { padding: 12px 26px; border-radius: 40px; border: 1px solid rgba(95,247,255,.45); background: rgba(6,22,34,.6); font-weight: 600; letter-spacing: .04em; backdrop-filter: blur(8px); transition: background .2s, transform .15s, box-shadow .2s; }
@@ -203,6 +203,52 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
   #ressources span { padding: 6px 9px; }
   #jauge { top: 46%; } #profTxt { font-size: 24px; }
 }
+
+/* ---------- v2 : menu, emplacements, dialogues, tuto, missions ---------- */
+#titre .menu { display: grid; gap: 8px; width: min(340px, 86vw); margin-top: 6px; }
+#titre .menu button { display: grid; text-align: left; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--trait); background: rgba(6,22,34,.62); backdrop-filter: blur(10px); font-weight: 600; font-size: 16px; transition: background .2s, transform .15s, border-color .2s; }
+#titre .menu button:hover, #titre .menu button:focus-visible { background: rgba(95,247,255,.14); border-color: var(--cyan); transform: translateX(4px); outline: none; }
+#titre .menu button.principal { background: linear-gradient(180deg, #6ff9ff, #22b8cc); color: #02202a; border-color: transparent; }
+#titre .menu small { font-weight: 500; font-size: 12px; opacity: .75; margin-top: 2px; }
+#titre .boite { justify-items: start; text-align: left; }
+#titre h1 { font-size: clamp(40px, 7vw, 96px); padding-left: 0; text-align: left; }
+#titre .accroche { max-width: 420px; }
+@media (max-height: 640px) { #titre .menu small { display: none; } #titre .menu button { padding: 9px 16px; } #titre h1 { font-size: 44px; } }
+#titre .version { font-size: 11px; opacity: .45; margin-top: 4px; }
+.slot { position: relative; display: grid; text-align: left; gap: 3px; width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--trait); background: rgba(255,255,255,.04); cursor: pointer; }
+.slot:hover { border-color: var(--cyan); background: rgba(95,247,255,.08); }
+.slot.off { opacity: .4; cursor: default; }
+.slot small { opacity: .75; font-size: 12.5px; line-height: 1.4; }
+.slot .suppr { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,106,74,.4); background: transparent; color: #ffb3a3; }
+#dialogue .boite { width: min(520px, 100%); text-align: left; }
+#dialogue h2 { text-align: left; }
+#dialogue .sur { font-size: 12px; letter-spacing: .14em; color: var(--cyan); text-transform: none; margin: -6px 0 0; }
+#dialogue .txt { font-size: 15px; line-height: 1.55; opacity: .92; max-height: 50vh; overflow: auto; }
+#dialogue .boutons { display: grid; gap: 8px; margin-top: 4px; }
+#dialogue .boutons .btn { display: grid; text-align: left; border-radius: 14px; }
+#dialogue .boutons small { font-weight: 500; font-size: 12px; opacity: .75; }
+#tuto { position: fixed; left: 50%; bottom: calc(124px + var(--sob)); transform: translateX(-50%); width: min(560px, 92vw); padding: 12px 16px; display: grid; gap: 4px; pointer-events: auto; border-color: rgba(125,255,176,.35); }
+.tactile #tuto { bottom: auto; top: calc(96px + var(--sur)); }
+#tuto.pop { animation: tutoPop .5s cubic-bezier(.2,1.4,.4,1); }
+@keyframes tutoPop { from { transform: translateX(-50%) scale(.92); opacity: 0; } }
+#tuto .etape { font-size: 11px; letter-spacing: .14em; color: var(--vert); }
+#tuto .txt { font-size: 15px; font-weight: 500; }
+#tutoPasser { position: absolute; right: 10px; top: 8px; font-size: 11px; padding: 3px 9px; border-radius: 10px; border: 1px solid var(--trait); background: transparent; opacity: .7; }
+#missions { position: absolute; top: calc(84px + var(--sur)); left: 14px; display: grid; gap: 6px; max-width: min(320px, 56vw); }
+#missions div { padding: 8px 12px; border-radius: 12px; background: rgba(40,14,60,.55); border: 1px solid rgba(192,138,255,.35); backdrop-filter: blur(8px); }
+#missions b { display: block; font-size: 13px; color: #d8b8ff; }
+#missions span { font-size: 12px; opacity: .8; }
+#progMission { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); padding: 10px 16px; min-width: 280px; text-align: center; font-weight: 600; font-size: 14px; }
+#progMission .fond { display: block; height: 5px; border-radius: 5px; background: rgba(255,255,255,.12); margin-top: 8px; overflow: hidden; }
+#progMission i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c08aff, #5ff7ff); transition: width .2s; }
+#carteM .boite { width: min(560px, 100%); }
+#carteC { width: 100%; height: auto; max-height: 62vh; object-fit: contain; border-radius: 10px; border: 1px solid var(--trait); image-rendering: auto; }
+#finM { background: radial-gradient(ellipse at 50% 40%, rgba(0,20,30,.4), rgba(0,4,8,.92)); }
+#finM .boite { width: min(560px, 100%); padding: 30px; }
+#finM h2 { font-size: clamp(34px, 5vw, 52px); }
+#finM .txt { font: italic 500 19px/1.55 var(--titre); opacity: .92; }
+#finM .compte { color: var(--cyan); font-size: 12px; letter-spacing: .16em; }
+
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -223,6 +269,8 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
     <div class="barre" id="barreCoque"><span>Coque</span><span class="fond"><i></i></span><b>100%</b></div>
     <div id="soute"><span style="width:62px">Soute</span></div>
   </div>
+  <div id="missions" class="cache"></div>
+  <div id="progMission" class="panneau cache"><span></span><span class="fond"><i></i></span></div>
   <div id="marqueurs"></div>
   <div id="onde"></div>
   <div id="cible" class="cache"><svg viewBox="0 0 84 84"><g fill="none" stroke="#5ff7ff" stroke-width="2"><path d="M4 22V4h18M62 4h18v18M80 62v18H62M22 80H4V62" opacity=".9"/><circle id="anneau" cx="42" cy="42" r="30" stroke="#7dffb0" stroke-width="3" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 42 42)"/></g></svg><div class="nom"></div></div>
@@ -250,13 +298,20 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 <div id="titre" class="ecran cache"><div class="boite">
   <h1>ABYSSES</h1>
   <p class="accroche">Plus on descend, plus la lumière s'éteint. Et plus le monde s'allume.</p>
-  <div class="lignebtn"><button class="btn plein" id="btnJouer">Plonger</button><button class="btn cache" id="btnNouvelle">Nouvelle partie</button></div>
+  <div class="menu">
+    <button id="mContinuer" class="principal">Continuer<small></small></button>
+    <button id="mNouvelle">Nouvelle partie<small>Trois emplacements de sauvegarde</small></button>
+    <button id="mCharger">Charger une partie<small>Reprendre une sauvegarde</small></button>
+    <button id="mFins">Fins découvertes<small></small></button>
+    <button id="mOptions">Options<small>Qualité, son, caméra</small></button>
+    <button id="mCredits">Crédits<small>Modèles CC0 de Poly Haven, three.js</small></button>
+  </div>
 </div></div>
 
 <div id="base" class="cache">
   <div class="gauche">
     <div class="tete panneau"><h2>Le Nautile</h2><p id="baseSous"></p></div>
-    <div class="onglets panneau"><button data-o="plonger" class="on">Plonger</button><button data-o="atelier">Atelier</button><button data-o="recherche">Recherche</button><button data-o="carnet">Carnet</button></div>
+    <div class="onglets panneau"><button data-o="plonger" class="on">Plonger</button><button data-o="atelier">Atelier</button><button data-o="recherche">Recherche</button><button data-o="carnet">Carnet</button><button data-o="journal">Journal</button></div>
     <div class="contenu panneau" id="baseContenu"></div>
     <div class="bas panneau" id="baseBas"></div>
   </div>
@@ -269,8 +324,11 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
   <h2>Pause</h2>
   <div class="aide" id="aideTouches"></div>
   <button class="btn plein" id="btnReprendre">Reprendre</button>
+  <button class="btn" id="btnSauver">Sauvegarder</button>
+  <button class="btn" id="btnCartePause">Carte</button>
   <button class="btn" id="btnRemonter">Remonter à la surface</button>
   <button class="btn" id="btnReglages">Réglages</button>
+  <button class="btn" id="btnQuitterMenu">Menu principal</button>
 </div></div>
 <div id="reglagesM" class="modale cache"><div class="boite panneau">
   <h2>Réglages</h2>
@@ -282,13 +340,18 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 </div></div>
 <div id="venteM" class="modale cache"><div class="boite panneau"><h2 id="venteTitre">De retour !</h2><p id="venteSous"></p><div class="vente" id="venteListe"></div><button class="btn plein" id="btnVente">Parfait</button></div></div>
 
+<div id="tuto" class="panneau cache"><span class="etape"></span><span class="txt"></span><button id="tutoPasser">Passer le tutoriel</button></div>
+<div id="slotsM" class="modale cache"><div class="boite panneau"><h2>Partie</h2><div id="slotsListe" style="display:grid;gap:8px"></div><button class="btn" id="slotsFermer">Retour</button></div></div>
+<div id="carteM" class="modale cache"><div class="boite panneau"><h2>Carte des profondeurs</h2><p style="font-size:13px">Les zones déjà explorées sont éclairées. Les sanctuaires apparaissent une fois découverts.</p><canvas id="carteC" width="320" height="560"></canvas><button class="btn plein" id="btnFermerCarte">Fermer</button></div></div>
+<div id="dialogue" class="modale cache" style="z-index:12"><div class="boite panneau"><h2></h2><p class="sur"></p><div class="txt"></div><div class="boutons"></div></div></div>
+<div id="finM" class="modale cache" style="z-index:11"><div class="boite panneau"><span class="compte"></span><h2></h2><p class="txt"></p><div class="lignebtn"><button class="btn plein" id="btnFinContinuer">Continuer à explorer</button><button class="btn" id="btnFinMenu">Menu principal</button></div></div></div>
 <div id="chargement" class="ecran"><div><h1>ABYSSES</h1><div class="prog"><i id="progCharg"></i></div><p id="txtCharg">Préparation de l'océan…</p></div></div>
 
 <script src="../bs-jeux.js"></script>
-<script src="abysses/moteur.js?v=1"></script>
-<script src="abysses/modeles.js?v=1"></script>
-<script src="abysses/monde.js?v=1"></script>
-<script src="abysses/son.js?v=1"></script>
-<script src="abysses/jeu.js?v=1"></script>
+<script src="abysses/noyau.js?v=2"></script>
+<script src="abysses/monde.js?v=2"></script>
+<script src="abysses/son.js?v=2"></script>
+<script type="importmap">{ "imports": { "three": "./abysses/lib/three.module.js", "three/addons/": "./abysses/lib/addons/" } }</script>
+<script type="module" src="abysses/jeu.js?v=2"></script>
 </body>
 </html>
