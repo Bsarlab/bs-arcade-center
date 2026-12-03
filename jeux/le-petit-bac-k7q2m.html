@@ -637,7 +637,7 @@ const Jeu = {
     }
     for (const v of valides) {
       const pareil = valides.filter((w) => w.k === v.k).length;
-      res[v.id] = valides.length === 1 && Object.keys(E.reps).length > 1 ? { p: 20, m: "seul" } : pareil > 1 ? { p: 5, m: "pareil" } : { p: 10, m: "bon" };
+      res[v.id] = pareil > 1 ? { p: 10, m: "pareil" } : { p: 20, m: "seul" };
     }
     return res;
   },
@@ -687,14 +687,14 @@ function rendreMenu(el) {
       <div class="menu-carte"><h2>Nouvelle partie</h2><p>Tu reçois un code à donner à tes potes.</p><button class="bouton plein" id="btnCreer" type="button">Créer la salle</button></div>
       <div class="menu-carte"><h2>Rejoindre</h2><input class="champ code-in" id="codeIn" maxlength="4" placeholder="CODE" value="${esc(code.toUpperCase())}" aria-label="Code de la salle" autocomplete="off"><button class="bouton jaune" id="btnRejoindre" type="button">Entrer en classe</button></div>
     </div>
-    <p class="regles">À chaque manche, la <b>roulette</b> tire une lettre (qui ne reviendra plus). Trouve un mot pour chaque catégorie, puis appuie sur <b>STOP</b> : les autres n'ont plus que 5 secondes ! Ensuite on corrige ensemble : <b>20 points</b> si tu es le seul à avoir trouvé, <b>10</b> pour une réponse unique, <b>5</b> si quelqu'un a écrit la même.</p>
+    <p class="regles">À chaque manche, la <b>roulette</b> tire une lettre (qui ne reviendra plus). Trouve un mot pour chaque catégorie, puis appuie sur <b>STOP</b> : les autres n'ont plus que 5 secondes ! Ensuite on corrige ensemble : <b>20 points</b> si tu es le seul à avoir ta réponse, <b>10</b> si au moins un autre joueur a écrit la même.</p>
     <details class="regles regles-tout"><summary>Toutes les règles</summary>
       <ul>
         <li><b>La lettre.</b> Chaque réponse doit commencer par la lettre tirée. Les articles ne comptent pas : « le lapin » ne marche pas pour L. Pour un nom propre comme « La Rochelle », c'est la classe qui tranche.</li>
         <li><b>Les réponses.</b> Un vrai mot ou nom, au moins 2 lettres, qui rentre dans la catégorie. Accents, majuscules, singulier ou pluriel : on n'en tient pas compte.</li>
         <li><b>Le STOP.</b> Seul un joueur qui a rempli toutes ses cases peut dire STOP. Tout le monde a alors 5 secondes pour finir. Sinon, la manche s'arrête quand le temps est écoulé. En mode « Jusqu'au STOP », l'hôte peut siffler la fin.</li>
         <li><b>La correction.</b> On corrige une catégorie à la fois. Clique sur une réponse que tu trouves fausse : elle est refusée si plus de la moitié des autres joueurs la refusent. On ne vote jamais pour soi.</li>
-        <li><b>Les points.</b> 20 si tu es le seul de la partie à avoir une réponse valable, 10 pour une réponse que personne d'autre n'a donnée, 5 si un autre joueur a écrit le même mot, 0 si c'est vide, refusé ou pas la bonne lettre. En solo, chaque bonne réponse vaut 10.</li>
+        <li><b>Les points.</b> 20 si tu es le seul à avoir ta réponse, 10 si au moins un autre joueur a écrit la même, 0 si c'est vide, refusé ou pas la bonne lettre.</li>
         <li><b>La fin.</b> Après le nombre de manches choisi, le plus de points gagne. En cas d'égalité, les joueurs partagent la place.</li>
       </ul>
     </details>`;
@@ -928,7 +928,7 @@ function rendreCorrection(el) {
   }
 }
 function tampon(r, i) {
-  const t = { seul: ["#c9a227", "+20", "SEUL"], bon: ["#1a8a3a", "+10", "BIEN"], pareil: ["#e07b1a", "+5", "PAREIL"], refuse: ["#d3262e", "0", "REFUSÉ"], lettre: ["#d3262e", "0", "LETTRE"], vide: ["#d3262e", "0", "VIDE"], court: ["#d3262e", "0", "COURT"] }[r.m] || ["#d3262e", "0", "✗"];
+  const t = { seul: ["#c9a227", "+20", "UNIQUE"], bon: ["#1a8a3a", "+10", "BIEN"], pareil: ["#e07b1a", "+10", "PAREIL"], refuse: ["#d3262e", "0", "REFUSÉ"], lettre: ["#d3262e", "0", "LETTRE"], vide: ["#d3262e", "0", "VIDE"], court: ["#d3262e", "0", "COURT"] }[r.m] || ["#d3262e", "0", "✗"];
   return `<span class="tampon" style="--tc:${t[0]};--dl:${.25 + i * .09}s">${t[1]}<small>${t[2]}</small></span>`;
 }
 function majCorrection() {
