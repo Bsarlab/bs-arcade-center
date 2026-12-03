@@ -1,0 +1,176 @@
+{
+ "crabe": {
+  "titre": "Crab",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/2DgM36qZW2u"
+ },
+ "manta": {
+  "titre": "Manta ray",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/yzD8b7ZHZm"
+ },
+ "tortue": {
+  "titre": "Turtle",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/fklSEvGm1Q8"
+ },
+ "frigo": {
+  "titre": "Kitchen Fridge",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/8sjRm8fnHh"
+ },
+ "lit": {
+  "titre": "Bunk Bed",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/XpysaEDXJQ"
+ },
+ "tabouret": {
+  "titre": "Chair Stool",
+  "auteur": "Kay Lousberg",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/nlE92bkYA0"
+ },
+ "clown": {
+  "titre": "Clownfish",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/769fHo3eEB"
+ },
+ "cachalot": {
+  "titre": "Sperm Whale",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/e8rjQPyT1xL"
+ },
+ "ragout": {
+  "titre": "Pot of Stew",
+  "auteur": "Kay Lousberg",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/zXG0jZ4QiC"
+ },
+ "baudroieQ": {
+  "titre": "Anglerfish",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/MRjSlwCjHM"
+ },
+ "chirurgien": {
+  "titre": "Blue Tang",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/TQaMo8GTJl"
+ },
+ "panneau": {
+  "titre": "Control Panel",
+  "auteur": "Nicholas Dauchot",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/2Gc9faNtDcC"
+ },
+ "cuisiniere": {
+  "titre": "Kitchen Stove",
+  "auteur": "Kenney",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/kTJU2y4R15"
+ },
+ "pain": {
+  "titre": "Loaf of Bread",
+  "auteur": "Jarlan Perez",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/adck7D-hul0"
+ },
+ "glaciere": {
+  "titre": "Cooler Box",
+  "auteur": "MilkAndBanana",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/63CkYTkeQP"
+ },
+ "espadon": {
+  "titre": "Swordfish",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/7hMOlBjln0"
+ },
+ "blobfish": {
+  "titre": "Blobfish",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/7Jh8vsARfN"
+ },
+ "baleine": {
+  "titre": "Whale",
+  "auteur": "sirkitree",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/fo1MBzTFRZ3"
+ },
+ "rascasse": {
+  "titre": "Lionfish",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/czsz9Baw86"
+ },
+ "meduse": {
+  "titre": "Jellyfish",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/dA5osnS0Rzj"
+ },
+ "calmarGeant": {
+  "titre": "Giant Squid",
+  "auteur": "S. Paul Michael",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/09Uxw60zbm_"
+ },
+ "requin": {
+  "titre": "Shark",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/YYsK3gRCBZ"
+ },
+ "cockpit": {
+  "titre": "Cockpit control center",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/bm3pR6gG11N"
+ },
+ "pieuvre": {
+  "titre": "Octopus",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/9-b6-yqrwEe"
+ },
+ "homme": {
+  "titre": "Adventurer",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/ZwF0K7WBmu"
+ },
+ "hippocampe": {
+  "titre": "Seahorse",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/d_36p3CahYa"
+ },
+ "femme": {
+  "titre": "Animated Woman",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/qJ2gsTUBHL"
+ },
+ "etoile": {
+  "titre": "Starfish",
+  "auteur": "Poly by Google",
+  "licence": "CC-BY 3.0",
+  "url": "https://poly.pizza/m/6H-0K9IEr56"
+ },
+ "poisson": {
+  "titre": "Fish",
+  "auteur": "Quaternius",
+  "licence": "CC0 1.0",
+  "url": "https://poly.pizza/m/XWl86YFtpF"
+ }
+}

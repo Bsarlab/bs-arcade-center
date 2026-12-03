@@ -44,7 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #zoneTxt { display: block; color: var(--cyan); font-size: 12px; opacity: .85; margin-top: 4px; }
 #limTxt { display: block; font-size: 11px; opacity: .65; margin-top: 2px; }
 #etats { position: absolute; left: 14px; bottom: calc(14px + var(--sob)); padding: 11px 14px; display: grid; gap: 7px; min-width: 220px; }
-.barre { display: grid; grid-template-columns: 62px 1fr 42px; align-items: center; gap: 8px; font-size: 12px; }
+.barre { display: grid; grid-template-columns: 70px 1fr 42px; align-items: center; gap: 8px; font-size: 12px; }
 .barre .fond { height: 7px; border-radius: 7px; background: rgba(255,255,255,.1); overflow: hidden; }
 .barre .fond i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #2bc8d8, #7dffb0); transition: width .3s; }
 .barre.alerte .fond i { background: linear-gradient(90deg, #ff3b2f, #ff8a4a); }
@@ -227,14 +227,14 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 #dialogue .boutons { display: grid; gap: 8px; margin-top: 4px; }
 #dialogue .boutons .btn { display: grid; text-align: left; border-radius: 14px; }
 #dialogue .boutons small { font-weight: 500; font-size: 12px; opacity: .75; }
-#tuto { position: fixed; left: 50%; bottom: calc(124px + var(--sob)); transform: translateX(-50%); width: min(560px, 92vw); padding: 12px 16px; display: grid; gap: 4px; pointer-events: auto; border-color: rgba(125,255,176,.35); }
-.tactile #tuto { bottom: auto; top: calc(96px + var(--sur)); }
+#tuto { position: fixed; left: 50%; top: calc(76px + var(--sur)); transform: translateX(-50%); width: min(440px, 56vw); padding: 12px 16px; display: grid; gap: 4px; pointer-events: auto; border-color: rgba(125,255,176,.35); }
+.tactile #tuto { top: calc(96px + var(--sur)); width: min(440px, 92vw); }
 #tuto.pop { animation: tutoPop .5s cubic-bezier(.2,1.4,.4,1); }
 @keyframes tutoPop { from { transform: translateX(-50%) scale(.92); opacity: 0; } }
 #tuto .etape { font-size: 11px; letter-spacing: .14em; color: var(--vert); }
 #tuto .txt { font-size: 15px; font-weight: 500; }
 #tutoPasser { position: absolute; right: 10px; top: 8px; font-size: 11px; padding: 3px 9px; border-radius: 10px; border: 1px solid var(--trait); background: transparent; opacity: .7; }
-#missions { position: absolute; top: calc(84px + var(--sur)); left: 14px; display: grid; gap: 6px; max-width: min(320px, 56vw); }
+#missions { position: absolute; top: calc(84px + var(--sur)); left: 14px; display: grid; gap: 6px; max-width: min(230px, 20vw); }
 #missions div { padding: 8px 12px; border-radius: 12px; background: rgba(40,14,60,.55); border: 1px solid rgba(192,138,255,.35); backdrop-filter: blur(8px); }
 #missions b { display: block; font-size: 13px; color: #d8b8ff; }
 #missions span { font-size: 12px; opacity: .8; }
@@ -248,6 +248,21 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 #finM h2 { font-size: clamp(34px, 5vw, 52px); }
 #finM .txt { font: italic 500 19px/1.55 var(--titre); opacity: .92; }
 #finM .compte { color: var(--cyan); font-size: 12px; letter-spacing: .16em; }
+
+
+/* ---------- v3 : intérieur, stats de survie ---------- */
+#barreVie .fond i { background: linear-gradient(90deg, #ff4a5a, #ff9a8a); }
+#barreFaim .fond i { background: linear-gradient(90deg, #ff9a1a, #ffd36a); }
+#barreEndu .fond i { background: linear-gradient(90deg, #a0e83a, #e8ff8a); }
+#etats hr { border: 0; border-top: 1px solid var(--trait); margin: 2px 0; }
+#btnPoste { position: absolute; top: calc(112px + var(--sur)); right: 14px; pointer-events: auto; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+#invite.cliquable { pointer-events: auto; cursor: pointer; }
+body.interieur #jauge, body.interieur #cible, body.interieur #marqueurs, body.interieur #btnPoste, body.interieur #missions { display: none !important; }
+body.interieur #boutonsT button:not([data-t="agir"]), body:not(.interieur) #boutonsT button[data-t="agir"] { display: none; }
+body.interieur #boutonsT { grid-template-columns: 62px; }
+#boutonsT button[data-t="agir"] { background: rgba(125,255,176,.18); border-color: rgba(125,255,176,.6); }
+#voile { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; transition: none; }
+.choixPerso { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
 </style>
@@ -263,8 +278,13 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
   </div>
   <button id="btnMenu" class="panneau" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   <button id="btnSurface" class="panneau">⇡ Remonter</button>
+  <button id="btnPoste" class="panneau">⇩ Quitter le poste <kbd>T</kbd></button>
   <div id="jauge"><div class="lecture"><b id="profTxt">0 m</b><span id="zoneTxt"></span><span id="limTxt"></span></div><div class="tube"><i id="jaugeLimite"></i><i id="jaugeCurseur"></i></div></div>
   <div id="etats" class="panneau">
+    <div class="barre" id="barreVie"><span>Vie</span><span class="fond"><i></i></span><b>100</b></div>
+    <div class="barre" id="barreFaim"><span>Faim</span><span class="fond"><i></i></span><b>100</b></div>
+    <div class="barre" id="barreEndu"><span>Endurance</span><span class="fond"><i></i></span><b>100</b></div>
+    <hr>
     <div class="barre" id="barreBat"><span>Batterie</span><span class="fond"><i></i></span><b>100%</b></div>
     <div class="barre" id="barreCoque"><span>Coque</span><span class="fond"><i></i></span><b>100%</b></div>
     <div id="soute"><span style="width:62px">Soute</span></div>
@@ -288,6 +308,8 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
     <button data-t="prendre" aria-label="Ramasser">PRENDRE</button>
     <button data-t="descend" aria-label="Descendre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
     <button data-t="scan" class="gros" aria-label="Scanner">SCAN</button>
+    <button data-t="agir" aria-label="Interagir">AGIR</button>
+    <button data-t="poste" aria-label="Quitter le poste">POSTE</button>
   </div>
 </div>
 
@@ -349,9 +371,9 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 
 <script src="../bs-jeux.js"></script>
 <script src="abysses/noyau.js?v=2"></script>
-<script src="abysses/monde.js?v=2"></script>
+<script src="abysses/monde.js?v=3"></script>
 <script src="abysses/son.js?v=2"></script>
 <script type="importmap">{ "imports": { "three": "./abysses/lib/three.module.js", "three/addons/": "./abysses/lib/addons/" } }</script>
-<script type="module" src="abysses/jeu.js?v=2"></script>
+<script type="module" src="abysses/jeu.js?v=3"></script>
 </body>
 </html>

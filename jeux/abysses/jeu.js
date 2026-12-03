@@ -8,6 +8,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js";
 import * as F from "./formes.js";
 import * as T from "./tex.js";
+import * as C from "./creatures.js";
+import { construireInterieur } from "./interieur.js";
 
 const AB = window.AB, { V, Q, lisse } = AB;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,7 +31,7 @@ let META = lireJ(CLE_META, { dernier: 0, fins: {} });
 META.fins = META.fins || {};
 META.reg = Object.assign({ qualite: "auto", son: 1, musique: 1, inverse: 0 }, META.reg || {});
 const sauverMeta = () => ecrireJ(CLE_META, META);
-const NOUVELLE = () => ({ v: 2, credits: 0, donnees: 0, niv: { coque: 0, batterie: 0, moteur: 0, projecteurs: 0, sonar: 0, soute: 0 }, rech: {}, carnet: {}, pris: {}, obj: 0, glyphes: {}, eveil: 0, fin: null, intro: false, tuto: 0, zonesVues: {}, flags: {}, stats: { plongees: 0, profMax: 0, gains: 0, vendus: 0, temps: 0 }, spot: "recif", sanct: {}, fragments: {}, bonus: {}, choix: {}, collectes: {}, plongee: null, creeLe: Date.now(), majLe: Date.now() });
+const NOUVELLE = () => ({ v: 2, credits: 0, donnees: 0, niv: { coque: 0, batterie: 0, moteur: 0, projecteurs: 0, sonar: 0, soute: 0 }, rech: {}, carnet: {}, pris: {}, obj: 0, glyphes: {}, eveil: 0, fin: null, intro: false, tuto: 0, zonesVues: {}, flags: {}, stats: { plongees: 0, profMax: 0, gains: 0, vendus: 0, temps: 0 }, perso: "femme", vie: 100, faim: 100, endu: 100, vivres: { rations: 4, trousses: 1 }, spot: "recif", sanct: {}, fragments: {}, bonus: {}, choix: {}, collectes: {}, plongee: null, creeLe: Date.now(), majLe: Date.now() });
 function completer(d) { const b = NOUVELLE(); for (const k in b) if (d[k] !== undefined) b[k] = typeof b[k] === "object" && b[k] !== null && !Array.isArray(b[k]) ? Object.assign(b[k], d[k]) : d[k]; return b; }
 (() => { const v1 = lireJ("abysses-v1", null); if (v1 && !localStorage.getItem(CLE_SLOT(1))) { const s = completer(v1); s.v = 2; s.fin = null; s.tuto = 99; ecrireJ(CLE_SLOT(1), s); META.dernier = 1; sauverMeta(); } })();
 let S = null, SLOT = 0;
@@ -37,7 +39,7 @@ const slotLire = (n) => { const d = lireJ(CLE_SLOT(n), null); return d ? complet
 function sauver(silencieux) {
   if (!S || !SLOT) return;
   S.majLe = Date.now();
-  if (mode === "plongee") S.plongee = { pos: sm.pos.slice(), lacet: sm.lacet, batterie: sm.batterie, coque: sm.coque, soute: sm.soute.slice(), lum: sm.lum }; else if (mode === "base") S.plongee = null;
+  if (mode === "plongee" || mode === "interieur") S.plongee = { pos: sm.pos.slice(), lacet: sm.lacet, batterie: sm.batterie, coque: sm.coque, soute: sm.soute.slice(), lum: sm.lum, int: mode === "interieur" ? Object.assign({}, INT.perso) : null }; else if (mode === "base") S.plongee = null;
   ecrireJ(CLE_SLOT(SLOT), S); META.dernier = SLOT; sauverMeta();
   if (!silencieux) toast("Partie sauvegardée", "vert");
 }
@@ -58,6 +60,12 @@ let GARDIENNE = null;
 const TRESORS3D = new Map();
 const MISSION3D = new Map();
 let qualite = "haute";
+let PERSOS = {}, MEUBLES = {}, INT = null, rtHub = null, hubPret = false, compteurHub = 0;
+const PILOTES = {}, PERSO_INT = {};
+const INT0 = [0, 600, -4200];
+const nomPerso = () => (S && S.perso === "homme" ? "Taro" : "Nori");
+const persoExt = () => PILOTES[(S && S.perso) || "femme"];
+const persoInt = () => PERSO_INT[(S && S.perso) || "femme"];
 
 function progression(p, t) { $("#progCharg").style.width = p + "%"; if (t) $("#txtCharg").textContent = t; }
 async function initialiser() {
@@ -73,6 +81,8 @@ async function initialiser() {
   await chargerGLB();
   progression(55, "Croissance des coraux et naissance des créatures…"); await frame();
   Object.assign(CAT, F.creerCatalogue());
+  await C.chargerFaune(loader, CAT.K, (k) => progression(55 + k * 6));
+  PERSOS = await C.chargerPersos(loader); MEUBLES = await C.chargerMeubles(loader);
   AB.construirePlacements(); AB.creerCreatures();
   progression(70, "Installation des décors…"); await frame();
   construireDecors();
@@ -80,7 +90,19 @@ async function initialiser() {
   construireSanctuaires();
   progression(82, "Assemblage du Nautile…"); await frame();
   NAVIRE = F.navire(); R.scene.add(NAVIRE);
-  PILOTE = F.pilote(); R.scene.add(PILOTE);
+  { const ref = F.pilote(), bb = new THREE.Box3().setFromObject(ref), hP = bb.max.y - bb.min.y;
+    for (const k of ["femme", "homme"]) {
+      const e = C.instancePerso(PERSOS[k], hP); e.obj.children[0].rotation.y = Math.PI / 2; e.obj.children[0].position.y += bb.min.y; e.obj.visible = false; R.scene.add(e.obj); PILOTES[k] = e;
+      const i = C.instancePerso(PERSOS[k], 1.75); i.obj.children[0].rotation.y = Math.PI / 2; PERSO_INT[k] = i; i.lacet = 0;
+    } }
+  PILOTE = PILOTES.femme.obj;
+  rtHub = new THREE.WebGLRenderTarget(384, 384, { type: THREE.HalfFloatType });
+  INT = construireInterieur({ meubles: MEUBLES, glb: GLB, chargerTex, hublot: rtHub.texture });
+  INT.groupe.position.set(...INT0); R.scene.add(INT.groupe);
+  for (const k of ["femme", "homme"]) { PERSO_INT[k].obj.visible = false; INT.groupe.add(PERSO_INT[k].obj); }
+  INT.lumieres = INT.lampes.filter((_, i) => i !== 2).map((p) => { const l = new THREE.PointLight(0xffd8a8, 0, 9, 1.6); l.position.set(...p); INT.groupe.add(l); return l; });
+  { const l = new THREE.PointLight(0x7fe8ff, 0, 6, 1.6); l.position.set(6.6, 1.6, 0); INT.groupe.add(l); INT.lumieres.push(l); }
+  INT.perso = { x: 3, z: 0, lacet: 0 }; INT.proche = null; INT.court = false;
   neige = creerNeige(R.scene, qualite === "basse" ? 1200 : 2600);
   sprites = creerSprites(R.scene, 1400);
   rayons = creerRayons(R.scene);
@@ -182,8 +204,7 @@ function construireFaune() {
   GARDIENNE = new THREE.Mesh(g.geo, g.mats); GARDIENNE.visible = false; GARDIENNE.frustumCulled = false; R.scene.add(GARDIENNE);
 }
 const MAT = new THREE.Matrix4(), QT = new THREE.Quaternion(), VT = new THREE.Vector3(), ET = new THREE.Vector3();
-function majFaune(portee) {
-  const zc = cam.pos[2];
+function majFaune(portee, zc) {
   for (const m of Object.values(FAUNE)) {
     const l = m.userData.l, ph = m.geometry.attributes.aPhase; let n = 0;
     for (const c of l) { if (c.loin || Math.abs(c.p[2] - zc) > portee + 30) continue; MAT.compose(VT.set(c.p[0], c.p[1], c.p[2]), QT.set(c.q[0], c.q[1], c.q[2], c.q[3]), ET.setScalar(c.e)); m.setMatrixAt(n, MAT); ph.array[n] = c.ph; n++; }
@@ -214,7 +235,8 @@ function construireSanctuaires() {
    ========================================================= */
 const SOL_EAU = new THREE.Vector3(0.22, 1, 0.14).normalize(), SOL_AIR = new THREE.Vector3(0.62, 0.2, 0.42).normalize();
 let AMBI = AB.ambiance(0, 0);
-function preparerAmbiance(p) {
+function preparerAmbiance(p, cib) {
+  cib = cib || cam.cible;
   const air = p[1] > 0.15, m = AB.prof(p[1]);
   AMBI = AB.ambiance(m, S ? S.eveil : 0);
   U.uAir.value = air ? 1 : 0;
@@ -231,7 +253,7 @@ function preparerAmbiance(p) {
     R.scene.environmentIntensity = 0.15 * AMBI.sol + 0.02;
   }
   const dir = air ? SOL_AIR : SOL_EAU;
-  so.position.set(cam.cible[0] + dir.x * 120, cam.cible[1] + dir.y * 120, cam.cible[2] + dir.z * 120); so.target.position.set(cam.cible[0], cam.cible[1], cam.cible[2]); so.target.updateMatrixWorld();
+  so.position.set(cib[0] + dir.x * 120, cib[1] + dir.y * 120, cib[2] + dir.z * 120); so.target.position.set(cib[0], cib[1], cib[2]); so.target.updateMatrixWorld();
   R.renderer.toneMappingExposure = air ? 0.95 : AMBI.expo * 0.95;
   R.bloom.strength = air ? 0.25 : AMBI.bloom * 0.55; R.bloom.threshold = air ? 1.4 : 0.75;
   const gu = R.grade.uniforms; gu.uSat.value = air ? 1.08 : AMBI.sat; gu.uLift.value.set(...(air ? [0, 0, 0.01] : AMBI.lift)); gu.uGain.value.set(...(air ? [1.02, 1, 0.97] : AMBI.gain)); gu.uOndule.value = air ? 0 : 1; gu.uVign.value = air ? 0.35 : 0.55;
@@ -302,9 +324,17 @@ addEventListener("keydown", (e) => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   AB.son.demarrer();
   if (mode === "cine" && (e.code === "Escape" || e.code === "Enter")) { passerCine(); return; }
+  if (mode === "interieur") {
+    if (e.code === "Escape" || e.code === "KeyP") basculerPause();
+    if (enPause) return;
+    if (e.code === "KeyE" || e.code === "KeyF" || e.code === "Enter") interagir();
+    if (e.code === "KeyM") ouvrirCarte();
+    return;
+  }
   if (mode !== "plongee") return;
   if (e.code === "Escape" || e.code === "KeyP") basculerPause();
   if (enPause) return;
+  if (e.code === "KeyT") quitterCommandes();
   if (e.code === "KeyF") ramasser();
   if (e.code === "KeyR") sonar();
   if (e.code === "KeyL") { sm.lum = !sm.lum; AB.son.bip(sm.lum ? 1200 : 700, 0.05); majBoutonsT(); }
@@ -335,7 +365,7 @@ function bougerJ(e) { const r = jt.r, cx = r.left + r.width / 2, cy = r.top + r.
 const tBoutons = { monte: false, descend: false, scan: false };
 $$("#boutonsT button").forEach((b) => {
   const k = b.dataset.t;
-  b.addEventListener("pointerdown", (e) => { e.preventDefault(); AB.son.demarrer(); if (k in tBoutons) tBoutons[k] = true; else if (k === "prendre") ramasser(); else if (k === "sonar") sonar(); else if (k === "lum") { if (S.rech.uv && sm.lum && !sm.uv) basculerUV(); else if (sm.uv) { basculerUV(); sm.lum = false; } else sm.lum = !sm.lum; majBoutonsT(); } });
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); AB.son.demarrer(); if (k in tBoutons) tBoutons[k] = true; else if (k === "prendre") ramasser(); else if (k === "agir") interagir(); else if (k === "poste") quitterCommandes(); else if (k === "sonar") sonar(); else if (k === "lum") { if (S.rech.uv && sm.lum && !sm.uv) basculerUV(); else if (sm.uv) { basculerUV(); sm.lum = false; } else sm.lum = !sm.lum; majBoutonsT(); } });
   const up = () => { if (k in tBoutons) tBoutons[k] = false; };
   b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
 });
@@ -346,12 +376,12 @@ function majBoutonsT() { const b = $('#boutonsT [data-t="lum"]'); b.classList.to
    ========================================================= */
 const TYPES_CITE = { colonne: 1, bloc: 1, obelisque: 1, statue: 1, porte: 1, arche: 1 };
 const X_AXE = new THREE.Vector3(1, 0, 0), Z_AXE = new THREE.Vector3(0, 0, 1), Y_AXE = new THREE.Vector3(0, 1, 0);
-function rendre(dt) {
+function majScene(cv, hub = false, interieur = false) {
   const t = temps;
-  R.camera.position.set(...cam.pos); R.camera.fov = cam.fov; R.camera.lookAt(...cam.cible);
-  U.uCam.value.set(...cam.pos); U.uTemps.value = t; U.uEveil.value = S ? S.eveil : 0; U.uUV.value = sm.uv ? 1 : 0;
-  preparerAmbiance(cam.pos);
-  const air = U.uAir.value > 0.5, zc = cam.pos[2];
+  R.camera.position.set(...cv.pos); R.camera.fov = cv.fov; R.camera.lookAt(...cv.cible);
+  U.uCam.value.set(...cv.pos); U.uTemps.value = t; U.uEveil.value = S ? S.eveil : 0; U.uUV.value = sm.uv ? 1 : 0;
+  preparerAmbiance(cv.pos, cv.cible);
+  const air = U.uAir.value > 0.5, zc = cv.pos[2];
   const portee = air ? 400 : Math.min(260, 40 + (1 / Math.max(0.012, AMBI.sigma[2])) * 3);
   R.camera.near = air ? 0.25 : 0.12; R.camera.far = air ? 7000 : 900; R.camera.updateProjectionMatrix();
   const glow = 0.25 + (S ? S.eveil : 0) * 0.9 + (sm.uv ? 0.6 : 0);
@@ -359,17 +389,20 @@ function rendre(dt) {
     for (const c of d.chunks) c.mesh.visible = c.z1 > zc - portee - 30 && c.z0 < zc + portee + 30;
     if (TYPES_CITE[d.type] && d.chunks[0]) { const m = d.chunks[0].mesh.material; (Array.isArray(m) ? m : [m]).forEach((x) => (x.emissiveIntensity = glow * 1.4)); }
   }
-  majFaune(portee);
-  const etp = etape(); afficherSousMarin(etp);
+  majFaune(portee, zc);
+  const etp = etape(); afficherSousMarin(etp); if (hub) SUB.visible = false;
   const qSub = q4(Q.euler(sm.lacet, sm.tang, sm.roul));
   SUB.position.set(...sm.pos); SUB.quaternion.copy(qSub);
   SUB.userData.helice.rotation.x = sm.helice;
-  if (pilotePose.surPont) { if (PILOTE.parent !== R.scene) R.scene.add(PILOTE); PILOTE.position.set(...(pilotePose.pos || [navire.pos[0] - 8.6, 3.38, navire.pos[2] + 3])); PILOTE.quaternion.setFromAxisAngle(Y_AXE, pilotePose.lacet ?? 2.4); PILOTE.scale.setScalar(0.62); }
-  else { if (PILOTE.parent !== SUB) SUB.add(PILOTE); PILOTE.position.set(SUB.userData.xd - 0.3, -0.32, 0); PILOTE.quaternion.identity(); PILOTE.scale.setScalar(0.5); }
-  const pu = PILOTE.userData; pu.tete.rotation.y = Math.sin(t * 0.5) * 0.25; pu.brasD.rotation.x = pilotePose.salut ? -(2.5 + Math.sin(t * 9) * 0.35) : 0.12;
-  NAVIRE.visible = cam.pos[1] > -110;
+  { const P = persoExt(); for (const k in PILOTES) PILOTES[k].obj.visible = PILOTES[k] === P;
+    PILOTE = P.obj;
+    if (pilotePose.surPont) { if (PILOTE.parent !== R.scene) R.scene.add(PILOTE); PILOTE.position.set(...(pilotePose.pos || [navire.pos[0] - 8.6, 3.38, navire.pos[2] + 3])); PILOTE.quaternion.setFromAxisAngle(Y_AXE, pilotePose.lacet ?? 2.4); PILOTE.scale.setScalar(0.62); }
+    else { if (PILOTE.parent !== SUB) SUB.add(PILOTE); PILOTE.position.set(SUB.userData.xd - 0.3, -0.32, 0); PILOTE.quaternion.identity(); PILOTE.scale.setScalar(0.5); }
+    for (const k in PILOTES) if (PILOTES[k] !== P && PILOTES[k].obj.parent && PILOTES[k].obj.parent !== R.scene) R.scene.add(PILOTES[k].obj);
+    if (!hub) P.jouer(pilotePose.salut ? "Wave" : "Idle"); }
+  NAVIRE.visible = cv.pos[1] > -110 && !interieur;
   NAVIRE.position.set(navire.pos[0], Math.sin(t * 0.6) * 0.2, navire.pos[2]); NAVIRE.rotation.set(Math.sin(t * 0.7) * 0.015, 0, Math.sin(t * 0.5) * 0.01);
-  ocean.visible = cam.pos[1] > -95;
+  ocean.visible = cv.pos[1] > -95 && !interieur;
   const etu = SUB.userData, fwd = X_AXE.clone().applyQuaternion(qSub);
   const lumOn = sm.lum && !air && sm.pos[1] < -1 && mode !== "titre" && mode !== "base";
   const pl = S ? AB.AMELIO.projecteurs.niv[S.niv.projecteurs] || 1 : 1, force = [55, 85, 120][pl - 1] * (etp === 3 ? 1.15 : 1);
@@ -390,19 +423,34 @@ function rendre(dt) {
   const cand = [];
   if (!air) {
     for (const it of AB.PLACEMENTS.cheminee || []) if (Math.abs(it.p[2] - zc) < 90) cand.push([[it.p[0], it.p[1] + 8.6 * it.e + 1, it.p[2]], [1, 0.4, 0.12], 40, 28 * it.e]);
-    for (const c of FAUNE.baudroie ? FAUNE.baudroie.userData.l : []) if (!c.loin && Math.abs(c.p[2] - zc) < 60) cand.push([V.add(c.p, Q.rot(c.q, [0.76 * c.e, 0.62 * c.e, 0])), [0.5, 1, 1.2], 8, 9]);
+    for (const c of FAUNE.baudroie ? FAUNE.baudroie.userData.l : []) if (!c.loin && Math.abs(c.p[2] - zc) < 60) { const lu = CAT.K.baudroie.leurre || [0.76, 0.62, 0]; cand.push([V.add(c.p, Q.rot(c.q, [lu[0] * c.e, lu[1] * c.e, lu[2] * c.e])), [0.5, 1, 1.2], 8, 9]); }
     if (gardienne.actif) cand.push([V.add(gardienne.p, Q.rot(gardienne.q, [3.4, 0.7, 0])), [1, 0.8, 0.3], 120, 40]);
     for (const tr of tresorsMonde) if (!prisOuSoute(tr.id) && Math.abs(tr.p[2] - zc) < 40 && /cristal|coeur/.test(tr.type)) cand.push([[tr.p[0], tr.p[1] + 1.2, tr.p[2]], tr.type === "cristal" ? [1, 0.45, 0.12] : [0.3, 0.9, 1], 18, 10]);
     const tp = SANCT3D.temple; if (tp && S && S.sanct.temple && S.sanct.temple.fait) cand.push([[tp.position.x, tp.position.y + 3, tp.position.z], [1, 0.5, 0.15], 60, 25]);
   }
-  cand.forEach((c) => (c.d = V.dist(c[0], cam.pos))); cand.sort((a, b) => a.d - b.d);
+  cand.forEach((c) => (c.d = V.dist(c[0], cv.pos))); cand.sort((a, b) => a.d - b.d);
   R.points.forEach((p, i) => { const c = cand[i]; if (!c) { p.intensity = 0; return; } p.position.set(...c[0]); p.color.setRGB(...c[1]); p.intensity = c[2]; p.distance = c[3]; });
   GARDIENNE.visible = gardienne.actif; if (gardienne.actif) { GARDIENNE.position.set(...gardienne.p); GARDIENNE.quaternion.copy(q4(gardienne.q)); }
   const coeur = TRESORS3D.get("s0"); if (coeur) { coeur.position.y = AB.sol(0, 2366) + 2.2 + Math.sin(t * 1.3) * 0.3; coeur.rotation.y = t * 0.4; }
-  neige.visible = !air; rayons.visible = !air && U.uCaus.value > 0.05; rayons.material.uniforms.uForce.value = U.uCaus.value * 1.3; if (rayons.visible) rayons.userData.maj(R.camera.position);
-  const px = innerHeight * 0.9 * R.renderer.getPixelRatio(); neige.material.uniforms.uPx.value = px; sprites.material.uniforms.uPx.value = px;
-  remplirSprites(t);
-  const gu = R.grade.uniforms; gu.uT.value = t; gu.uFlash.value = POST.flash; gu.uFlashCol.value.set(...POST.flashCol); gu.uDegat.value = POST.degat; gu.uNoir.value = POST.noir;
+  neige.visible = !air; INT.groupe.visible = interieur; for (const l of INT.lumieres) l.intensity = interieur ? (l.color.b > 0.9 ? 2.5 : 4.5) : 0; rayons.visible = !air && U.uCaus.value > 0.05; rayons.material.uniforms.uForce.value = U.uCaus.value * 1.3; if (rayons.visible) rayons.userData.maj(R.camera.position);
+  const px = (hub ? 384 : innerHeight) * 0.9 * (hub ? 1 : R.renderer.getPixelRatio()); neige.material.uniforms.uPx.value = px; sprites.material.uniforms.uPx.value = px;
+  remplirSprites(t, cv);
+  if (interieur) { R.soleil.intensity = 0; R.hemi.color.setRGB(0.55, 0.62, 0.7); R.hemi.groundColor.setRGB(0.18, 0.14, 0.1); R.hemi.intensity = 0.55; R.scene.environmentIntensity = 0.3; R.renderer.toneMappingExposure = 0.9; R.bloom.strength = 0.3; R.bloom.threshold = 1.2; const gu = R.grade.uniforms; gu.uVign.value = 0.6; gu.uSat.value = 0.95; gu.uLift.value.set(0.004, 0.008, 0.012); gu.uGain.value.set(0.98, 1, 1.02); }
+}
+function rendre(dt) {
+  if (mode === "interieur" || (mode === "cine" && cine && cine.modeAvant === "interieur" && cine.opts.ensuite !== "base" && !cine.opts.dehors)) {
+    if ((compteurHub++ & 1) === 0 || !hubPret) {
+      const q = Q.euler(sm.lacet, sm.tang, 0), fwd = Q.rot(q, [1, 0, 0]);
+      const p = V.add(sm.pos, V.add(V.mul(fwd, SUB.userData.L / 2 + 0.9), [0, 0.1, 0]));
+      const asp = R.camera.aspect; R.camera.aspect = 1;
+      majScene({ pos: p, cible: V.add(p, V.add(fwd, [0, -0.1, 0])), fov: 78 }, true, false);
+      R.renderer.shadowMap.autoUpdate = false;
+      R.renderer.setRenderTarget(rtHub); R.renderer.render(R.scene, R.camera); R.renderer.setRenderTarget(null);
+      R.renderer.shadowMap.autoUpdate = true; R.camera.aspect = asp; hubPret = true;
+    }
+    majScene(cam, false, true);
+  } else majScene(cam);
+  const gu = R.grade.uniforms; gu.uT.value = temps; gu.uFlash.value = POST.flash; gu.uFlashCol.value.set(...POST.flashCol); gu.uDegat.value = POST.degat; gu.uNoir.value = POST.noir;
   R.composer.render(dt);
 }
 const POST = { flash: 0, flashCol: [1, 1, 1], degat: 0, noir: 0 };
@@ -419,8 +467,8 @@ function majParticules(dt) {
   for (let i = bulles.length - 1; i >= 0; i--) { const b = bulles[i]; b.vie -= dt; b.v[1] += dt * 0.6; b.p[0] += b.v[0] * dt + Math.sin(temps * 3 + i) * dt * 0.2; b.p[1] += b.v[1] * dt; b.p[2] += b.v[2] * dt; if (b.vie <= 0 || b.p[1] > -0.2) bulles.splice(i, 1); }
   for (let i = etincelles.length - 1; i >= 0; i--) { const s = etincelles[i]; s.vie -= dt; s.p = V.add(s.p, V.mul(s.v, dt)); s.v = V.mul(s.v, 1 - dt * 1.5); if (s.vie <= 0) etincelles.splice(i, 1); }
 }
-function remplirSprites(t) {
-  const u = sprites.userData, zc = cam.pos[2], air = U.uAir.value > 0.5; let n = 0;
+function remplirSprites(t, cv) {
+  const u = sprites.userData, zc = cv.pos[2], air = U.uAir.value > 0.5; let n = 0;
   const push = (p, s, c, type) => { if (n >= u.max) return; u.pos[n * 3] = p[0]; u.pos[n * 3 + 1] = p[1]; u.pos[n * 3 + 2] = p[2]; u.col[n * 4] = c[0]; u.col[n * 4 + 1] = c[1]; u.col[n * 4 + 2] = c[2]; u.col[n * 4 + 3] = type; u.sz[n] = s; n++; };
   if (!air) for (const b of bulles) push(b.p, b.s, [1, 1, 1], 0);
   for (const s of etincelles) push(s.p, s.s * Math.min(1, s.vie * 2), s.c, s.type ?? 1);
@@ -509,7 +557,7 @@ function majSousMarin(dt) {
   if (ent.tjx || ent.tjy) { av = -ent.tjy; to = -ent.tjx * 0.9; }
   if (tBoutons.monte) mo = 1; if (tBoutons.descend) mo = -1;
   ent.scan = k.scan || tBoutons.scan;
-  const nm = S.niv.moteur, vH = [6, 7.5, 9.5, 12][nm], vV = [4, 5, 6.5, 8.5][nm];
+  const nm = S.niv.moteur, fat = S.endu < 15 ? 0.65 : 1, vH = [6, 7.5, 9.5, 12][nm] * fat, vV = [4, 5, 6.5, 8.5][nm] * fat;
   if (mo < 0) ent.descT += dt; else ent.descT = 0;
   const lest = ent.descT > 0.9 ? 1.7 : 1;
   sm.lacet += to * dt * 1.25;
@@ -520,7 +568,7 @@ function majSousMarin(dt) {
   sm.pos = V.add(sm.pos, V.mul(sm.vel, dt));
   const choc = collisions(sm.pos, etape() === 3 ? 1.5 : etape() === 2 ? 1.25 : 1.05);
   const vi = V.len(sm.vel);
-  if (choc > 0.05 && vi > 3.2 && temps - sm.choc > 0.8) { sm.choc = temps; sm.coque = Math.max(0, sm.coque - (vi - 3) * 0.012); secousse = 0.5; AB.son.grince(0.6); emettreBulles(sm.pos, 12, 1.2); }
+  if (choc > 0.05 && vi > 3.2 && temps - sm.choc > 0.8) { sm.choc = temps; sm.coque = Math.max(0, sm.coque - (vi - 3) * 0.012); S.vie = Math.max(0, S.vie - (vi - 3) * 3); secousse = 0.5; AB.son.grince(0.6); emettreBulles(sm.pos, 12, 1.2); }
   if (choc > 0) sm.vel = V.mul(V.sub(sm.pos, avant), 1 / Math.max(dt, 1e-3));
   const vf = V.dot(sm.vel, fwd);
   sm.tang += (Math.max(-0.35, Math.min(0.35, sm.vel[1] * 0.05 + mo * 0.12)) - sm.tang) * Math.min(1, dt * 2);
@@ -530,14 +578,7 @@ function majSousMarin(dt) {
   if (mo > 0.1 && Math.random() < dt * 14) emettreBulles(V.add(sm.pos, [0, -0.6, 0]), 1, 1, 0.8);
   sm.immobile = vi < 0.35 && !av && !mo ? sm.immobile + dt : 0;
   sm.batterie -= (dt / capBatterie()) * (0.85 + Math.abs(av) * 0.35 + Math.abs(mo) * 0.15 + (sm.lum ? 0.12 : 0) + (sm.uv ? 0.12 : 0));
-  const m = AB.prof(sm.pos[1]), lim = niv("coque");
-  if (m > lim) {
-    sm.coque -= dt * (0.015 + ((m - lim) / 1000) * 0.35);
-    if (temps - sm.grince > 2.2 - Math.min(1.6, (m - lim) / 150)) { sm.grince = temps; AB.son.grince(1); secousse = Math.max(secousse, 0.25); }
-    if (!sm.alerte) { sm.alerte = 1; toast("La coque n'est pas faite pour cette profondeur !", "rouge"); AB.son.alarme(); }
-  } else if (m < lim - 30) sm.alerte = 0;
-  POST.degat += ((m > lim ? 0.5 + Math.sin(temps * 6) * 0.2 : sm.coque < 0.3 ? 0.25 : 0) - POST.degat) * Math.min(1, dt * 3);
-  if (m > S.stats.profMax) S.stats.profMax = Math.round(m);
+  verifierPression(dt);
   if (sm.batterie <= 0 || sm.coque <= 0) { sm.batterie = Math.max(0, sm.batterie); remontee(true); }
 }
 
@@ -722,8 +763,7 @@ function majHUD() {
   $("#profTxt").textContent = fmt(m) + " m"; $("#profTxt").classList.toggle("danger", m > lim);
   const z = AB.zoneDe(m); $("#zoneTxt").textContent = z.nom; $("#limTxt").textContent = `Coque : ${fmt(lim)} m max`;
   $("#jaugeCurseur").style.top = Math.min(100, (m / MAXJ) * 100) + "%"; $("#jaugeLimite").style.top = Math.min(100, (lim / MAXJ) * 100) + "%";
-  const bat = Math.max(0, sm.batterie), bb = $("#barreBat"); $("i", bb).style.width = bat * 100 + "%"; $("b", bb).textContent = Math.round(bat * 100) + "%"; bb.classList.toggle("alerte", bat < 0.2);
-  const co = Math.max(0, sm.coque), bc = $("#barreCoque"); $("i", bc).style.width = co * 100 + "%"; $("b", bc).textContent = Math.round(co * 100) + "%"; bc.classList.toggle("alerte", co < 0.35);
+  majBarres(); const bat = Math.max(0, sm.batterie);
   if (bat < 0.15 && !sm.alerteBat) { sm.alerteBat = 1; toast("Batterie faible : pense à remonter", "rouge"); AB.son.alarme(); }
   const cb = $("#cible");
   if (sm.cible && mode === "plongee") {
@@ -761,6 +801,157 @@ function dialogue({ titre, sur, texte, boutons }) {
   });
 }
 
+
+/* =========================================================
+   À BORD : intérieur du Nautile, survie (vie, faim, endurance)
+   ========================================================= */
+let fondu = null;
+function transition(fn, duree = 0.3) { if (fondu) return; fondu = { t: 0, fn, fait: false, d: duree }; }
+function majFondu(dt) {
+  if (!fondu) return; const f = fondu; f.t += Math.min(dt, 0.05) || 0.016;
+  POST.noir = f.t < f.d ? f.t / f.d : Math.max(0, 1 - (f.t - f.d) / (f.d * 1.4));
+  if (!f.fait && f.t >= f.d) { f.fait = true; f.fn(); }
+  if (f.t > f.d * 2.4) { fondu = null; POST.noir = 0; }
+}
+function entrerInterieur(ou) {
+  mode = "interieur"; document.body.classList.add("interieur");
+  const P = INT.perso;
+  if (ou === "siege") Object.assign(P, { x: 4.35, z: 0, lacet: Math.PI });
+  else if (ou && ou.x !== undefined) Object.assign(P, ou);
+  else Object.assign(P, { x: 2.2, z: 0, lacet: 0 });
+  cam.lacetOff = P.lacet; cam.tangOff = 0.28; sm.vel = [0, 0, 0]; hubPret = false;
+  for (const k in PERSO_INT) PERSO_INT[k].obj.visible = PERSO_INT[k] === persoInt();
+  const ch = V.add(INT0, [P.x, 1.45, P.z]); cam.pos = V.add(ch, [-Math.cos(P.lacet) * 2.4, 0.6, Math.sin(P.lacet) * 2.4]); cam.cible = ch;
+  dessinerCarte(INT.carteCanvas); INT.carteTex.needsUpdate = true;
+  $("#hud").classList.remove("off"); $("#tactile").style.display = ""; $("#cible").classList.add("cache");
+  majBoutonsT(); afficherTuto(); majBarres();
+}
+function prendreCommandes() {
+  if (mode !== "interieur" || fondu) return;
+  persoInt().jouer("Interact", 0.15, true);
+  transition(() => {
+    mode = "plongee"; document.body.classList.remove("interieur");
+    cam.lacetOff = 0; cam.tangOff = 0.22; const fwd = [Math.cos(sm.lacet), 0, -Math.sin(sm.lacet)];
+    cam.pos = V.add(sm.pos, [-fwd[0] * 9, 3, -fwd[2] * 9]); cam.cible = sm.pos.slice(); zoneAff = AB.zoneDe(AB.prof(sm.pos[1])).id;
+    $("#invite").classList.remove("cliquable"); tuto("commandes"); afficherTuto(); majBoutonsT();
+  });
+}
+function quitterCommandes() {
+  if (mode !== "plongee" || enPause || fondu) return;
+  transition(() => { entrerInterieur("siege"); tuto("poste"); });
+}
+$("#btnPoste").onclick = () => quitterCommandes();
+$("#invite").addEventListener("click", () => { if (mode === "interieur") interagir(); });
+const OBST_R = 0.28;
+function majInterieur(dt) {
+  const P = INT.perso, perso = persoInt(), k = lireClavier();
+  let av = k.av, la = -k.to;
+  if (ent.tjx || ent.tjy) { av = -ent.tjy; la = ent.tjx; }
+  const yaw = cam.lacetOff, f = [Math.cos(yaw), 0, -Math.sin(yaw)], r = [Math.sin(yaw), 0, Math.cos(yaw)];
+  let mx = f[0] * av + r[0] * la, mz = f[2] * av + r[2] * la; const n = Math.hypot(mx, mz);
+  const bouge = n > 0.1 && !INT.action;
+  INT.court = bouge && (touches.has("ShiftLeft") || touches.has("ShiftRight") || Math.hypot(ent.tjx, ent.tjy) > 0.95) && S.endu > 3;
+  if (bouge) {
+    mx /= Math.max(1, n); mz /= Math.max(1, n);
+    const v = (INT.court ? 3.4 : 1.7) * (S.endu < 15 ? 0.7 : 1);
+    const ax = P.x, az = P.z;
+    P.x += mx * v * dt; P.z += mz * v * dt;
+    P.x = Math.max(-7.3, Math.min(7.3, P.x)); P.z = Math.max(-1.6, Math.min(1.6, P.z));
+    for (const [x0, x1, z0, z1] of INT.obstacles) {
+      if (P.x > x0 - OBST_R && P.x < x1 + OBST_R && P.z > z0 - OBST_R && P.z < z1 + OBST_R) {
+        const px = Math.min(P.x - (x0 - OBST_R), x1 + OBST_R - P.x), pz = Math.min(P.z - (z0 - OBST_R), z1 + OBST_R - P.z);
+        if (px < pz) P.x = P.x - (x0 - OBST_R) < x1 + OBST_R - P.x ? x0 - OBST_R : x1 + OBST_R; else P.z = P.z - (z0 - OBST_R) < z1 + OBST_R - P.z ? z0 - OBST_R : z1 + OBST_R;
+      }
+    }
+    INT.dist = (INT.dist || 0) + Math.hypot(P.x - ax, P.z - az);
+    if (INT.dist > 2.5) tuto("marcher");
+    const cible = Math.atan2(-mz, mx); let d = cible - P.lacet; d = Math.atan2(Math.sin(d), Math.cos(d)); P.lacet += d * Math.min(1, dt * 10);
+    if (!drag) { let dc = P.lacet - cam.lacetOff; dc = Math.atan2(Math.sin(dc), Math.cos(dc)); if (Math.abs(av) < 0.2) cam.lacetOff += dc * dt * 0.8; }
+  }
+  if (INT.action) { INT.action.t -= dt; if (INT.action.t <= 0) { const a = INT.action; INT.action = null; a.fin && a.fin(); } }
+  else perso.jouer(bouge ? (INT.court ? "Run" : "Walk") : "Idle", 0.2);
+  perso.obj.position.set(P.x, 0, P.z); perso.obj.rotation.set(0, P.lacet, 0);
+  perso.maj(dt);
+  // caméra à l'épaule
+  const tg = [P.x, 1.5, P.z], d = 2.3, ch = Math.cos(cam.tangOff), sh = Math.sin(cam.tangOff);
+  const eye = [tg[0] - f[0] * d * ch, tg[1] + d * sh, tg[2] - f[2] * d * ch];
+  eye[0] = Math.max(-7.6, Math.min(7.55, eye[0])); const zr = Math.sqrt(Math.max(0, 2.05 ** 2 - (eye[1] - 1.1) ** 2)); eye[2] = Math.max(-zr, Math.min(zr, eye[2])); eye[1] = Math.max(0.35, Math.min(2.75, eye[1]));
+  cam.pos = V.lerp(cam.pos, V.add(INT0, eye), 1 - Math.exp(-dt * 8)); cam.cible = V.lerp(cam.cible, V.add(INT0, [tg[0] + f[0] * 0.6, tg[1] - 0.1, tg[2] + f[2] * 0.6]), 1 - Math.exp(-dt * 10)); cam.fov = 70;
+  // stations à portée
+  let best = null, bd = 1.05; for (const st of INT.stations) { const dd = Math.hypot(P.x - st.p[0], P.z - st.p[1]); if (dd < bd) { bd = dd; best = st; } }
+  INT.proche = INT.action ? null : best;
+  INT.caisses.forEach((c, i) => (c.visible = i < sm.soute.length));
+  for (const e of INT.ecrans) e.material.emissiveIntensity = 2 + Math.sin(temps * 3 + e.id) * 0.25;
+}
+function majSousMarinAuto(dt) {
+  sm.vel = V.mul(sm.vel, Math.max(0, 1 - dt * 1.5)); sm.pos = V.add(sm.pos, V.mul(sm.vel, dt));
+  collisions(sm.pos, etape() === 3 ? 1.5 : etape() === 2 ? 1.25 : 1.05);
+  sm.helice += dt * 1.5; sm.tang *= 1 - dt; sm.roul = Math.sin(temps * 0.6) * 0.02;
+  sm.batterie -= (dt / capBatterie()) * (0.3 + (sm.lum ? 0.06 : 0));
+  verifierPression(dt);
+  if (sm.batterie <= 0 || sm.coque <= 0) { sm.batterie = Math.max(0, sm.batterie); remontee(true); }
+}
+function verifierPression(dt) {
+  const m = AB.prof(sm.pos[1]), lim = niv("coque");
+  if (m > lim) {
+    sm.coque -= dt * (0.015 + ((m - lim) / 1000) * 0.35);
+    if (temps - sm.grince > 2.2 - Math.min(1.6, (m - lim) / 150)) { sm.grince = temps; AB.son.grince(1); secousse = Math.max(secousse, 0.25); }
+    if (!sm.alerte) { sm.alerte = 1; toast("La coque n'est pas faite pour cette profondeur !", "rouge"); AB.son.alarme(); }
+  } else if (m < lim - 30) sm.alerte = 0;
+  POST.degat += ((m > lim ? 0.5 + Math.sin(temps * 6) * 0.2 : sm.coque < 0.3 || S.vie < 25 ? 0.25 : S.endu < 10 ? 0.15 : 0) - POST.degat) * Math.min(1, dt * 3);
+  if (m > S.stats.profMax) S.stats.profMax = Math.round(m);
+}
+const alertes = {};
+function alerte(cle, cond, reset, txt) { if (cond && !alertes[cle]) { alertes[cle] = 1; toast(txt, "rouge"); AB.son.alarme(); } else if (reset) alertes[cle] = 0; }
+function majStats(dt) {
+  S.faim = Math.max(0, S.faim - dt * (100 / 900));
+  S.endu = Math.max(0, S.endu - dt * (100 / 1300 + (INT.court && mode === "interieur" ? 2.2 : 0)));
+  let dv = 0;
+  if (S.faim <= 0) dv -= 0.6;
+  if (S.endu <= 0) dv -= 0.35;
+  if (AB.prof(sm.pos[1]) > niv("coque")) dv -= 1.2;
+  if (dv === 0 && S.faim > 50 && S.endu > 30) dv = 0.12;
+  S.vie = Math.max(0, Math.min(100, S.vie + dv * dt));
+  const poste = mode === "plongee" ? " (T pour quitter le poste)" : "";
+  alerte("faim", S.faim < 20, S.faim > 35, "Tu as faim : va manger au frigo" + poste);
+  alerte("endu", S.endu < 20, S.endu > 35, "Tu tombes de fatigue : va dormir dans la couchette" + poste);
+  alerte("vie", S.vie < 30, S.vie > 45, "Ta santé est basse : soigne-toi à l'infirmerie" + poste);
+  if (S.vie <= 0 && mode !== "cine") { S.vie = 0; remontee(true, "evanoui"); }
+}
+function majBarres() {
+  if (!S) return;
+  const b = (id, v, seuil) => { const e = $(id); $("i", e).style.width = Math.max(0, v) + "%"; $("b", e).textContent = Math.round(v); e.classList.toggle("alerte", v < seuil); };
+  b("#barreVie", S.vie, 30); b("#barreFaim", S.faim, 20); b("#barreEndu", S.endu, 20);
+  const bat = Math.max(0, sm.batterie), bb = $("#barreBat"); $("i", bb).style.width = bat * 100 + "%"; $("b", bb).textContent = Math.round(bat * 100) + "%"; bb.classList.toggle("alerte", bat < 0.2);
+  const co = Math.max(0, sm.coque), bc = $("#barreCoque"); $("i", bc).style.width = co * 100 + "%"; $("b", bc).textContent = Math.round(co * 100) + "%"; bc.classList.toggle("alerte", co < 0.35);
+}
+function majHUDInt() {
+  majBarres();
+  const inv = $("#invite"), st = INT.proche;
+  if (st) { inv.classList.remove("cache"); inv.classList.add("cliquable"); let extra = ""; if (st.id === "frigo") extra = ` <span style="opacity:.7">${S.vivres.rations} ration${S.vivres.rations > 1 ? "s" : ""}</span>`; if (st.id === "soins") extra = ` <span style="opacity:.7">${S.vivres.trousses} trousse${S.vivres.trousses > 1 ? "s" : ""}</span>`; inv.innerHTML = `${tactile ? "" : "<kbd>E</kbd>"} ${st.txt}${extra}`; }
+  else { inv.classList.add("cache"); inv.classList.remove("cliquable"); }
+  const m = AB.prof(sm.pos[1]); $("#profTxt").textContent = fmt(m) + " m";
+}
+function actionInt(duree, anim, fin) { INT.action = { t: duree, fin }; persoInt().jouer(anim || "Interact", 0.2, true); }
+function interagir() {
+  const st = INT.proche; if (!st || INT.action || mode !== "interieur") return;
+  const V0 = S.vivres;
+  if (st.id === "pilote") return prendreCommandes();
+  if (st.id === "frigo") { if (V0.rations <= 0) { toast("Le frigo est vide : achète des rations à la surface", "rouge"); return; } actionInt(1.4, "Interact", () => { V0.rations--; S.faim = Math.min(100, S.faim + 35); S.vie = Math.min(100, S.vie + 3); AB.son.bip(700, 0.08, 0.05); toast(`Une ration avalée · faim ${Math.round(S.faim)}`, "vert"); }); return; }
+  if (st.id === "cuisine") { if (V0.rations < 2) { toast("Il faut 2 rations pour cuisiner un ragoût", "rouge"); return; } toast("Le ragoût mijote…", ""); actionInt(3.2, "Interact", () => { V0.rations -= 2; S.faim = 100; S.vie = Math.min(100, S.vie + 20); S.endu = Math.min(100, S.endu + 10); AB.son.tresor(); toast("Un vrai repas chaud ! Faim 100 · +20 vie", "vert"); }); return; }
+  if (st.id === "soins") { if (V0.trousses <= 0) { toast("Plus de trousse de soins : il y en a à la surface", "rouge"); return; } actionInt(1.6, "Interact", () => { V0.trousses--; S.vie = Math.min(100, S.vie + 50); AB.son.bip(1000, 0.1, 0.05); toast(`Bandages et antiseptique · vie ${Math.round(S.vie)}`, "vert"); }); return; }
+  if (st.id === "carte") { ouvrirCarte(); return; }
+  if (st.id === "soute") { toast(sm.soute.length ? "Soute : " + sm.soute.map((x) => AB.TYPES_TRESOR[x.type].nom).join(", ") : "La soute est vide pour l'instant", ""); return; }
+  if (st.id === "lit") dormir();
+}
+function dormir() {
+  const P = INT.perso; const c0 = V.add(INT0, [2.5, 1.2, 0.2]);
+  lancerCine([{ d: 4, st: `<b>REPOS</b>${nomPerso()} dort quelques heures dans la couchette. Le Nautile veille.`,
+    maj: (k) => { POST.noir = k < 0.25 ? k / 0.25 : k > 0.8 ? (1 - k) / 0.2 : 1; },
+    cam: (k) => ({ pos: V.add(c0, [-1.4 + k * 0.3, 0.6, -1.4]), cible: V.add(INT0, [2.5, 0.9, 1.4]), fov: 60 }) }],
+  () => { POST.noir = 0; S.endu = 100; S.vie = Math.min(100, S.vie + 15); S.faim = Math.max(0, S.faim - 12); sm.batterie = Math.max(0.02, sm.batterie - 0.03); Object.assign(P, { x: 2.5, z: 0.45, lacet: -Math.PI / 2 }); cam.lacetOff = -Math.PI / 2; sauver(true); toast("Bien reposé · endurance 100", "vert"); }, { ensuite: "interieur" });
+}
+
 /* ---------- Pause, carte, réglages ---------- */
 function basculerPause(force) {
   enPause = force ?? !enPause;
@@ -777,7 +968,10 @@ $("#btnQuitterMenu").onclick = async () => { const r = await dialogue({ titre: "
 $("#btnSurface").onclick = () => remontee(false);
 function ouvrirCarte() {
   if (!S) return;
-  const m = $("#carteM"); m.classList.remove("cache"); const cv = $("#carteC"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  $("#carteM").classList.remove("cache"); dessinerCarte($("#carteC"));
+}
+function dessinerCarte(cv) {
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
   const img = ctx.createImageData(W, H);
   const zx = (x) => ((x + 160) / 320) * W, zz = (z) => ((z + 60) / 2560) * H;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const wx = (x / W) * 320 - 160, wz = (y / H) * 2560 - 60, h = AB.sol(wx, wz), p = Math.min(1, -h / 1050), k = (y * W + x) * 4, vu = S.stats.profMax >= -h * 4 - 80, f = vu ? 1 : 0.22; img.data[k] = (20 + (1 - p) * 70) * f; img.data[k + 1] = (60 + (1 - p) * 160) * f; img.data[k + 2] = (110 + (1 - p) * 130) * f; img.data[k + 3] = 255; }
@@ -786,7 +980,7 @@ function ouvrirCarte() {
   for (const s of SPOTS) if (S.stats.profMax >= s.req) { ctx.fillStyle = "#5ff7ff"; ctx.beginPath(); ctx.arc(zx(s.x), zz(s.z), 4, 0, 7); ctx.fill(); ctx.fillText(s.nom, zx(s.x) + 7, zz(s.z) + 4); }
   for (const s of AB.SANCTUAIRES) if (S.sanct[s.id]) { ctx.fillStyle = S.sanct[s.id].fait ? "#7dffb0" : "#c08aff"; ctx.fillRect(zx(s.x) - 4, zz(s.z) - 4, 8, 8); ctx.fillText(s.nom, zx(s.x) + 7, zz(s.z) + 4); }
   if (S.flags.epave) { ctx.fillStyle = "#ffcf4a"; ctx.fillText("✕ San Lucar", zx(AB.EPAVE[0]) + 6, zz(AB.EPAVE[1])); }
-  if (mode === "plongee") { ctx.fillStyle = "#ff6a4a"; ctx.beginPath(); ctx.arc(zx(sm.pos[0]), zz(sm.pos[2]), 5, 0, 7); ctx.fill(); }
+  if (mode === "plongee" || mode === "interieur") { ctx.fillStyle = "#ff6a4a"; ctx.beginPath(); ctx.arc(zx(sm.pos[0]), zz(sm.pos[2]), 5, 0, 7); ctx.fill(); }
 }
 $("#btnFermerCarte").onclick = () => $("#carteM").classList.add("cache");
 function ouvrirReglages() { const m = $("#reglagesM"); m.classList.remove("cache"); $$(".choix", m).forEach((c) => { const k = c.dataset.r; $$("button", c).forEach((b) => b.classList.toggle("on", String(META.reg[k]) === b.dataset.v)); }); }
@@ -798,17 +992,21 @@ $("#btnReglages").onclick = ouvrirReglages; $("#btnReglagesBase").onclick = ouvr
    TUTORIEL
    ========================================================= */
 const TUTO = [
-  { id: "bouger", txt: tactile ? "Avance et tourne avec la manette à gauche." : "Avance et tourne avec <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> (ou les flèches)." },
+  { id: "marcher", txt: tactile ? "Tu es à bord du Nautile. Déplace-toi avec la manette." : "Tu es à bord du Nautile. Déplace-toi avec <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Maj</kbd> pour courir, souris pour regarder." },
+  { id: "commandes", txt: tactile ? "Va au poste de pilotage, à l'avant, et touche « Prendre les commandes »." : "Va au poste de pilotage, à l'avant, et appuie sur <kbd>E</kbd> pour prendre les commandes." },
+  { id: "bouger", txt: tactile ? "Avance et tourne avec la manette à gauche." : "Tu pilotes ! Avance et tourne avec <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> (ou les flèches)." },
   { id: "vertical", txt: tactile ? "Monte et descends avec ▲ et ▼." : "Monte avec <kbd>Espace</kbd>, descends avec <kbd>Maj</kbd>. Maintiens <kbd>Maj</kbd> pour plonger vite." },
   { id: "camera", txt: tactile ? "Glisse le doigt sur l'écran pour tourner la caméra." : "Clique-glisse avec la souris pour tourner la caméra. Molette : zoom." },
   { id: "scan", txt: tactile ? "Vise un poisson ou un corail et maintiens SCAN pour l'ajouter au carnet." : "Vise un poisson ou un corail et maintiens <kbd>E</kbd> pour le scanner : il rejoint ton carnet." },
   { id: "tresor", txt: tactile ? "Les étincelles dorées sont des trésors : approche-toi et touche PRENDRE." : "Les étincelles dorées sont des trésors : approche-toi et appuie sur <kbd>F</kbd>." },
   { id: "sonar", txt: tactile ? "Le bouton sonar envoie une onde qui repère ce qui t'entoure." : "<kbd>R</kbd> lance le sonar. Améliore-le à la surface pour repérer les trésors." },
-  { id: "fin", txt: "Surveille la batterie et la coque. Pour vendre tes trésors, remonte avec « ⇡ Remonter ». Et explore : certains lieux ne sont sur aucune carte…" },
+  { id: "poste", txt: tactile ? "Touche POSTE pour quitter les commandes et retourner dans la cabine." : "Appuie sur <kbd>T</kbd> pour quitter le poste et retourner dans la cabine." },
+  { id: "fin", txt: "À bord : mange au frigo, dors dans la couchette, soigne-toi à l'infirmerie. Surveille ta vie, ta faim et ton endurance, la batterie et la coque. Et explore : certains lieux ne sont sur aucune carte…" },
 ];
 function tuto(evt) {
-  if (!S || S.tuto >= TUTO.length || mode !== "plongee") return;
-  if (TUTO[S.tuto].id === evt) { S.tuto++; AB.son.bip(1300, 0.06, 0.05); afficherTuto(); if (S.tuto === TUTO.length - 1) setTimeout(() => { if (S && S.tuto === TUTO.length - 1) { S.tuto++; afficherTuto(); } }, 10000); }
+  if (!S || S.tuto >= TUTO.length || (mode !== "plongee" && mode !== "interieur")) return;
+  const idx = TUTO.findIndex((t, i) => i >= S.tuto && t.id === evt);
+  if (idx >= 0) { S.tuto = idx + 1; AB.son.bip(1300, 0.06, 0.05); afficherTuto(); if (S.tuto === TUTO.length - 1) setTimeout(() => { if (S && S.tuto === TUTO.length - 1) { S.tuto++; afficherTuto(); } }, 10000); }
 }
 let tutoRef = { pos: null, prof: null };
 function verifierTuto() {
@@ -820,7 +1018,7 @@ function verifierTuto() {
 }
 function afficherTuto() {
   const b = $("#tuto");
-  if (!S || S.tuto >= TUTO.length || mode !== "plongee") { b.classList.add("cache"); return; }
+  if (!S || S.tuto >= TUTO.length || (mode !== "plongee" && mode !== "interieur")) { b.classList.add("cache"); return; }
   b.classList.remove("cache"); $(".etape", b).textContent = `Tutoriel ${S.tuto + 1}/${TUTO.length}`; $(".txt", b).innerHTML = TUTO[S.tuto].txt;
   b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
 }
@@ -848,7 +1046,7 @@ function terminerCine() {
   const c = cine; cine = null;
   $("#cine").classList.remove("on"); sousTitre(null); $("#grandTitre").classList.remove("on"); POST.flash = 0; POST.noir = 0;
   mode = c.opts.ensuite || c.modeAvant;
-  if (mode === "plongee") { $("#hud").classList.remove("off"); $("#tactile").style.display = ""; afficherTuto(); }
+  if (mode === "plongee" || mode === "interieur") { $("#hud").classList.remove("off"); $("#tactile").style.display = ""; afficherTuto(); }
   if (c.fin) c.fin();
 }
 function passerCine() { if (!cine) return; const c = cine; for (let i = c.i; i < c.plans.length; i++) { const p = c.plans[i]; if (i > c.i && p.debut) p.debut(); if (p.maj) p.maj(1, 0, p.d); if (p.fin) p.fin(); } c.i = c.plans.length; terminerCine(); }
@@ -862,7 +1060,7 @@ function cineMiseAEau(spot, intro) {
   const plans = [];
   if (intro) {
     plans.push({ d: 7, st: "<b>OCÉAN PACIFIQUE SUD · 05 H 42</b>Quelque part sous ces vagues, il y a un endroit que personne n'a jamais vu.", debut: () => { sm.pos = posPont(); AB.son.accord(0); }, maj: () => { sm.pos = posPont(); }, cam: (k) => ({ pos: catmull([[navire.pos[0] - 150, 30, navire.pos[2] - 110], [navire.pos[0] - 90, 14, navire.pos[2] - 70], [navire.pos[0] - 42, 7, navire.pos[2] - 34]], doux(k)), cible: [navire.pos[0] - 2, 4, navire.pos[2]], fov: 42 }) });
-    plans.push({ d: 5.5, st: "Nori, pilote du <i>Nautile</i>. Première plongée d'une longue série.", debut: () => { pilotePose = { surPont: true, salut: 1, lacet: 1.0, pos: V.add(navire.pos, [-8.5, 3.38, 2.8]) }; }, maj: () => { sm.pos = posPont(); }, cam: (k) => { const c = V.add(navire.pos, [-8.5, 4, 2.8]); return { pos: V.add(c, [3.2 - k * 0.8, 0.4 + k * 0.2, 2.4 - k * 0.3]), cible: V.add(c, [0, 0.2, 0]), fov: 36 }; } });
+    plans.push({ d: 5.5, st: `${nomPerso()}, pilote du <i>Nautile</i>. Première plongée d'une longue série.`, debut: () => { pilotePose = { surPont: true, salut: 1, lacet: 1.0, pos: V.add(navire.pos, [-8.5, 3.38, 2.8]) }; }, maj: () => { sm.pos = posPont(); }, cam: (k) => { const c = V.add(navire.pos, [-8.5, 4, 2.8]); return { pos: V.add(c, [3.2 - k * 0.8, 0.4 + k * 0.2, 2.4 - k * 0.3]), cible: V.add(c, [0, 0.2, 0]), fov: 36 }; } });
   }
   plans.push({ d: intro ? 5 : 4, st: intro ? "Le portique soulève le sous-marin au-dessus de l'eau…" : null, debut: () => { pilotePose = { surPont: false }; }, maj: (k) => { const a = posPont(), b = V.add(navire.pos, [-19.5, 6.4, 0]), c2 = [drop[0], 5.5, drop[2]]; sm.pos = k < 0.5 ? V.lerp(a, b, doux(k * 2)) : V.lerp(b, c2, doux((k - 0.5) * 2)); sm.roul = Math.sin(temps * 1.5) * 0.04; }, cam: (k) => ({ pos: V.add(navire.pos, [-30 + k * 4, 6 + k * 2, 18 - k * 4]), cible: V.add(sm.pos, [2, -1, 0]), fov: 50 }) });
   plans.push({ d: 2.4, maj: (k) => { sm.pos = [drop[0], 5.5 - doux(k) * 9.5, drop[2]]; if (k > 0.55 && !sm.plouf) { sm.plouf = 1; AB.son.plouf(); POST.flash = 0.7; POST.flashCol = [1, 1, 1]; emettreBulles([drop[0], -1, drop[2]], 120, 3, 1.4); } POST.flash = Math.max(0, POST.flash - 0.02); }, fin: () => { sm.plouf = 0; }, cam: (k) => ({ pos: [drop[0] + 9, 0.6 + Math.sin(temps * 1.2) * 0.3, drop[2] + 7], cible: [drop[0], 1 - k * 2, drop[2]], fov: 52 }) });
@@ -873,22 +1071,25 @@ function cineMiseAEau(spot, intro) {
   }
   lancerCine(plans, () => { $("#grandTitre").classList.remove("on"); if (spot.y < -12) sm.pos = [spot.x, spot.y, spot.z]; demarrerPlongee(); if (intro) { S.intro = true; sauver(true); } }, { ensuite: "plongee" });
 }
-function remontee(urgence) {
-  if (mode !== "plongee") return;
+function remontee(urgence, cause) {
+  if (mode !== "plongee" && mode !== "interieur") return;
+  document.body.classList.remove("interieur"); fondu = null; POST.noir = 0;
+  if (cause === "evanoui") S.flags.evanoui = 1;
   marqueurs.length = 0;
   let perdus = [];
   if (urgence) { const n = Math.floor(sm.soute.length / 2); perdus = sm.soute.splice(sm.soute.length - n, n); majVisibiliteTresors(); }
   const depart = sm.pos.slice(); AB.son.bulles(20);
-  lancerCine([{ d: urgence ? 4.2 : 3.4, st: urgence ? `<b>REMONTÉE D'URGENCE</b>${sm.coque <= 0 ? "La coque cède : on largue le lest !" : "Batterie vide : on largue le lest !"}${perdus.length ? ` ${perdus.length} trésor${perdus.length > 1 ? "s" : ""} perdu${perdus.length > 1 ? "s" : ""} en route.` : ""}` : "<b>REMONTÉE</b>Cap sur la surface.",
+  lancerCine([{ d: urgence ? 4.2 : 3.4, opts0: 0, st: cause === "evanoui" ? `<b>ÉVANOUISSEMENT</b>${nomPerso()} perd connaissance. Le pilote automatique ramène le Nautile à la surface.` : urgence ? `<b>REMONTÉE D'URGENCE</b>${sm.coque <= 0 ? "La coque cède : on largue le lest !" : "Batterie vide : on largue le lest !"}${perdus.length ? ` ${perdus.length} trésor${perdus.length > 1 ? "s" : ""} perdu${perdus.length > 1 ? "s" : ""} en route.` : ""}` : "<b>REMONTÉE</b>Cap sur la surface.",
     debut: () => { if (urgence) { AB.son.alarme(); POST.flashCol = [1, 0.1, 0.05]; } },
     maj: (k) => { sm.pos = [depart[0], depart[1] + Math.max(-4, -depart[1] * 0.1) * k, depart[2]]; sm.tang = 0.3; if (Math.random() < 0.7) emettreBulles(V.add(sm.pos, [0, -0.5, 0]), 3, 1.5, 1.5); if (urgence) POST.flash = 0.15 + Math.sin(temps * 8) * 0.1; POST.noir = lisse(0.6, 1, k); },
     cam: (k) => ({ pos: V.add(sm.pos, [6, -5 + k * 2, 5]), cible: V.add(sm.pos, [0, 2, 0]), fov: 60 }) }],
-  () => { POST.noir = 0; POST.flash = 0; POST.degat = 0; arriverSurface(urgence, perdus); }, { ensuite: "base" });
+  () => { POST.noir = 0; POST.flash = 0; POST.degat = 0; arriverSurface(urgence, perdus); }, { ensuite: "base", dehors: true });
 }
 function arriverSurface(urgence, perdus) {
   const vente = sm.soute.slice(); let total = 0;
   for (const it of vente) { S.pris[it.id] = 1; total += AB.TYPES_TRESOR[it.type].valeur; }
   S.credits += total; S.stats.gains += total; S.stats.vendus += vente.length; sm.soute = [];
+  S.vie = S.flags.evanoui ? 60 : 100; S.faim = 100; S.endu = 100; S.flags.evanoui = 0; for (const k in alertes) alertes[k] = 0;
   try { if (window.BS) { if (total) BS.score(S.stats.gains); BS.evenement && BS.evenement("partie"); } } catch {}
   allerBase(); verifierObjectifs(); sauver(true);
   const L = $("#venteListe");
@@ -979,7 +1180,7 @@ function cineAgrandir(n) {
    ========================================================= */
 let onglet = "plonger", spotChoisi = null;
 function allerBase() {
-  mode = "base"; S.plongee = null;
+  mode = "base"; S.plongee = null; document.body.classList.remove("interieur");
   const spot = SPOTS.find((s) => s.id === S.spot) || SPOTS[0];
   navire.pos = [spot.x + 23, 0, spot.z];
   sm.pos = posPont(); sm.lacet = 0; sm.tang = 0; sm.roul = 0; sm.batterie = 1; sm.coque = 1; sm.lum = true; sm.uv = false; sm.alerteBat = 0; sm.alerte = 0;
@@ -998,7 +1199,13 @@ function majBase() {
   $("#btnPlonger").onclick = () => plonger(spotChoisi || S.spot); $("#btnSauverBase").onclick = () => sauver();
   if (onglet === "plonger") {
     C.innerHTML = `<div class="zone-titre"><span>POINTS DE PLONGÉE</span></div>` + SPOTS.map((s) => { const ok = S.stats.profMax >= s.req, lim = niv("coque"), prof = -s.y * AB.METRES; return `<button class="spot ${(spotChoisi || S.spot) === s.id ? "on" : ""}" data-spot="${s.id}" ${ok ? "" : "disabled"}><span class="pastille" style="background:linear-gradient(160deg, ${s.c}, #02080d)"></span><span><b>${s.nom}</b><small>${ok ? `départ à ${fmt(prof)} m${prof > lim ? " · coque trop faible !" : ""}` : `atteins ${fmt(s.req)} m pour débloquer`}</small></span></button>`; }).join("")
+      + `<div class="zone-titre"><span>PROVISIONS DE BORD</span></div>`
+      + `<div class="stat"><span>Rations de survie · ${S.vivres.rations}/8</span><button class="btn petit" data-viv="rations" ${S.vivres.rations >= 8 || S.credits < 40 ? "disabled" : ""}>+1 · <span class="prix">40</span> cr</button></div>`
+      + `<div class="stat"><span>Trousses de soins · ${S.vivres.trousses}/3</span><button class="btn petit" data-viv="trousses" ${S.vivres.trousses >= 3 || S.credits < 150 ? "disabled" : ""}>+1 · <span class="prix">150</span> cr</button></div>`
+      + `<div class="stat"><span>Pilote : ${nomPerso()}</span><button class="btn petit" id="btnPerso">Changer</button></div>`
       + `<div class="zone-titre"><span>CARNET DE BORD</span></div><div class="stat"><span>Plongées</span><b>${S.stats.plongees}</b></div><div class="stat"><span>Record de profondeur</span><b>${fmt(S.stats.profMax)} m</b></div><div class="stat"><span>Trésors vendus</span><b>${S.stats.vendus} · ${fmt(S.stats.gains)} cr</b></div><div class="stat"><span>Sanctuaires découverts</span><b>${Object.keys(S.sanct).length}/${AB.SANCTUAIRES.length}</b></div><div class="stat"><span>Temps de jeu</span><b>${Math.floor(S.stats.temps / 3600)} h ${Math.floor((S.stats.temps % 3600) / 60)} min</b></div>`;
+    $$("[data-viv]", C).forEach((b) => (b.onclick = () => { const k = b.dataset.viv, prix = k === "rations" ? 40 : 150; if (S.credits < prix) return; S.credits -= prix; S.vivres[k]++; AB.son.bip(900, 0.05, 0.05); sauver(true); majBase(); }));
+    $("#btnPerso").onclick = () => { S.perso = S.perso === "homme" ? "femme" : "homme"; sauver(true); majBase(); toast(`${nomPerso()} prend la relève`, "vert"); };
     $$("[data-spot]", C).forEach((b) => (b.onclick = () => { spotChoisi = b.dataset.spot; S.spot = spotChoisi; const sp = SPOTS.find((s) => s.id === spotChoisi); navire.pos = [sp.x + 23, 0, sp.z]; majBase(); }));
   } else if (onglet === "atelier") {
     C.innerHTML = Object.entries(AB.AMELIO).map(([k, a]) => { const n = S.niv[k], max = a.niv.length - 1, suiv = n < max ? n + 1 : null, req = suiv !== null ? a.req[suiv] : null, bloque = req && !S.rech[req]; const val = (i) => (a.unite === "m" ? fmt(a.niv[i]) + " m" : a.unite === "s" ? Math.round(a.niv[i] / 6) / 10 + " min" : a.unite ? a.niv[i] + " " + a.unite : "niv. " + (i + 1)); return `<div class="carte ${suiv === null ? "fait" : ""}"><h3>${a.nom} <small>${val(n)}</small></h3><p>${a.desc}</p><div class="niveaux">${a.niv.map((_, i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div><div class="acheter">${suiv === null ? "<span>Niveau maximum</span>" : bloque ? `<span style="opacity:.7">Nécessite ${AB.RECHERCHES.find((r) => r.id === req).nom}</span>` : `<span>→ ${val(suiv)}</span><button class="btn petit" data-ach="${k}" ${S.credits < a.prix[suiv] ? "disabled" : ""}><span class="prix">${fmt(a.prix[suiv])}</span> crédits</button>`}</div></div>`; }).join("");
@@ -1039,8 +1246,9 @@ function demarrerPlongee(reprise) {
   sm.alerte = 0; sm.alerteBat = 0; sm.vel = [0, 0, 0]; cam.lacetOff = 0; cam.tangOff = 0.22;
   pilotePose = { surPont: false };
   $("#hud").classList.remove("off"); $("#tactile").style.display = ""; $("#base").classList.add("cache"); $("#titre").classList.add("cache");
-  majObjectif(); majRessources(); majSoute(); majBoutonsT(); majMissionsHUD(); majVisibiliteTresors(); afficherTuto();
+  majObjectif(); majRessources(); majSoute(); majBoutonsT(); majMissionsHUD(); majVisibiliteTresors();
   tutoRef = { pos: null, prof: null }; camBougee = 0;
+  if (!reprise || (S.plongee && S.plongee.int)) entrerInterieur(reprise && S.plongee ? S.plongee.int : null); else afficherTuto();
 }
 
 /* =========================================================
@@ -1048,7 +1256,7 @@ function demarrerPlongee(reprise) {
    ========================================================= */
 function resumeSlot(d) { if (!d) return null; const n = AB.ESPECES.filter((e) => d.carnet[e.id]).length; return `${fmt(d.stats.profMax)} m · ${n}/${AB.ESPECES.length} espèces · ${Math.floor((d.stats.temps || 0) / 3600)} h ${Math.floor(((d.stats.temps || 0) % 3600) / 60)} min${d.fin ? " · " + AB.FINS[d.fin].titre : ""}`; }
 function allerTitre() {
-  mode = "titre"; enPause = false; S = null; SLOT = 0;
+  mode = "titre"; enPause = false; S = null; SLOT = 0; document.body.classList.remove("interieur");
   $("#hud").classList.add("off"); $("#base").classList.add("cache"); $("#tactile").style.display = "none"; $("#tuto").classList.add("cache"); $("#pause").classList.add("cache");
   const spot = SPOTS[0]; navire.pos = [spot.x + 23, 0, spot.z]; pilotePose = { surPont: true, salut: 0, lacet: 2.4, pos: V.add(navire.pos, [-8.6, 3.38, 3]) }; sm.pos = posPont();
   gardienne.actif = false;
@@ -1071,14 +1279,18 @@ function ouvrirSlots(nouvelle) {
     m.classList.add("cache"); demarrerPartie(n, nouvelle);
   }));
 }
-function demarrerPartie(n, nouvelle) {
+async function demarrerPartie(n, nouvelle) {
   finaleLancee = false;
   SLOT = n; S = nouvelle ? NOUVELLE() : slotLire(n); META.dernier = n; sauverMeta();
-  if (nouvelle) ecrireJ(CLE_SLOT(n), S);
+  if (nouvelle) {
+    const r = await dialogue({ titre: "Qui pilote le Nautile ?", sur: "Choisis ton personnage", texte: "Tu pourras en changer plus tard, à bord du navire.", boutons: [{ txt: "Nori", sous: "exploratrice, ancienne biologiste marine", plein: true }, { txt: "Taro", sous: "explorateur, ancien scaphandrier" }] });
+    S.perso = r === 1 ? "homme" : "femme";
+    ecrireJ(CLE_SLOT(n), S);
+  }
   placerTresors(); placerObjetsMission();
   AB.son.demarrer(); $("#titre").classList.add("cache");
   if (!S.intro) { S.stats.plongees++; cineMiseAEau(SPOTS[0], true); }
-  else if (S.plongee) { sm.pos = S.plongee.pos.slice(); sm.lacet = S.plongee.lacet; sm.batterie = S.plongee.batterie; sm.coque = S.plongee.coque; sm.soute = S.plongee.soute || []; sm.lum = S.plongee.lum !== false; demarrerPlongee(true); cam.pos = V.add(sm.pos, [-8, 3, 0]); toast("Partie reprise là où tu l'avais laissée", "vert"); }
+  else if (S.plongee) { sm.pos = S.plongee.pos.slice(); sm.lacet = S.plongee.lacet; sm.batterie = S.plongee.batterie; sm.coque = S.plongee.coque; sm.soute = S.plongee.soute || []; sm.lum = S.plongee.lum !== false; demarrerPlongee(true); if (mode === "plongee") cam.pos = V.add(sm.pos, [-8, 3, 0]); toast("Partie reprise là où tu l'avais laissée", "vert"); }
   else allerBase();
 }
 $("#mContinuer").onclick = () => demarrerPartie(META.dernier, false);
@@ -1086,7 +1298,7 @@ $("#mNouvelle").onclick = () => ouvrirSlots(true);
 $("#mCharger").onclick = () => ouvrirSlots(false);
 $("#mOptions").onclick = ouvrirReglages;
 $("#mFins").onclick = () => { dialogue({ titre: "Fins découvertes", sur: `${Object.keys(META.fins).length}/${Object.keys(AB.FINS).length}`, texte: Object.entries(AB.FINS).map(([k, f]) => (META.fins[k] ? `<b>${f.titre}</b><br><span style="opacity:.75">${f.txt}</span>` : `<b>???</b><br><span style="opacity:.5">Une fin encore cachée.</span>`)).join("<br><br>"), boutons: [{ txt: "Fermer", plein: true }] }); };
-$("#mCredits").onclick = () => { dialogue({ titre: "Crédits", texte: "Un jeu du BS arcade center.<br><br><b>Modèles et textures scannés</b> : Poly Haven (polyhaven.com), licence CC0 — rochers, galion, coffre, canon, vases, compas, conque, statues de bronze, buste, textures de sable, gravier de corail, roche, vase et ruines.<br><br><b>Moteur 3D</b> : three.js (licence MIT).<br><br>Créatures, coraux, sous-marin, musique et sons : générés en code.", boutons: [{ txt: "Fermer", plein: true }] }); };
+$("#mCredits").onclick = () => { dialogue({ titre: "Crédits", texte: "Un jeu du BS arcade center.<br><br><b>Modèles et textures scannés</b> : Poly Haven (polyhaven.com), licence CC0 — rochers, galion, coffre, canon, vases, compas, conque, statues de bronze, buste, textures de sable, gravier de corail, roche, vase et ruines.<br><br><b>Personnages, poissons, raie, requin et mobilier</b> : Quaternius, Kenney, Kay Lousberg, MilkAndBanana (CC0, via poly.pizza).<br><br><b>Modèles sous licence CC-BY 3.0</b> (via poly.pizza) : Turtle, Octopus, Jellyfish, Seahorse, Crab et Sperm Whale par Poly by Google ; Control Panel par Nicholas Dauchot ; Loaf of Bread par Jarlan Perez.<br><br><b>Moteur 3D</b> : three.js (licence MIT).<br><br>Créatures, coraux, sous-marin, musique et sons : générés en code.", boutons: [{ txt: "Fermer", plein: true }] }); };
 $("#slotsFermer").onclick = () => $("#slotsM").classList.add("cache");
 
 /* =========================================================
@@ -1102,6 +1314,9 @@ function boucle(now) {
   if (enPause) dt = 0;
   temps += dt; if (S && mode !== "titre") S.stats.temps += dt;
   if (mode === "cine") majCine(dt);
+  majFondu(dt);
+  if (mode === "interieur" && !enPause) { majInterieur(dt); majSousMarinAuto(dt); majStats(dt); }
+  if (mode === "plongee" && !enPause) majStats(dt);
   if (mode === "plongee") {
     majSousMarin(dt); majScan(dt); majSanctuaires(dt); verifierTuto();
     const lac = sm.lacet + cam.lacetOff, fwd = [Math.cos(lac), 0, -Math.sin(lac)];
@@ -1118,11 +1333,12 @@ function boucle(now) {
   if (gardienne.actif && mode !== "cine") { gardienne.t += dt * 0.05; const a = gardienne.t; gardienne.p = [Math.cos(a) * 70, AB.sol(0, 2200) + 18 + Math.sin(a * 3) * 4, 2200 + Math.sin(a) * 110]; const dd = [-Math.sin(a) * 70, 0, Math.cos(a) * 110]; gardienne.q = Q.euler(Math.atan2(-dd[2], dd[0]), 0, 0); }
   majParticules(dt);
   rendre(dt);
-  if (mode === "plongee") majHUD();
-  AB.son.maj(dt, { prof: AB.prof(cam.pos[1]), surface: cam.pos[1] > 0, vitesse: mode === "plongee" ? V.len(sm.vel) : 0, moteur: mode === "plongee", musique: !!META.reg.musique, muet: !META.reg.son });
+  if (mode === "plongee") majHUD(); else if (mode === "interieur") majHUDInt();
+  for (const k in PILOTES) PILOTES[k].maj(dt);
+  AB.son.maj(dt, { prof: AB.prof(mode === "interieur" ? sm.pos[1] : cam.pos[1]), surface: mode !== "interieur" && cam.pos[1] > 0, vitesse: mode === "plongee" ? V.len(sm.vel) : 0, moteur: mode === "plongee" || mode === "interieur", musique: !!META.reg.musique, muet: !META.reg.son });
 }
-setInterval(() => { if (S && SLOT && (mode === "plongee" || mode === "base") && !enPause) sauver(true); }, 120000);
-addEventListener("pagehide", () => { if (S && SLOT && (mode === "plongee" || mode === "base")) sauver(true); });
+setInterval(() => { if (S && SLOT && (mode === "plongee" || mode === "base" || mode === "interieur") && !enPause) sauver(true); }, 120000);
+addEventListener("pagehide", () => { if (S && SLOT && (mode === "plongee" || mode === "base" || mode === "interieur")) sauver(true); });
 
 /* =========================================================
    DÉMARRAGE
@@ -1136,6 +1352,7 @@ addEventListener("pagehide", () => { if (S && SLOT && (mode === "plongee" || mod
   allerTitre();
   requestAnimationFrame(boucle);
   window.ABYSSES = { dbg: { TRESORS3D, DECOR_MESH, FAUNE, SANCT3D, get sprites() { return sprites; }, get neige() { return neige; }, get rayons() { return rayons; }, faisceaux, get sol() { return sol; }, get ocean() { return ocean; }, get fond() { return fond; }, get SUB() { return SUB; } }, get S() { return S; }, sm, cam, gardienne, get mode() { return mode; }, demarrerPartie, allerBase, demarrerPlongee, remontee, sauver, cineFinale, choixFinal, plonger, SPOTS, decouvrir, R, U, majMissionsHUD, placerTresors, placerObjetsMission,
+    INT: () => INT, get enPause() { return enPause; }, get fondu() { return fondu; }, interagir, prendreCommandes, quitterCommandes, entrerInterieur,
     tp: (x, y, z) => { sm.pos = [x, y, z]; cam.pos = [x - 8, y + 3, z]; },
     photo: (cp, cc, sp, lac, fov) => { mode = "photo"; $("#hud").classList.add("off"); $("#titre").classList.add("cache"); $("#base").classList.add("cache"); $("#tuto").classList.add("cache"); pilotePose = { surPont: false }; if (sp) { sm.pos = sp; sm.lacet = lac || 0; } cam.pos = cp; cam.cible = cc; cam.fov = fov || 60; } };
 })();

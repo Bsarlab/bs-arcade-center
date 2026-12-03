@@ -108,7 +108,11 @@ AB.ESPECES = [
   { id: "anemone", nom: "Anémone magnifique", latin: "Heteractis magnifica", z: "recif", t: "flore", d: 5, desc: "Malgré ses airs de fleur, c'est un animal carnivore armé de milliers de cellules urticantes." },
   { id: "gorgone", nom: "Gorgone pourpre", latin: "Paramuricea clavata", z: "recif", t: "flore", d: 5, desc: "Son éventail pousse perpendiculaire au courant pour filtrer le plus de nourriture possible." },
   { id: "eponge", nom: "Éponge tubulaire", latin: "Aplysina sp.", z: "recif", t: "flore", d: 5, desc: "Un animal sans organes : elle filtre jusqu'à des milliers de litres d'eau par jour." },
+  { id: "rascasse", nom: "Rascasse volante", latin: "Pterois volitans", z: "recif", t: "faune", d: 10, desc: "Splendide et redoutable : ses longues épines dorsales portent un venin douloureux. Elle chasse en rabattant les petits poissons avec ses nageoires en éventail." },
+  { id: "hippocampe", nom: "Hippocampe", latin: "Hippocampus kuda", z: "recif", t: "faune", d: 10, desc: "Un poisson qui nage debout. Chez lui, c'est le mâle qui porte les œufs dans une poche ventrale jusqu'à l'éclosion." },
   // Kelp
+  { id: "crabe", nom: "Tourteau", latin: "Cancer pagurus", z: "kelp", t: "faune", d: 5, desc: "Il marche en crabe entre les crampons du kelp. Ses pinces puissantes brisent sans peine la coquille des moules." },
+  { id: "espadon", nom: "Espadon", latin: "Xiphias gladius", z: "kelp", t: "faune", d: 15, desc: "Il réchauffe ses yeux et son cerveau grâce à un organe spécial pour chasser dans les eaux froides et profondes. Son rostre lui sert à assommer ses proies." },
   { id: "sardine", nom: "Sardine", latin: "Sardina pilchardus", z: "kelp", t: "faune", d: 5, desc: "En bancs de milliers d'individus, elles bougent comme un seul être pour dérouter les prédateurs." },
   { id: "merou", nom: "Mérou brun", latin: "Epinephelus marginatus", z: "kelp", t: "faune", d: 10, desc: "Il naît femelle et devient mâle en vieillissant. Curieux, il vient souvent observer les plongeurs." },
   { id: "manta", nom: "Raie manta", latin: "Mobula birostris", z: "kelp", t: "faune", d: 15, desc: "Jusqu'à 7 mètres d'envergure et l'un des plus gros cerveaux parmi les poissons." },
@@ -120,6 +124,7 @@ AB.ESPECES = [
   { id: "lanterne", nom: "Poisson-lanterne", latin: "Myctophidae", z: "crepus", t: "faune", d: 10, desc: "Parmi les vertébrés les plus nombreux de la planète. Chaque nuit, ils remontent de centaines de mètres." },
   { id: "atolla", nom: "Méduse Atolla", latin: "Atolla wyvillei", z: "crepus", t: "faune", d: 15, desc: "Attaquée, elle déclenche une alarme lumineuse bleue pour attirer un prédateur encore plus gros que le sien." },
   { id: "siphono", nom: "Siphonophore", latin: "Siphonophora", z: "crepus", t: "faune", d: 15, desc: "Pas un animal mais une colonie d'individus soudés. Certaines dépassent 40 mètres de long." },
+  { id: "cachalot", nom: "Cachalot", latin: "Physeter macrocephalus", z: "crepus", t: "faune", d: 30, rare: true, desc: "Il plonge à plus de 2 000 m en retenant son souffle pendant une heure pour chasser le calmar géant. Son cerveau est le plus lourd du règne animal." },
   { id: "calmar", nom: "Calmar géant", latin: "Architeuthis dux", z: "crepus", t: "faune", d: 30, rare: true, desc: "Ses yeux, larges comme une assiette, sont parmi les plus grands du règne animal." },
   { id: "verre", nom: "Éponge de verre", latin: "Euplectella aspergillum", z: "crepus", t: "flore", d: 10, desc: "Son squelette est en silice, comme du verre. Un couple de crevettes y passe souvent toute sa vie." },
   { id: "crinoide", nom: "Lys de mer", latin: "Crinoidea", z: "crepus", t: "flore", d: 10, desc: "Malgré son nom, c'est un animal, cousin des étoiles de mer. Il existait déjà avant les dinosaures." },
@@ -129,6 +134,7 @@ AB.ESPECES = [
   { id: "dumbo", nom: "Pieuvre dumbo", latin: "Grimpoteuthis sp.", z: "abysses", t: "faune", d: 20, desc: "Elle nage en battant ses nageoires en forme d'oreilles, jusqu'à 7 000 mètres de profondeur." },
   { id: "isopode", nom: "Isopode géant", latin: "Bathynomus giganteus", z: "abysses", t: "faune", d: 15, desc: "Ce cousin géant du cloporte peut jeûner plusieurs années en attendant qu'un festin tombe du ciel." },
   { id: "crevette", nom: "Crevette des sources", latin: "Rimicaris exoculata", z: "abysses", t: "faune", d: 15, desc: "Sans yeux classiques, elle perçoit la très faible lueur des sources chaudes grâce à un organe sur son dos." },
+  { id: "blobfish", nom: "Blobfish", latin: "Psychrolutes marcidus", z: "abysses", t: "faune", d: 20, desc: "Dans son milieu, il a l'air d'un poisson ordinaire. C'est la décompression en remontant qui lui donne sa célèbre allure de gelée triste." },
   { id: "chimere", nom: "Chimère", latin: "Chimaeriformes", z: "abysses", t: "faune", d: 20, desc: "Surnommée « requin fantôme ». Ses ancêtres nageaient déjà il y a 400 millions d'années." },
   { id: "riftia", nom: "Ver tubicole géant", latin: "Riftia pachyptila", z: "abysses", t: "flore", d: 15, desc: "Sans bouche ni intestin, il vit grâce aux bactéries qu'il abrite, nourries par les gaz des sources." },
   { id: "cheminee", nom: "Fumeur noir", latin: "Source hydrothermale", z: "abysses", t: "flore", d: 20, desc: "De l'eau à plus de 350 °C jaillit de ces cheminées minérales. Ici, la vie se passe du soleil." },
@@ -325,6 +331,12 @@ AB.POPULATIONS = [
   ["perroquet", 10, 0, 150, 130, [1, 4], [0.5, 0.7], 0],
   ["tortue", 3, 0, 170, 120, [3, 8], [1.3, 1.6], 0],
   ["requin", 1, 0, 260, 60, [10, 16], [11, 12], 0],
+  ["rascasse", 6, 0, 140, 120, [0.6, 2.5], [0.32, 0.4], 0],
+  ["hippocampe", 8, 0, 120, 130, [0.4, 1.4], [0.16, 0.2], 0, "posidonie"],
+  ["crabe", 10, 0, 430, 150, [0.08, 0.15], [0.32, 0.42], 0],
+  ["espadon", 3, 0, 640, 110, [8, 22], [2.4, 2.9], 0],
+  ["cachalot", 1, 0, 870, 60, [14, 26], [12, 13], 0],
+  ["blobfish", 7, 0, 1500, 150, [0.6, 2.5], [0.45, 0.55], 0],
   ["sardine", 160, 10, 330, 50, [6, 16], [0.22, 0.28], 1],
   ["sardine", 120, -40, 560, 50, [8, 20], [0.22, 0.28], 1],
   ["merou", 7, 20, 500, 140, [1, 4], [1.2, 1.7], 0],
@@ -377,7 +389,7 @@ AB.majCreatures = function (dt, cam, sm, t) {
     const dcam = Math.abs(c.p[2] - cam[2]);
     if (dcam > 260 && c.esp !== "gardienne") { c.loin = true; continue; }
     c.loin = false;
-    const vmax = c.esp === "isopode" ? 0.25 : c.esp === "requin" ? 1.6 : c.esp === "manta" || c.esp === "spectre" ? 2 : c.esp === "tortue" ? 1.1 : c.esp === "atolla" || c.esp === "lune" ? 0.25 : c.esp === "siphono" ? 0.4 : c.esp === "calmar" ? 0.9 : 1.4;
+    const vmax = c.esp === "isopode" || c.esp === "crabe" ? 0.3 : c.esp === "hippocampe" ? 0.15 : c.esp === "blobfish" ? 0.35 : c.esp === "cachalot" ? 1.3 : c.esp === "espadon" ? 2.2 : c.esp === "requin" ? 1.6 : c.esp === "manta" || c.esp === "spectre" ? 2 : c.esp === "tortue" ? 1.1 : c.esp === "atolla" || c.esp === "lune" ? 0.25 : c.esp === "siphono" ? 0.4 : c.esp === "calmar" ? 0.9 : 1.4;
     let des;
     if (c.banc) {
       const cib = V.add(c.banc.centre, V.mul(c.off, 2.2 + Math.sin(t * 0.4 + c.ph) * 0.6));
@@ -396,11 +408,11 @@ AB.majCreatures = function (dt, cam, sm, t) {
     c.v = V.lerp(c.v, des, Math.min(1, dt * (c.banc ? 2.5 : 0.8)));
     c.p = V.add(c.p, V.mul(c.v, dt));
     const sol = AB.sol(c.p[0], c.p[2]);
-    if (c.esp === "isopode") c.p[1] = sol + 0.12 * c.e; else if (c.p[1] < sol + 0.5) { c.p[1] = sol + 0.5; c.v[1] = Math.abs(c.v[1]); }
+    if (c.esp === "isopode") c.p[1] = sol + 0.12 * c.e; else if (c.esp === "crabe") c.p[1] = sol + 0.2 * c.e; else if (c.p[1] < sol + 0.5) { c.p[1] = sol + 0.5; c.v[1] = Math.abs(c.v[1]); }
     if (c.p[1] > -2) c.p[1] = -2;
     c.vit = V.len(c.v);
     if (c.vit > 0.05 && c.esp !== "atolla" && c.esp !== "lune" && c.esp !== "dumbo") {
-      const d = V.mul(c.v, 1 / c.vit), lacet = Math.atan2(-d[2], d[0]), tang = Math.asin(Math.max(-0.6, Math.min(0.6, d[1]))) * (c.esp === "isopode" ? 0 : 1);
+      const d = V.mul(c.v, 1 / c.vit), lacet = Math.atan2(-d[2], d[0]), tang = Math.asin(Math.max(-0.6, Math.min(0.6, d[1]))) * (c.esp === "isopode" || c.esp === "crabe" || c.esp === "hippocampe" ? 0 : 1);
       c.q = Q.slerp(c.q, Q.euler(lacet, tang, 0), Math.min(1, dt * 3));
     }
   }
