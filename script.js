@@ -1001,10 +1001,26 @@ function lireAdresse() {
   return null; // ancre interne (ex. #contenu) : on ne change pas de page
 }
 
+// Préchargement : dès qu'on regarde un jeu (fiche, survol ou appui sur « Jouer »), le navigateur
+// télécharge sa page et ses gros fichiers en tâche de fond. Au clic sur « Jouer », tout est déjà là.
+const dejaPrecharges = new Set();
+function adresseJeu(j) { const src = lien(j.fichier); return src === j.fichier && j.version ? src + "?v=" + encodeURIComponent(j.version) : src; }
+function prechargerJeu(id) {
+  const j = id && trouverJeu(id);
+  if (!j || dejaPrecharges.has(j.id) || navigator.connection?.saveData) return;
+  dejaPrecharges.add(j.id);
+  const dossier = (j.fichier || "").replace(/[^/]*$/, "");
+  for (const url of [adresseJeu(j), ...(j.precharger || []).map((f) => lien(dossier + f))]) {
+    const l = document.createElement("link"); l.rel = "prefetch"; l.href = url; document.head.appendChild(l);
+  }
+}
+addEventListener("pointerover", (e) => { const t = e.target.closest?.("[data-jouer], a[href^='#/jeu/']"); if (t) prechargerJeu(t.dataset.jouer || decodeURIComponent(t.getAttribute("href").slice(6).split("?")[0])); }, { passive: true });
+addEventListener("pointerdown", (e) => { const t = e.target.closest?.("[data-jouer]"); if (t) prechargerJeu(t.dataset.jouer); }, { passive: true });
 function naviguer() {
   if (!donnees) return;
   const a = lireAdresse();
   if (!a) return;
+  if (a.page === "jeu") setTimeout(() => prechargerJeu(a.id), 400);
   if ($("lecteur").open && !a.jouer) $("lecteur").close();
   ouvrirMenu(false);
   if (a.page === "jeux" && a.genre !== undefined) { filtres.genre = a.genre; filtres.favoris = false; filtres.mode = ""; }
@@ -1445,7 +1461,8 @@ function ouvrirJeu(id) {
   });
   // Joueur connecté : sa sauvegarde est remise en place avant que le jeu démarre (3,5 s maximum)
   // « ?v= » force le navigateur à prendre la dernière version du jeu après une mise à jour
-  const charger = () => { if (jeuActuel !== j || f.isConnected) return; const src = lien(j.fichier); f.src = src === j.fichier && j.version ? src + "?v=" + encodeURIComponent(j.version) : src; $("scene").appendChild(f); };
+  const charger = () => { if (jeuActuel !== j || f.isConnected) return; f.src = adresseJeu(j); $("scene").appendChild(f); };
+  prechargerJeu(j.id);
   const avant = window.BS_PLATEFORME?.avantJeu?.(j.id);
   if (avant) Promise.race([avant, new Promise((ok) => setTimeout(ok, 3500))]).catch(() => {}).then(charger);
   else charger();

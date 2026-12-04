@@ -212,7 +212,7 @@
       ],
       "solo": true,
       "enLigne": true,
-      "version": "dafc08cc",
+      "version": "418f6358",
       "accroche": "Tiens le quota, ou les aliens t'embarquent.",
       "profil": {
         "duree": "15 à 40 min",
@@ -223,7 +223,18 @@
           "Gestion",
           "Mises"
         ]
-      }
+      },
+      "precharger": [
+        "abysses/lib/three.core.js",
+        "abysses/lib/three.module.js",
+        "zone67/jeu.js?v=5",
+        "zone67/modeles/humain.glb",
+        "zone67/modeles/alien_a.glb",
+        "zone67/modeles/alien_b.glb",
+        "zone67/modeles/bar_chair_round_01.glb",
+        "zone67/modeles/wine_bottles_01.glb",
+        "zone67/modeles/modern_arm_chair_01.glb"
+      ]
     },
     {
       "id": "jmw0rvbcc",
@@ -326,7 +337,18 @@
           "Contemplation",
           "Découverte"
         ]
-      }
+      },
+      "precharger": [
+        "abysses/lib/three.core.js",
+        "abysses/lib/three.module.js",
+        "abysses/jeu.js?v=5",
+        "abysses/assets/modeles/dutch_ship_large_01.glb",
+        "abysses/assets/modeles/treasure_chest.glb",
+        "abysses/assets/modeles/pp/homme.glb",
+        "abysses/assets/modeles/pp/femme.glb",
+        "abysses/assets/modeles/cannon_01.glb"
+      ],
+      "version": "daacbe01"
     }
   ],
   "blocs": [
