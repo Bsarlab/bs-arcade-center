@@ -1,5 +1,5 @@
 import { tex as zTex, ledMur as zLedMur, chargerMeubles as zChargerMeubles, meuble as zMeuble, MEUBLES as zMEUBLES } from "./decor.js";
-import { AL, chargerAliens, creerAlien, chargerHumain, creerHumain } from "./aliens.js?v=3";
+import { AL, chargerAliens, creerAlien, chargerHumain, creerHumain } from "./aliens.js?v=4";
 var vn = Object.defineProperty;
 var Da = (s, e, t) => (e in s ? vn(s, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : (s[e] = t));
 var Na = (s, e) => {
@@ -1537,7 +1537,7 @@ function Wn() {
   let s = (t) => new de.MeshStandardMaterial(t),
     e = (t) => new de.MeshPhysicalMaterial(t);
   return (
-    (b.brass = s({ color: 15771700, metalness: 1, roughness: 0.24 })),
+    (b.brass = s({ color: 15120546, metalness: 1, roughness: 0.2 })),
     (b.brassDark = s({ color: 10118682, metalness: 1, roughness: 0.38 })),
     (b.chrome = s({ color: 15199471, metalness: 1, roughness: 0.14 })),
     (b.steel = s({ color: 7832202, metalness: 0.9, roughness: 0.42 })),
@@ -1547,20 +1547,23 @@ function Wn() {
     (b.teal = e({ color: 348255, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3 })),
     (b.cream = e({ color: 13221080, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.1 })),
     (b.mint = e({ color: 7331071, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 })),
-    (b.leather = e({ color: 3803950, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35 })),
+    (b.leather = e({ color: 2363942, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3, sheen: 0.5, sheenColor: new de.Color(8930559) })),
     (b.leatherTeal = e({ color: 1709136, roughness: 0.44, clearcoat: 0.5, clearcoatRoughness: 0.35 })),
-    (b.wood = s({ map: As("#3a1238"), roughness: 0.3, metalness: 0.05 })),
-    (b.woodDark = s({ map: As("#17081c"), roughness: 0.26, metalness: 0.05 })),
+    (b.wood = e({ map: As("#2a0e2e"), roughness: 0.2, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 })),
+    (b.woodDark = e({ map: As("#120616"), roughness: 0.22, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.08 })),
     (b.feltGreen = s({ map: ki("#2a0f62", "#0e0428"), roughness: 0.96 })),
     (b.feltRed = s({ map: ki("#8a0d4f", "#2a0418"), roughness: 0.96 })),
     (b.glass = e({ color: 12577252, roughness: 0.05, metalness: 0, transparent: !0, opacity: 0.16, envMapIntensity: 1.6, depthWrite: !1 })),
-    (b.topMarble = s({ color: 1708080, roughness: 0.12, metalness: 0.2 })),
+    (b.topMarble = e({ color: 1182744, roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 })),
     (b.bulb = new de.MeshBasicMaterial({ color: new de.Color(3.4, 2.1, 1.6) })),
     (b.bulbMint = new de.MeshBasicMaterial({ color: new de.Color(1.1, 3.8, 5.2) })),
     (b.bulbCoral = new de.MeshBasicMaterial({ color: new de.Color(5.2, 0.8, 2.6) })),
     (b.panelGlow = new de.MeshBasicMaterial({ map: Un(), color: new de.Color(1.3, 1.3, 1.3) })),
     (b.strip = new de.MeshBasicMaterial({ color: new de.Color(3.2, 2, 1) })),
     (b.stripAccent = new de.MeshBasicMaterial({ color: new de.Color(0.8, 3.2, 2.9) })),
+    // LED animées (couleur mise à jour chaque image, aucune lumière ajoutée)
+    (b.ledA = new de.MeshBasicMaterial({ color: new de.Color(3, 0.6, 2) })),
+    (b.ledB = new de.MeshBasicMaterial({ color: new de.Color(0.5, 2.6, 3.2) })),
     b
   );
 }
@@ -1994,7 +1997,20 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
       X = 0;
     for (let V = -6.9; V <= 6.9; V += 0.165)
       Math.abs(V) < 0.8 || (C.position.set(V, 2.32, -12.42), C.updateMatrix(), X < 84 && H.setMatrixAt(X++, C.matrix));
-    ((H.count = X), _.add(H));
+    ((H.count = X), (H.visible = !1), _.add(H));
+    {
+      for (let sx of [-1, 1]) {
+        let vg = new M.Mesh(new M.PlaneGeometry(6.15, 2.2), b.glass);
+        (vg.position.set(sx * 3.875, 2.32, -12.42), _.add(vg));
+      }
+      let L = new ae();
+      for (let vx of [-6.95, -4.9, -2.85, -0.8, 0.8, 2.85, 4.9, 6.95]) L.box(b.ledB, 0.02, 2.2, 0.02, vx, 2.32, -12.4);
+      (L.box(b.ledB, 13.9, 0.02, 0.02, 0, 1.23, -12.4),
+        L.box(b.ledA, 14, 0.02, 0.02, 0, 0.03, -12.3),
+        L.box(b.ledA, 14, 0.012, 0.012, 0, 0.42, -12.33),
+        L.box(b.ledA, 14, 0.012, 0.012, 0, 0.8, -12.33),
+        L.build(_));
+    }
     let Z = Ge("LA CAISSE", { width: 3, color: "#ffd28a", font: O.deco, size: 110, intensity: 1.6 });
     (Z.position.set(0, 3.75, -12.08), _.add(Z), i.neons.push(Z), o(-7.3, 7.3, -15, -12.3), i.ao(-7.3, 7.3, -13, -12.2));
   }
@@ -2076,9 +2092,11 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
       H.box(b.strip, 10, 0.025, 0.025, 12.4, 1.05, 11.87),
       H.box(b.woodDark, 10.6, 3.4, 0.5, 12.4, 1.7, 14.75));
     for (let Re of [1.3, 1.85, 2.4])
-      (H.box(b.brass, 10, 0.03, 0.34, 12.4, Re, 14.4), H.box(b.strip, 9.8, 0.008, 0.012, 12.4, Re + 0.42, 14.5));
+      (H.box(b.brass, 10, 0.03, 0.34, 12.4, Re, 14.4), H.box(b.ledB, 9.8, 0.008, 0.012, 12.4, Re + 0.42, 14.5));
+    H.box(b.ledA, 10.1, 0.02, 0.02, 12.4, 0.03, 11.9);
+    for (let Re = 7.6; Re <= 17.2; Re += 0.6) H.box(b.ledB, 0.012, 0.86, 0.012, Re, 0.56, 11.92);
     H.build(T);
-    let C = new M.Mesh(new M.PlaneGeometry(10, 1.8), new M.MeshStandardMaterial({ color: 2899772, metalness: 1, roughness: 0.3 }));
+    let C = new M.Mesh(new M.PlaneGeometry(10, 1.8), new M.MeshStandardMaterial({ color: 1708068, metalness: 1, roughness: 0.14 }));
     (C.position.set(12.4, 2.05, 14.49), (C.rotation.y = Math.PI), T.add(C));
     let X = new M.InstancedMesh(
         new M.LatheGeometry(
@@ -2673,6 +2691,12 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
         i.smoke.uniforms.c.value.set(H.key).lerp(new M.Color(1, 1, 1), 0.2),
         i.paintFloor(T),
         (s.renderer.shadowMap.needsUpdate = !0));
+    }),
+    i.update.push((T, H) => {
+      let f = i.fx67 ? i.fx67.fievre : 0,
+        k = 0.5 + 0.5 * Math.sin(H * (0.35 + f * 2.2)),
+        k2 = 1 - k;
+      (b.ledA.color.setRGB(3 * k + 0.4 * k2, 0.5 * k + 2.4 * k2, 2 * k + 3.2 * k2), b.ledB.color.setRGB(0.4 * k + 2.2 * k2, 2.4 * k + 0.6 * k2, 3.2 * k + 2.8 * k2));
     }),
     i.update.push((T, H) => {
       for (let C = 0; C < i.neons.length; C++) {
@@ -8118,10 +8142,26 @@ var Do = class extends Ze {
     ])
       (i.box(b.leather, w, 0.1, F, J, 0.88, y), i.box(b.brass, w + 0.005, 0.012, F + 0.005, J, 0.84, y));
     i.build(t, { cast: !0 });
+    // LED : halo au sol et liseré sous le rebord
+    {
+      let L = new ae();
+      for (let [w, F, J, y, Y, M2] of [
+        [o + 0.02, 0.02, 0, n / 2 + 0.01, 0.03, b.ledA],
+        [o + 0.02, 0.02, 0, -n / 2 - 0.01, 0.03, b.ledA],
+        [0.02, n + 0.02, o / 2 + 0.01, 0, 0.03, b.ledA],
+        [0.02, n + 0.02, -o / 2 - 0.01, 0, 0.03, b.ledA],
+        [o + 0.2, 0.014, 0, n / 2 + 0.1, 0.8, b.ledB],
+        [o + 0.2, 0.014, 0, -n / 2 - 0.1, 0.8, b.ledB],
+        [0.014, n + 0.2, o / 2 + 0.1, 0, 0.8, b.ledB],
+        [0.014, n + 0.2, -o / 2 - 0.1, 0, 0.8, b.ledB],
+      ])
+        L.box(M2, w, 0.014, F, J, Y, y);
+      L.build(t);
+    }
     let { c: a, g: r } = xe(jo, Uo);
     this.drawLayout(r);
     let l = ve(a, { aniso: 16 }),
-      h = new He.Mesh(new He.PlaneGeometry(fa, da).rotateX(-Math.PI / 2), new He.MeshStandardMaterial({ map: l, roughness: 0.92 }));
+      h = new He.Mesh(new He.PlaneGeometry(fa, da).rotateX(-Math.PI / 2), new He.MeshStandardMaterial({ map: l, roughness: 0.85, emissive: 16777215, emissiveMap: l, emissiveIntensity: 0.12 }));
     (h.position.set(0.82, 0.848, 0), t.add(h), (this.felt = h), (this.clickables = [h]));
     let f = new He.Mesh(new He.PlaneGeometry(o, n).rotateX(-Math.PI / 2), b.feltGreen);
     (f.position.set(0, 0.846, 0),
@@ -8169,6 +8209,7 @@ var Do = class extends Ze {
       64,
     ),
       p.add(b.brass, new He.TorusGeometry(0.665, 0.012, 8, 72).rotateX(Math.PI / 2), me(0, 0.118, 0)),
+      p.add(b.ledB, new He.TorusGeometry(0.69, 0.008, 6, 96).rotateX(Math.PI / 2), me(0, 0.03, 0)),
       p.build(u),
       (this.rotor = new He.Group()),
       u.add(this.rotor));
@@ -8180,7 +8221,7 @@ var Do = class extends Ze {
         y = G / 37;
       (vo.forEach((P, I) => {
         let z = I * y - y / 2 - Math.PI / 2;
-        ((w.fillStyle = P === 0 ? "#0f7a55" : Ft.has(P) ? "#b52a1c" : "#0e1216"),
+        ((w.fillStyle = P === 0 ? "#0b8f7a" : Ft.has(P) ? "#d0124f" : "#0c0912"),
           w.beginPath(),
           w.moveTo(J, J),
           w.arc(J, J, 510, z, z + y),
@@ -8194,7 +8235,7 @@ var Do = class extends Ze {
           w.fillText(P, 0, -462),
           w.restore());
       }),
-        (w.fillStyle = "#40230f"),
+        (w.fillStyle = "#1a0d24"),
         w.beginPath(),
         w.arc(J, J, 330, 0, G),
         w.fill(),
@@ -8284,13 +8325,13 @@ var Do = class extends Ze {
   }
   drawLayout(t) {
     let { x0: i, y0: o, cw: n, ch: a } = No;
-    ((t.fillStyle = "#0f5d4a"),
+    ((t.fillStyle = "#1a0a33"),
       t.fillRect(0, 0, jo, Uo),
       (t.strokeStyle = "#f6e6c6"),
       (t.lineWidth = 5),
       (t.textAlign = "center"),
       (t.textBaseline = "middle"),
-      (t.fillStyle = "#0f7a55"),
+      (t.fillStyle = "#0b8f7a"),
       t.fillRect(40, o, i - 40, a * 3),
       t.strokeRect(40, o, i - 40, a * 3),
       (t.fillStyle = "#f6e6c6"),
@@ -8301,7 +8342,7 @@ var Do = class extends Ze {
         let f = l * 3 + (3 - h),
           c = i + l * n,
           u = o + h * a;
-        ((t.fillStyle = Ft.has(f) ? "#b52a1c" : "#0e1216"),
+        ((t.fillStyle = Ft.has(f) ? "#d0124f" : "#0c0912"),
           t.fillRect(c, u, n, a),
           t.strokeRect(c, u, n, a),
           (t.fillStyle = "#f6e6c6"),
@@ -8322,7 +8363,7 @@ var Do = class extends Ze {
           (t.fillStyle = "#f6e6c6"),
           t.fillText(l, f + n, c + 88),
           (h === 2 || h === 3) &&
-            ((t.fillStyle = h === 2 ? "#b52a1c" : "#0e1216"),
+            ((t.fillStyle = h === 2 ? "#d0124f" : "#0c0912"),
             t.beginPath(),
             t.moveTo(f + n, c + 26),
             t.lineTo(f + n + 100, c + 85),
@@ -8601,7 +8642,7 @@ var _o = class extends Ze {
       o.computeVertexNormals();
     }
     let { c: n, g: a } = xe(1536, 1536);
-    ((a.fillStyle = "#0f5d4a"), a.fillRect(0, 0, 1536, 1536));
+    ((a.fillStyle = "#062a36"), a.fillRect(0, 0, 1536, 1536));
     for (let k = 0; k < 4e4; k++)
       ((a.fillStyle = `rgba(0,0,0,${Math.random() * 0.06})`), a.fillRect(Math.random() * 1536, Math.random() * 1536, 2, 2));
     ((a.textAlign = "center"), (a.fillStyle = "#f6e6c6"));
@@ -8630,7 +8671,7 @@ var _o = class extends Ze {
       (a.font = `34px ${O.body}`),
       a.fillText("MISE", 768, 1172),
       Et(a, 768, 300, 90, 16, "#d9a441", 4));
-    let l = new ze.MeshStandardMaterial({ map: ve(n, { aniso: 12 }), roughness: 0.9, side: ze.DoubleSide }),
+    let Tf = ve(n, { aniso: 12 }), l = new ze.MeshStandardMaterial({ map: Tf, roughness: 0.85, side: ze.DoubleSide, emissive: 16777215, emissiveMap: Tf, emissiveIntensity: 0.1 }),
       h = new ze.Mesh(o, l);
     ((h.position.y = 0.85), (h.receiveShadow = !0), e.add(h));
     let f = new ae(),
@@ -8638,7 +8679,8 @@ var _o = class extends Ze {
       u = new ze.CatmullRomCurve3(c, !0);
     f.add(b.leather, new ze.TubeGeometry(u, 160, 0.06, 10, !0), me(0, 0.87, 0));
     let p = new ze.ExtrudeGeometry(i, { depth: 0.76, bevelEnabled: !1, curveSegments: 48 }).rotateX(Math.PI / 2);
-    (f.add(b.wood, p, me(0, 0.84, 0)), f.add(b.brass, new ze.TubeGeometry(u, 160, 0.008, 6, !0), me(0, 0.8, 0)), f.build(e, { cast: !0 }));
+    (f.add(b.wood, p, me(0, 0.84, 0)), f.add(b.ledA, new ze.TubeGeometry(u, 160, 0.008, 6, !0), me(0, 0.8, 0)), f.build(e, { cast: !0 }));
+    { let L = new ae(); L.add(b.ledB, new ze.TubeGeometry(u, 120, 0.01, 5, !0), me(0, 0.05, 0, 0, 0, 0, 0.97)); L.build(e); }
     let g = new ae();
     (g.box(b.gloss, 0.2, 0.12, 0.38, 1.05, 0.92, -0.42, -0.4),
       g.box(b.chrome, 0.2, 0.012, 0.012, 1.1, 0.96, -0.24),
@@ -11088,10 +11130,10 @@ function Sa(s) {
     m.flashA > 0 && ((m.flashA = Math.max(0, m.flashA - s * 0.9)), (oe.fin.uniforms.flash.value.w = m.flashA)),
     j.heroSaucer && ((j.jackT = (j.jackT || 0) + s), j.jackT > 0.5 && ((j.jackT = 0), j.drawJackpot(d.jackpot))),
     oe.render(e),
-    m.state === "walk" && !window.__z.noAuto && ((ss.t += s), ss.n++, ss.t > 4))
+    m.state !== "pause" && m.state !== "cine" && d.running && !window.__z.noAuto && s < 0.5 && ((ss.t += s), ss.n++, ss.t > 3))
   ) {
     let t = ss.n / ss.t;
-    if (((ss.t = ss.n = 0), t < 30 && oe.quality !== "low")) {
+    if (((ss.t = ss.n = 0), t < 32 && oe.quality !== "low")) {
       oe.setQuality(oe.quality === "high" ? "med" : "low");
       let i = R("o-q");
       i && (i.value = oe.quality);
@@ -12260,7 +12302,7 @@ function B0(s) {
     (o.textAlign = "center"),
     (o.textBaseline = "middle"),
     o.fillText(s.name, 160, 40, 296));
-  let n = new ee.Sprite(new ee.SpriteMaterial({ map: ve(i.c, { aniso: 2 }), transparent: !0, depthTest: !1, fog: !1, toneMapped: !1 }));
+  let n = new ee.Sprite(new ee.SpriteMaterial({ map: ve(i.c, { aniso: 2 }), transparent: !0, depthTest: !1, fog: !1 }));
   return (
     n.scale.set(0.84, 0.2, 1),
     (n.position.y = 2.28),

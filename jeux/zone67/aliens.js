@@ -6,6 +6,33 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as SU from "three/addons/utils/SkeletonUtils.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+// fusionne les petites pièces d'un accessoire : un seul appel de dessin par matière
+function fusion(obj) {
+  obj.updateMatrixWorld(!0);
+  const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), par = new Map();
+  let n = 0;
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    n++;
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const k of Object.keys(g.attributes)) ["position", "normal", "uv"].includes(k) || g.deleteAttribute(k);
+    g.attributes.uv || g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    par.has(o.material) || par.set(o.material, []);
+    par.get(o.material).push(g);
+  });
+  if (n < 2) return obj;
+  const out = new THREE.Group();
+  (out.position.copy(obj.position), out.quaternion.copy(obj.quaternion), out.scale.copy(obj.scale));
+  for (const [m, gs] of par) {
+    const g = mergeGeometries(gs, !1);
+    gs.forEach((x) => x.dispose());
+    g && out.add(new THREE.Mesh(g, m));
+  }
+  return out;
+}
 
 export const AL = { pret: false };
 const norm = (n) => n.replace(/_\d+$/, "").replace(/^mixamorig\d*:?/, "");
@@ -163,11 +190,11 @@ function construire(corps, obj, { H, hat = null, cou: objCou = null, acc = [], h
       haut = tv2.distanceTo(tv3) || 0.2;
     }
     if (hat && os.Head) {
-      const c = chapeau(hat);
+      const c = fusion(chapeau(hat));
       (c.position.set(0, haut * hatY, 0.0), c.scale.setScalar(clamp(haut * 3.2, 0.7, 1.6)), tete.add(c));
     }
-    objCou && nuque.add(objCou);
-    for (const a of acc) ({ tete, nuque, mainD, mainG, poitrine: nuque }[a.sur] || tete).add(a.f(haut));
+    objCou && nuque.add(fusion(objCou));
+    for (const a of acc) ({ tete, nuque, mainD, mainG, poitrine: nuque }[a.sur] || tete).add(fusion(a.f(haut)));
     compense = !0;
   };
   const viser = (bone, dir, k) => {
