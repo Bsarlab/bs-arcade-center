@@ -363,7 +363,7 @@
       "precharger": [
         "abysses/lib/three.core.js",
         "abysses/lib/three.module.js",
-        "abysses/jeu.js?v=7",
+        "abysses/jeu.js?v=8",
         "abysses/assets/modeles/dutch_ship_large_01.glb",
         "abysses/assets/modeles/treasure_chest.glb",
         "abysses/assets/modeles/pp/homme.glb",
@@ -371,7 +371,7 @@
         "abysses/assets/modeles/cannon_01.glb",
         "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
-      "version": "505bfc13"
+      "version": "6c04fdd0"
     }
   ],
   "blocs": [
