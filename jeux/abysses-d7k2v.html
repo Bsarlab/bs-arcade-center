@@ -286,6 +286,76 @@ body.interieur #boutonsT { grid-template-columns: 62px; }
 #voile { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; transition: none; }
 .choixPerso { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+
+/* ---------- nage, barre d'objets, sac ---------- */
+body:not(.nage) #barreO2 { display: none; }
+#barreO2 .fond i { background: linear-gradient(90deg, #4ad8ff, #c8f8ff); }
+body.nage #btnPoste, body.nage #btnSurface, body.nage #missions, body.nage #marqueurs { display: none !important; }
+body.nage #boutonsT button[data-t="lum"], body.nage #boutonsT button[data-t="sonar"], body.nage #boutonsT button[data-t="poste"], body.nage #boutonsT button[data-t="nager"] { display: none; }
+body:not(.nage) #boutonsT button[data-t="bord"] { display: none; }
+body.interieur #boutonsT button[data-t="sac"] { display: grid; }
+#boutonsT button[data-t="nager"], #boutonsT button[data-t="bord"] { background: rgba(95,200,255,.2); border-color: rgba(95,220,255,.65); }
+#barreInv { position: absolute; left: 50%; bottom: calc(12px + var(--sob)); transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 16px; pointer-events: auto; }
+#barreInv .slot { position: relative; width: 50px; height: 50px; border-radius: 11px; border: 1px solid rgba(140,240,255,.16); background: radial-gradient(120% 90% at 50% 0%, rgba(95,247,255,.10), rgba(2,14,22,.55)); display: grid; place-items: center; padding: 0; transition: transform .15s, border-color .2s, box-shadow .2s; }
+#barreInv .slot:hover { transform: translateY(-3px); border-color: rgba(140,240,255,.5); }
+#barreInv .slot .ico { font-size: 25px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+#barreInv .slot b { position: absolute; right: 4px; bottom: 2px; font-size: 11.5px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+#barreInv .slot kbd { position: absolute; left: 4px; top: 2px; font-size: 9.5px; opacity: .55; background: none; border: 0; padding: 0; box-shadow: none; }
+#barreInv .slot.vide { opacity: .45; }
+#barreInv .slot.res { box-shadow: inset 0 -2px 0 rgba(95,247,255,.55); }
+#barreInv .slot.conso { box-shadow: inset 0 -2px 0 rgba(125,255,176,.7); }
+#barreInv .slot.outil { box-shadow: inset 0 -2px 0 rgba(255,207,74,.75); }
+#barreInv .slot.sel { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 18px rgba(95,247,255,.35); }
+#barreInv .slot.pop { animation: popSlot .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes popSlot { 0% { transform: scale(1); } 40% { transform: scale(1.22) translateY(-6px); border-color: var(--vert); box-shadow: 0 0 26px rgba(125,255,176,.6); } 100% { transform: scale(1); } }
+.gainInv { position: absolute; transform: translate(-50%, -100%); font-weight: 700; font-size: 16px; color: var(--vert); text-shadow: 0 2px 10px rgba(0,0,0,.6); animation: gainInv 1.3s ease-out forwards; pointer-events: none; white-space: nowrap; }
+.gainInv span { font-size: 20px; }
+@keyframes gainInv { 0% { opacity: 0; margin-top: 4px; } 15% { opacity: 1; } 100% { opacity: 0; margin-top: -46px; } }
+#invite { bottom: calc(84px + var(--sob)); }
+.tactile #barreInv { bottom: calc(186px + var(--sob)); transform: translateX(-50%) scale(.86); transform-origin: center bottom; }
+.tactile #invite { bottom: calc(250px + var(--sob)); }
+@media (max-width: 600px) { #barreInv .slot { width: 40px; height: 40px; } #barreInv .slot .ico { font-size: 20px; } #barreInv { gap: 4px; padding: 5px; } }
+#sacM .boite { width: min(760px, 100%); max-height: min(88vh, 720px); text-align: left; position: relative; grid-template-rows: auto 1fr; overflow: hidden; }
+.fermerX { position: absolute; right: 12px; top: 10px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--trait); background: rgba(6,22,34,.6); z-index: 2; }
+.sac-onglets { display: flex; gap: 6px; }
+.sac-onglets button { padding: 8px 16px; border-radius: 30px; border: 1px solid var(--trait); background: transparent; font-weight: 600; }
+.sac-onglets button.on { background: rgba(95,247,255,.18); border-color: var(--cyan); }
+#sacC, #baseContenu .sac-corps { min-height: 0; }
+#sacC { display: grid; gap: 12px; grid-template-rows: auto 1fr; min-height: 0; overflow: auto; }
+.sac-corps { display: grid; grid-template-columns: 1fr 230px; gap: 14px; }
+.sac-grille { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.sac-cat { width: 100%; font-size: 11px; letter-spacing: .14em; color: var(--cyan); opacity: .8; text-transform: uppercase; margin-top: 4px; }
+.case { position: relative; width: 58px; height: 58px; border-radius: 12px; border: 1px solid rgba(140,240,255,.16); background: rgba(255,255,255,.04); display: grid; place-items: center; padding: 0; transition: transform .15s, border-color .2s; }
+.case:hover { transform: translateY(-2px); border-color: rgba(140,240,255,.5); }
+.case.on { border-color: var(--cyan); box-shadow: 0 0 16px rgba(95,247,255,.3); }
+.case.epingle::after { content: ""; position: absolute; left: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
+.case .ico { font-size: 28px; }
+.case b { position: absolute; right: 5px; bottom: 3px; font-size: 12px; }
+.case.res { box-shadow: inset 0 -2px 0 rgba(95,247,255,.5); } .case.conso { box-shadow: inset 0 -2px 0 rgba(125,255,176,.6); } .case.outil { box-shadow: inset 0 -2px 0 rgba(255,207,74,.7); }
+.sac-detail { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); display: grid; gap: 8px; align-content: start; }
+.sac-detail .gros-ico { font-size: 44px; }
+.sac-detail h3 { margin: 0; font-size: 17px; }
+.sac-detail p { margin: 0; font-size: 13px; opacity: .85; }
+.sac-detail .lignebtn { justify-content: flex-start; }
+.eff { display: block; margin-top: 4px; color: var(--vert); font-weight: 600; }
+.petit { font-size: 12.5px; opacity: .75; }
+.sac-vide, .sac-info { font-size: 13px; opacity: .8; margin: 0 0 6px; }
+.recettes { display: grid; gap: 8px; }
+.recette { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); transition: border-color .2s, background .2s; }
+.recette > .ico { font-size: 30px; text-align: center; }
+.recette .r-txt { display: grid; gap: 3px; }
+.recette .r-txt b { font-size: 14.5px; }
+.recette .r-txt small { font-size: 12px; opacity: .7; }
+.recette .ings { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.recette .ing { font-size: 12px; padding: 2px 7px; border-radius: 20px; background: rgba(255,106,74,.12); border: 1px solid rgba(255,106,74,.35); font-variant-numeric: tabular-nums; }
+.recette .ing.ok { background: rgba(125,255,176,.10); border-color: rgba(125,255,176,.4); }
+.recette.prete { border-color: rgba(125,255,176,.45); background: rgba(125,255,176,.06); }
+.recette.fait { opacity: .55; }
+.recette.flash { animation: flashObj 1.2s; }
+.stat .mini { flex: 1; height: 6px; margin: 0 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; align-self: center; }
+.stat .mini i { display: block; height: 100%; border-radius: 6px; }
+#baseContenu .sac-corps { grid-template-columns: 1fr; }
+@media (max-width: 640px) { .sac-corps { grid-template-columns: 1fr; } .case { width: 50px; height: 50px; } .recette { grid-template-columns: 36px 1fr; } .recette .btn { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -306,6 +376,7 @@ body.interieur #boutonsT { grid-template-columns: 62px; }
     <div class="barre" id="barreVie"><span>Vie</span><span class="fond"><i></i></span><b>100</b></div>
     <div class="barre" id="barreFaim"><span>Faim</span><span class="fond"><i></i></span><b>100</b></div>
     <div class="barre" id="barreEndu"><span>Endurance</span><span class="fond"><i></i></span><b>100</b></div>
+    <div class="barre" id="barreO2"><span>Air</span><span class="fond"><i></i></span><b>75 s</b></div>
     <hr>
     <div class="barre" id="barreBat"><span>Batterie</span><span class="fond"><i></i></span><b>100%</b></div>
     <div class="barre" id="barreCoque"><span>Coque</span><span class="fond"><i></i></span><b>100%</b></div>
@@ -317,6 +388,7 @@ body.interieur #boutonsT { grid-template-columns: 62px; }
   <div id="onde"></div>
   <div id="cible" class="cache"><svg viewBox="0 0 84 84"><g fill="none" stroke="#5ff7ff" stroke-width="2"><path d="M4 22V4h18M62 4h18v18M80 62v18H62M22 80H4V62" opacity=".9"/><circle id="anneau" cx="42" cy="42" r="30" stroke="#7dffb0" stroke-width="3" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 42 42)"/></g></svg><div class="nom"></div></div>
   <div id="invite" class="panneau cache"></div>
+  <div id="barreInv" class="panneau"></div>
   <div id="toasts"></div>
   <div id="banniere"><h2></h2><div class="ligne"></div><p></p></div>
 </div>
@@ -332,6 +404,9 @@ body.interieur #boutonsT { grid-template-columns: 62px; }
     <button data-t="scan" class="gros" aria-label="Scanner">SCAN</button>
     <button data-t="agir" aria-label="Interagir">AGIR</button>
     <button data-t="poste" aria-label="Quitter le poste">POSTE</button>
+    <button data-t="nager" aria-label="Sortir nager">NAGER</button>
+    <button data-t="bord" aria-label="Remonter à bord">BORD</button>
+    <button data-t="sac" aria-label="Sac">SAC</button>
   </div>
 </div>
 
@@ -355,7 +430,7 @@ body.interieur #boutonsT { grid-template-columns: 62px; }
 <div id="base" class="cache">
   <div class="gauche">
     <div class="tete panneau"><h2>Le Nautile</h2><p id="baseSous"></p></div>
-    <div class="onglets panneau"><button data-o="plonger" class="on">Plonger</button><button data-o="atelier">Atelier</button><button data-o="recherche">Recherche</button><button data-o="carnet">Carnet</button><button data-o="journal">Journal</button></div>
+    <div class="onglets panneau"><button data-o="plonger" class="on">Plonger</button><button data-o="port">Port</button><button data-o="sac">Sac</button><button data-o="atelier">Nautile</button><button data-o="recherche">Recherche</button><button data-o="carnet">Carnet</button><button data-o="journal">Journal</button></div>
     <div class="contenu panneau" id="baseContenu"></div>
     <div class="bas panneau" id="baseBas"></div>
   </div>
@@ -386,6 +461,7 @@ body.interieur #boutonsT { grid-template-columns: 62px; }
 
 <div id="tuto" class="panneau cache"><span class="etape"></span><span class="txt"></span><button id="tutoPasser">Passer le tutoriel</button></div>
 <div id="slotsM" class="modale cache"><div class="boite panneau"><h2>Partie</h2><div id="slotsListe" style="display:grid;gap:8px"></div><button class="btn" id="slotsFermer">Retour</button></div></div>
+<div id="sacM" class="modale cache"><div class="boite panneau"><button id="sacFermer" class="fermerX" aria-label="Fermer">✕</button><div id="sacC"></div></div></div>
 <div id="carteM" class="modale cache"><div class="boite panneau"><h2>Carte des profondeurs</h2><p style="font-size:13px">Les zones déjà explorées sont éclairées. Les sanctuaires apparaissent une fois découverts.</p><canvas id="carteC" width="320" height="560"></canvas><button class="btn plein" id="btnFermerCarte">Fermer</button></div></div>
 <div id="dialogue" class="modale cache" style="z-index:12"><div class="boite panneau"><h2></h2><p class="sur"></p><div class="txt"></div><div class="boutons"></div></div></div>
 <div id="finM" class="modale cache" style="z-index:11"><div class="boite panneau"><span class="compte"></span><h2></h2><p class="txt"></p><div class="lignebtn"><button class="btn plein" id="btnFinContinuer">Continuer à explorer</button><button class="btn" id="btnFinMenu">Menu principal</button></div></div></div>
@@ -395,6 +471,6 @@ body.interieur #boutonsT { grid-template-columns: 62px; }
 <script src="abysses/noyau.js?v=2"></script>
 <script src="abysses/monde.js?v=3"></script>
 <script src="abysses/son.js?v=2"></script>
-<script type="module" src="abysses/jeu.js?v=4"></script>
+<script type="module" src="abysses/jeu.js?v=5"></script>
 </body>
 </html>

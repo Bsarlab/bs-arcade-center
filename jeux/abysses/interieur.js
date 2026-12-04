@@ -4,9 +4,9 @@
 // Coordonnées locales : x = longueur (avant en +x), y = 0 au sol, z = largeur
 // =========================================================
 import * as THREE from "three";
-import { patch, avecAux } from "./rendu.js?v=4";
-import * as T from "./tex.js?v=4";
-import { aTaille } from "./creatures.js?v=4";
+import { patch, avecAux } from "./rendu.js?v=5";
+import * as T from "./tex.js?v=5";
+import { aTaille } from "./creatures.js?v=5";
 
 const col = (h) => new THREE.Color(h);
 const phys = (o, p = {}) => patch(new THREE.MeshPhysicalMaterial(o), p);
@@ -151,5 +151,11 @@ export function construireInterieur({ meubles, glb, chargerTex, hublot }) {
   }
   obstacles.push([-7.3, -5.3, 1.0, 2], [-7.3, -5.3, -2, -1.0]);
   stations.push({ id: "soute", p: [-5.0, 0], txt: "Inspecter la soute" });
+  // établi (contre le panneau électrique) et sas de sortie
+  stations.push({ id: "etabli", p: [-3.8, 0.85], txt: "Établi : fabriquer" }); obstacles.push([-4.45, -3.15, 1.3, 2]);
+  stations.push({ id: "sas", p: [-6.75, 0], txt: "Sortir nager par le sas" });
+  { const plateau = new THREE.Mesh(fin(new THREE.BoxGeometry(1.3, 0.06, 0.55)), bois); plateau.position.set(-3.8, 0.92, 1.62); g.add(plateau);
+    for (const dx of [-0.58, 0.58]) { const pied = new THREE.Mesh(fin(new THREE.BoxGeometry(0.06, 0.9, 0.5)), acier); pied.position.set(-3.8 + dx, 0.45, 1.62); g.add(pied); }
+    const outil = new THREE.Mesh(fin(new THREE.CylinderGeometry(0.03, 0.03, 0.45, 8)), jaune); outil.rotation.z = Math.PI / 2; outil.position.set(-3.95, 0.98, 1.55); g.add(outil); }
   return { groupe: g, obstacles, stations, lampes, caisses, carteTex, carteCanvas: cv, ecrans };
 }
