@@ -1,5 +1,5 @@
-import { tex as zTex, ledMur as zLedMur, chargerMeubles as zChargerMeubles, meuble as zMeuble, MEUBLES as zMEUBLES } from "./decor.js";
-import { AL, chargerAliens, creerAlien, chargerHumain, creerHumain } from "./aliens.js?v=4";
+import { tex as zTex, ledMur as zLedMur, chargerMeubles as zChargerMeubles, meuble as zMeuble, MEUBLES as zMEUBLES } from "./decor.js?v=5";
+import { AL, chargerAliens, creerAlien, chargerHumain, creerHumain } from "./aliens.js?v=5";
 var vn = Object.defineProperty;
 var Da = (s, e, t) => (e in s ? vn(s, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : (s[e] = t));
 var Na = (s, e) => {
@@ -10930,6 +10930,18 @@ async function d0() {
     (Me = Kn(R("gl"))),
     await Ks(10),
     Wn());
+  // barre de progression réelle pendant le téléchargement des modèles 3D (~10 Mo)
+  {
+    let zp = {};
+    window.__zProg = (k, e) => {
+      zp[k] = e.loaded || 0;
+      let s = 0;
+      for (let q in zp) s += zp[q];
+      R("l-fill").style.width = (10 + 24 * Math.min(1, s / 6.9e6)).toFixed(1) + "%";
+      let er = R("l-err");
+      er && !er.hidden && (er.hidden = !0);
+    };
+  }
   try {
     (await Promise.all([chargerAliens(), zChargerMeubles()]), await chargerHumain());
   } catch (x) {

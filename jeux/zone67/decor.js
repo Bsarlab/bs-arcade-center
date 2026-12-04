@@ -30,7 +30,7 @@ export async function chargerMeubles() {
   const L2 = new GLTFLoader();
   await Promise.all(LISTE.map(async (n) => {
     try {
-      const g = await L2.loadAsync("zone67/modeles/" + n + ".glb");
+      const g = await L2.loadAsync("zone67/modeles/" + n + ".glb", (e) => window.__zProg && window.__zProg(n, e));
       g.scene.traverse((o) => { if (o.isMesh) ((o.castShadow = !0), (o.receiveShadow = !0)); });
       g.scene.updateMatrixWorld(!0);
       const b = new THREE.Box3().setFromObject(g.scene);

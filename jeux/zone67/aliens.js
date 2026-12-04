@@ -74,7 +74,9 @@ function preparer(g) {
 }
 export async function chargerAliens(base = "zone67/modeles/") {
   const L = new GLTFLoader();
-  const [a, b] = await Promise.all(["alien_a", "alien_b"].map((n) => L.loadAsync(base + n + ".glb")));
+  // le joueur humain se télécharge en même temps que les aliens
+  AL._hp = L.loadAsync(base + "humain.glb", (e) => window.__zProg && window.__zProg("humain", e)).catch(() => null);
+  const [a, b] = await Promise.all(["alien_a", "alien_b"].map((n) => L.loadAsync(base + n + ".glb", (e) => window.__zProg && window.__zProg(n, e))));
   AL.corps = [preparer(a), preparer(b)];
   const marche = a.animations[0], repos = b.animations[0];
   AL.srcMarche = a.scene.clone(!0);
@@ -291,7 +293,7 @@ export const TENUES = {
 };
 export async function chargerHumain(base = "zone67/modeles/") {
   if (!AL.corps) return;
-  const g = await new GLTFLoader().loadAsync(base + "humain.glb");
+  const g = (await AL._hp) || (await new GLTFLoader().loadAsync(base + "humain.glb"));
   const c = preparer(g);
   // les aliens se tiennent voûtés : on redresse le dos et les jambes pour un humain
   const attR = (k) => (/Spine|Neck|Head|Hips/.test(k) ? 0.25 : /Leg|Foot|Toe/.test(k) ? 0.15 : /Shoulder/.test(k) ? 0.4 : 0.7);

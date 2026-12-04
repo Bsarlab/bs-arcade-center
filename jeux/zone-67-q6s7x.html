@@ -1,4 +1,22 @@
 <meta charset="utf-8">
+<script type="importmap">{ "imports": { "three": "./abysses/lib/three.module.js", "three/addons/": "./abysses/lib/addons/" } }</script>
+<link rel="modulepreload" href="abysses/lib/three.core.js">
+<link rel="modulepreload" href="abysses/lib/three.module.js">
+<link rel="modulepreload" href="abysses/lib/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="zone67/jeu.js?v=5">
+<link rel="modulepreload" href="zone67/aliens.js?v=5">
+<link rel="modulepreload" href="zone67/decor.js?v=5">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/alien_a.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/alien_b.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/humain.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/bar_chair_round_01.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/modern_arm_chair_01.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/mid_century_lounge_chair.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/sofa_03.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/modern_coffee_table_01.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/potted_plant_04.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/wine_bottles_01.glb">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="zone67/modeles/modern_ceiling_lamp_01.glb">
 <script src="../bs-jeux.js"></script>
 <title>ZONE 67</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -523,9 +541,8 @@ body.fievre #fievre{opacity:1;animation:pouls .4s infinite alternate}
 <div id="loader" class="screen"><h1 class="logo" aria-label="ZONE 67"><span class="lz">ZONE</span><span class="l6">6</span><span class="l7">7</span></h1><p class="ld-t">Ouverture de la zone interdite…</p><div id="l-bar"><div id="l-fill"></div></div><div id="l-err" hidden></div></div>
 
 <script>
-setTimeout(function(){var f=document.getElementById('l-fill'),e=document.getElementById('l-err');if(f&&parseFloat(f.style.width||'0')<5&&e){e.hidden=false;e.textContent='Le moteur 3D tarde à se charger. Vérifie ta connexion puis recharge la page.';}},12000);
+setTimeout(function(){var f=document.getElementById('l-fill'),e=document.getElementById('l-err');if(f&&parseFloat(f.style.width||'0')<5&&e){e.hidden=false;e.textContent='Le moteur 3D tarde à se charger. Vérifie ta connexion puis recharge la page.';}},30000);
 </script>
-<script type="importmap">{ "imports": { "three": "./abysses/lib/three.module.js", "three/addons/": "./abysses/lib/addons/" } }</script>
-<script type="module" src="zone67/jeu.js?v=4"></script>
+<script type="module" src="zone67/jeu.js?v=5"></script>
 </body>
 </html>
