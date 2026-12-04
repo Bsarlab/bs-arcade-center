@@ -834,11 +834,48 @@ const COND = {
   cristal: () => ["a1", "a2", "a3"].some((k) => S.pris[k]), nautile3: () => S.rech.nautile3, uv: () => S.rech.uv, cite: () => S.stats.profMax >= 3800, glyphes: () => Object.keys(S.glyphes).length >= 3,
   porte: () => !!S.fin, carnet: () => AB.ESPECES.every((e) => S.carnet[e.id]),
 };
+/* ---------- Radio de l'Albatros (navire de soutien) ---------- */
+const QUI_RADIO = "Inès · radio de l'Albatros";
+const RADIO_OBJ = {
+  scan3: () => `${nomPerso()}, ici Inès, sur l'Albatros. Je te reçois cinq sur cinq. Le récif grouille de vie : scanne trois espèces, on ouvre le carnet.`,
+  tresor2: () => "Joli début. Le musée de la marine rachète tout ce qui vient du fond. Ramène-nous deux trésors, ça paiera le carburant.",
+  coque2: () => "Ta coque grince déjà. Passe à l'atelier : on la renforce pour descendre jusqu'à 800 mètres.",
+  epave: () => "Les vieux pêcheurs du port parlent d'un galion coulé dans la forêt de kelp. Le San Lucar. Va voir si c'est une légende.",
+  coffre: () => "C'est bien lui… Le San Lucar, coulé en 1741. Son coffre est encore dans la cale. Remonte-le, tout doucement.",
+  crepus: () => "Dans le coffre, une carte. Elle descend plus bas, dans la zone crépusculaire, là où la lumière abandonne.",
+  atolla: () => "Le sonar capte des éclairs bleus autour de toi. Une méduse Atolla. Elle se défend avec la lumière : il nous la faut dans le carnet.",
+  nautile2: () => "Le Nautile est trop petit pour ce qui nous attend. Passe à la recherche : il est temps de l'agrandir.",
+  abysses: () => "Cap sur les abysses, 1 850 mètres. Personne de l'équipage n'est jamais descendu aussi bas. Je reste à l'écoute.",
+  sources: () => "J'entends de l'eau qui bout, quelque part au fond. Des sources hydrothermales. Suis la chaleur.",
+  cristal: () => "Les cristaux autour des sources brillent tout seuls. Remonte-en un, je veux comprendre d'où vient cette lumière.",
+  nautile3: () => "Ce cristal porte des motifs gravés. Quelqu'un les a taillés, il y a très longtemps. Il nous faut un vrai labo : le Nautile III.",
+  uv: () => "Sous lumière UV, les gravures du cristal s'allument. Équipe les projecteurs UV et regarde le fond autrement.",
+  cite: () => `Les gravures dessinent une carte, et elle pointe vers 3 800 mètres. ${nomPerso()}… je crois qu'il y a une cité là-dessous.`,
+  glyphes: () => "Trois obélisques entourent la cité. Allume les UV et lis-les. Prudence : le sonar détecte quelque chose de très grand qui bouge.",
+  porte: () => "La cité répond. Les lumières montent jusqu'à la grande porte… Vas-y. Je reste avec toi, quoi qu'il arrive.",
+  carnet: () => "Il reste des espèces que personne n'a jamais vues. Le carnet des profondeurs t'attend.",
+};
+const fileRadio = []; let radioOcc = false, radioTic = 0;
+function radio(texte, qui = QUI_RADIO) { if (!texte) return; fileRadio.push([qui, texte]); if (!radioOcc) radioSuivant(); }
+function radioObjectif() { const o = S && AB.OBJECTIFS[S.obj]; if (o && RADIO_OBJ[o.id]) radio(RADIO_OBJ[o.id]()); }
+function radioSuivant() {
+  const el = $("#radio"); clearInterval(radioTic);
+  if (!S || !fileRadio.length) { radioOcc = false; el.classList.remove("on"); return; }
+  radioOcc = true;
+  if (mode === "cine" || mode === "titre" || mode === "base" || enPause) { setTimeout(radioSuivant, 900); return; }
+  const [qui, txt] = fileRadio.shift(), p = $("p", el);
+  $(".qui", el).textContent = qui; p.textContent = ""; el.classList.add("on"); try { AB.son.bip(880, 0.05, 0.035); setTimeout(() => AB.son.bip(660, 0.05, 0.03), 90); } catch (e) {}
+  let i = 0;
+  radioTic = setInterval(() => {
+    i = Math.min(txt.length, i + 2); p.textContent = txt.slice(0, i);
+    if (i >= txt.length) { clearInterval(radioTic); setTimeout(() => { el.classList.remove("on"); setTimeout(radioSuivant, 800); }, 2800 + txt.length * 38); }
+  }, 26);
+}
 function verifierObjectifs() {
   if (!S) return;
   let change = false;
   while (S.obj < AB.OBJECTIFS.length) { const o = AB.OBJECTIFS[S.obj]; if (!COND[o.id] || !COND[o.id]()) break; S.obj++; change = true; if (o.rec) S.credits += o.rec; if (o.id !== "carnet") toast(`Objectif accompli${o.rec ? ` · +${o.rec} crédits` : ""}`, "vert"); try { window.BS && BS.evenement && BS.evenement("objectif"); } catch {} }
-  if (change) { sauver(true); majObjectif(true); majRessources(); }
+  if (change) { sauver(true); majObjectif(true); majRessources(); setTimeout(radioObjectif, 1600); }
 }
 function majObjectif(flash) {
   const o = AB.OBJECTIFS[S.obj]; let txt = o ? o.txt : "Le carnet est complet. Bravo, explorateur.";
@@ -903,12 +940,12 @@ function dialogue({ titre, sur, texte, boutons }) {
    À BORD : intérieur du Nautile, survie (vie, faim, endurance)
    ========================================================= */
 let fondu = null;
-function transition(fn, duree = 0.3) { if (fondu) return; fondu = { t: 0, fn, fait: false, d: duree }; }
+function transition(fn, duree = 0.45) { if (fondu) return; fondu = { t: 0, fn, fait: false, d: duree }; }
 function majFondu(dt) {
   if (!fondu) return; const f = fondu; f.t += Math.min(dt, 0.05) || 0.016;
-  POST.noir = f.t < f.d ? f.t / f.d : Math.max(0, 1 - (f.t - f.d) / (f.d * 1.4));
+  POST.noir = f.t < f.d ? doux(f.t / f.d) : 1 - doux(Math.min(1, (f.t - f.d) / (f.d * 1.6)));
   if (!f.fait && f.t >= f.d) { f.fait = true; f.fn(); }
-  if (f.t > f.d * 2.4) { fondu = null; POST.noir = 0; }
+  if (f.t > f.d * 2.6) { fondu = null; POST.noir = 0; }
 }
 function entrerInterieur(ou) {
   mode = "interieur"; document.body.classList.add("interieur");
@@ -1100,7 +1137,7 @@ function passerEnNage(niv) {
   emettreBulles(nageur.pos, 40, 0.9, 1.2); AB.son.bulles(18);
   $("#hud").classList.remove("off"); $("#tactile").style.display = ""; $("#cible").classList.add("cache");
   const lim = SV.profNage(S); if (AB.prof(sm.pos[1]) > lim) toast(`Au-delà de ${fmt(lim)} m, la pression te blesse : fais vite`, "rouge");
-  if (!S.flags.nage1) { S.flags.nage1 = 1; banniere("À l'eau !", tactile ? "Maintiens SCAN près des algues, coraux et rochers pour récolter" : "Maintiens E près des algues, coraux et rochers pour récolter"); }
+  if (!S.flags.nage1) { S.flags.nage1 = 1; setTimeout(() => radio("Je te vois sur le sonar. Surveille ton air : quand la jauge baisse, reviens vers le sas du Nautile."), 4500); banniere("À l'eau !", tactile ? "Maintiens SCAN près des algues, coraux et rochers pour récolter" : "Maintiens E près des algues, coraux et rochers pour récolter"); }
   afficherTuto(); majBarreInv(); majBoutonsT();
 }
 function rentrerABord() {
@@ -1395,21 +1432,49 @@ $("#tutoPasser").onclick = () => { S.tuto = TUTO.length; afficherTuto(); sauver(
 let cine = null;
 function catmull(pts, k) { const n = pts.length - 1, x = Math.min(n - 1e-6, Math.max(0, k * n)), i = Math.floor(x), t = x - i; const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[Math.min(n, i + 1)], p3 = pts[Math.min(n, i + 2)]; return p1.map((_, j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t * t * t)); }
 const doux = (k) => k * k * (3 - 2 * k);
+const camPlan = (p, k, t) => { const v = p.cam(k, t); return { pos: v.pos, cible: v.cible, fov: v.fov || 60 }; };
+const instantane = (d) => ({ pos: cam.pos.slice(), cible: cam.cible.slice(), fov: cam.fov || 60, t: 0, d });
+const LOIN = 34;
 function lancerCine(plans, fin, opts = {}) {
-  cine = { plans, i: 0, t: 0, fin, modeAvant: mode, opts };
+  const modeAvant = mode;
+  cine = { plans, i: 0, t: 0, fin, modeAvant, opts };
+  // entrée : on glisse depuis la caméra actuelle si elle est proche, sinon on ouvre au noir
+  try { const p0 = plans[0]; if (p0.cam && modeAvant !== "titre") { const v = camPlan(p0, 0, 0); if (V.dist(v.pos, cam.pos) < LOIN) cine.mel = instantane(Math.min(1.3, p0.d * 0.5)); else cine.ouvre = 1; } } catch (e) {}
   mode = "cine"; $("#cine").classList.add("on"); $("#hud").classList.add("off"); $("#tactile").style.display = "none"; $("#tuto").classList.add("cache");
   if (plans[0].debut) plans[0].debut(); sousTitre(plans[0].st);
 }
-function sousTitre(t) { const s = $("#sousTitre"); s.classList.remove("on"); if (!t) return; setTimeout(() => { s.innerHTML = t; s.classList.add("on"); }, 250); }
+let stMin = 0;
+function sousTitre(t) {
+  const s = $("#sousTitre"); clearTimeout(stMin); const avait = s.classList.contains("on"); s.classList.remove("on"); if (!t) return;
+  stMin = setTimeout(() => { s.innerHTML = t; void s.offsetWidth; s.classList.add("on"); }, avait ? 480 : 160);
+}
 function majCine(dt) {
   const c = cine, p = c.plans[c.i]; c.t += dt; const k = Math.min(1, c.t / p.d);
+  POST.noir = 0;
   if (p.maj) p.maj(k, dt, c.t);
-  if (p.cam) { const v = p.cam(k, c.t); cam.pos = v.pos; cam.cible = v.cible; cam.fov = v.fov || 60; }
-  if (k >= 1) { if (p.fin) p.fin(); c.i++; c.t = 0; if (c.i >= c.plans.length) return terminerCine(); const n = c.plans[c.i]; if (n.debut) n.debut(); sousTitre(n.st); }
+  if (p.cam) {
+    let v = camPlan(p, k, c.t);
+    if (c.mel) { const m = c.mel; m.t += dt; const e = doux(Math.min(1, m.t / m.d)); const pos = V.lerp(m.pos, v.pos, e); if (m.arc === undefined) m.arc = c.modeAvant === "interieur" || c.opts.ensuite === "interieur" ? 0 : Math.min(9, V.dist(m.pos, v.pos) * 0.35); pos[1] += Math.sin(e * Math.PI) * m.arc; v = { pos, cible: V.lerp(m.cible, v.cible, e), fov: m.fov + (v.fov - m.fov) * e }; if (m.t >= m.d) c.mel = null; }
+    cam.pos = v.pos; cam.cible = v.cible; cam.fov = v.fov;
+  }
+  // coupe vers un plan éloigné : la scène s'assombrit doucement avant, et se rouvre après
+  const n = c.plans[c.i + 1], reste = p.d - c.t;
+  if (n && n.cam && reste < 0.45) {
+    if (c.loin === undefined) { c.loin = false; try { c.loin = !n.coupe && V.dist(camPlan(n, 0, 0).pos, cam.pos) > LOIN; } catch (e) {} }
+    if (c.loin) POST.noir = Math.max(POST.noir, doux(1 - reste / 0.45));
+  }
+  if (c.ouvre > 0) { c.ouvre = Math.max(0, c.ouvre - dt / 0.6); POST.noir = Math.max(POST.noir, doux(c.ouvre)); }
+  if (k >= 1) {
+    if (p.fin) p.fin(); const loin = c.loin; c.loin = undefined; c.i++; c.t = 0;
+    if (c.i >= c.plans.length) return terminerCine();
+    const nn = c.plans[c.i]; if (nn.debut) nn.debut(); sousTitre(nn.st);
+    if (loin) { c.ouvre = 1; c.mel = null; } else if (!nn.coupe && p.cam) c.mel = instantane(Math.min(nn.mel || 1.1, nn.d * 0.5));
+  }
 }
 function terminerCine() {
-  const c = cine; cine = null;
+  const c = cine; cine = null; const noir = POST.noir;
   $("#cine").classList.remove("on"); sousTitre(null); $("#grandTitre").classList.remove("on"); POST.flash = 0; POST.noir = 0;
+  if (noir > 0.02 && !sautEnCours) voileSaut = Math.max(voileSaut, noir);
   mode = c.opts.ensuite || c.modeAvant;
   if (mode === "plongee" || mode === "interieur") { $("#hud").classList.remove("off"); $("#tactile").style.display = ""; afficherTuto(); }
   if (c.fin) { try { c.fin(); } catch (e) { console.warn("suite de cinématique", e); } }
@@ -1440,17 +1505,17 @@ function cineMiseAEau(spot, intro) {
   pilotePose = { surPont: true, salut: 0, lacet: 2.2 };
   const plans = [];
   if (intro) {
-    plans.push({ d: 7, st: "<b>OCÉAN PACIFIQUE SUD · 05 H 42</b>Quelque part sous ces vagues, il y a un endroit que personne n'a jamais vu.", debut: () => { sm.pos = posPont(); AB.son.accord(0); }, maj: () => { sm.pos = posPont(); }, cam: (k) => ({ pos: catmull([[navire.pos[0] - 150, 30, navire.pos[2] - 110], [navire.pos[0] - 90, 14, navire.pos[2] - 70], [navire.pos[0] - 42, 7, navire.pos[2] - 34]], doux(k)), cible: [navire.pos[0] - 2, 4, navire.pos[2]], fov: 42 }) });
-    plans.push({ d: 5.5, st: `${nomPerso()}, pilote du <i>Nautile</i>. Première plongée d'une longue série.`, debut: () => { pilotePose = { surPont: true, salut: 1, lacet: 1.0, pos: V.add(navire.pos, [-8.5, 3.38, 2.8]) }; }, maj: () => { sm.pos = posPont(); }, cam: (k) => { const c = V.add(navire.pos, [-8.5, 4, 2.8]); return { pos: V.add(c, [3.2 - k * 0.8, 0.4 + k * 0.2, 2.4 - k * 0.3]), cible: V.add(c, [0, 0.2, 0]), fov: 36 }; } });
+    plans.push({ d: 7, st: "<b>PACIFIQUE SUD · 05 H 42</b>Quelque part sous ces vagues, il y a un endroit que personne n'a jamais vu.", debut: () => { sm.pos = posPont(); AB.son.accord(0); }, maj: () => { sm.pos = posPont(); }, cam: (k) => ({ pos: catmull([[navire.pos[0] - 150, 30, navire.pos[2] - 110], [navire.pos[0] - 90, 14, navire.pos[2] - 70], [navire.pos[0] - 42, 7, navire.pos[2] - 34]], doux(k)), cible: [navire.pos[0] - 2, 4, navire.pos[2]], fov: 42 }) });
+    plans.push({ d: 5.5, st: `${nomPerso()}, pilote du <i>Nautile</i>. À bord de l'<i>Albatros</i>, tout l'équipage retient son souffle.`, debut: () => { pilotePose = { surPont: true, salut: 1, lacet: 1.0, pos: V.add(navire.pos, [-8.5, 3.38, 2.8]) }; }, maj: () => { sm.pos = posPont(); }, cam: (k) => { const c = V.add(navire.pos, [-8.5, 4, 2.8]); return { pos: V.add(c, [3.2 - k * 0.8, 0.4 + k * 0.2, 2.4 - k * 0.3]), cible: V.add(c, [0, 0.2, 0]), fov: 36 }; } });
   }
-  plans.push({ d: intro ? 5 : 4, st: intro ? "Le portique soulève le sous-marin au-dessus de l'eau…" : null, debut: () => { pilotePose = { surPont: false }; }, maj: (k) => { const a = posPont(), b = V.add(navire.pos, [-19.5, 6.4, 0]), c2 = [drop[0], 5.5, drop[2]]; sm.pos = k < 0.5 ? V.lerp(a, b, doux(k * 2)) : V.lerp(b, c2, doux((k - 0.5) * 2)); sm.roul = Math.sin(temps * 1.5) * 0.04; }, cam: (k) => ({ pos: V.add(navire.pos, [-30 + k * 4, 6 + k * 2, 18 - k * 4]), cible: V.add(sm.pos, [2, -1, 0]), fov: 50 }) });
+  plans.push({ d: intro ? 5 : 4, st: intro ? "<b>RADIO · ALBATROS</b>« Portique prêt. Nautile, on te met à l'eau. Bonne plongée. »" : null, debut: () => { pilotePose = { surPont: false }; }, maj: (k) => { const a = posPont(), b = V.add(navire.pos, [-19.5, 6.4, 0]), c2 = [drop[0], 5.5, drop[2]]; sm.pos = k < 0.5 ? V.lerp(a, b, doux(k * 2)) : V.lerp(b, c2, doux((k - 0.5) * 2)); sm.roul = Math.sin(temps * 1.5) * 0.04; }, cam: (k) => ({ pos: V.add(navire.pos, [-30 + k * 4, 6 + k * 2, 18 - k * 4]), cible: V.add(sm.pos, [2, -1, 0]), fov: 50 }) });
   plans.push({ d: 2.4, maj: (k) => { sm.pos = [drop[0], 5.5 - doux(k) * 9.5, drop[2]]; if (k > 0.55 && !sm.plouf) { sm.plouf = 1; AB.son.plouf(); POST.flash = 0.7; POST.flashCol = [1, 1, 1]; emettreBulles([drop[0], -1, drop[2]], 120, 3, 1.4); } POST.flash = Math.max(0, POST.flash - 0.02); }, fin: () => { sm.plouf = 0; }, cam: (k) => ({ pos: [drop[0] + 9, 0.6 + Math.sin(temps * 1.2) * 0.3, drop[2] + 7], cible: [drop[0], 1 - k * 2, drop[2]], fov: 52 }) });
   plans.push({ d: intro ? 6 : 3.2, debut: () => { if (intro) { const c0 = cine; setTimeout(() => { if (cine === c0) $("#grandTitre").classList.add("on"); }, 1200); } }, maj: (k) => { sm.pos = [drop[0], -4 - doux(k) * 4, drop[2]]; sm.tang = -0.15; if (Math.random() < 0.5) emettreBulles(V.add(sm.pos, [0, 1, 0]), 2, 2, 1); POST.flash = Math.max(0, POST.flash - 0.03); }, cam: (k) => ({ pos: [drop[0] + 6 - k * 2, -10 - k * 2, drop[2] + 8 - k * 3], cible: sm.pos, fov: 58 }) });
   if (spot.y < -12) {
     plans.push({ d: 3.5, st: `<b>DESCENTE</b>${spot.nom} · ${fmt(-spot.y * AB.METRES)} m`, debut: () => $("#grandTitre").classList.remove("on"), maj: (k) => { POST.noir = k < 0.3 ? k / 0.3 : k > 0.7 ? (1 - k) / 0.3 : 1; if (k > 0.3 && k < 0.7) sm.pos = [spot.x, spot.y + (1 - (k - 0.3) / 0.4) * 10, spot.z]; }, cam: () => ({ pos: V.add(sm.pos, [5, 2, 7]), cible: sm.pos, fov: 58 }) });
     plans.push({ d: 2.5, maj: (k) => { sm.pos = [spot.x, spot.y + (1 - doux(k)) * 6, spot.z]; POST.noir = 0; }, cam: (k) => ({ pos: V.add(sm.pos, [-7 + k * 2, 2.5, 6]), cible: sm.pos, fov: 58 }) });
   }
-  lancerCine(plans, () => { $("#grandTitre").classList.remove("on"); if (spot.y < -12) sm.pos = [spot.x, spot.y, spot.z]; demarrerPlongee(); if (intro) { S.intro = true; sauver(true); } }, { ensuite: "plongee" });
+  lancerCine(plans, () => { $("#grandTitre").classList.remove("on"); if (spot.y < -12) sm.pos = [spot.x, spot.y, spot.z]; demarrerPlongee(); if (intro) { S.intro = true; sauver(true); setTimeout(radioObjectif, 5000); } }, { ensuite: "plongee" });
 }
 function remontee(urgence, cause) {
   if (mode !== "plongee" && mode !== "interieur" && mode !== "nage") return;
@@ -1680,6 +1745,9 @@ function ouvrirSlots(nouvelle) {
     m.classList.add("cache"); demarrerPartie(n, nouvelle);
   }));
 }
+function fondreNoir(d) {
+  return new Promise((res) => { const t0 = performance.now(); const pas = () => { const k = Math.min(1, (performance.now() - t0) / 1000 / d); POST.noir = doux(k); if (k < 1) requestAnimationFrame(pas); else res(); }; requestAnimationFrame(pas); });
+}
 async function demarrerPartie(n, nouvelle) {
   finaleLancee = false;
   SLOT = n; S = nouvelle ? NOUVELLE() : slotLire(n); META.dernier = n; sauverMeta();
@@ -1690,7 +1758,8 @@ async function demarrerPartie(n, nouvelle) {
     ecrireJ(CLE_SLOT(n), S);
   }
   placerTresors(); placerObjetsMission();
-  AB.son.demarrer(); $("#titre").classList.add("cache");
+  AB.son.demarrer(); fileRadio.length = 0;
+  $("#titre").classList.add("sortie"); await fondreNoir(0.6); $("#titre").classList.add("cache"); $("#titre").classList.remove("sortie"); voileSaut = 1;
   if (!S.intro) { S.stats.plongees++; cineMiseAEau(SPOTS[0], true); }
   else if (S.plongee) { sm.pos = S.plongee.pos.slice(); sm.lacet = S.plongee.lacet; sm.batterie = S.plongee.batterie; sm.coque = S.plongee.coque; sm.soute = S.plongee.soute || []; sm.lum = S.plongee.lum !== false; demarrerPlongee(true); if (mode === "plongee") cam.pos = V.add(sm.pos, [-8, 3, 0]); toast("Partie reprise là où tu l'avais laissée", "vert"); }
   else allerBase();
@@ -1717,7 +1786,7 @@ function boucle(now) {
   temps += dt; if (S && mode !== "titre") S.stats.temps += dt;
   if (mode === "cine") { try { majCine(dt); } catch (e) { console.warn("cinématique", e); if (cine) { const c = cine; cine = null; mode = c.opts.ensuite || c.modeAvant; $("#cine").classList.remove("on"); } } }
   if (sautEnCours) POST.noir = 1;
-  else if (voileSaut > 0) { voileSaut = Math.max(0, voileSaut - dt * 2.4); POST.noir = voileSaut; }
+  else if (voileSaut > 0) { voileSaut = Math.max(0, voileSaut - (Math.min(dt, 0.05) || 0.016) * 1.7); POST.noir = mode === "cine" ? Math.max(POST.noir, doux(voileSaut)) : doux(voileSaut); }
   majFondu(dt);
   if (mode === "interieur" && !enPause) { majInterieur(dt); majSousMarinAuto(dt); majStats(dt); }
   if (mode === "plongee" && !enPause) majStats(dt);
@@ -1756,7 +1825,7 @@ addEventListener("pagehide", () => { if (S && SLOT && (mode === "plongee" || mod
   S = NOUVELLE(); placerTresors(); S = null;
   allerTitre();
   requestAnimationFrame(boucle);
-  window.ABYSSES = { dbg: { TRESORS3D, DECOR_MESH, FAUNE, SANCT3D, get sprites() { return sprites; }, get neige() { return neige; }, get rayons() { return rayons; }, faisceaux, get sol() { return sol; }, get ocean() { return ocean; }, get fond() { return fond; }, get SUB() { return SUB; } }, get S() { return S; }, sm, cam, gardienne, get mode() { return mode; }, cineT: () => (cine ? cine.t + (cine.i ? 3.2 : 0) : 99), demarrerPartie, allerBase, demarrerPlongee, remontee, sauver, cineFinale, choixFinal, plonger, SPOTS, decouvrir, R, U, majMissionsHUD, placerTresors, placerObjetsMission,
+  window.ABYSSES = { radio, radioObjectif, get POST() { return POST; }, get cine() { return cine; }, cineZone, dbg: { TRESORS3D, DECOR_MESH, FAUNE, SANCT3D, get sprites() { return sprites; }, get neige() { return neige; }, get rayons() { return rayons; }, faisceaux, get sol() { return sol; }, get ocean() { return ocean; }, get fond() { return fond; }, get SUB() { return SUB; } }, get S() { return S; }, sm, cam, gardienne, get mode() { return mode; }, cineT: () => (cine ? cine.t + (cine.i ? 3.2 : 0) : 99), demarrerPartie, allerBase, demarrerPlongee, remontee, sauver, cineFinale, choixFinal, plonger, SPOTS, decouvrir, R, U, majMissionsHUD, placerTresors, placerObjetsMission,
     get EAU() { return EAU; }, EQUIP_EXT, EQUIP_INT, NG, PILOTES, sortirNager, rentrerABord, pl: nageur, ouvrirSac, fermerSac, utiliserObjet, SV, recoltes,
     INT: () => INT, get enPause() { return enPause; }, get fondu() { return fondu; }, interagir, prendreCommandes, quitterCommandes, entrerInterieur,
     tp: (x, y, z) => { sm.pos = [x, y, z]; cam.pos = [x - 8, y + 3, z]; },

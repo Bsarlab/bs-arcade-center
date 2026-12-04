@@ -168,7 +168,7 @@
           "Observation"
         ]
       },
-      "version": "05ee7518b",
+      "version": "05ee7518bc",
       "precharger": [
         "abysses/lib/addons/libs/meshopt_decoder.module.js",
         "balmasque/african.glb",
@@ -363,7 +363,7 @@
       "precharger": [
         "abysses/lib/three.core.js",
         "abysses/lib/three.module.js",
-        "abysses/jeu.js?v=10",
+        "abysses/jeu.js?v=12",
         "abysses/assets/modeles/dutch_ship_large_01.glb",
         "abysses/assets/modeles/treasure_chest.glb",
         "abysses/assets/modeles/pp/homme.glb",
@@ -371,7 +371,7 @@
         "abysses/assets/modeles/cannon_01.glb",
         "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
-      "version": "a25fb5a6b"
+      "version": "a25fb5a6bc"
     }
   ],
   "blocs": [

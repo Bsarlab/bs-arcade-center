@@ -118,16 +118,18 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 
 /* ---------- Cinématiques ---------- */
 #cine { position: fixed; inset: 0; pointer-events: none; }
-#cine .bh, #cine .bb { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height .9s cubic-bezier(.6,0,.2,1); }
-#cine .bh { top: 0; } #cine .bb { bottom: 0; }
+#cine .bh, #cine .bb { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height 1.2s cubic-bezier(.65,0,.25,1); }
+#cine .bh { top: 0; box-shadow: 0 10px 30px 10px rgba(0,0,0,.35); } #cine .bb { bottom: 0; box-shadow: 0 -10px 30px 10px rgba(0,0,0,.35); }
+#cine:not(.on) .bh, #cine:not(.on) .bb { box-shadow: none; }
 #cine.on .bh, #cine.on .bb { height: 11vh; }
-#sousTitre { position: absolute; left: 50%; bottom: 13vh; transform: translateX(-50%); width: min(820px, 90vw); text-align: center; margin: 0; font: 400 clamp(18px, 2.4vw, 26px)/1.35 var(--ui); text-shadow: 0 2px 14px #000; opacity: 0; transition: opacity .6s; }
-#sousTitre.on { opacity: 1; }
+#sousTitre { position: absolute; left: 50%; bottom: 13vh; transform: translate(-50%, 10px); width: min(820px, 90vw); text-align: center; margin: 0; font: 400 clamp(18px, 2.4vw, 26px)/1.4 var(--ui); text-shadow: 0 2px 14px #000, 0 0 40px rgba(0,0,0,.6); opacity: 0; filter: blur(6px); transition: opacity .45s ease, transform .45s ease, filter .45s ease; }
+#sousTitre.on { opacity: 1; transform: translate(-50%, 0); filter: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.8,.2,1), filter 1s ease; }
+#sousTitre i { font-style: italic; color: #cfefff; }
 #sousTitre b { font-style: normal; font-family: var(--ui); font-size: .62em; letter-spacing: .25em; color: var(--cyan); display: block; margin-bottom: 4px; }
 #passer { position: absolute; right: 18px; bottom: calc(11vh + 14px); pointer-events: auto; padding: 6px 14px; border-radius: 20px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.25); font-size: 13px; opacity: 0; transition: opacity .4s; }
 #cine.on #passer { opacity: .8; }
-#grandTitre { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity 1.4s; }
-#grandTitre.on { opacity: 1; }
+#grandTitre { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transform: scale(1.06); filter: blur(10px); transition: opacity 1.4s ease, transform 3s cubic-bezier(.2,.8,.2,1), filter 1.6s ease; }
+#grandTitre.on { opacity: 1; transform: none; filter: none; }
 #grandTitre h1 { margin: 0; font: 800 clamp(48px, 13vw, 170px)/1 var(--titre); letter-spacing: .32em; padding-left: .32em; background: linear-gradient(180deg, #e9fbff 20%, #5ff7ff 70%, #1a6f8f); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 40px rgba(95,247,255,.35)); }
 #voile { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s; }
 
@@ -153,6 +155,26 @@ kbd { font: 700 12px var(--ui); padding: 2px 7px; border-radius: 6px; background
 
 /* Base (surface) */
 #base { position: fixed; inset: 0; pointer-events: none; }
+#base:not(.cache) .gauche { animation: entreG .6s cubic-bezier(.2,.8,.2,1) both; }
+#base:not(.cache) .droite { animation: entreD .6s .1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes entreG { from { opacity: 0; transform: translateX(-22px); } }
+@keyframes entreD { from { opacity: 0; transform: translateY(-12px); } }
+#titre { transition: opacity .6s ease; }
+#titre.sortie { opacity: 0; }
+#titre:not(.cache):not(.sortie) .boite { animation: entreG .9s cubic-bezier(.2,.8,.2,1) both; }
+.modale:not(.cache) { animation: modFond .35s ease-out both; }
+.modale:not(.cache) .boite { animation: modBoite .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes modFond { from { opacity: 0; } }
+@keyframes modBoite { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+/* radio de l'Albatros */
+#radio { position: absolute; left: 14px; top: calc(80px + var(--sur)); width: min(250px, 34vw); padding: 11px 14px 12px; opacity: 0; transform: translateX(-16px); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+#radio.on { opacity: 1; transform: none; }
+#radio .qui { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .12em; color: var(--cyan); margin-bottom: 5px; }
+#radio .qui::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 8px var(--vert); animation: clign .8s infinite alternate; }
+#radio p { margin: 0; font-size: 14px; line-height: 1.45; min-height: 1.45em; }
+body:has(#radio.on) #missions { opacity: 0; transition: opacity .4s; }
+#missions { transition: opacity .4s; }
+@media (prefers-reduced-motion: reduce) { #sousTitre, #sousTitre.on { transition: opacity .3s; filter: none; transform: translateX(-50%); } #grandTitre, #radio { transition: opacity .3s; filter: none; transform: none; } .modale:not(.cache), .modale:not(.cache) .boite, #base:not(.cache) .gauche, #base:not(.cache) .droite { animation: none; } }
 #base .gauche { position: absolute; left: 18px; top: calc(18px + var(--sur)); bottom: calc(18px + var(--sob)); width: min(430px, calc(100vw - 36px)); display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
 #base .tete { padding: 14px 16px; }
 #base .tete h2 { margin: 0; font: 700 25px/1 var(--titre); }
@@ -364,6 +386,7 @@ body.interieur #boutonsT button[data-t="sac"] { display: grid; }
 
 <div id="hud" class="off">
   <div id="objectif" class="panneau"><small>OBJECTIF</small><b id="objTxt">—</b></div>
+  <div id="radio" class="panneau" aria-live="polite"><span class="qui"></span><p></p></div>
   <div id="ressources">
     <span class="panneau" title="Crédits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffcf4a"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b8861a" stroke-width="1.6"/></svg><b id="credits">0</b></span>
     <span class="panneau" title="Données de recherche"><svg viewBox="0 0 24 24" fill="none" stroke="#7dffb0" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.8" fill="#7dffb0"/></svg><b id="donnees">0</b></span>
@@ -471,6 +494,6 @@ body.interieur #boutonsT button[data-t="sac"] { display: grid; }
 <script src="abysses/noyau.js?v=2"></script>
 <script src="abysses/monde.js?v=3"></script>
 <script src="abysses/son.js?v=2"></script>
-<script type="module" src="abysses/jeu.js?v=11"></script>
+<script type="module" src="abysses/jeu.js?v=12"></script>
 </body>
 </html>
