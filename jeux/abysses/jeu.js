@@ -119,11 +119,6 @@ async function initialiser() {
   afficherSousMarin(1);
   progression(90, "Portraits du carnet…"); await frame();
   await faireVignettes();
-  // shaders compilés d'avance pour les deux ambiances (dehors / à bord) : pas d'à-coup en changeant de lieu
-  progression(96, "Préparation des shaders…"); await frame();
-  // jamais plus de 3 s : sur certaines cartes graphiques la compilation asynchrone ne signale jamais la fin
-  const limite = (p, ms) => Promise.race([p.catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
-  try { const v = INT.groupe.visible; INT.groupe.visible = true; await limite(R.renderer.compileAsync(R.scene, R.camera), 1800); INT.groupe.visible = false; await limite(R.renderer.compileAsync(R.scene, R.camera), 1200); INT.groupe.visible = v; } catch (e) {}
   progression(100, "Prêt"); await attendre(200);
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
