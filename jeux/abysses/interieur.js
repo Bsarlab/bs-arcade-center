@@ -4,9 +4,9 @@
 // Coordonnées locales : x = longueur (avant en +x), y = 0 au sol, z = largeur
 // =========================================================
 import * as THREE from "three";
-import { patch, avecAux } from "./rendu.js";
-import * as T from "./tex.js";
-import { aTaille } from "./creatures.js";
+import { patch, avecAux } from "./rendu.js?v=4";
+import * as T from "./tex.js?v=4";
+import { aTaille } from "./creatures.js?v=4";
 
 const col = (h) => new THREE.Color(h);
 const phys = (o, p = {}) => patch(new THREE.MeshPhysicalMaterial(o), p);

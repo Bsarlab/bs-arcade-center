@@ -114,19 +114,19 @@ export function avecAux(g, fn) {
 /* ---------------- Renderer & scène ---------------- */
 export function creerRendu(canvas, qualite) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, qualite === "haute" ? 1.6 : qualite === "moyenne" ? 1.2 : 0.85));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, qualite === "haute" ? 1.25 : qualite === "moyenne" ? 1 : 0.8));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = qualite !== "basse";
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.12, 1400);
   // lumières
   const hemi = new THREE.HemisphereLight(0x66ccdd, 0x112233, 0.6); scene.add(hemi);
   const soleil = new THREE.DirectionalLight(0xffffff, 2); soleil.castShadow = renderer.shadowMap.enabled;
-  soleil.shadow.mapSize.set(qualite === "haute" ? 2048 : 1024, qualite === "haute" ? 2048 : 1024);
+  soleil.shadow.mapSize.set(qualite === "haute" ? 1536 : 1024, qualite === "haute" ? 1536 : 1024);
   Object.assign(soleil.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 260 }); soleil.shadow.bias = -0.0006; soleil.shadow.normalBias = 0.04;
   scene.add(soleil, soleil.target);
   const spots = [0, 1].map((i) => { const s = new THREE.SpotLight(0xfff4dc, 0, 70, 0.48, 0.55, 1.15); s.castShadow = i === 0 && renderer.shadowMap.enabled; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0008; s.shadow.camera.near = 0.5; s.shadow.camera.far = 70; scene.add(s, s.target); return s; });
@@ -134,7 +134,7 @@ export function creerRendu(canvas, qualite) {
   const halo = new THREE.PointLight(0x9fd8ff, 0, 14, 1.5); scene.add(halo);
 
   // post-traitement
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: qualite === "haute" ? 4 : 0 });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: qualite === "haute" ? 2 : 0 });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   // élimine les pixels invalides (NaN / infini) avant le bloom, sinon ils contaminent toute l'image

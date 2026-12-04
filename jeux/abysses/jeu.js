@@ -5,11 +5,11 @@
 // =========================================================
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js";
-import * as F from "./formes.js";
-import * as T from "./tex.js";
-import * as C from "./creatures.js";
-import { construireInterieur } from "./interieur.js";
+import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=4";
+import * as F from "./formes.js?v=4";
+import * as T from "./tex.js?v=4";
+import * as C from "./creatures.js?v=4";
+import { construireInterieur } from "./interieur.js?v=4";
 
 const AB = window.AB, { V, Q, lisse } = AB;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -114,6 +114,9 @@ async function initialiser() {
   afficherSousMarin(1);
   progression(90, "Portraits du carnet…"); await frame();
   await faireVignettes();
+  // shaders compilés d'avance pour les deux ambiances (dehors / à bord) : pas d'à-coup en changeant de lieu
+  progression(96, "Préparation des shaders…"); await frame();
+  try { const v = INT.groupe.visible; INT.groupe.visible = true; await R.renderer.compileAsync(R.scene, R.camera); INT.groupe.visible = false; await R.renderer.compileAsync(R.scene, R.camera); INT.groupe.visible = v; } catch (e) {}
   progression(100, "Prêt"); await attendre(200);
 }
 const loader = new GLTFLoader();
@@ -432,7 +435,7 @@ function majScene(cv, hub = false, interieur = false) {
   R.points.forEach((p, i) => { const c = cand[i]; if (!c) { p.intensity = 0; return; } p.position.set(...c[0]); p.color.setRGB(...c[1]); p.intensity = c[2]; p.distance = c[3]; });
   GARDIENNE.visible = gardienne.actif; if (gardienne.actif) { GARDIENNE.position.set(...gardienne.p); GARDIENNE.quaternion.copy(q4(gardienne.q)); }
   const coeur = TRESORS3D.get("s0"); if (coeur) { coeur.position.y = AB.sol(0, 2366) + 2.2 + Math.sin(t * 1.3) * 0.3; coeur.rotation.y = t * 0.4; }
-  neige.visible = !air; INT.groupe.visible = interieur; for (const l of INT.lumieres) l.intensity = interieur ? (l.color.b > 0.9 ? 2.5 : 4.5) : 0; rayons.visible = !air && U.uCaus.value > 0.05; rayons.material.uniforms.uForce.value = U.uCaus.value * 1.3; if (rayons.visible) rayons.userData.maj(R.camera.position);
+  neige.visible = !air; INT.groupe.visible = interieur; for (const l of INT.lumieres) ((l.visible = interieur), (l.intensity = interieur ? (l.color.b > 0.9 ? 2.5 : 4.5) : 0)); rayons.visible = !air && U.uCaus.value > 0.05; rayons.material.uniforms.uForce.value = U.uCaus.value * 1.3; if (rayons.visible) rayons.userData.maj(R.camera.position);
   const px = (hub ? 384 : innerHeight) * 0.9 * (hub ? 1 : R.renderer.getPixelRatio()); neige.material.uniforms.uPx.value = px; sprites.material.uniforms.uPx.value = px;
   remplirSprites(t, cv);
   if (interieur) { R.soleil.intensity = 0; R.hemi.color.setRGB(0.55, 0.62, 0.7); R.hemi.groundColor.setRGB(0.18, 0.14, 0.1); R.hemi.intensity = 0.55; R.scene.environmentIntensity = 0.3; R.renderer.toneMappingExposure = 0.9; R.bloom.strength = 0.3; R.bloom.threshold = 1.2; const gu = R.grade.uniforms; gu.uVign.value = 0.6; gu.uSat.value = 0.95; gu.uLift.value.set(0.004, 0.008, 0.012); gu.uGain.value.set(0.98, 1, 1.02); }
@@ -1310,7 +1313,7 @@ function boucle(now) {
   let dt = Math.min(0.05, (now - avant) / 1000); avant = now;
   if (document.hidden || mode === "chargement") return;
   moyDt = moyDt * 0.95 + dt * 1000 * 0.05;
-  if (META.reg.qualite === "auto" && ++compteur > 120) { compteur = 0; const pr = R.renderer.getPixelRatio(); if (moyDt > 26 && pr > 0.6) { R.renderer.setPixelRatio(pr * 0.85); R.redim(); } else if (moyDt < 15 && pr < Math.min(devicePixelRatio, 1.6)) { R.renderer.setPixelRatio(Math.min(devicePixelRatio, pr * 1.08)); R.redim(); } }
+  if (META.reg.qualite === "auto" && ++compteur > 75) { compteur = 0; const pr = R.renderer.getPixelRatio(); if (moyDt > 21 && pr > 0.55) { R.renderer.setPixelRatio(pr * 0.82); R.redim(); if (moyDt > 30 && pr < 0.8 && R.renderer.shadowMap.enabled && R.soleil.shadow.mapSize.x > 512) { R.soleil.shadow.mapSize.set(512, 512); R.soleil.shadow.map && (R.soleil.shadow.map.dispose(), (R.soleil.shadow.map = null)); } } else if (moyDt < 14 && pr < Math.min(devicePixelRatio, 1.25)) { R.renderer.setPixelRatio(Math.min(devicePixelRatio, pr * 1.06)); R.redim(); } }
   if (enPause) dt = 0;
   temps += dt; if (S && mode !== "titre") S.stats.temps += dt;
   if (mode === "cine") majCine(dt);
