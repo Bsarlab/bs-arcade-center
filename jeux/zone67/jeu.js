@@ -1,5 +1,5 @@
-import { tex as zTex, ledMur as zLedMur, chargerMeubles as zChargerMeubles, meuble as zMeuble, MEUBLES as zMEUBLES } from "./decor.js?v=5";
-import { AL, chargerAliens, creerAlien, chargerHumain, creerHumain } from "./aliens.js?v=5";
+import { tex as zTex, ledMur as zLedMur, chargerMeubles as zChargerMeubles, meuble as zMeuble, MEUBLES as zMEUBLES } from "./decor.js?v=6";
+import { AL, chargerAliens, creerAlien, chargerHumain, creerHumain } from "./aliens.js?v=6";
 var vn = Object.defineProperty;
 var Da = (s, e, t) => (e in s ? vn(s, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : (s[e] = t));
 var Na = (s, e) => {

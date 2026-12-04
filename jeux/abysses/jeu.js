@@ -5,13 +5,14 @@
 // =========================================================
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=6";
-import * as F from "./formes.js?v=6";
-import * as T from "./tex.js?v=6";
-import * as C from "./creatures.js?v=6";
-import { construireInterieur } from "./interieur.js?v=6";
-import * as SV from "./survie.js?v=6";
-import * as NG from "./nage.js?v=6";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=7";
+import * as F from "./formes.js?v=7";
+import * as T from "./tex.js?v=7";
+import * as C from "./creatures.js?v=7";
+import { construireInterieur } from "./interieur.js?v=7";
+import * as SV from "./survie.js?v=7";
+import * as NG from "./nage.js?v=7";
 
 const AB = window.AB, { V, Q, lisse } = AB;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -123,7 +124,7 @@ async function initialiser() {
   try { const v = INT.groupe.visible; INT.groupe.visible = true; await R.renderer.compileAsync(R.scene, R.camera); INT.groupe.visible = false; await R.renderer.compileAsync(R.scene, R.camera); INT.groupe.visible = v; } catch (e) {}
   progression(100, "Prêt"); await attendre(200);
 }
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const LISTE_GLB = ["rock_07", "rock_09", "moon_rock_01", "moon_rock_03", "moon_rock_05", "namaqualand_boulder_02", "bronze_ray_statue", "bronze_shark_statue", "bronze_whale_statue", "cannon_01", "wooden_crate_01", "dutch_ship_large_01", "antique_ceramic_vase_01", "ceramic_vase_02", "brass_vase_01", "lambis_shell", "seadogs_compass", "treasure_chest", "marble_bust_01"];
 async function chargerGLB() {
   let fait = 0;
@@ -456,10 +457,26 @@ function majScene(cv, hub = false, interieur = false) {
   R.points.forEach((p, i) => { const c = cand[i]; if (!c) { p.intensity = 0; return; } p.position.set(...c[0]); p.color.setRGB(...c[1]); p.intensity = c[2]; p.distance = c[3]; });
   GARDIENNE.visible = gardienne.actif; if (gardienne.actif) { GARDIENNE.position.set(...gardienne.p); GARDIENNE.quaternion.copy(q4(gardienne.q)); }
   const coeur = TRESORS3D.get("s0"); if (coeur) { coeur.position.y = AB.sol(0, 2366) + 2.2 + Math.sin(t * 1.3) * 0.3; coeur.rotation.y = t * 0.4; }
-  neige.visible = !air; INT.groupe.visible = interieur; for (const l of INT.lumieres) ((l.visible = interieur), (l.intensity = interieur ? (l.color.b > 0.9 ? 2.5 : 4.5) : 0)); rayons.visible = !air && U.uCaus.value > 0.05; rayons.material.uniforms.uForce.value = U.uCaus.value * 1.3; if (rayons.visible) rayons.userData.maj(R.camera.position);
+  neige.visible = !air; INT.groupe.visible = interieur; eclairerInterieur(interieur); rayons.visible = !air && U.uCaus.value > 0.05; rayons.material.uniforms.uForce.value = U.uCaus.value * 1.3; if (rayons.visible) rayons.userData.maj(R.camera.position);
   const px = (hub ? 384 : innerHeight) * 0.9 * (hub ? 1 : R.renderer.getPixelRatio()); neige.material.uniforms.uPx.value = px; sprites.material.uniforms.uPx.value = px;
   remplirSprites(t, cv);
   if (interieur) { R.soleil.intensity = 0; R.hemi.color.setRGB(0.55, 0.62, 0.7); R.hemi.groundColor.setRGB(0.18, 0.14, 0.1); R.hemi.intensity = 0.55; R.scene.environmentIntensity = 0.3; R.renderer.toneMappingExposure = 0.9; R.bloom.strength = 0.3; R.bloom.threshold = 1.2; const gu = R.grade.uniforms; gu.uVign.value = 0.6; gu.uSat.value = 0.95; gu.uLift.value.set(0.004, 0.008, 0.012); gu.uGain.value.set(0.98, 1, 1.02); }
+}
+// ---------- ambiance à bord ----------
+const alerteBord = () => !!S && (sm.batterie < 0.2 || sm.coque < 0.35 || AB.prof(sm.pos[1]) > niv("coque") || S.vie < 25);
+function eclairerInterieur(on) {
+  const al = on && alerteBord(), n = INT.lumieres.length;
+  INT.lumieres.forEach((l, i) => {
+    l.visible = on; if (!on) { l.intensity = 0; return; }
+    const cyan = i === n - 1;
+    let f = 1; if (i === 1 && (Math.sin(temps * 23) * Math.sin(temps * 7.3) > 0.9 || (Math.sin(temps * 0.37) > 0.96 && Math.random() < 0.45))) f = 0.22;
+    if (al && !cyan) { l.color.setRGB(1, 0.16, 0.1); l.intensity = 4.4 * (0.45 + 0.55 * Math.max(0, Math.sin(temps * 4))); }
+    else { l.color.set(cyan ? 0x7fe8ff : 0xffd8a8); l.intensity = (cyan ? 2.6 : 4.5) * f; }
+  });
+}
+function etatInt() {
+  const p = AB.prof(sm.pos[1]); let cib = 0; for (const c of AB.FAUNE) if (!c.loin && Math.abs(c.p[2] - sm.pos[2]) < 40) cib++;
+  return { prof: p, bat: Math.max(0, sm.batterie), coque: Math.max(0, sm.coque), alerte: alerteBord(), temp: Math.max(2, 24 - p / 55), cap: (((-sm.lacet * 180) / Math.PI) % 360 + 360) % 360, cibles: cib, proche: INT.proche && mode === "interieur" ? INT.proche.p : null, px: innerHeight * R.renderer.getPixelRatio() };
 }
 function rendre(dt) {
   if (mode === "interieur" || (mode === "cine" && cine && cine.modeAvant === "interieur" && cine.opts.ensuite !== "base" && !cine.opts.dehors)) {
@@ -473,6 +490,7 @@ function rendre(dt) {
       R.renderer.shadowMap.autoUpdate = true; R.camera.aspect = asp; hubPret = true;
     }
     majScene(cam, false, true);
+    if (INT.maj) INT.maj(temps, etatInt());
   } else majScene(cam);
   const gu = R.grade.uniforms; gu.uT.value = temps; gu.uFlash.value = POST.flash; gu.uFlashCol.value.set(...POST.flashCol); gu.uDegat.value = POST.degat; gu.uNoir.value = POST.noir;
   R.composer.render(dt);
@@ -904,6 +922,7 @@ function majInterieur(dt) {
   const eye = [tg[0] - f[0] * d * ch, tg[1] + d * sh, tg[2] - f[2] * d * ch];
   eye[0] = Math.max(-7.6, Math.min(7.55, eye[0])); const zr = Math.sqrt(Math.max(0, 2.05 ** 2 - (eye[1] - 1.1) ** 2)); eye[2] = Math.max(-zr, Math.min(zr, eye[2])); eye[1] = Math.max(0.35, Math.min(2.75, eye[1]));
   cam.pos = V.lerp(cam.pos, V.add(INT0, eye), 1 - Math.exp(-dt * 8)); cam.cible = V.lerp(cam.cible, V.add(INT0, [tg[0] + f[0] * 0.6, tg[1] - 0.1, tg[2] + f[2] * 0.6]), 1 - Math.exp(-dt * 10)); cam.fov = 70;
+  if (window.__camI) { const v = window.__camI; cam.pos = V.add(INT0, v[0]); cam.cible = V.add(INT0, v[1]); cam.fov = v[2] || 70; }
   // stations à portée
   let best = null, bd = 1.05; for (const st of INT.stations) { const dd = Math.hypot(P.x - st.p[0], P.z - st.p[1]); if (dd < bd) { bd = dd; best = st; } }
   INT.proche = INT.action ? null : best;
@@ -1269,7 +1288,7 @@ function dessinerCarte(cv) {
   const zx = (x) => ((x + 160) / 320) * W, zz = (z) => ((z + 60) / 2560) * H;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const wx = (x / W) * 320 - 160, wz = (y / H) * 2560 - 60, h = AB.sol(wx, wz), p = Math.min(1, -h / 1050), k = (y * W + x) * 4, vu = S.stats.profMax >= -h * 4 - 80, f = vu ? 1 : 0.22; img.data[k] = (20 + (1 - p) * 70) * f; img.data[k + 1] = (60 + (1 - p) * 160) * f; img.data[k + 2] = (110 + (1 - p) * 130) * f; img.data[k + 3] = 255; }
   ctx.putImageData(img, 0, 0);
-  ctx.font = "600 11px 'Chakra Petch', sans-serif"; ctx.textAlign = "left";
+  ctx.font = "600 11px 'Sora', sans-serif"; ctx.textAlign = "left";
   for (const s of SPOTS) if (S.stats.profMax >= s.req) { ctx.fillStyle = "#5ff7ff"; ctx.beginPath(); ctx.arc(zx(s.x), zz(s.z), 4, 0, 7); ctx.fill(); ctx.fillText(s.nom, zx(s.x) + 7, zz(s.z) + 4); }
   for (const s of AB.SANCTUAIRES) if (S.sanct[s.id]) { ctx.fillStyle = S.sanct[s.id].fait ? "#7dffb0" : "#c08aff"; ctx.fillRect(zx(s.x) - 4, zz(s.z) - 4, 8, 8); ctx.fillText(s.nom, zx(s.x) + 7, zz(s.z) + 4); }
   if (S.flags.epave) { ctx.fillStyle = "#ffcf4a"; ctx.fillText("✕ San Lucar", zx(AB.EPAVE[0]) + 6, zz(AB.EPAVE[1])); }

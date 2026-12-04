@@ -4,9 +4,10 @@
 // Coordonnées locales : x = longueur (avant en +x), y = 0 au sol, z = largeur
 // =========================================================
 import * as THREE from "three";
-import { patch, avecAux } from "./rendu.js?v=6";
-import * as T from "./tex.js?v=6";
-import { aTaille } from "./creatures.js?v=6";
+import { patch, avecAux } from "./rendu.js?v=7";
+import * as T from "./tex.js?v=7";
+import { aTaille } from "./creatures.js?v=7";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const col = (h) => new THREE.Color(h);
 const phys = (o, p = {}) => patch(new THREE.MeshPhysicalMaterial(o), p);
@@ -89,10 +90,18 @@ export function construireInterieur({ meubles, glb, chargerTex, hublot }) {
   // fauteuil du pilote
   const siege = new THREE.Group(); siege.position.set(5.15, 0, 0); g.add(siege);
   const sm2 = (geo, mat, p, r = [0, 0, 0]) => { const o = new THREE.Mesh(fin(geo), mat); o.position.set(...p); o.rotation.set(...r); o.castShadow = o.receiveShadow = true; siege.add(o); };
-  sm2(new THREE.CylinderGeometry(0.08, 0.16, 0.45, 12), acier, [0, 0.22, 0]);
-  sm2(new THREE.BoxGeometry(0.6, 0.12, 0.6), cuir, [0, 0.5, 0]);
-  sm2(new THREE.BoxGeometry(0.1, 0.75, 0.56), cuir, [-0.3, 0.92, 0], [0, 0, 0.12]);
-  for (const z of [-0.31, 0.31]) sm2(new THREE.BoxGeometry(0.45, 0.06, 0.07), noir, [0.02, 0.72, z]);
+  // coussin aux bords arrondis (extrusion biseautée), centré
+  const coussin = (w, h, d, r) => { const sh = new THREE.Shape(), x = w / 2 - r, y = h / 2 - r; sh.moveTo(-x, -h / 2); sh.lineTo(x, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -y); sh.lineTo(w / 2, y); sh.quadraticCurveTo(w / 2, h / 2, x, h / 2); sh.lineTo(-x, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, y); sh.lineTo(-w / 2, -y); sh.quadraticCurveTo(-w / 2, -h / 2, -x, -h / 2);
+    const gg = new THREE.ExtrudeGeometry(sh, { depth: d - r * 2, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.9, bevelSegments: 4, curveSegments: 6 }); gg.translate(0, 0, -(d - r * 2) / 2); return gg; };
+  const cuirC = phys({ color: col("#6a1f16"), roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.7, sheenColor: col("#ff9a7a") }, { cle: "intCuirC" });
+  sm2(new THREE.CylinderGeometry(0.05, 0.06, 0.4, 16), acier, [0, 0.24, 0]);
+  sm2(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 16), noir, [0, 0.44, 0]);
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; sm2(new THREE.BoxGeometry(0.34, 0.035, 0.05), acier, [Math.cos(a) * 0.17, 0.05, Math.sin(a) * 0.17], [0, -a, 0]); sm2(new THREE.SphereGeometry(0.035, 10, 8), noir, [Math.cos(a) * 0.33, 0.035, Math.sin(a) * 0.33]); }
+  sm2(coussin(0.62, 0.6, 0.13, 0.05), cuirC, [0.02, 0.53, 0], [Math.PI / 2, 0, 0]);
+  sm2(coussin(0.58, 0.8, 0.12, 0.05), cuirC, [-0.3, 0.98, 0], [0, Math.PI / 2, 0.14]);
+  sm2(coussin(0.36, 0.2, 0.1, 0.04), cuirC, [-0.36, 1.48, 0], [0, Math.PI / 2, 0.14]);
+  for (const z of [-0.33, 0.33]) { sm2(coussin(0.42, 0.07, 0.08, 0.03), noir, [0.02, 0.76, z], [Math.PI / 2, 0, 0]); sm2(new THREE.BoxGeometry(0.04, 0.2, 0.04), acier, [-0.06, 0.65, z]); }
+  for (let k = 0; k < 3; k++) sm2(new THREE.BoxGeometry(0.012, 0.7, 0.5), noir, [-0.235 + k * 0.001, 0.98, 0], [0, 0, 0.14]);
   obstacles.push([4.85, 7.6, -1.6, 1.6, "pupitre"]);
   stations.push({ id: "pilote", p: [4.6, 0], txt: "Prendre les commandes" });
 
@@ -157,5 +166,132 @@ export function construireInterieur({ meubles, glb, chargerTex, hublot }) {
   { const plateau = new THREE.Mesh(fin(new THREE.BoxGeometry(1.3, 0.06, 0.55)), bois); plateau.position.set(-3.8, 0.92, 1.62); g.add(plateau);
     for (const dx of [-0.58, 0.58]) { const pied = new THREE.Mesh(fin(new THREE.BoxGeometry(0.06, 0.9, 0.5)), acier); pied.position.set(-3.8 + dx, 0.45, 1.62); g.add(pied); }
     const outil = new THREE.Mesh(fin(new THREE.CylinderGeometry(0.03, 0.03, 0.45, 8)), jaune); outil.rotation.z = Math.PI / 2; outil.position.set(-3.95, 0.98, 1.55); g.add(outil); }
-  return { groupe: g, obstacles, stations, lampes, caisses, carteTex, carteCanvas: cv, ecrans };
+
+  // ================= AMBIANCE : capitonnage, écrans vivants, lumière de l'océan =================
+  // capitonnage matelassé entre les couples, là où il n'y a ni hublot ni meuble haut
+  {
+    const q = T.peindre(256, 256, (u, v) => { const a = Math.abs(((u * 4 + v * 4) % 1) - 0.5), b = Math.abs(((u * 4 - v * 4 + 8) % 1) - 0.5), h = Math.min(a, b); const bombe = Math.min(1, h * 5); const bouton = Math.hypot(((u * 4 + 0.5) % 1) - 0.5, ((v * 4 + 0.5) % 1) - 0.5) < 0.06 ? 0 : 1; return [255, 255, 255, 255, bombe * 0.9 * bouton]; });
+    const nq = T.texture(T.normale(q.hauteur, 256, 256, 6), false, true); nq.repeat.set(1.5, 1.2);
+    const capi = phys({ color: col("#1d4a52"), roughness: 0.62, sheen: 0.8, sheenColor: col("#7fd8e0"), normalMap: nq, normalScale: new THREE.Vector2(1.2, 1.2), side: THREE.BackSide }, { cle: "intCapi" });
+    const libre = (x, s) => !(s > 0 && (Math.abs(x + 2.6) < 0.8 || Math.abs(x - 3.4) < 0.8 || (x > 1.2 && x < 3.8) || x < -5)) && !(s < 0 && (Math.abs(x - 1.2) < 0.8 || Math.abs(x + 4.6) < 0.8 || (x > 0.5 && x < 4.3) || (x > -4.3 && x < -3) || x < -5));
+    for (let x0 = -7.2; x0 < 4.4; x0 += 1.6) {
+      const xc = x0 + 0.8;
+      for (const s of [1, -1]) {
+        if (!libre(xc, s)) continue;
+        const t0 = s > 0 ? Math.PI * 0.08 : Math.PI * 1.08, geo = new THREE.CylinderGeometry(RAYON - 0.07, RAYON - 0.07, 1.42, 18, 1, true, t0, Math.PI * 0.34).rotateZ(Math.PI / 2).translate(xc, AXE_Y, 0);
+        m(geo, capi, [0, 0, 0], [0, 0, 0], false);
+      }
+    }
+  }
+  // bande de guidage lumineuse au sol (pulsation qui court vers l'avant)
+  const guide = new THREE.Mesh(new THREE.PlaneGeometry(LONG - 1.2, 0.05).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uC: { value: new THREE.Color(0.25, 1.6, 1.8) } },
+    vertexShader: "varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "uniform float uT; uniform vec3 uC; varying vec2 vU; void main(){ float p = pow(clamp(.5 + .5 * sin(vU.x * 60. - uT * 4.), 0., 1.), 6.); float bord = smoothstep(0., .35, vU.y) * smoothstep(1., .65, vU.y); gl_FragColor = vec4(uC * (0.18 + p * .9) * bord, 1.); }" }));
+  for (const z of [-1.2, 1.2]) { const gg = guide.clone(); gg.position.set(0, 0.03, z); g.add(gg); }
+  // écrans vivants : sonar et télémétrie dessinés en direct
+  const toileE = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, x: c.getContext("2d"), t }; };
+  const sonar = toileE(256, 160), tele = toileE(256, 160);
+  ecrans.forEach((e, i) => { const t = i % 3 === 0 ? sonar.t : tele.t; e.material.map = t; e.material.emissiveMap = t; e.material.needsUpdate = true; });
+  const blips = Array.from({ length: 7 }, () => ({ a: Math.random() * 6.28, r: 0.25 + Math.random() * 0.7, vie: 0 }));
+  const histo = new Array(64).fill(0);
+  const dessinerEcrans = (t, e) => {
+    const S2 = sonar.x, w = 256, h = 160, cx = 80, cy = 80, R0 = 70;
+    S2.fillStyle = "rgba(2,14,20,0.22)"; S2.fillRect(0, 0, w, h);
+    S2.strokeStyle = "rgba(95,247,255,.25)"; S2.lineWidth = 1; for (const r of [0.33, 0.66, 1]) { S2.beginPath(); S2.arc(cx, cy, R0 * r, 0, 6.29); S2.stroke(); }
+    S2.beginPath(); S2.moveTo(cx - R0, cy); S2.lineTo(cx + R0, cy); S2.moveTo(cx, cy - R0); S2.lineTo(cx, cy + R0); S2.stroke();
+    const a = (t * 1.6) % (Math.PI * 2); S2.strokeStyle = "#7dffb0"; S2.lineWidth = 2.5; S2.beginPath(); S2.moveTo(cx, cy); S2.lineTo(cx + Math.cos(a) * R0, cy + Math.sin(a) * R0); S2.stroke();
+    for (const b of blips) { const d = Math.abs(((a - b.a + 6.283) % 6.283)); if (d < 0.08) b.vie = 1; if (b.vie > 0) { S2.fillStyle = `rgba(125,255,176,${b.vie})`; S2.beginPath(); S2.arc(cx + Math.cos(b.a) * R0 * b.r, cy + Math.sin(b.a) * R0 * b.r, 3.2, 0, 6.29); S2.fill(); b.vie -= 0.025; } if (Math.random() < 0.002) { b.a = Math.random() * 6.28; b.r = 0.2 + Math.random() * 0.75; } }
+    S2.fillStyle = "#05141c"; S2.fillRect(160, 0, 96, h); S2.fillStyle = "#5ff7ff"; S2.font = "600 13px Sora, monospace"; S2.fillText("SONAR", 172, 24); S2.fillStyle = "#7dffb0"; S2.fillText(`${Math.round((t * 7) % 360)}°`, 172, 46); S2.fillStyle = "#ffcf4a"; S2.fillText(`${e.cibles} éch.`, 172, 68);
+    sonar.t.needsUpdate = true;
+    const X = tele.x; X.fillStyle = "#031018"; X.fillRect(0, 0, w, h);
+    histo.push(e.prof); histo.shift(); const mx = Math.max(50, ...histo);
+    X.strokeStyle = "rgba(95,247,255,.18)"; for (let y = 20; y < 110; y += 22) { X.beginPath(); X.moveTo(8, y); X.lineTo(150, y); X.stroke(); }
+    X.strokeStyle = "#3ff7ff"; X.lineWidth = 2; X.beginPath(); histo.forEach((v, i) => X.lineTo(8 + i * 2.25, 20 + (v / mx) * 88)); X.stroke();
+    const barre = (y, nom, v, c) => { X.fillStyle = "rgba(255,255,255,.08)"; X.fillRect(160, y, 86, 8); X.fillStyle = c; X.fillRect(160, y, 86 * Math.max(0, Math.min(1, v)), 8); X.fillStyle = "#cfe9ee"; X.font = "600 10px monospace"; X.fillText(nom, 160, y - 3); };
+    X.fillStyle = e.alerte ? "#ff5a4a" : "#ffcf4a"; X.font = "700 19px Sora, monospace"; X.fillText(`${Math.round(e.prof)} m`, 158, 30);
+    barre(54, "BATTERIE", e.bat, e.bat < 0.2 ? "#ff5a4a" : "#7dffb0"); barre(84, "COQUE", e.coque, e.coque < 0.35 ? "#ff5a4a" : "#5ff7ff"); barre(114, "O2 CABINE", 0.97 + Math.sin(t * 0.3) * 0.02, "#9fd8ff");
+    X.fillStyle = "#5ff7ff"; X.font = "600 11px monospace"; X.fillText(`T° EAU ${e.temp.toFixed(1)} °C`, 8, 140); X.fillText(`CAP ${Math.round(e.cap)}°`, 8, 154);
+    if (e.alerte && Math.sin(t * 8) > 0) { X.strokeStyle = "#ff3a2a"; X.lineWidth = 4; X.strokeRect(2, 2, w - 4, h - 4); }
+    tele.t.needsUpdate = true;
+  };
+  // manomètres : aiguilles qui vivent
+  const aiguilles = [];
+  for (const [x, sd] of [[-5.5, -1], [-3.1, 1], [0.6, -1], [4.6, 1], [-0.8, 1]]) {
+    const z = sd * 1.95 - sd * 0.02, ry = sd > 0 ? Math.PI : 0;
+    const a0 = new THREE.Group(); a0.position.set(x + Math.sin(ry) * 0.03, 1.75, z + Math.cos(ry) * 0.03); a0.rotation.y = ry; g.add(a0);
+    const ai = new THREE.Mesh(fin(new THREE.BoxGeometry(0.006, 0.062, 0.004).translate(0, 0.026, 0)), ledRouge); a0.add(ai); aiguilles.push({ ai, base: Math.random() * 2 - 1, ph: Math.random() * 9 });
+  }
+  // lumière de l'océan : faisceaux des hublots et caustiques au sol
+  const matRayon = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: { value: 0 }, uF: { value: 1 }, uC: { value: new THREE.Color(0.25, 0.75, 1) } },
+    vertexShader: "varying vec2 vU; varying vec3 vP; void main(){ vU = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "uniform float uT, uF; uniform vec3 uC; varying vec2 vU; varying vec3 vP; void main(){ float y = clamp(vU.y, 0., 1.); float l = smoothstep(0., .25, y) * pow(y + 1e-4, .6); float bord = 1. - abs(vU.x - .5) * 2.; float n = .65 + .35 * sin(vP.y * 7. + uT * 1.3 + vU.x * 9.) * sin(vU.x * 13. - uT * .8); gl_FragColor = vec4(uC * l * bord * bord * n * .16 * uF, 1.); }" });
+  const matCaus = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uF: { value: 1 }, uC: { value: new THREE.Color(0.35, 0.85, 1) } },
+    vertexShader: "varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: `uniform float uT, uF; uniform vec3 uC; varying vec2 vU;
+      float c(vec2 p){ float t = uT * .5; vec2 q = p; float v = 0.; for (int n = 0; n < 3; n++) { q += vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t * 1.2)) * .6; v += abs(sin(q.x + q.y)); } return pow(max(1. - clamp(v / 3., 0., 1.), 0.), 5.); }
+      void main(){ float d = 1. - smoothstep(.25, .5, length(vU - .5)); gl_FragColor = vec4(uC * c(vU * 9.) * d * .55 * uF, 1.); }` });
+  const rayons = [], caus = [];
+  for (const [x, sd] of [[-2.6, 1], [1.2, -1], [-4.6, -1], [3.4, 1]]) {
+    const L = 2.4, geo = new THREE.CylinderGeometry(0.34, 0.7, L, 20, 1, true).translate(0, -L / 2, 0); // uv.y = 1 en haut (au hublot)
+    const r = new THREE.Mesh(geo, matRayon); r.position.set(x, 1.65, sd * 1.98); r.rotation.x = sd * 1.0; r.renderOrder = 5; g.add(r); rayons.push(r);
+    const cp = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6).rotateX(-Math.PI / 2), matCaus); cp.position.set(x, 0.035, sd * 0.95); cp.renderOrder = 4; g.add(cp); caus.push(cp);
+  }
+  { const r = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, 3.2, 28, 1, true).translate(0, -1.6, 0), matRayon); r.position.set(7.85, 1.35, 0); r.rotation.z = Math.PI / 2 + 0.25; r.renderOrder = 5; g.add(r); rayons.push(r);
+    const cp = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2), matCaus); cp.position.set(6.0, 0.035, 0); g.add(cp); caus.push(cp); }
+  // poussière en suspension dans la lumière
+  const NP = 260, pp = new Float32Array(NP * 3), pr = new Float32Array(NP);
+  for (let i = 0; i < NP; i++) { pp[i * 3] = (Math.random() - 0.5) * (LONG - 1); pp[i * 3 + 1] = 0.2 + Math.random() * 2.6; pp[i * 3 + 2] = (Math.random() - 0.5) * 3.4; pr[i] = Math.random(); }
+  const gp = new THREE.BufferGeometry(); gp.setAttribute("position", new THREE.BufferAttribute(pp, 3)); gp.setAttribute("aR", new THREE.BufferAttribute(pr, 1));
+  const poussiere = new THREE.Points(gp, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uPx: { value: 600 } },
+    vertexShader: "attribute float aR; uniform float uT, uPx; varying float vA; void main(){ vec3 p = position; p.x += sin(uT * .13 + aR * 40.) * .25; p.y += sin(uT * .21 + aR * 23.) * .18; p.z += cos(uT * .17 + aR * 31.) * .2; vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = uPx * (.008 + aR * .01) / -mv.z; vA = .35 + .65 * (.5 + .5 * sin(uT * 1.7 + aR * 60.)); }",
+    fragmentShader: "varying float vA; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(1., .93, .8) * smoothstep(.5, 0., d) * vA * .5, 1.); }" }));
+  poussiere.frustumCulled = false; g.add(poussiere);
+  // vapeur au-dessus de la marmite
+  const NV = 26, vp = new Float32Array(NV * 3), vr = new Float32Array(NV); for (let i = 0; i < NV; i++) { vr[i] = Math.random(); }
+  const gv = new THREE.BufferGeometry(); gv.setAttribute("position", new THREE.BufferAttribute(vp, 3)); gv.setAttribute("aR", new THREE.BufferAttribute(vr, 1));
+  const vapeur = new THREE.Points(gv, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uPx: { value: 600 } },
+    vertexShader: "attribute float aR; uniform float uT, uPx; varying float vA; void main(){ float k = fract(uT * .25 + aR); vec3 p = vec3(2.6 + sin(aR * 30. + uT) * .06 * k, 1.05 + k * .9, -1.62 + cos(aR * 20. + uT) * .06 * k); vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = uPx * (.06 + k * .16) / -mv.z; vA = sin(k * 3.1416) * .22; }",
+    fragmentShader: "varying float vA; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(.92, .95, 1.), smoothstep(.5, .05, d) * vA); }" }));
+  vapeur.frustumCulled = false; g.add(vapeur);
+  // anneau lumineux sous la station la plus proche
+  const anneau = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.42, 48).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 } },
+    vertexShader: "varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "uniform float uT; varying vec2 vU; void main(){ float a = atan(vU.y - .5, vU.x - .5); float d = .55 + .45 * sin(a * 6. - uT * 3.); gl_FragColor = vec4(vec3(.3, 1.4, 1.5) * d * .8, 1.); }" }));
+  anneau.position.y = 0.04; anneau.visible = false; g.add(anneau);
+
+  // ================= OPTIMISATION : fusion des pièces fixes par matière =================
+  const fusionner = (g) => {
+    g.updateMatrixWorld(true);
+    const par = new Map(), retirer = [];
+    for (const o of g.children) {
+      if (!o.isMesh || o.isPoints || o.isInstancedMesh || Array.isArray(o.material) || o.material.isShaderMaterial || o.userData.garder) continue;
+      let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      const n = geo.attributes.position.count;
+      for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "uv", "aux"].includes(k)) geo.deleteAttribute(k);
+      if (!geo.attributes.normal) geo.computeVertexNormals();
+      if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+      if (!geo.attributes.aux) geo.setAttribute("aux", new THREE.BufferAttribute(new Float32Array(n), 1));
+      geo.applyMatrix4(o.matrix);
+      if (!par.has(o.material)) par.set(o.material, { geos: [], ombre: false });
+      const e = par.get(o.material); e.geos.push(geo); e.ombre = e.ombre || o.castShadow; retirer.push(o);
+    }
+    for (const o of retirer) g.remove(o);
+    for (const [mat, e] of par) { const mg = mergeGeometries(e.geos, false); e.geos.forEach((x) => x.dispose()); if (!mg) continue; const mm = new THREE.Mesh(mg, mat); mm.castShadow = e.ombre; mm.receiveShadow = true; g.add(mm); }
+  };
+  fusionner(siege); fusionner(g);
+
+  // animation de l'intérieur (appelée à chaque image quand on est à bord)
+  let dernierEcran = 0;
+  const maj = (t, e) => {
+    guide.material.uniforms.uT.value = t; matRayon.uniforms.uT.value = t; matCaus.uniforms.uT.value = t;
+    poussiere.material.uniforms.uT.value = t; vapeur.material.uniforms.uT.value = t; anneau.material.uniforms.uT.value = t;
+    poussiere.material.uniforms.uPx.value = vapeur.material.uniforms.uPx.value = e.px;
+    const jour = Math.max(0.08, Math.min(1, 1 - e.prof / 900));
+    matRayon.uniforms.uF.value = jour * (e.alerte ? 0.6 : 1); matCaus.uniforms.uF.value = jour;
+    guide.material.uniforms.uC.value.setRGB(...(e.alerte ? [1.8, 0.2, 0.15] : [0.25, 1.6, 1.8]));
+    for (const a of aiguilles) a.ai.rotation.z = -(a.base + Math.sin(t * 0.7 + a.ph) * 0.15 + (Math.random() - 0.5) * 0.03 + (e.alerte ? Math.sin(t * 9 + a.ph) * 0.4 : 0));
+    if (e.proche) { anneau.visible = true; anneau.position.x = e.proche[0]; anneau.position.z = e.proche[1]; const k = 1 + Math.sin(t * 4) * 0.06; anneau.scale.set(k, 1, k); } else anneau.visible = false;
+    if (t - dernierEcran > 0.08) { dernierEcran = t; dessinerEcrans(t, e); }
+  };
+  return { groupe: g, obstacles, stations, lampes, caisses, carteTex, carteCanvas: cv, ecrans, maj };
 }

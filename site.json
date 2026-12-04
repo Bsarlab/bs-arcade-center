@@ -167,7 +167,28 @@
           "Duel",
           "Observation"
         ]
-      }
+      },
+      "version": "05ee7518",
+      "precharger": [
+        "abysses/lib/addons/libs/meshopt_decoder.module.js",
+        "balmasque/african.glb",
+        "balmasque/boy.glb",
+        "balmasque/gent.glb",
+        "balmasque/granny.glb",
+        "balmasque/m0.glb",
+        "balmasque/m1.glb",
+        "balmasque/m2.glb",
+        "balmasque/m3.glb",
+        "balmasque/m4.glb",
+        "balmasque/m5.glb",
+        "balmasque/m6.glb",
+        "balmasque/m7.glb",
+        "balmasque/m8.glb",
+        "balmasque/sari.glb",
+        "balmasque/skirt.glb",
+        "balmasque/soldier.glb",
+        "balmasque/wheel.glb"
+      ]
     },
     {
       "id": "jmvz9p0v8",
@@ -212,7 +233,7 @@
       ],
       "solo": true,
       "enLigne": true,
-      "version": "418f6358",
+      "version": "be83a5ba",
       "accroche": "Tiens le quota, ou les aliens t'embarquent.",
       "profil": {
         "duree": "15 à 40 min",
@@ -227,13 +248,14 @@
       "precharger": [
         "abysses/lib/three.core.js",
         "abysses/lib/three.module.js",
-        "zone67/jeu.js?v=5",
+        "zone67/jeu.js?v=6",
         "zone67/modeles/humain.glb",
         "zone67/modeles/alien_a.glb",
         "zone67/modeles/alien_b.glb",
         "zone67/modeles/bar_chair_round_01.glb",
         "zone67/modeles/wine_bottles_01.glb",
-        "zone67/modeles/modern_arm_chair_01.glb"
+        "zone67/modeles/modern_arm_chair_01.glb",
+        "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ]
     },
     {
@@ -341,14 +363,15 @@
       "precharger": [
         "abysses/lib/three.core.js",
         "abysses/lib/three.module.js",
-        "abysses/jeu.js?v=6",
+        "abysses/jeu.js?v=7",
         "abysses/assets/modeles/dutch_ship_large_01.glb",
         "abysses/assets/modeles/treasure_chest.glb",
         "abysses/assets/modeles/pp/homme.glb",
         "abysses/assets/modeles/pp/femme.glb",
-        "abysses/assets/modeles/cannon_01.glb"
+        "abysses/assets/modeles/cannon_01.glb",
+        "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
-      "version": "5d9e8b99"
+      "version": "505bfc13"
     }
   ],
   "blocs": [

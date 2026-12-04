@@ -24,10 +24,11 @@ export function ledMur() {
 }
 // ---------- mobilier réaliste (Poly Haven CC0) et jetons (Sketchfab CC-BY) ----------
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 export const MEUBLES = { pret: !1 };
 const LISTE = ["bar_chair_round_01", "modern_arm_chair_01", "mid_century_lounge_chair", "sofa_03", "modern_coffee_table_01", "potted_plant_04", "wine_bottles_01", "modern_ceiling_lamp_01"];
 export async function chargerMeubles() {
-  const L2 = new GLTFLoader();
+  const L2 = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   await Promise.all(LISTE.map(async (n) => {
     try {
       const g = await L2.loadAsync("zone67/modeles/" + n + ".glb", (e) => window.__zProg && window.__zProg(n, e));

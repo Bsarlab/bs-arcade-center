@@ -5,6 +5,7 @@
 // =====================================================================
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import * as SU from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -73,7 +74,7 @@ function preparer(g) {
   return { scene: g.scene, haut: box.max.y - box.min.y, bas: box.min.y, mats: {} };
 }
 export async function chargerAliens(base = "zone67/modeles/") {
-  const L = new GLTFLoader();
+  const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   // le joueur humain se télécharge en même temps que les aliens
   AL._hp = L.loadAsync(base + "humain.glb", (e) => window.__zProg && window.__zProg("humain", e)).catch(() => null);
   const [a, b] = await Promise.all(["alien_a", "alien_b"].map((n) => L.loadAsync(base + n + ".glb", (e) => window.__zProg && window.__zProg(n, e))));
@@ -293,7 +294,7 @@ export const TENUES = {
 };
 export async function chargerHumain(base = "zone67/modeles/") {
   if (!AL.corps) return;
-  const g = (await AL._hp) || (await new GLTFLoader().loadAsync(base + "humain.glb"));
+  const g = (await AL._hp) || (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(base + "humain.glb"));
   const c = preparer(g);
   // les aliens se tiennent voûtés : on redresse le dos et les jambes pour un humain
   const attR = (k) => (/Spine|Neck|Head|Hips/.test(k) ? 0.25 : /Leg|Foot|Toe/.test(k) ? 0.15 : /Shoulder/.test(k) ? 0.4 : 0.7);
