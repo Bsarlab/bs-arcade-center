@@ -5,12 +5,13 @@
 // =========================================================
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=5";
-import * as F from "./formes.js?v=5";
-import * as T from "./tex.js?v=5";
-import * as C from "./creatures.js?v=5";
-import { construireInterieur } from "./interieur.js?v=5";
-import * as SV from "./survie.js?v=5";
+import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=6";
+import * as F from "./formes.js?v=6";
+import * as T from "./tex.js?v=6";
+import * as C from "./creatures.js?v=6";
+import { construireInterieur } from "./interieur.js?v=6";
+import * as SV from "./survie.js?v=6";
+import * as NG from "./nage.js?v=6";
 
 const AB = window.AB, { V, Q, lisse } = AB;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -62,7 +63,7 @@ const TRESORS3D = new Map();
 const MISSION3D = new Map();
 let qualite = "haute";
 let PILOTE_H = 1, PERSOS = {}, MEUBLES = {}, INT = null, rtHub = null, hubPret = false, compteurHub = 0;
-const PILOTES = {}, PERSO_INT = {};
+const PILOTES = {}, PERSO_INT = {}, EQUIP_EXT = {}, EQUIP_INT = {};
 const INT0 = [0, 600, -4200];
 const nomPerso = () => (S && S.perso === "homme" ? "Taro" : "Nori");
 const persoExt = () => PILOTES[(S && S.perso) || "femme"];
@@ -84,6 +85,7 @@ async function initialiser() {
   Object.assign(CAT, F.creerCatalogue());
   await C.chargerFaune(loader, CAT.K, (k) => progression(55 + k * 6));
   PERSOS = await C.chargerPersos(loader); MEUBLES = await C.chargerMeubles(loader);
+  for (const k of ["femme", "homme"]) NG.ajouterClipsNage(PERSOS[k]);
   AB.construirePlacements(); AB.creerCreatures();
   progression(70, "Installation des décors…"); await frame();
   construireDecors();
@@ -95,6 +97,7 @@ async function initialiser() {
     for (const k of ["femme", "homme"]) {
       const e = C.instancePerso(PERSOS[k], hP); e.obj.children[0].rotation.y = Math.PI / 2; e.obj.children[0].position.y += bb.min.y; e.obj.visible = false; R.scene.add(e.obj); PILOTES[k] = e;
       const i = C.instancePerso(PERSOS[k], 1.75); i.obj.children[0].rotation.y = Math.PI / 2; PERSO_INT[k] = i; i.lacet = 0;
+      EQUIP_EXT[k] = NG.equiper(e, PERSOS[k]); EQUIP_INT[k] = NG.equiper(i, PERSOS[k]);
     } }
   PILOTE = PILOTES.femme.obj;
   rtHub = new THREE.WebGLRenderTarget(384, 384, { type: THREE.HalfFloatType });
@@ -985,43 +988,75 @@ const nageur = { pos: [0, 0, 0], vel: [0, 0, 0], lacet: 0, tilt: 0.3, o2: 75, ci
 const recoltes = new Set(), cachesDecor = [];
 let selBarre = 0, sacOuvert = false, sacOnglet = "sac", sacChoix = null, sacAtelier = false, barreHTML = "";
 const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
-function positionSas() { const q = Q.euler(sm.lacet, 0, 0); return V.add(sm.pos, Q.rot(q, [-SUB.userData.L / 2 - 1.1, -0.1, 0])); }
+function positionSas() { const q = Q.euler(sm.lacet, 0, 0); return V.add(sm.pos, Q.rot(q, [-SUB.userData.L / 2 - 1.8, -0.1, 0])); }
+const kPerso = () => (S && S.perso) || "femme";
 function sortirNager() {
-  if (fondu || enPause || !S) return;
+  if (fondu || enPause || !S || cine) return;
   if (mode !== "interieur" && mode !== "plongee") return;
   if (V.len(sm.vel) > 1.8) { toast("Ralentis le Nautile avant d'ouvrir le sas", "rouge"); return; }
   const lim = SV.profNage(S), m = AB.prof(sm.pos[1]);
   if (m > lim + 200) { toast(`Trop profond pour nager : ta tenue tient ${fmt(lim)} m. Fabrique une meilleure combinaison.`, "rouge"); AB.son.alarme(); return; }
-  if (mode === "interieur") persoInt().jouer("Interact", 0.15, true);
-  AB.son.bulles(14);
-  transition(() => {
-    mode = "nage"; document.body.classList.remove("interieur"); document.body.classList.add("nage");
-    nageur.pos = positionSas(); nageur.vel = [0, 0, 0]; nageur.lacet = sm.lacet + Math.PI; nageur.tilt = 0.3; nageur.o2 = SV.capO2(S); nageur.cible = null; nageur.prog = 0;
-    sm.vel = [0, 0, 0]; alertes.o2 = 0; alertes.profN = 0; alertes.lien = 0;
-    cam.lacetOff = nageur.lacet; cam.tangOff = 0.2; cam.pos = V.add(nageur.pos, [-Math.cos(nageur.lacet) * 3.4, 1, Math.sin(nageur.lacet) * 3.4]); cam.cible = nageur.pos.slice();
-    pilotePose = { surPont: false, nage: true };
-    emettreBulles(nageur.pos, 30, 0.8, 1);
-    $("#hud").classList.remove("off"); $("#tactile").style.display = ""; $("#cible").classList.add("cache");
-    if (m > lim) toast(`Au-delà de ${fmt(lim)} m, la pression te blesse : fais vite`, "rouge");
-    if (!S.flags.nage1) { S.flags.nage1 = 1; banniere("À l'eau !", tactile ? "Maintiens SCAN près des algues, coraux et rochers pour récolter" : "Maintiens E près des algues, coraux et rochers pour récolter"); }
-    majBarreInv(); majBoutonsT();
-  });
+  const niv = NG.niveauTenue(S.inv), eq = EQUIP_INT[kPerso()], P = INT.perso, perso = persoInt(), nom = nomPerso();
+  const tenue = ["sa combinaison", "sa combinaison isotherme", "son scaphandre pressurisé", "son exo-armure"][niv];
+  sm.vel = [0, 0, 0];
+  const demarrer = () => {
+    Object.assign(P, { x: -6.15, z: 0.15, lacet: Math.PI }); for (const k in PERSO_INT) PERSO_INT[k].obj.visible = PERSO_INT[k] === perso;
+    perso.obj.position.set(P.x, 0, P.z); perso.obj.rotation.set(0, P.lacet, 0); perso.jouer("Interact", 0.2);
+    const sas = V.add(INT0, [-7.6, 1.1, 0]);
+    lancerCine([
+      { d: 3.2, st: `<b>PRÉPARATION</b>${nom} enfile ${tenue}, la bouteille et les palmes.`,
+        debut: () => { AB.son.bip(520, 0.08, 0.05); },
+        maj: (k, dt) => { eq.regler(niv, k); perso.obj.position.set(P.x, 0, P.z); perso.obj.rotation.set(0, Math.PI - 0.9 + k * 0.5, 0); if (k > 0.35 && !perso._a2) { perso._a2 = 1; perso.jouer("Interact", 0.3, true); AB.son.bip(380, 0.1, 0.06); } if (k > 0.78 && !perso._a3) { perso._a3 = 1; perso.jouer("Idle", 0.4); AB.son.bip(900, 0.05, 0.05); } perso.maj(dt || 0); },
+        cam: (k) => { const a = 2.55 - k * 0.55, c = V.add(INT0, [P.x, 1.1, P.z]); return { pos: V.add(c, [Math.cos(a) * 1.75, 0.3 - k * 0.1, Math.sin(a) * 1.75]), cible: V.add(c, [0, 0.05 + k * 0.12, 0]), fov: 52 }; } },
+      { d: 2.2, st: `<b>LE SAS</b>Le sas se remplit. ${nom} vérifie son détendeur.`,
+        debut: () => { perso._a2 = perso._a3 = 0; AB.son.bulles(26); POST.flashCol = [0.15, 0.55, 1]; },
+        maj: (k, dt) => { eq.regler(niv, 1); perso.obj.position.set(P.x - k * 0.9, 0, P.z); perso.obj.rotation.set(0, Math.PI, 0); perso.jouer("Walk", 0.3); perso.maj(dt || 0); POST.flash = 0.18 * Math.sin(Math.min(1, k) * Math.PI); if (Math.random() < 0.7) emettreBulles(V.add(sas, [Math.random() * 0.8, -0.9 + k * 1.6, (Math.random() - 0.5) * 1.6]), 2, 0.3, 1.4); POST.noir = lisse(0.7, 1, k); },
+        cam: (k) => ({ pos: V.add(INT0, [-4.2 + k * 0.4, 1.55, -0.9]), cible: V.add(sas, [0, -0.1, 0]), fov: 58 }) },
+    ], () => { perso._a2 = perso._a3 = 0; POST.noir = 0; POST.flash = 0; passerEnNage(niv); }, { ensuite: "interieur" });
+  };
+  if (mode === "plongee") transition(() => { entrerInterieur({ x: -6.15, z: 0.15, lacet: Math.PI }); demarrer(); });
+  else demarrer();
+}
+function passerEnNage(niv) {
+  const k = kPerso();
+  EQUIP_INT[k].regler(niv, 0); EQUIP_EXT[k].regler(niv, 1);
+  mode = "nage"; document.body.classList.remove("interieur"); document.body.classList.add("nage");
+  nageur.pos = positionSas(); nageur.vel = [0, 0, 0]; nageur.lacet = sm.lacet + Math.PI; nageur.tilt = 0.35; nageur.o2 = SV.capO2(S); nageur.cible = null; nageur.prog = 0; nageur.bulle = temps + 1;
+  alertes.o2 = 0; alertes.profN = 0; alertes.lien = 0;
+  cam.lacetOff = nageur.lacet + Math.PI * 0.75; cam.tangOff = 0.15; cam.pos = V.add(nageur.pos, [-Math.cos(cam.lacetOff) * 2.5, 0.6, Math.sin(cam.lacetOff) * 2.5]); cam.cible = nageur.pos.slice();
+  pilotePose = { surPont: false, nage: true };
+  emettreBulles(nageur.pos, 40, 0.9, 1.2); AB.son.bulles(18);
+  $("#hud").classList.remove("off"); $("#tactile").style.display = ""; $("#cible").classList.add("cache");
+  const lim = SV.profNage(S); if (AB.prof(sm.pos[1]) > lim) toast(`Au-delà de ${fmt(lim)} m, la pression te blesse : fais vite`, "rouge");
+  if (!S.flags.nage1) { S.flags.nage1 = 1; banniere("À l'eau !", tactile ? "Maintiens SCAN près des algues, coraux et rochers pour récolter" : "Maintiens E près des algues, coraux et rochers pour récolter"); }
+  afficherTuto(); majBarreInv(); majBoutonsT();
 }
 function rentrerABord() {
-  if (mode !== "nage" || fondu || enPause) return;
+  if (mode !== "nage" || fondu || enPause || cine) return;
   if (V.dist(nageur.pos, sm.pos) > SUB.userData.L / 2 + 3.5) { toast("Rapproche-toi du Nautile pour remonter à bord", ""); return; }
-  AB.son.bulles(10);
-  transition(() => {
-    document.body.classList.remove("nage"); pilotePose = { surPont: false };
-    entrerInterieur({ x: -6.6, z: 0, lacet: 0 }); toast("De retour à bord · air rechargé", "vert"); sauver(true);
-  });
+  const k = kPerso(), niv = NG.niveauTenue(S.inv), eq = EQUIP_INT[k], P = INT.perso, perso = persoInt();
+  emettreBulles(nageur.pos, 30, 0.8, 1.2); AB.son.bulles(14);
+  document.body.classList.remove("nage"); pilotePose = { surPont: false }; EQUIP_EXT[k].regler(niv, 0);
+  mode = "interieur"; document.body.classList.add("interieur");
+  Object.assign(P, { x: -6.9, z: 0.1, lacet: 0 }); for (const kk in PERSO_INT) PERSO_INT[kk].obj.visible = PERSO_INT[kk] === perso;
+  INT.groupe.visible = true; hubPret = false;
+  lancerCine([{ d: 2.6, st: `<b>RETOUR À BORD</b>Le sas se vide. ${nomPerso()} retire son équipement.`,
+    debut: () => { AB.son.bulles(20); perso.jouer("Interact", 0.2, true); },
+    maj: (kk, dt) => { eq.regler(niv, 1 - lisse(0.25, 1, kk)); perso.obj.position.set(P.x + kk * 0.7, 0, P.z); perso.obj.rotation.set(0, 0.3, 0); perso.maj(dt || 0); POST.noir = 1 - lisse(0, 0.25, kk); },
+    cam: (kk) => { const c = V.add(INT0, [P.x + kk * 0.7, 1.2, P.z]); return { pos: V.add(c, [1.9, 0.25, 1.1 - kk * 0.3]), cible: c, fov: 52 }; } }],
+  () => { POST.noir = 0; eq.regler(niv, 0); entrerInterieur({ x: -6.2, z: 0.1, lacet: 0 }); toast("De retour à bord · air rechargé", "vert"); sauver(true); }, { ensuite: "interieur" });
 }
 function poserPlongeur(P, hub) {
   const qy = new THREE.Quaternion().setFromAxisAngle(Y_AXE, nageur.lacet), qt = new THREE.Quaternion().setFromAxisAngle(Z_AXE, -nageur.tilt);
-  PILOTE.quaternion.copy(qy).multiply(qt); PILOTE.scale.setScalar(0.72);
-  const c = new THREE.Vector3(0, PILOTE_H * 0.72 * 0.5, 0).applyQuaternion(PILOTE.quaternion);
+  PILOTE.quaternion.copy(qy).multiply(qt); PILOTE.scale.setScalar(1);
+  const c = new THREE.Vector3(0, PILOTE_H * 0.5, 0).applyQuaternion(PILOTE.quaternion);
   PILOTE.position.set(nageur.pos[0] - c.x, nageur.pos[1] - c.y, nageur.pos[2] - c.z);
-  if (!hub) { const vit = V.len(nageur.vel); P.jouer(vit > 0.35 ? "Run" : "Idle", 0.3); if (P.actions.Run) P.actions.Run.timeScale = 0.4 + vit * 0.14; }
+  if (!hub) {
+    const vit = V.len(nageur.vel), nom = vit < 0.3 ? "Flotte" : nageur.vel[1] > 0.8 ? "Nage" : "Palmes";
+    P.jouer(nom, 0.45); const a = P.actions[nom]; if (a) a.timeScale = nom === "Flotte" ? 1 : 0.65 + vit * 0.22;
+    const eq = EQUIP_EXT[kPerso()], b = eq && eq.bouche;
+    if (b && temps > (nageur.bulle || 0)) { nageur.bulle = temps + 3 + Math.random() * 1.5; const w = b.getWorldPosition(new THREE.Vector3()); emettreBulles([w.x, w.y, w.z], 9, 0.1, 1.1); if (Math.random() < 0.5) AB.son.bulles(4); }
+  }
 }
 function majNage(dt) {
   const k = lireClavier();
@@ -1041,7 +1076,7 @@ function majNage(dt) {
   alerte("lien", dSub > LIEN - 3, dSub < LIEN - 8, "Câble de sécurité au bout : reviens vers le Nautile");
   const vit = V.len(nageur.vel);
   if (vit > 0.3) { const c = Math.atan2(-nageur.vel[2], nageur.vel[0]); let d = c - nageur.lacet; d = Math.atan2(Math.sin(d), Math.cos(d)); nageur.lacet += d * Math.min(1, dt * 6); }
-  nageur.tilt += ((vit > 0.4 ? 1.3 - Math.max(-0.5, Math.min(0.5, nageur.vel[1] * 0.25)) : 0.3) - nageur.tilt) * Math.min(1, dt * 3);
+  nageur.tilt += ((vit > 0.3 ? 1.45 - Math.max(-0.7, Math.min(0.7, nageur.vel[1] * 0.35)) : 0.35) - nageur.tilt) * Math.min(1, dt * 2.2);
   // air, pression, effort
   const m = AB.prof(nageur.pos[1]), lim = SV.profNage(S), trop = m > lim, cap = SV.capO2(S);
   nageur.o2 -= dt * (1 + vit * 0.12) * (trop ? 1.8 : 1);
@@ -1057,10 +1092,12 @@ function majNage(dt) {
   majSousMarinAuto(dt);
   // caméra derrière le plongeur
   if (!drag && Math.abs(av) > 0.2) { let dc = nageur.lacet - cam.lacetOff; dc = Math.atan2(Math.sin(dc), Math.cos(dc)); cam.lacetOff += dc * dt * 0.8; }
-  const tg = V.add(nageur.pos, [0, 0.3, 0]), cf = [Math.cos(cam.lacetOff), 0, -Math.sin(cam.lacetOff)], d = 3.4, ct = Math.cos(cam.tangOff), st = Math.sin(cam.tangOff);
-  const eye = [tg[0] - cf[0] * d * ct, tg[1] + d * st + 0.3, tg[2] - cf[2] * d * ct];
-  const se = AB.sol(eye[0], eye[2]); if (eye[1] < se + 0.6) eye[1] = se + 0.6; if (eye[1] > -0.8) eye[1] = -0.8;
-  cam.pos = V.lerp(cam.pos, eye, 1 - Math.exp(-dt * 6)); cam.cible = V.lerp(cam.cible, V.add(tg, [cf[0] * 1.2, 0, cf[2] * 1.2]), 1 - Math.exp(-dt * 8)); cam.fov = 66;
+  const tg = V.add(nageur.pos, [0, 0.25, 0]), cf = [Math.cos(cam.lacetOff), 0, -Math.sin(cam.lacetOff)], d = 2.5 * (cam.dist / 9), ct = Math.cos(cam.tangOff), st = Math.sin(cam.tangOff);
+  const eye = [tg[0] - cf[0] * d * ct, tg[1] + d * st + 0.25, tg[2] - cf[2] * d * ct];
+  const se = AB.sol(eye[0], eye[2]); if (eye[1] < se + 0.5) eye[1] = se + 0.5; if (eye[1] > -0.8) eye[1] = -0.8;
+  if (window.__camF) { const v = window.__camF(nageur); cam.pos = v.pos; cam.cible = v.cible; }
+  else { cam.pos = V.lerp(cam.pos, eye, 1 - Math.exp(-dt * 6)); cam.cible = V.lerp(cam.cible, V.add(tg, [cf[0] * 0.9, 0, cf[2] * 0.9]), 1 - Math.exp(-dt * 8)); }
+  cam.fov = 64;
 }
 // ---------- récolte ----------
 function chercherRecolte() {
@@ -1329,7 +1366,7 @@ function cineMiseAEau(spot, intro) {
 }
 function remontee(urgence, cause) {
   if (mode !== "plongee" && mode !== "interieur" && mode !== "nage") return;
-  if (mode === "nage") { document.body.classList.remove("nage"); pilotePose = { surPont: false }; }
+  if (mode === "nage") { document.body.classList.remove("nage"); pilotePose = { surPont: false }; EQUIP_EXT[kPerso()].regler(0, 0); }
   document.body.classList.remove("interieur"); fondu = null; POST.noir = 0;
   if (cause === "evanoui") S.flags.evanoui = 1;
   marqueurs.length = 0;
@@ -1628,8 +1665,8 @@ addEventListener("pagehide", () => { if (S && SLOT && (mode === "plongee" || mod
   S = NOUVELLE(); placerTresors(); S = null;
   allerTitre();
   requestAnimationFrame(boucle);
-  window.ABYSSES = { dbg: { TRESORS3D, DECOR_MESH, FAUNE, SANCT3D, get sprites() { return sprites; }, get neige() { return neige; }, get rayons() { return rayons; }, faisceaux, get sol() { return sol; }, get ocean() { return ocean; }, get fond() { return fond; }, get SUB() { return SUB; } }, get S() { return S; }, sm, cam, gardienne, get mode() { return mode; }, demarrerPartie, allerBase, demarrerPlongee, remontee, sauver, cineFinale, choixFinal, plonger, SPOTS, decouvrir, R, U, majMissionsHUD, placerTresors, placerObjetsMission,
-    sortirNager, rentrerABord, pl: nageur, ouvrirSac, fermerSac, utiliserObjet, SV, recoltes,
+  window.ABYSSES = { dbg: { TRESORS3D, DECOR_MESH, FAUNE, SANCT3D, get sprites() { return sprites; }, get neige() { return neige; }, get rayons() { return rayons; }, faisceaux, get sol() { return sol; }, get ocean() { return ocean; }, get fond() { return fond; }, get SUB() { return SUB; } }, get S() { return S; }, sm, cam, gardienne, get mode() { return mode; }, cineT: () => (cine ? cine.t + (cine.i ? 3.2 : 0) : 99), demarrerPartie, allerBase, demarrerPlongee, remontee, sauver, cineFinale, choixFinal, plonger, SPOTS, decouvrir, R, U, majMissionsHUD, placerTresors, placerObjetsMission,
+    EQUIP_EXT, EQUIP_INT, NG, PILOTES, sortirNager, rentrerABord, pl: nageur, ouvrirSac, fermerSac, utiliserObjet, SV, recoltes,
     INT: () => INT, get enPause() { return enPause; }, get fondu() { return fondu; }, interagir, prendreCommandes, quitterCommandes, entrerInterieur,
     tp: (x, y, z) => { sm.pos = [x, y, z]; cam.pos = [x - 8, y + 3, z]; },
     photo: (cp, cc, sp, lac, fov) => { mode = "photo"; $("#hud").classList.add("off"); $("#titre").classList.add("cache"); $("#base").classList.add("cache"); $("#tuto").classList.add("cache"); pilotePose = { surPont: false }; if (sp) { sm.pos = sp; sm.lacet = lac || 0; } cam.pos = cp; cam.cible = cc; cam.fov = fov || 60; } };

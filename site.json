@@ -341,14 +341,14 @@
       "precharger": [
         "abysses/lib/three.core.js",
         "abysses/lib/three.module.js",
-        "abysses/jeu.js?v=5",
+        "abysses/jeu.js?v=6",
         "abysses/assets/modeles/dutch_ship_large_01.glb",
         "abysses/assets/modeles/treasure_chest.glb",
         "abysses/assets/modeles/pp/homme.glb",
         "abysses/assets/modeles/pp/femme.glb",
         "abysses/assets/modeles/cannon_01.glb"
       ],
-      "version": "daacbe01"
+      "version": "5d9e8b99"
     }
   ],
   "blocs": [
