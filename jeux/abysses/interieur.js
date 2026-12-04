@@ -4,9 +4,9 @@
 // Coordonnées locales : x = longueur (avant en +x), y = 0 au sol, z = largeur
 // =========================================================
 import * as THREE from "three";
-import { patch, avecAux } from "./rendu.js?v=7";
-import * as T from "./tex.js?v=7";
-import { aTaille } from "./creatures.js?v=7";
+import { patch, avecAux } from "./rendu.js?v=8";
+import * as T from "./tex.js?v=8";
+import { aTaille } from "./creatures.js?v=8";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const col = (h) => new THREE.Color(h);

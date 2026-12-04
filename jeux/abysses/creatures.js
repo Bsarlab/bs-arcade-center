@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
-import { patch, avecAux } from "./rendu.js?v=7";
+import { patch, avecAux } from "./rendu.js?v=8";
 
 const DOSSIER = "abysses/assets/modeles/pp/";
 // avant : axe du museau dans le fichier ; taille : dimension visée ; mesure : axe mesuré (x = longueur après rotation, y = hauteur, max = plus grande)

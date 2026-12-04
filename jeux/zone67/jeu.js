@@ -6558,13 +6558,16 @@ function aa({ E: s, W: e, audio: t, ui: i, ART: o, flash: n, nudge: a }) {
             },
             Ie.linear,
           ),
-      h.boom(),
-      a(0.05),
-      await ge(0.4, (ce) => {
-        l.position.y = 1.08 - Math.sin(ce * Math.PI) * 0.09;
-      }),
-      S("Nevada, zone interdite. Tu es en chaussettes."),
-      await we(2.6),
+      // cinématique passée : on enchaîne directement, sans la chute ni la réplique
+      y ||
+        (h.boom(),
+        a(0.05),
+        await ge(0.4, (ce) => {
+          l.position.y = 1.08 - Math.sin(ce * Math.PI) * 0.09;
+        }),
+        S("Nevada, zone interdite. Tu es en chaussettes."),
+        await we(2.6)),
+      (l.position.y = 1.08),
       S(null));
   }
   async function w(y) {

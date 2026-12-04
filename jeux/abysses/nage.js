@@ -5,7 +5,7 @@
 // casques) qui se fixe sur les os.
 // =========================================================
 import * as THREE from "three";
-import { patch, avecAux } from "./rendu.js?v=7";
+import { patch, avecAux } from "./rendu.js?v=8";
 
 const cle = (n) => n.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
 function osDe(obj) { const o = {}; obj.traverse((b) => { const k = cle(b.name || ""); if (k && !(k in o)) o[k] = b; }); return o; }
@@ -256,9 +256,11 @@ export function equiper(inst, def) {
     habits.push({ o, orig: o.material, neo, c0: o.material.color.clone(), cheveux: /hair/i.test(n), detail: /gold|grey/i.test(n) });
   });
   let niveauCourant = -1, groupes = [], bouche = null;
+  const cache = {};
   const vider = () => { for (const g of groupes) g.parent && g.parent.remove(g); groupes = []; bouche = null; };
   const construire = (niv) => {
     vider(); niveauCourant = niv;
+    if (cache[niv]) { groupes = cache[niv].groupes.slice(); bouche = cache[niv].bouche; for (const g of groupes) Bi[g.userData.os].add(g); return; }
     const { pieces } = construirePieces(def, niv);
     for (const [k, l] of Object.entries(pieces)) {
       if (!l.length || !Bi[k]) continue;
@@ -266,6 +268,7 @@ export function equiper(inst, def) {
       for (const p of l) { p.userData.s0 = p.scale.clone(); h.add(p); p.traverse((o) => { o.userData.equip = true; if (o.name === "bouche") bouche = o; o.frustumCulled = false; }); }
       Bi[k].add(h); groupes.push(h);
     }
+    cache[niv] = { groupes: groupes.slice(), bouche };
   };
   const suit = new THREE.Color();
   return {

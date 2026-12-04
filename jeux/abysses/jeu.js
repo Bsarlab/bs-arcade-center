@@ -6,13 +6,13 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=7";
-import * as F from "./formes.js?v=7";
-import * as T from "./tex.js?v=7";
-import * as C from "./creatures.js?v=7";
-import { construireInterieur } from "./interieur.js?v=7";
-import * as SV from "./survie.js?v=7";
-import * as NG from "./nage.js?v=7";
+import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=8";
+import * as F from "./formes.js?v=8";
+import * as T from "./tex.js?v=8";
+import * as C from "./creatures.js?v=8";
+import { construireInterieur } from "./interieur.js?v=8";
+import * as SV from "./survie.js?v=8";
+import * as NG from "./nage.js?v=8";
 
 const AB = window.AB, { V, Q, lisse } = AB;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -120,6 +120,7 @@ async function initialiser() {
   progression(90, "Portraits du carnet…"); await frame();
   await faireVignettes();
   progression(100, "Prêt"); await attendre(200);
+  setTimeout(prechauffer, 400);
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const LISTE_GLB = ["rock_07", "rock_09", "moon_rock_01", "moon_rock_03", "moon_rock_05", "namaqualand_boulder_02", "bronze_ray_statue", "bronze_shark_statue", "bronze_whale_statue", "cannon_01", "wooden_crate_01", "dutch_ship_large_01", "antique_ceramic_vase_01", "ceramic_vase_02", "brass_vase_01", "lambis_shell", "seadogs_compass", "treasure_chest", "marble_bust_01"];
@@ -328,7 +329,7 @@ addEventListener("keydown", (e) => {
   touches.add(e.code);
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   AB.son.demarrer();
-  if (mode === "cine" && (e.code === "Escape" || e.code === "Enter")) { passerCine(); return; }
+  if (mode === "cine") { if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") { e.preventDefault(); passerCine(); } return; }
   if (sacOuvert) { if (e.code === "Escape" || e.code === "KeyI" || e.code === "Tab") { e.preventDefault(); fermerSac(); } return; }
   if ((mode === "interieur" || mode === "plongee" || mode === "nage") && !enPause) {
     if (e.code === "KeyI" || e.code === "Tab") { e.preventDefault(); ouvrirSac("sac"); return; }
@@ -474,6 +475,24 @@ function eclairerInterieur(on) {
 function etatInt() {
   const p = AB.prof(sm.pos[1]); let cib = 0; for (const c of AB.FAUNE) if (!c.loin && Math.abs(c.p[2] - sm.pos[2]) < 40) cib++;
   return { prof: p, bat: Math.max(0, sm.batterie), coque: Math.max(0, sm.coque), alerte: alerteBord(), temp: Math.max(2, 24 - p / 55), cap: (((-sm.lacet * 180) / Math.PI) % 360 + 360) % 360, cibles: cib, proche: INT.proche && mode === "interieur" ? INT.proche.p : null, px: innerHeight * R.renderer.getPixelRatio() };
+}
+// Prépare en tâche de fond les shaders de l'intérieur, du plongeur et de son équipement :
+// sans ça, le premier passage à bord ou dehors (surtout en passant une cinématique) fige l'écran.
+function prechauffer() {
+  if (!R || !INT || !PILOTES.femme) return;
+  const niv = S ? NG.niveauTenue(S.inv) : 0, rtAvant = R.renderer.getRenderTarget(), sauve = [];
+  const vis = (o, v) => { if (o) { sauve.push([o, o.visible]); o.visible = v; } };
+  const lancer = () => { try { R.renderer.setRenderTarget(rtHub); const p = R.renderer.compileAsync(R.scene, R.camera); p && p.catch && p.catch(() => {}); } catch (e) {} finally { R.renderer.setRenderTarget(rtAvant); } };
+  const remettre = () => { for (const [o, v] of sauve.reverse()) o.visible = v; sauve.length = 0; };
+  const persos = S ? [kPerso()] : ["femme", "homme"];
+  try {
+    vis(INT.groupe, true); for (const l of INT.lumieres) vis(l, true);
+    for (const k of persos) { vis(PERSO_INT[k].obj, true); EQUIP_INT[k].regler(niv, 1); }
+    lancer(); for (const k of persos) EQUIP_INT[k].regler(niv, 0); remettre();
+    vis(INT.groupe, false); for (const d of DECOR_MESH) for (const c of d.chunks) vis(c.mesh, true);
+    for (const k of persos) { vis(PILOTES[k].obj, true); EQUIP_EXT[k].regler(niv, 1); }
+    lancer(); for (const k of persos) EQUIP_EXT[k].regler(niv, 0);
+  } catch (e) { console.warn("préchauffage", e); } finally { remettre(); }
 }
 function rendre(dt) {
   if (mode === "interieur" || (mode === "cine" && cine && cine.modeAvant === "interieur" && cine.opts.ensuite !== "base" && !cine.opts.dehors)) {
@@ -1356,9 +1375,25 @@ function terminerCine() {
   $("#cine").classList.remove("on"); sousTitre(null); $("#grandTitre").classList.remove("on"); POST.flash = 0; POST.noir = 0;
   mode = c.opts.ensuite || c.modeAvant;
   if (mode === "plongee" || mode === "interieur") { $("#hud").classList.remove("off"); $("#tactile").style.display = ""; afficherTuto(); }
-  if (c.fin) c.fin();
+  if (c.fin) { try { c.fin(); } catch (e) { console.warn("suite de cinématique", e); } }
 }
-function passerCine() { if (!cine) return; const c = cine; for (let i = c.i; i < c.plans.length; i++) { const p = c.plans[i]; if (i > c.i && p.debut) p.debut(); if (p.maj) p.maj(1, 0, p.d); if (p.fin) p.fin(); } c.i = c.plans.length; terminerCine(); }
+// Passer une cinématique : un écran noir s'affiche d'abord (une image), puis on saute à la fin.
+// Les doubles clics sont ignorés, et une erreur dans un plan ne peut plus bloquer le jeu.
+let sautEnCours = false, voileSaut = 0;
+function passerCine() {
+  if (!cine || sautEnCours) return;
+  sautEnCours = true; POST.noir = 1; try { $("#passer").blur(); } catch (e) {}
+  const c0 = cine;
+  setTimeout(() => requestAnimationFrame(() => {
+    try {
+      if (cine !== c0) return;
+      const c = cine;
+      for (let i = c.i; i < c.plans.length; i++) { const p = c.plans[i]; try { if (i > c.i && p.debut) p.debut(); if (p.maj) p.maj(1, 0, p.d); if (p.fin) p.fin(); } catch (e) { console.warn("cinématique", e); } }
+      c.i = c.plans.length;
+      try { terminerCine(); } catch (e) { console.warn("fin de cinématique", e); if (cine === c) { cine = null; mode = c.opts.ensuite || c.modeAvant; } }
+    } finally { sautEnCours = false; voileSaut = 1; POST.noir = 1; }
+  }), 40);
+}
 $("#passer").onclick = passerCine;
 const posPont = () => { const R0 = SUB ? SUB.userData.R : 0.78; return V.add(navire.pos, [-12, 3.2 + R0 + 0.28 + Math.sin(temps * 0.6) * 0.2, 0]); };
 
@@ -1611,6 +1646,7 @@ function ouvrirSlots(nouvelle) {
 async function demarrerPartie(n, nouvelle) {
   finaleLancee = false;
   SLOT = n; S = nouvelle ? NOUVELLE() : slotLire(n); META.dernier = n; sauverMeta();
+  if (!nouvelle && S.inv && NG.niveauTenue(S.inv) > 0) setTimeout(prechauffer, 200);
   if (nouvelle) {
     const r = await dialogue({ titre: "Qui pilote le Nautile ?", sur: "Choisis ton personnage", texte: "Tu pourras en changer plus tard, à bord du navire.", boutons: [{ txt: "Nori", sous: "exploratrice, ancienne biologiste marine", plein: true }, { txt: "Taro", sous: "explorateur, ancien scaphandrier" }] });
     S.perso = r === 1 ? "homme" : "femme";
@@ -1642,7 +1678,9 @@ function boucle(now) {
   if (META.reg.qualite === "auto" && ++compteur > 75) { compteur = 0; const pr = R.renderer.getPixelRatio(); if (moyDt > 21 && pr > 0.55) { R.renderer.setPixelRatio(pr * 0.82); R.redim(); if (moyDt > 30 && pr < 0.8 && R.renderer.shadowMap.enabled && R.soleil.shadow.mapSize.x > 512) { R.soleil.shadow.mapSize.set(512, 512); R.soleil.shadow.map && (R.soleil.shadow.map.dispose(), (R.soleil.shadow.map = null)); } } else if (moyDt < 14 && pr < Math.min(devicePixelRatio, 1.25)) { R.renderer.setPixelRatio(Math.min(devicePixelRatio, pr * 1.06)); R.redim(); } }
   if (enPause) dt = 0;
   temps += dt; if (S && mode !== "titre") S.stats.temps += dt;
-  if (mode === "cine") majCine(dt);
+  if (mode === "cine") { try { majCine(dt); } catch (e) { console.warn("cinématique", e); if (cine) { const c = cine; cine = null; mode = c.opts.ensuite || c.modeAvant; $("#cine").classList.remove("on"); } } }
+  if (sautEnCours) POST.noir = 1;
+  else if (voileSaut > 0) { voileSaut = Math.max(0, voileSaut - dt * 2.4); POST.noir = voileSaut; }
   majFondu(dt);
   if (mode === "interieur" && !enPause) { majInterieur(dt); majSousMarinAuto(dt); majStats(dt); }
   if (mode === "plongee" && !enPause) majStats(dt);

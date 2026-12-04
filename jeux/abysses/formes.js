@@ -4,8 +4,8 @@
 // =========================================================
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { patch } from "./rendu.js?v=7";
-import * as T from "./tex.js?v=7";
+import { patch } from "./rendu.js?v=8";
+import * as T from "./tex.js?v=8";
 
 const AB = window.AB;
 const PI = Math.PI, TAU = PI * 2;
