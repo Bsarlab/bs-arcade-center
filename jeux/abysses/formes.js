@@ -429,32 +429,177 @@ export function pilote() {
 }
 export function navire() {
   const g = new THREE.Group();
-  const rouille = T.peauTachee("#14324d", "#3a2a20", 14, 0.72);
-  const coque = phys({ map: rouille.map, normalMap: rouille.normalMap, roughness: 0.6, metalness: 0.3, clearcoat: 0.2 }, { cle: "navcoque" });
-  const blanc = phys({ color: 0xe9edef, roughness: 0.5, metalness: 0.1 }, { cle: "navblanc" });
-  const rouge = phys({ color: 0xa3241d, roughness: 0.6 }, { cle: "navrouge" });
-  const pont = phys({ color: 0x6d6257, roughness: 0.85 }, { cle: "navpont" });
-  const orange = phys({ color: 0xff7a1a, roughness: 0.45, metalness: 0.3, clearcoat: 0.4 }, { cle: "navor" });
-  const gris = phys({ color: 0x5b646b, roughness: 0.5, metalness: 0.6 }, { cle: "navgris" });
-  const vitre = phys({ color: 0x223040, emissive: 0xffd79a, emissiveIntensity: 1.6, roughness: 0.05, metalness: 0.2 }, { cle: "navvitre" });
-  const m = (geo, mat) => { const o = new THREE.Mesh(fin(geo), mat); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
-  const h = latheX([[-20, 0.4], [-19, 3.4], [6, 3.7], [14, 2.6], [19, 0.3]], 48, 1, 1.25); const p = h.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.min(p.getY(i), 2.2)); h.computeVertexNormals(); h.translate(0, 0.3, 0); m(h, coque);
-  const flot = latheX([[-19.5, 3.42], [18, 3.42]], 48, 1, 1.25); const pf = flot.attributes.position; for (let i = 0; i < pf.count; i++) pf.setY(i, Math.max(-0.4, Math.min(pf.getY(i), 0.6))); m(flot.translate(0, 0.3, 0), rouge);
-  m(new THREE.BoxGeometry(38, 0.25, 8.2).translate(-0.5, 2.5, 0), pont);
-  m(new THREE.BoxGeometry(9, 3.4, 6.6).translate(6, 4.3, 0), blanc); m(new THREE.BoxGeometry(6, 2.6, 5.4).translate(7, 7.2, 0), blanc); m(new THREE.BoxGeometry(6.4, 0.2, 5.8).translate(7, 8.6, 0), gris);
-  for (let k = -3; k <= 3; k++) { m(new THREE.BoxGeometry(0.05, 0.7, 0.7).translate(10.03, 7.4, k * 0.72), vitre); m(new THREE.BoxGeometry(0.8, 0.6, 0.05).translate(6 + k * 1.1, 4.8, 3.33), vitre); m(new THREE.BoxGeometry(0.8, 0.6, 0.05).translate(6 + k * 1.1, 4.8, -3.33), vitre); }
-  m(new THREE.CylinderGeometry(0.12, 0.08, 6, 10).translate(7, 11.6, 0), gris); m(new THREE.BoxGeometry(2.4, 0.08, 0.08).translate(7, 12.5, 0), gris);
-  m(new THREE.SphereGeometry(0.18, 10, 8).translate(7, 14.6, 0), phys({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 10 }, { cle: "navfeu" }));
-  m(new THREE.SphereGeometry(0.9, 20, 14).translate(5, 9.6, 0), blanc);
-  for (const z of [-3.2, 3.2]) m(tube([[-17, 2.6, z], [-19.5, 10, z * 0.4]], 0.28, 12, 8), orange);
-  m(tube([[-19.5, 10, -1.4], [-19.5, 10, 1.4]], 0.32, 12, 6), orange); m(tube([[-19.5, 9.7, 0], [-19.5, 6.2, 0]], 0.04, 6, 4), gris);
-  m(new THREE.BoxGeometry(4, 0.6, 2.4).translate(-12, 2.9, 0), gris);
-  // bastingage
-  for (const z of [-4.05, 4.05]) { m(tube([[-18, 3.6, z], [12, 3.6, z]], 0.04, 6, 8), blanc); for (let x = -18; x <= 12; x += 1.5) m(tube([[x, 2.6, z], [x, 3.6, z]], 0.03, 5, 2), blanc); }
-  // conteneurs nervurés
-  for (const [x, z, c] of [[-4, 2.4, "#2a7bc0"], [-4, -2.4, "#d9a21b"]]) { const mc = phys({ color: col(c), roughness: 0.55, metalness: 0.4 }, { cle: "cont" + c }); m(new THREE.BoxGeometry(4, 2.2, 2.2).translate(x, 3.7, z), mc); for (let k = 0; k < 14; k++) m(new THREE.BoxGeometry(0.06, 2.1, 2.26).translate(x - 1.9 + k * 0.29, 3.7, z), mc); }
-  // bouées
-  for (const z of [-4.1, 4.1]) m(new THREE.TorusGeometry(0.35, 0.1, 10, 20).rotateY(PI / 2).translate(1, 3.2, z), orange);
+  const DECK = 2.62, LONG = 39.5, X0 = -20;
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // ---------- forme de la coque ----------
+  const B = (s) => (s < 0.56 ? 4.1 - 0.15 * ss(0.08, 0, s) : Math.max(0.05, 4.1 * Math.pow(Math.max(0, 1 - Math.pow((s - 0.56) / 0.44, 1.6)), 0.75)));
+  const quille = (s) => -2.3 + ss(0.9, 1, s) * 1.9;
+  const haut = (s) => DECK + 0.38 + 1.35 * Math.pow(ss(0.66, 1, s), 1.4);
+  const xDe = (s, y) => X0 + LONG * s + ss(0.84, 1, s) * (y - quille(s)) * 0.42;
+  const vH = (y) => ((y + 2.6) / 7.4) * 0.96;
+  const NS = 64, P = [], UV = [], I = [];
+  let nPts = 0;
+  for (let i = 0; i <= NS; i++) {
+    const s = i / NS, b = B(s), yk = quille(s), top = haut(s), vf = ss(0.5, 0.95, s);
+    const bw = b * (1 - 0.5 * vf), rb = Math.min(bw * 0.9, 1.5 * (1 - vf) + 0.15);
+    const demi = [];
+    demi.push([b - 0.16, DECK, 0.985], [b - 0.16, top - 0.02, 0.985], [b - 0.16, top, 0.985], [b - 0.08, top + 0.04, 0.985], [b, top, vH(top)], [b, top, vH(top)], [b, DECK, vH(DECK)], [b * (1 - 0.06 * vf), 1.1, vH(1.1)], [bw, 0, vH(0)]);
+    const cz = bw - rb, cy = yk + rb;
+    for (let k = 0; k <= 5; k++) { const a = (k / 5) * (PI / 2); demi.push([cz + Math.cos(a) * rb, cy - Math.sin(a) * rb, 0]); }
+    demi.push([0, yk, 0]);
+    for (const d of demi) if (d[2] === 0) d[2] = vH(d[1]);
+    const sec = [];
+    for (const d of demi) sec.push([d[0], d[1], d[2], s * 0.5]);
+    const port = demi.slice().reverse().map((d) => [-d[0], d[1], d[2], 0.5 + (1 - s) * 0.5]);
+    const tous = sec.concat(port);
+    nPts = tous.length;
+    for (const [z, y, v, u] of tous) { P.push(xDe(s, y), y, z); UV.push(u, v); }
+  }
+  for (let i = 0; i < NS; i++) for (let j = 0; j < nPts - 1; j++) { const a = i * nPts + j, b2 = a + 1, c = a + nPts, d = c + 1; I.push(a, b2, c, b2, d, c); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); hg.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); hg.setIndex(I); hg.computeVertexNormals();
+  // tableau arrière (miroir)
+  { const sh = new THREE.Shape(), b = B(0), yk = quille(0), top = haut(0); sh.moveTo(-b, top); sh.lineTo(b, top); sh.lineTo(b, DECK); sh.lineTo(b * 0.98, 0); sh.quadraticCurveTo(b * 0.95, yk, 0, yk); sh.quadraticCurveTo(-b * 0.95, yk, -b * 0.98, 0); sh.lineTo(-b, DECK); sh.closePath();
+    const tg = new THREE.ShapeGeometry(sh, 6); const tp = tg.attributes.position, tu = tg.attributes.uv; for (let k = 0; k < tp.count; k++) tu.setXY(k, 0.5, vH(tp.getY(k))); tg.rotateY(-PI / 2).translate(X0, 0, 0);
+    var tableau = tg; }
+  // ---------- textures peintes ----------
+  const peint = (w, h, fn) => { const c = T.toile(w, h); fn(c.getContext("2d"), w, h); return c; };
+  const rnd = AB.graine(41);
+  const ctex = peint(3072, 512, (x, W, H) => {
+    const Y = (y) => (1 - vH(y)) * H;
+    x.fillStyle = "#16324f"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#8f2b22"; x.fillRect(0, Y(-0.25), W, H);
+    x.fillStyle = "#16171b"; x.fillRect(0, Y(0.32), W, Y(-0.25) - Y(0.32));
+    x.fillStyle = "#e9edef"; x.fillRect(0, Y(1.72), W, Y(1.6) - Y(1.72));
+    x.fillStyle = "#c9cfd2"; x.fillRect(0, 0, W, H * 0.03);
+    x.globalAlpha = 0.16; x.fillStyle = "#000"; for (let yy = -2; yy < 5; yy += 1.25) x.fillRect(0, Y(yy), W, 2); for (let u = 0; u < W; u += 3 * (W / 2 / LONG)) x.fillRect(u, Y(4.2), 2, H);
+    for (let k = 0; k < 180; k++) { const u = rnd() * W, y0 = Y(DECK + 0.3 + rnd() * 1.2), l = 20 + rnd() * 120, gr = x.createLinearGradient(0, y0, 0, y0 + l); gr.addColorStop(0, "rgba(120,60,30,.55)"); gr.addColorStop(1, "rgba(120,60,30,0)"); x.globalAlpha = 0.3 + rnd() * 0.4; x.fillStyle = gr; x.fillRect(u, y0, 1 + rnd() * 3, l); }
+    x.globalAlpha = 0.12; for (let k = 0; k < 400; k++) { x.fillStyle = rnd() < 0.5 ? "#fff" : "#000"; x.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 30, 1 + rnd() * 6); }
+    x.globalAlpha = 1; x.fillStyle = "#f2f4f5"; x.textBaseline = "middle"; x.textAlign = "center";
+    for (const u of [0.39, 0.61]) { x.font = "700 64px Sora, Arial, sans-serif"; x.fillText("ALBATROS", u * W, Y(2.55)); x.font = "600 22px Sora, Arial, sans-serif"; x.fillText("OCÉANOGRAPHIE  ·  PAPEETE", u * W, Y(2.05)); }
+    x.font = "600 16px Arial"; for (const u of [0.018, 0.482, 0.518, 0.982]) for (let m = 0; m < 4; m++) x.fillText(String(m * 2 + 2), u * W, Y(-1.6 + m * 0.7));
+  });
+  const dtex = peint(1024, 256, (x, W, H) => {
+    const U = (xx) => ((xx - X0) / LONG) * W, Vz = (z) => (1 - (z + 4.2) / 8.4) * H;
+    x.fillStyle = "#56615c"; x.fillRect(0, 0, W, H);
+    x.globalAlpha = 0.25; for (let k = 0; k < 500; k++) { x.fillStyle = rnd() < 0.5 ? "#7c8781" : "#3c4541"; x.fillRect(rnd() * W, rnd() * H, 3 + rnd() * 40, 1 + rnd() * 12); }
+    x.globalAlpha = 0.35; x.fillStyle = "#1f2624"; for (let u = 0; u < W; u += 2 * (W / LONG)) x.fillRect(u, 0, 1, H); for (let z = -4; z <= 4; z += 1.6) x.fillRect(0, Vz(z), W, 1);
+    x.globalAlpha = 0.9; x.fillStyle = "#e6c22a"; for (const z of [3.3, -3.3]) x.fillRect(U(-18.5), Vz(z) - 2, U(10) - U(-18.5), 4);
+    const x1 = U(-15.2), x2 = U(-8.8), y1 = Vz(1.9), y2 = Vz(-1.9);
+    x.save(); x.beginPath(); x.rect(x1, y1, x2 - x1, y2 - y1); x.clip(); x.fillStyle = "#e6c22a"; x.fillRect(x1, y1, x2 - x1, y2 - y1); x.fillStyle = "#1a1a1a"; for (let k = -40; k < 80; k += 9) { x.beginPath(); x.moveTo(x1 + k, y1); x.lineTo(x1 + k + 4, y1); x.lineTo(x1 + k + 4 - 40, y2); x.lineTo(x1 + k - 40, y2); x.fill(); } x.restore();
+    x.fillStyle = "#56615c"; x.fillRect(x1 + 6, y1 + 6, x2 - x1 - 12, y2 - y1 - 12);
+  });
+  const ktex = peint(1024, 1024, (x, W, H) => {
+    const cols = ["#1f5fa8", "#a5342a", "#2e7d4f", "#d98a1c", "#d9dcd6"], N = 28;
+    cols.forEach((c, r) => {
+      const y0 = (r / 5) * H, h = H / 5; x.fillStyle = c; x.fillRect(0, y0, W, h);
+      for (let k = 0; k < N; k++) { const gr = x.createLinearGradient((k / N) * W, 0, ((k + 1) / N) * W, 0); gr.addColorStop(0, "rgba(255,255,255,.16)"); gr.addColorStop(0.45, "rgba(0,0,0,0)"); gr.addColorStop(0.55, "rgba(0,0,0,.22)"); gr.addColorStop(1, "rgba(255,255,255,.05)"); x.fillStyle = gr; x.fillRect((k / N) * W, y0, W / N, h); }
+      x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(0, y0, W, h * 0.06); x.fillRect(0, y0 + h * 0.94, W, h * 0.06);
+      for (let k = 0; k < 40; k++) { const u = rnd() * W, l = h * (0.15 + rnd() * 0.5), gr = x.createLinearGradient(0, y0 + h * 0.06, 0, y0 + h * 0.06 + l); gr.addColorStop(0, "rgba(110,55,25,.6)"); gr.addColorStop(1, "rgba(110,55,25,0)"); x.fillStyle = gr; x.fillRect(u, y0 + h * 0.06, 1 + rnd() * 3, l); }
+      x.fillStyle = r === 4 ? "#2a2f33" : "#f2f2ee"; x.font = "700 30px Arial"; x.textAlign = "right"; x.fillText(["ALBU 204518 2", "TRIU 771032 5", "OCNU 450921 7", "ALBU 318840 1", "SEAU 662207 4"][r], W * 0.95, y0 + h * 0.24); x.font = "600 20px Arial"; x.fillText("22G1", W * 0.95, y0 + h * 0.36);
+    });
+  });
+  const kn = peint(512, 4, (x, W, H) => { const img = x.createImageData(W, H); for (let i = 0; i < W; i++) { const nx = Math.cos((i / W) * 28 * TAU) * 0.55; for (let j = 0; j < H; j++) { const k = (j * W + i) * 4; img.data[k] = 128 + nx * 127; img.data[k + 1] = 128; img.data[k + 2] = 230; img.data[k + 3] = 255; } } x.putImageData(img, 0, 0); });
+  // ---------- matériaux ----------
+  const mCoque = phys({ map: T.texture(ctex), roughness: 0.55, metalness: 0.25, clearcoat: 0.35, clearcoatRoughness: 0.4 }, { cle: "navcoque2" });
+  const mPont = phys({ map: T.texture(dtex), roughness: 0.85, metalness: 0.2 }, { cle: "navpont2" });
+  const mCont = phys({ map: T.texture(ktex), normalMap: T.texture(kn, false, true), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.6, metalness: 0.35 }, { cle: "navcont" });
+  const MAT = {
+    blanc: phys({ color: 0xeef1f2, roughness: 0.45, metalness: 0.1, clearcoat: 0.3 }, { cle: "navblanc" }),
+    gris: phys({ color: 0x59636a, roughness: 0.45, metalness: 0.65 }, { cle: "navgris" }),
+    sombre: phys({ color: 0x23282c, roughness: 0.5, metalness: 0.5 }, { cle: "navsombre" }),
+    orange: phys({ color: 0xff6a12, roughness: 0.4, metalness: 0.25, clearcoat: 0.5 }, { cle: "navor" }),
+    jaune: phys({ color: 0xf2b707, roughness: 0.45, metalness: 0.3, clearcoat: 0.4 }, { cle: "navjaune" }),
+    bleu: phys({ color: 0x1d4f8c, roughness: 0.45, metalness: 0.2, clearcoat: 0.4 }, { cle: "navbleu" }),
+    vitre: phys({ color: 0x0a1622, emissive: 0x6a8aa0, emissiveIntensity: 0.08, roughness: 0.03, metalness: 0.85, clearcoat: 1 }, { cle: "navvitre2" }),
+    feuB: phys({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 10 }, { cle: "navfeu" }),
+    feuR: phys({ color: 0xff2a1a, emissive: 0xff2010, emissiveIntensity: 8 }, { cle: "navfeuR" }),
+    feuV: phys({ color: 0x2aff6a, emissive: 0x10ff50, emissiveIntensity: 8 }, { cle: "navfeuV" }),
+  };
+  const L = {}; for (const k in MAT) L[k] = [];
+  const net = (geo) => { let q = geo.index ? geo.toNonIndexed() : geo; for (const k of Object.keys(q.attributes)) if (!["position", "normal", "uv"].includes(k)) q.deleteAttribute(k); if (!q.attributes.normal) q.computeVertexNormals(); if (!q.attributes.uv) q.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(q.attributes.position.count * 2), 2)); return q; };
+  const a = (k, geo) => { L[k].push(net(geo)); return geo; };
+  const boite = (w, h, d, r = 0.08) => { r = Math.min(r, w / 3, h / 3, d / 3); const sh = new THREE.Shape(); const x = w / 2 - r, y = h / 2 - r; sh.moveTo(-x, -y); sh.lineTo(x, -y); sh.lineTo(x, y); sh.lineTo(-x, y); sh.closePath(); return new THREE.ExtrudeGeometry(sh, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -(d - 2 * r) / 2); };
+  const bx = (k, w, h, d, p, r = 0.06, rot = [0, 0, 0]) => a(k, place(boite(w, h, d, r), p, rot));
+  const tb = (k, pts, rr, segs = 8) => a(k, tube(pts, rr, segs, Math.max(2, pts.length * 3)));
+  const cyl = (k, r1, r2, h, p, rot = [0, 0, 0], n = 14) => a(k, place(new THREE.CylinderGeometry(r1, r2, h, n), p, rot));
+  // ---------- superstructure ----------
+  const D = DECK;
+  bx("blanc", 9, 2.9, 7.0, [7, D + 1.45, 0], 0.15);
+  bx("blanc", 7.4, 2.6, 6.4, [7.6, D + 4.2, 0], 0.15);
+  bx("blanc", 5.4, 2.3, 6.8, [8.9, D + 6.65, 0], 0.15);
+  bx("blanc", 1.4, 0.25, 9.2, [10.7, D + 5.55, 0], 0.05);
+  for (const z of [-1, 1]) { bx("blanc", 1.4, 1.1, 0.12, [10.7, D + 6.15, z * 4.55], 0.04); bx("blanc", 0.12, 1.1, 1.0, [11.35, D + 6.15, z * 4.05], 0.04); }
+  bx("gris", 6.0, 0.18, 7.4, [8.9, D + 7.9, 0], 0.05);
+  // vitrages : passerelle inclinée, côtés, hublots
+  bx("vitre", 0.12, 1.15, 6.2, [11.66, D + 6.85, 0], 0.03, [0, 0, -0.22]);
+  for (const z of [-1, 1]) {
+    for (let k = 0; k < 4; k++) bx("vitre", 0.95, 0.9, 0.08, [7.1 + k * 1.15, D + 6.9, z * 3.41], 0.03);
+    for (let k = 0; k < 5; k++) bx("vitre", 0.85, 0.7, 0.08, [4.7 + k * 1.3, D + 4.45, z * 3.21], 0.03);
+    for (let k = 0; k < 6; k++) a("vitre", place(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 14), [3.4 + k * 1.3, D + 1.7, z * 3.51], [PI / 2, 0, 0]));
+    bx("gris", 0.9, 1.9, 0.08, [10.6, D + 1.05, z * 3.51], 0.03);
+  }
+  for (let k = 0; k < 4; k++) bx("vitre", 0.08, 0.8, 0.9, [11.31, D + 4.4, -1.8 + k * 1.2], 0.03);
+  // cheminée
+  { const ch = new THREE.CylinderGeometry(0.95, 1.15, 3.2, 20); ch.scale(1.2, 1, 0.75); a("blanc", place(ch, [4.6, D + 6.7, 0], [0, 0, 0.14]));
+    const bd = new THREE.CylinderGeometry(1.0, 1.02, 0.55, 20); bd.scale(1.2, 1, 0.75); a("bleu", place(bd, [4.75, D + 7.4, 0], [0, 0, 0.14]));
+    const ct = new THREE.CylinderGeometry(0.93, 0.95, 0.35, 20); ct.scale(1.2, 1, 0.75); a("sombre", place(ct, [4.9, D + 8.3, 0], [0, 0, 0.14])); }
+  // mât, radar, antennes, feux
+  tb("gris", [[9.4, D + 8, 0], [9.6, D + 12.2, 0]], 0.12); for (const z of [-1, 1]) tb("gris", [[8.4, D + 8, z * 1.2], [9.55, D + 11.4, 0]], 0.06);
+  bx("gris", 1.6, 0.08, 1.0, [9.55, D + 10.3, 0], 0.02); bx("gris", 0.06, 0.06, 3.0, [9.6, D + 11.6, 0], 0.02);
+  a("blanc", place(new THREE.SphereGeometry(0.62, 18, 12), [7.3, D + 8.75, -2.1])); cyl("gris", 0.08, 0.08, 0.6, [7.3, D + 8.25, -2.1]);
+  a("blanc", place(new THREE.SphereGeometry(0.42, 16, 10), [7.3, D + 8.5, 2.2])); cyl("gris", 0.06, 0.06, 0.4, [7.3, D + 8.15, 2.2]);
+  for (const z of [-1.6, 1.4]) cyl("blanc", 0.03, 0.05, 3.2, [6.6, D + 9.6, z], [0, 0, 0], 6);
+  a("feuB", place(new THREE.SphereGeometry(0.16, 10, 8), [9.6, D + 12.35, 0]));
+  a("feuR", place(new THREE.SphereGeometry(0.14, 10, 8), [11.3, D + 6.85, -4.55])); a("feuV", place(new THREE.SphereGeometry(0.14, 10, 8), [11.3, D + 6.85, 4.55]));
+  // canots de sauvetage fermés sur bossoirs
+  for (const z of [-1, 1]) {
+    const cn = latheX([[-2.1, 0.05], [-1.9, 0.62], [-0.8, 0.8], [1.2, 0.8], [2.0, 0.5], [2.25, 0.05]], 18, 0.95, 1.0); a("orange", place(cn, [6.6, D + 3.5, z * 4.05]));
+    a("blanc", place(new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, PI / 2), [6.6, D + 3.62, z * 4.05], [0, 0, 0], [2.0, 0.55, 0.72]));
+    for (const dx of [-1.5, 1.5]) tb("gris", [[6.6 + dx, D + 2.9, z * 3.5], [6.6 + dx, D + 4.6, z * 3.7], [6.6 + dx, D + 4.4, z * 4.1]], 0.07);
+  }
+  // ---------- pont arrière : portique, treuil, berceau, grue ----------
+  for (const z of [-3.2, 3.2]) { tb("orange", [[-17, D, z], [-19.5, 10, z * 0.44]], 0.3, 12); tb("gris", [[-15.6, D + 0.2, z * 0.95], [-18.4, 6.4, z * 0.66]], 0.12); a("gris", place(boite(1.2, 0.5, 1.0, 0.05), [-17, D + 0.25, z])); }
+  tb("orange", [[-19.5, 10, -1.6], [-19.5, 10, 1.6]], 0.34, 12); bx("sombre", 0.6, 0.7, 0.5, [-19.5, 9.4, 0], 0.08); tb("gris", [[-19.5, 9.1, 0], [-19.5, 6.2, 0]], 0.04, 6);
+  bx("gris", 1.8, 1.0, 2.2, [-6.9, D + 0.5, 1.8], 0.08); cyl("sombre", 0.55, 0.55, 1.6, [-6.9, D + 0.85, -0.7], [PI / 2, 0, 0], 18);
+  for (const dx of [-1.4, 1.4]) bx("gris", 0.5, 0.8, 2.6, [-12 + dx, D + 0.4, 0], 0.08);
+  bx("gris", 4.2, 0.18, 0.4, [-12, D + 0.12, 1.2], 0.03); bx("gris", 4.2, 0.18, 0.4, [-12, D + 0.12, -1.2], 0.03);
+  cyl("jaune", 0.55, 0.7, 1.4, [1.3, D + 0.7, -3.0], [0, 0, 0], 16); tb("jaune", [[1.3, D + 1.4, -3.0], [0.2, D + 4.5, -2.2], [-3.4, D + 6.4, -0.8]], 0.26, 10); tb("gris", [[-3.4, D + 6.4, -0.8], [-3.4, D + 5.2, -0.8]], 0.03, 5); bx("sombre", 0.4, 0.5, 0.4, [-3.4, D + 5.0, -0.8], 0.06);
+  // bittes d'amarrage, manches à air
+  for (const [x, z] of [[-18, 3.4], [-18, -3.4], [-9, 3.4], [-9, -3.4], [13.5, 2.3], [13.5, -2.3], [16.5, 1.2], [16.5, -1.2]]) { cyl("sombre", 0.17, 0.17, 0.55, [x, D + 0.27, z - 0.22]); cyl("sombre", 0.17, 0.17, 0.55, [x, D + 0.27, z + 0.22]); }
+  for (const z of [-2.8, 2.8]) { cyl("blanc", 0.18, 0.18, 1.2, [2.1, D + 3.5, z]); a("blanc", place(new THREE.TorusGeometry(0.22, 0.12, 8, 12, PI), [2.1, D + 4.1, z], [0, PI / 2, 0])); }
+  // guindeau à l'avant
+  for (const z of [-0.8, 0.8]) cyl("sombre", 0.4, 0.4, 0.5, [15.3, D + 0.55, z], [PI / 2, 0, 0], 16); bx("gris", 1.4, 0.5, 2.6, [15.3, D + 0.25, 0], 0.06);
+  // garde-corps (pont arrière et passerelle)
+  for (const z of [-1, 1]) {
+    const zz = z * 3.98; tb("blanc", [[-19.8, D + 1.05, zz], [1.8, D + 1.05, zz]], 0.035, 6); tb("blanc", [[-19.8, D + 0.62, zz], [1.8, D + 0.62, zz]], 0.022, 5);
+    for (let x = -19.8; x <= 1.9; x += 1.55) tb("blanc", [[x, D + 0.38, zz], [x, D + 1.05, zz]], 0.025, 5);
+    tb("blanc", [[3.3, D + 3.95, z * 3.15], [11.2, D + 3.95, z * 3.15]], 0.03, 5); for (let x = 3.3; x <= 11.3; x += 1.6) tb("blanc", [[x, D + 2.9, z * 3.15], [x, D + 3.95, z * 3.15]], 0.022, 5);
+  }
+  tb("blanc", [[-19.8, D + 1.05, -3.98], [-19.8, D + 1.05, 3.98]], 0.035, 6);
+  for (const k in L) if (L[k].length) { const m = new THREE.Mesh(fin(mergeGeometries(L[k], false)), MAT[k]); m.castShadow = !k.startsWith("feu"); m.receiveShadow = true; g.add(m); }
+  // ---------- conteneurs (un seul maillage, atlas de couleurs) ----------
+  const KL = [], cont = (lx, x, y, z, row) => { const ge = new THREE.BoxGeometry(lx, 2.59, 2.44); const uv = ge.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (row + 1) / 5 + (0.01 + uv.getY(k) * 0.98) / 5); KL.push(net(place(ge, [x, y + 1.295, z]))); };
+  [[-3.05, D, -2.55, 0], [-3.05, D, 0, 1], [-3.05, D, 2.55, 3], [-3.05, D + 2.6, -2.55, 2], [-3.05, D + 2.6, 0, 4]].forEach(([x, y, z, r]) => cont(6.06, x, y, z, r));
+  [[13.4, D, -1.28, 1], [13.4, D, 1.28, 0]].forEach(([x, y, z, r]) => cont(2.99, x, y, z, r));
+  const km = new THREE.Mesh(fin(mergeGeometries(KL, false)), mCont); km.castShadow = km.receiveShadow = true; g.add(km);
+  // saisines des conteneurs
+  const SL = []; for (const x of [-6.12, 0.02]) for (const z of [-2.55, 0, 2.55]) for (const s of [-1, 1]) SL.push(net(tube([[x, D + 0.1, z + s * 1.1], [x, D + 2.5, z - s * 1.0]], 0.025, 4, 2)));
+  const sm = new THREE.Mesh(fin(mergeGeometries(SL, false)), MAT.gris); g.add(sm);
+  // ---------- coque, tableau, pont ----------
+  const hm = new THREE.Mesh(fin(hg), mCoque); hm.castShadow = hm.receiveShadow = true; g.add(hm);
+  const tm = new THREE.Mesh(fin(tableau), mCoque); g.add(tm);
+  { const DP = [], DU = [], DI = []; const n = 48; for (let i = 0; i <= n; i++) { const s = (i / n) * 0.985, b = B(s) - 0.15, x = X0 + LONG * s; DP.push(x, DECK, -b, x, DECK, b); DU.push(s, (1 - (-b + 4.2) / 8.4) , s, 1 - (b + 4.2) / 8.4); }
+    for (let i = 0; i < n; i++) { const k = i * 2; DI.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.Float32BufferAttribute(DP, 3)); dg.setAttribute("uv", new THREE.Float32BufferAttribute(DU, 2)); dg.setIndex(DI); dg.computeVertexNormals();
+    if (dg.attributes.normal.getY(0) < 0) { const idx = dg.index.array; for (let k = 0; k < idx.length; k += 3) { const t = idx[k]; idx[k] = idx[k + 1]; idx[k + 1] = t; } dg.computeVertexNormals(); }
+    const dm = new THREE.Mesh(fin(dg), mPont); dm.receiveShadow = true; g.add(dm); }
+  // gouvernail et hélice (vus depuis le fond)
+  { const RL = [net(place(boite(1.6, 2.2, 0.25, 0.08), [-19.3, -1.3, 0])), net(place(new THREE.CylinderGeometry(0.2, 0.3, 1.0, 12), [-18.2, -1.5, 0], [0, 0, PI / 2]))];
+    for (let k = 0; k < 4; k++) RL.push(net(place(boite(0.12, 1.5, 0.45, 0.05), [-18.6, -1.5, 0], [k * PI / 2, 0, 0.3]).translate(0, 0, 0)));
+    g.add(new THREE.Mesh(fin(mergeGeometries(RL, false)), MAT.sombre)); }
+  // radar tournant
+  const radar = new THREE.Mesh(fin(net(place(boite(2.6, 0.12, 0.28, 0.04), [0, 0, 0]))), MAT.sombre); radar.position.set(9.55, D + 10.5, 0); g.add(radar);
+  g.userData = { radar };
   return g;
 }
 

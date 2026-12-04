@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=9";
-import * as F from "./formes.js?v=9";
+import * as F from "./formes.js?v=10";
 import * as T from "./tex.js?v=9";
 import * as C from "./creatures.js?v=9";
 import { construireInterieur } from "./interieur.js?v=9";
@@ -423,7 +423,7 @@ function majScene(cv, hub = false, interieur = false) {
     for (const k in PILOTES) if (PILOTES[k] !== P && PILOTES[k].obj.parent && PILOTES[k].obj.parent !== R.scene) R.scene.add(PILOTES[k].obj);
     if (!hub && !pilotePose.nage) P.jouer(pilotePose.salut ? "Wave" : "Idle"); }
   NAVIRE.visible = cv.pos[1] > -110 && !interieur;
-  NAVIRE.position.set(navire.pos[0], Math.sin(t * 0.6) * 0.2, navire.pos[2]); NAVIRE.rotation.set(Math.sin(t * 0.7) * 0.015, 0, Math.sin(t * 0.5) * 0.01);
+  NAVIRE.position.set(navire.pos[0], Math.sin(t * 0.6) * 0.2, navire.pos[2]); if (NAVIRE.userData.radar) NAVIRE.userData.radar.rotation.y = t * 1.4; NAVIRE.rotation.set(Math.sin(t * 0.7) * 0.015, 0, Math.sin(t * 0.5) * 0.01);
   ocean.visible = cv.pos[1] > -95 && !interieur;
   const etu = SUB.userData, fwd = X_AXE.clone().applyQuaternion(qSub);
   const lumOn = sm.lum && !air && sm.pos[1] < -1 && mode !== "titre" && mode !== "base";
