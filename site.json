@@ -168,7 +168,7 @@
           "Observation"
         ]
       },
-      "version": "05ee7518",
+      "version": "05ee7518b",
       "precharger": [
         "abysses/lib/addons/libs/meshopt_decoder.module.js",
         "balmasque/african.glb",
@@ -233,7 +233,7 @@
       ],
       "solo": true,
       "enLigne": true,
-      "version": "ef043829",
+      "version": "ef043829b",
       "accroche": "Tiens le quota, ou les aliens t'embarquent.",
       "profil": {
         "duree": "15 à 40 min",
@@ -371,7 +371,7 @@
         "abysses/assets/modeles/cannon_01.glb",
         "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
-      "version": "a25fb5a6"
+      "version": "a25fb5a6b"
     }
   ],
   "blocs": [

@@ -6,13 +6,14 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=8";
-import * as F from "./formes.js?v=8";
-import * as T from "./tex.js?v=8";
-import * as C from "./creatures.js?v=8";
-import { construireInterieur } from "./interieur.js?v=8";
-import * as SV from "./survie.js?v=8";
-import * as NG from "./nage.js?v=8";
+import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=9";
+import * as F from "./formes.js?v=9";
+import * as T from "./tex.js?v=9";
+import * as C from "./creatures.js?v=9";
+import { construireInterieur } from "./interieur.js?v=9";
+import * as SV from "./survie.js?v=9";
+import * as NG from "./nage.js?v=9";
+import { creerEau, uOndes, GLSL_ONDES } from "./eau.js?v=9";
 
 const AB = window.AB, { V, Q, lisse } = AB;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -54,7 +55,7 @@ const capBatterie = () => niv("batterie") * (S.bonus.batterie ? 1.15 : 1);
    INITIALISATION
    ========================================================= */
 const canvas = $("#c");
-let R, fond, ocean, sol, neige, sprites, rayons, faisceaux = [], faisceauScan;
+let R, fond, ocean, sol, neige, sprites, rayons, faisceaux = [], faisceauScan, EAU = null;
 const SUBS = {}; let SUB = null, PILOTE = null, NAVIRE = null;
 const GLB = {}, CAT = {};
 const DECOR_MESH = [], DECOR_PAR_TYPE = {};
@@ -75,7 +76,7 @@ async function initialiser() {
   qualite = META.reg.qualite === "auto" ? (tactile ? "moyenne" : "haute") : META.reg.qualite;
   progression(4, "Préparation du moteur…"); await frame();
   R = creerRendu(canvas, qualite);
-  fond = creerFond(R.scene); ocean = creerOcean(R.scene);
+  fond = creerFond(R.scene); ocean = creerOcean(R.scene, { uOndes, GLSL_ONDES }); EAU = creerEau(R.scene);
   progression(10, "Sculpture des fonds marins…"); await frame();
   AB.construireRelief();
   sol = await creerRelief(R.scene, "abysses/assets/textures");
@@ -524,6 +525,42 @@ function emettreBulles(p, n, disp = 0.3, vit = 1) { for (let i = 0; i < n; i++) 
 function majParticules(dt) {
   for (let i = bulles.length - 1; i >= 0; i--) { const b = bulles[i]; b.vie -= dt; b.v[1] += dt * 0.6; b.p[0] += b.v[0] * dt + Math.sin(temps * 3 + i) * dt * 0.2; b.p[1] += b.v[1] * dt; b.p[2] += b.v[2] * dt; if (b.vie <= 0 || b.p[1] > -0.2) bulles.splice(i, 1); }
   for (let i = etincelles.length - 1; i >= 0; i--) { const s = etincelles[i]; s.vie -= dt; s.p = V.add(s.p, V.mul(s.v, dt)); s.v = V.mul(s.v, 1 - dt * 1.5); if (s.vie <= 0) etincelles.splice(i, 1); }
+}
+// ---------- l'eau réagit : remous, gouttes, embruns, sable soulevé, poissons qui sautent ----------
+const eauT = { sub: 0, nav: 0, nag: 0, sable: 0, subY: null, nagY: null };
+function majEau() {
+  if (!EAU || !SUB) return;
+  EAU.taillePx(innerHeight * R.renderer.getPixelRatio());
+  const t = temps, R0 = SUB.userData.R || 0.8, prochesSurface = cam.pos[1] > -40 && cam.pos[1] < 60 && mode !== "interieur";
+  // le Nautile : passage de la surface, sillage, embrun d'étrave
+  const yS = sm.pos[1], vS = V.len(sm.vel);
+  if (prochesSurface && mode !== "base" && mode !== "titre") {
+    if (eauT.subY !== null && (eauT.subY > -R0 * 0.6) !== (yS > -R0 * 0.6) && Math.abs(yS - eauT.subY) < 2) EAU.eclabousser([sm.pos[0], 0, sm.pos[2]], 2.2);
+    if (yS > -R0 * 2.4 && yS < R0 + 0.6 && vS > 0.3 && t - eauT.sub > 0.35) {
+      eauT.sub = t; const d = [Math.cos(sm.lacet), 0, -Math.sin(sm.lacet)];
+      EAU.onde(sm.pos[0] - d[0] * SUB.userData.L * 0.4, sm.pos[2] - d[2] * SUB.userData.L * 0.4, 0.35 + Math.min(1.2, vS * 0.22));
+      if (vS > 2.2 && yS > -R0 * 1.2) EAU.embrun(V.add(sm.pos, V.mul(d, SUB.userData.L / 2)), d, vS);
+    }
+  }
+  eauT.subY = yS;
+  // le navire qui tangue fait des vaguelettes contre sa coque
+  if (prochesSurface && t - eauT.nav > 0.9 && V.dist(cam.pos, navire.pos) < 160) { eauT.nav = t; EAU.onde(navire.pos[0] + (Math.random() - 0.5) * 26, navire.pos[2] + (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random()), 0.3); }
+  // le plongeur près de la surface, et quand il la traverse
+  if (mode === "nage") {
+    const y = nageur.pos[1], v = V.len(nageur.vel);
+    if (eauT.nagY !== null && (eauT.nagY > -0.35) !== (y > -0.35)) EAU.eclabousser([nageur.pos[0], 0, nageur.pos[2]], 0.8);
+    if (y > -1.4 && v > 0.3 && t - eauT.nag > 0.4) { eauT.nag = t; EAU.onde(nageur.pos[0], nageur.pos[2], 0.25 + v * 0.12); }
+    const h = y - AB.sol(nageur.pos[0], nageur.pos[2]);
+    if (h < 1 && v > 0.5 && t - eauT.sable > 0.22) { eauT.sable = t; EAU.soulever([nageur.pos[0], AB.sol(nageur.pos[0], nageur.pos[2]), nageur.pos[2]], 0.5 + v * 0.15); }
+    eauT.nagY = y;
+  } else eauT.nagY = null;
+  // le Nautile qui rase le fond soulève un nuage de sable
+  if (mode === "plongee") {
+    const sol0 = AB.sol(sm.pos[0], sm.pos[2]), h = yS - R0 - sol0;
+    if (h < 1.8 && vS > 0.7 && t - eauT.sable > 0.14) { eauT.sable = t; EAU.soulever([sm.pos[0] + (Math.random() - 0.5) * SUB.userData.L * 0.6, sol0, sm.pos[2] + (Math.random() - 0.5) * 1.2], Math.min(2, 0.5 + vS * 0.35) * (1 - h / 2.2)); }
+  }
+  // poissons volants : seulement quand on voit la surface de près
+  EAU.majSauteurs(cam, prochesSurface && cam.pos[1] > -3 && U.uAir.value > 0.5);
 }
 function remplirSprites(t, cv) {
   const u = sprites.userData, zc = cv.pos[2], air = U.uAir.value > 0.5; let n = 0;
@@ -1699,7 +1736,7 @@ function boucle(now) {
   if (secousse > 0) { const s = secousse * 0.35; cam.pos = V.add(cam.pos, [(Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s]); secousse = Math.max(0, secousse - dt * 1.4); }
   AB.majCreatures(dt, cam.pos, mode === "plongee" ? sm.pos : mode === "nage" ? nageur.pos : null, temps);
   if (gardienne.actif && mode !== "cine") { gardienne.t += dt * 0.05; const a = gardienne.t; gardienne.p = [Math.cos(a) * 70, AB.sol(0, 2200) + 18 + Math.sin(a * 3) * 4, 2200 + Math.sin(a) * 110]; const dd = [-Math.sin(a) * 70, 0, Math.cos(a) * 110]; gardienne.q = Q.euler(Math.atan2(-dd[2], dd[0]), 0, 0); }
-  majParticules(dt);
+  majParticules(dt); try { majEau(); } catch (e) { console.warn("eau", e); }
   rendre(dt);
   if (mode === "plongee") majHUD(); else if (mode === "interieur") majHUDInt(); else if (mode === "nage") majHUDNage();
   for (const k in PILOTES) PILOTES[k].maj(dt);
@@ -1720,7 +1757,7 @@ addEventListener("pagehide", () => { if (S && SLOT && (mode === "plongee" || mod
   allerTitre();
   requestAnimationFrame(boucle);
   window.ABYSSES = { dbg: { TRESORS3D, DECOR_MESH, FAUNE, SANCT3D, get sprites() { return sprites; }, get neige() { return neige; }, get rayons() { return rayons; }, faisceaux, get sol() { return sol; }, get ocean() { return ocean; }, get fond() { return fond; }, get SUB() { return SUB; } }, get S() { return S; }, sm, cam, gardienne, get mode() { return mode; }, cineT: () => (cine ? cine.t + (cine.i ? 3.2 : 0) : 99), demarrerPartie, allerBase, demarrerPlongee, remontee, sauver, cineFinale, choixFinal, plonger, SPOTS, decouvrir, R, U, majMissionsHUD, placerTresors, placerObjetsMission,
-    EQUIP_EXT, EQUIP_INT, NG, PILOTES, sortirNager, rentrerABord, pl: nageur, ouvrirSac, fermerSac, utiliserObjet, SV, recoltes,
+    get EAU() { return EAU; }, EQUIP_EXT, EQUIP_INT, NG, PILOTES, sortirNager, rentrerABord, pl: nageur, ouvrirSac, fermerSac, utiliserObjet, SV, recoltes,
     INT: () => INT, get enPause() { return enPause; }, get fondu() { return fondu; }, interagir, prendreCommandes, quitterCommandes, entrerInterieur,
     tp: (x, y, z) => { sm.pos = [x, y, z]; cam.pos = [x - 8, y + 3, z]; },
     photo: (cp, cc, sp, lac, fov) => { mode = "photo"; $("#hud").classList.add("off"); $("#titre").classList.add("cache"); $("#base").classList.add("cache"); $("#tuto").classList.add("cache"); pilotePose = { surPont: false }; if (sp) { sm.pos = sp; sm.lacet = lac || 0; } cam.pos = cp; cam.cible = cc; cam.fov = fov || 60; } };

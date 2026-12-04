@@ -5,7 +5,7 @@
 // casques) qui se fixe sur les os.
 // =========================================================
 import * as THREE from "three";
-import { patch, avecAux } from "./rendu.js?v=8";
+import { patch, avecAux } from "./rendu.js?v=9";
 
 const cle = (n) => n.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
 function osDe(obj) { const o = {}; obj.traverse((b) => { const k = cle(b.name || ""); if (k && !(k in o)) o[k] = b; }); return o; }

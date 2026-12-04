@@ -37,8 +37,8 @@ float caustique(vec2 uv, float t){
   vec2 p = mod(uv * 0.085 * 6.28318, 6.28318) - 250.0; vec2 i = p; float c = 1.0; float inten = .005;
   for (int n = 0; n < 4; n++) { float tt = t * (1.0 - (3.5 / float(n + 1)));
     i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
-    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten))); }
-  c /= 4.0; c = 1.17 - pow(c, 1.4); return clamp(pow(abs(c), 8.0), 0., 3.);
+    c += 1.0 / max(length(vec2(p.x / (sin(i.x + tt) / inten + 1e-6), p.y / (cos(i.y + tt) / inten + 1e-6))), 1e-4); }
+  c /= 4.0; c = 1.17 - pow(max(c, 0.), 1.4); return clamp(pow(abs(c), 8.0), 0., 3.);
 }
 vec3 diffusionEau(vec3 dir, float L){
   vec3 ins = mix(uInsB, uInsH, smoothstep(-0.7, 0.9, dir.y));
@@ -222,42 +222,63 @@ export function environnement(renderer) {
 }
 
 /* ---------------- Océan ---------------- */
-export function creerOcean(scene) {
-  const n = 180;
+export function creerOcean(scene, extra = {}) {
+  const n = 200;
   const g = new THREE.PlaneGeometry(1, 1, n, n); g.rotateX(-Math.PI / 2); g.translate(0.5, 0, 0.5);
+  const ONDES = extra.GLSL_ONDES || "float remous(vec2 p, out vec2 g, out float e){ g = vec2(0.); e = 0.; return 0.; }";
   const mk = (loin) => {
     const m = new THREE.ShaderMaterial({
-      uniforms: Object.assign({ uPas: { value: loin ? 70 : 3 }, uN: { value: n }, uLoin: { value: loin ? 1 : 0 } }, U),
+      uniforms: Object.assign({ uPas: { value: loin ? 70 : 2.6 }, uN: { value: n }, uLoin: { value: loin ? 1 : 0 } }, U, extra.uOndes ? { uOndes: extra.uOndes } : {}),
       side: THREE.DoubleSide,
-      vertexShader: `uniform float uPas, uN, uLoin, uTemps; uniform vec3 uCam; varying vec3 vP; varying vec3 vN;
-        vec3 vague(vec2 p, vec2 d, float A, float L, float sp, inout vec3 n){ float k = 6.2831 / L, f = k * (dot(d, p) - sp * uTemps); n.xz -= d * k * A * cos(f); return vec3(d.x * .5 * A * cos(f), A * sin(f), d.y * .5 * A * cos(f)); }
+      vertexShader: `uniform float uPas, uN, uLoin, uTemps; uniform vec3 uCam; varying vec3 vP; varying vec3 vN; varying float vCrete;
+        ${ONDES}
+        // vague de Gerstner : la crête s'aiguise, les points tournent sur eux-mêmes
+        vec3 vague(vec2 p, vec2 d, float A, float L, float sp, float Q, inout vec3 n){ float k = 6.2831 / L, f = k * (dot(d, p) - sp * uTemps), c = cos(f), s = sin(f); n.xz -= d * k * A * c; n.y -= Q * k * A * s; return vec3(d.x * Q * A * c, A * s, d.y * Q * A * c); }
         void main(){
           vec2 o = floor(uCam.xz / uPas) * uPas - uN * .5 * uPas;
           vec2 xz = o + position.xz * uN * uPas; vec3 n = vec3(0, 1, 0), d = vec3(0);
           float dc = length(xz - uCam.xz);
-          if (uLoin > .5) { vP = vec3(xz.x, -0.2 - 0.8 * step(dc, 250.), xz.y); vN = n; }
-          else { float amp = smoothstep(280., 120., dc);
-            d += vague(xz, normalize(vec2(1,.3)), .55 * amp, 38., 4.5, n); d += vague(xz, normalize(vec2(-.4,1)), .32 * amp, 21., 3.4, n);
-            d += vague(xz, normalize(vec2(.8,-.7)), .16 * amp, 9., 2.4, n); d += vague(xz, normalize(vec2(.2,.9)), .07 * amp, 4.3, 1.7, n);
+          if (uLoin > .5) { vP = vec3(xz.x, -0.2 - 0.8 * step(dc, 250.), xz.y); vN = n; vCrete = 0.; }
+          else { float amp = smoothstep(300., 110., dc);
+            d += vague(xz, normalize(vec2(1,.3)), .55 * amp, 38., 4.5, .55, n); d += vague(xz, normalize(vec2(-.4,1)), .32 * amp, 21., 3.4, .6, n);
+            d += vague(xz, normalize(vec2(.8,-.7)), .16 * amp, 9., 2.4, .7, n); d += vague(xz, normalize(vec2(.2,.9)), .07 * amp, 4.3, 1.7, .7, n);
+            d += vague(xz, normalize(vec2(-.9,-.2)), .045 * amp, 2.6, 1.3, .6, n); d += vague(xz, normalize(vec2(.5,.5)), .03 * amp, 1.7, 1.1, .5, n);
+            vec2 gR; float ec; d.y += remous(xz, gR, ec) * amp;
+            vCrete = clamp(d.y * 1.1 + .25, 0., 1.);
             vP = vec3(xz.x, 0., xz.y) + d; vN = normalize(n); }
           gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
         }`,
-      fragmentShader: GLSL_EAU + GLSL_CIEL + `varying vec3 vP; varying vec3 vN;
+      fragmentShader: GLSL_EAU + GLSL_CIEL + ONDES + `varying vec3 vP; varying vec3 vN; varying float vCrete; uniform float uLoin;
         void main(){
-          vec3 N = normalize(vN + vec3(bruitE(vP.xz*.7+uTemps*.4)-.5, 0., bruitE(vP.xz*.7-uTemps*.35+5.)-.5) * .22);
-          vec3 Vv = normalize(uCam - vP); float L = length(uCam - vP);
+          float L = length(uCam - vP), proche = 1. - smoothstep(40., 160., L);
+          vec2 gR = vec2(0.); float ec = 0.;
+          if (uLoin < .5 && proche > 0.) remous(vP.xz, gR, ec);
+          // petites rides : deux couches qui glissent en sens contraires
+          vec2 r1 = vec2(bruitE(vP.xz * .9 + uTemps * .45), bruitE(vP.xz * .9 - uTemps * .38 + 5.)) - .5;
+          vec2 r2 = vec2(bruitE(vP.xz * 2.7 - uTemps * .8 + 9.), bruitE(vP.xz * 2.7 + uTemps * .7 + 3.)) - .5;
+          vec3 N = normalize(vN + vec3(r1.x * .22 + r2.x * .1 * proche + gR.x, 0., r1.y * .22 + r2.y * .1 * proche + gR.y));
+          vec3 Vv = normalize(uCam - vP);
           if (uCam.y > vP.y) {
             float fr = 0.02 + 0.98 * pow(1. - max(dot(N, Vv), 0.), 5.);
             vec3 r = reflect(-Vv, N); r.y = abs(r.y);
             vec3 ciel = cielAir(r);
             vec3 fondEau = vec3(.004, .05, .075) * (0.7 + 0.6 * max(dot(N, uSolDir), 0.));
-            float ecume = smoothstep(.78, .98, bruitE(vP.xz * .5 + uTemps * .2) * (vP.y + .5)) * .5;
-            vec3 c = mix(fondEau, ciel * .85, fr) + ecume * vec3(.8);
+            // lumière qui traverse les crêtes (turquoise), surtout à contre-jour
+            vec3 hs = normalize(vec3(-uSolDir.x, 0., -uSolDir.z));
+            float cj = pow(max(dot(-Vv, -hs) * .5 + .5, 0.), 3.);
+            vec3 sss = vec3(.01, .16, .15) * vCrete * vCrete * vCrete * (.25 + .8 * cj) * proche;
+            // reflet du soleil : un éclat net et un halo
+            float rs = max(dot(reflect(-Vv, N), uSolDir), 0.);
+            vec3 eclat = uSolCol * (pow(rs, 900.) * 9. + pow(rs, 80.) * .25);
+            // écume : crêtes, traînées et remous
+            float tr = fbmE(vP.xz * .35 + vec2(uTemps * .05, 0.)) ;
+            float ecume = smoothstep(.62, .95, vCrete + (tr - .5) * .5) * .55 + clamp(ec, 0., 1.) * (.6 + .4 * bruitE(vP.xz * 3. + uTemps));
+            vec3 c = mix(fondEau + sss, ciel * .85, fr) + eclat + ecume * vec3(.85, .92, .95) * (.55 + .45 * max(uSolDir.y, 0.));
             c = mix(c, uCielB * .9, 1. - exp(-L * 0.00035));
             gl_FragColor = vec4(c, 1.);
           } else {
             float ct = max(dot(-N, Vv), 0.), tir = smoothstep(.62, .72, ct);
-            vec3 c = mix(uInsB * 1.6, uSolCol * 0.9 * (0.7 + 0.5 * bruitE(vP.xz * .8 + uTemps)), tir);
+            vec3 c = mix(uInsB * 1.6, uSolCol * 0.9 * (0.7 + 0.5 * bruitE(vP.xz * .8 + uTemps)), tir) + ec * uSolCol * .25 * tir;
             vec3 T = exp(-uSigma * L); c = c * T + diffusionEau(normalize(vP - uCam), L) * (1. - T);
             gl_FragColor = vec4(c, 1.);
           }
@@ -433,7 +454,7 @@ export function materiauFaisceau() {
     vertexShader: `attribute float aux; varying vec3 vP; varying vec3 vN; varying float vT; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vT = aux; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: GLSL_EAU + `uniform float uForce; uniform vec3 uCoul; varying vec3 vP; varying vec3 vN; varying float vT;
       void main(){ vec3 Vv = normalize(uCam - vP); float L = length(uCam - vP);
-        float a = pow(abs(dot(normalize(vN), Vv)), 1.7) * pow(1. - vT, 2.2) * smoothstep(0., .05, vT);
+        float a = pow(abs(dot(normalize(vN), Vv)) + 1e-5, 1.7) * pow(clamp(1. - vT, 0., 1.) + 1e-5, 2.2) * smoothstep(0., .05, vT);
         float gr = 0.75 + 0.25 * bruitE(vP.xz * .5 + vP.y * .3 + uTemps * .2);
         gl_FragColor = vec4(uCoul * a * uForce * gr * exp(-uSigma * L * .7), 1.); }`,
   });
