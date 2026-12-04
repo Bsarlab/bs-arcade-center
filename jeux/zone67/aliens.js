@@ -8,23 +8,31 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as SU from "three/addons/utils/SkeletonUtils.js";
 
 export const AL = { pret: false };
-const norm = (n) => n.replace(/_\d+$/, "").replace(/^mixamorig:?/, "");
+const norm = (n) => n.replace(/_\d+$/, "").replace(/^mixamorig\d*:?/, "");
 const Y = new THREE.Vector3(0, 1, 0);
 const tq = new THREE.Quaternion(), tq2 = new THREE.Quaternion(), tq3 = new THREE.Quaternion(), tv = new THREE.Vector3(), tv2 = new THREE.Vector3(), tv3 = new THREE.Vector3();
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lisse = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
-function retarget(clip, scene) {
-  const noms = {};
-  scene.traverse((o) => (noms[norm(o.name)] = o.name));
-  const pistes = [];
+// transfère une animation d'un squelette Mixamo à un autre, en tenant compte des poses de repos
+function retarget(clip, scene, src, att) {
+  const noms = {}, restT = {}, restS = {};
+  scene.traverse((o) => ((noms[norm(o.name)] = o.name), (restT[norm(o.name)] = o.quaternion.clone())));
+  src && src.traverse((o) => (restS[norm(o.name)] = o.quaternion.clone()));
+  const pistes = [], a = new THREE.Quaternion(), d = new THREE.Quaternion();
   for (const t of clip.tracks) {
     const i = t.name.lastIndexOf("."), nd = t.name.slice(0, i), prop = t.name.slice(i + 1);
     if (prop !== "quaternion") continue;
-    const n2 = noms[norm(nd)];
+    const k = norm(nd), n2 = noms[k];
     if (!n2) continue;
     const c = t.clone();
     c.name = n2 + "." + prop;
+    if (src && restS[k] && restT[k]) {
+      d.copy(restT[k]).multiply(restS[k].clone().invert());
+      const v = c.values;
+      const f = att ? att(k) : 1;
+      for (let j = 0; j < v.length; j += 4) (a.set(v[j], v[j + 1], v[j + 2], v[j + 3]).premultiply(d), f < 1 && a.slerp(restT[k], 1 - f), (v[j] = a.x), (v[j + 1] = a.y), (v[j + 2] = a.z), (v[j + 3] = a.w));
+    }
     pistes.push(c);
   }
   return new THREE.AnimationClip(clip.name, clip.duration, pistes);
@@ -42,7 +50,11 @@ export async function chargerAliens(base = "zone67/modeles/") {
   const [a, b] = await Promise.all(["alien_a", "alien_b"].map((n) => L.loadAsync(base + n + ".glb")));
   AL.corps = [preparer(a), preparer(b)];
   const marche = a.animations[0], repos = b.animations[0];
+  AL.srcMarche = a.scene.clone(!0);
+  AL.srcRepos = b.scene.clone(!0);
   for (const c of AL.corps) ((c.marche = retarget(marche, c.scene)), (c.repos = retarget(repos, c.scene)));
+  AL.clipMarche = marche;
+  AL.clipRepos = repos;
   AL.pret = !0;
 }
 
@@ -114,7 +126,10 @@ export function creerAlien({ skin = 11054500, outfit = "tux", hat = null, scale 
     })();
     o.material = corps.mats[cle + m0.uuid];
   });
-  const H = 1.62 * scale, k = H / corps.haut;
+  return construire(corps, obj, { H: 1.62 * scale, hat, cou: cou(outfit) });
+}
+function construire(corps, obj, { H, hat = null, cou: objCou = null, acc = [], hatY = 1.05 }) {
+  const k = H / corps.haut;
   const racine = new THREE.Group(), inner = new THREE.Group();
   (inner.add(obj), (obj.scale.setScalar(k)), (obj.position.y = -corps.bas * k), racine.add(inner));
   const os = {};
@@ -140,15 +155,19 @@ export function creerAlien({ skin = 11054500, outfit = "tux", hat = null, scale 
       h.scale.set(1 / tv.x, 1 / tv.y, 1 / tv.z);
     }
     // chapeau au sommet du crâne
-    if (hat && os.Head) {
+    let haut = 0.2;
+    if (os.Head) {
       const top = os.HeadTop_End || os.Head;
       top.getWorldPosition(tv2);
       os.Head.getWorldPosition(tv3);
-      const haut = tv2.distanceTo(tv3);
-      const c = chapeau(hat);
-      (c.position.set(0, (haut * 1.05) / 1, 0.0), c.scale.setScalar(clamp(haut * 3.2, 0.7, 1.6)), tete.add(c));
+      haut = tv2.distanceTo(tv3) || 0.2;
     }
-    nuque.add(cou(outfit));
+    if (hat && os.Head) {
+      const c = chapeau(hat);
+      (c.position.set(0, haut * hatY, 0.0), c.scale.setScalar(clamp(haut * 3.2, 0.7, 1.6)), tete.add(c));
+    }
+    objCou && nuque.add(objCou);
+    for (const a of acc) ({ tete, nuque, mainD, mainG, poitrine: nuque }[a.sur] || tete).add(a.f(haut));
     compense = !0;
   };
   const viser = (bone, dir, k) => {
@@ -178,7 +197,7 @@ export function creerAlien({ skin = 11054500, outfit = "tux", hat = null, scale 
       const ce = q.t, assis = q.mode === "sit", deal = q.mode === "deal";
       const w = assis || deal ? 0 : clamp(q.walkAmt, 0, 1);
       (aMarche.setEffectiveWeight(w), aRepos.setEffectiveWeight(1 - w), (aMarche.timeScale = 0.9 + w * 0.3));
-      mixer.update(dt);
+      (mixer.update(dt), AL.temps && (AL.temps.value += dt / 8));
       if (q.hanches === void 0 && os.Hips) { racine.updateMatrixWorld(!0); os.Hips.getWorldPosition(tv); q.hanches = tv.y - racine.position.y; }
       inner.position.y = lisse(inner.position.y, assis ? 0.9 - (q.hanches || 0.8) : 0, 8, dt);
       if (assis) {
@@ -223,4 +242,111 @@ export function creerAlien({ skin = 11054500, outfit = "tux", hat = null, scale 
     },
   };
   return q;
+}
+
+// =====================================================================
+// LE JOUEUR HUMAIN : un seul modèle (Sketchfab CC-BY, gbarzu), dont la
+// tenue change selon le skin : couleurs, motifs, accessoires.
+// =====================================================================
+export const TENUES = {
+  classique: { haut: "#16161c", bas: "#101014", chaus: "#050506", acc: ["noeud:#0a0a0a"] },
+  costard: { haut: "#1e3a6e", motif: 4, c2: "#3a5a9a", bas: "#1a2a4a", chaus: "#3a2412", hat: "fedora", acc: ["cravate:#a52a3a"] },
+  chemise: { haut: "#f4f1ea", motif: 1, c2: "#e8336a", c3: "#2aa84a", bas: "#d9c39a", chaus: "#ece6d4", acc: ["lunettes"] },
+  robe: { haut: "#0f6a60", motif: 2, c2: "#7affd8", bas: "#101014", acc: ["chaine"] },
+  pacha: { haut: "#5a0a1e", motif: 6, bas: "#1a0a10", hat: "fez", acc: ["chaine", "montre"] },
+  jackpot: { haut: "#c99a3e", motif: 2, c2: "#fff0a0", bas: "#2a1a08", hat: "visor", acc: ["lunettes", "chaine"] },
+  blanc: { haut: "#f2f2f2", bas: "#e6e6e6", chaus: "#f4f4f4", hat: "fedora", acc: ["noeud:#0a0a0a"] },
+  alien: { haut: "#22ae42", motif: 5, c2: "#c8ff5a", bas: "#0a1a10", hat: "visor", acc: ["antennes"] },
+  flamant: { haut: "#ff4fa3", motif: 1, c2: "#ffd0e8", c3: "#ffffff", bas: "#f4f1ea", hat: "fedora", acc: ["lunettes"] },
+  neon: { haut: "#0a0a14", motif: 3, c2: "#22d3ee", bas: "#0a0a14", hat: "visor", acc: ["casque"] },
+  croupier: { haut: "#f4f4f4", bas: "#12141a", hat: "fez", acc: ["noeud:#8a1f1a"] },
+  parrain: { haut: "#0c0c0c", motif: 4, c2: "#2e2e2e", bas: "#0a0a0a", hat: "fedora", acc: ["cravate:#8a1010", "lunettes"] },
+};
+export async function chargerHumain(base = "zone67/modeles/") {
+  if (!AL.corps) return;
+  const g = await new GLTFLoader().loadAsync(base + "humain.glb");
+  const c = preparer(g);
+  // les aliens se tiennent voûtés : on redresse le dos et les jambes pour un humain
+  const attR = (k) => (/Spine|Neck|Head|Hips/.test(k) ? 0.25 : /Leg|Foot|Toe/.test(k) ? 0.15 : /Shoulder/.test(k) ? 0.4 : 0.7);
+  const attM = (k) => (/Spine|Neck|Head/.test(k) ? 0.3 : /Hips/.test(k) ? 0.5 : 0.9);
+  ((c.marche = retarget(AL.clipMarche, c.scene, AL.srcMarche, attM)), (c.repos = retarget(AL.clipRepos, c.scene, AL.srcRepos, attR)));
+  AL.humain = c;
+}
+function motifTissu(m, t) {
+  const u = { uMotif: { value: t.motif || 0 }, uC2: { value: new THREE.Color(t.c2 || "#ffffff") }, uC3: { value: new THREE.Color(t.c3 || t.c2 || "#ffffff") }, uT: AL.temps || (AL.temps = { value: 0 }) };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uMotif, uT; uniform vec3 uC2, uC3; float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+      float motifE = 0.;
+      #ifdef USE_MAP
+      { vec2 pu = vMapUv; float lum = dot(diffuseColor.rgb, vec3(.333)) / max(dot(diffuse, vec3(.333)), .02);
+        if (uMotif > .5 && uMotif < 1.5) { vec2 g = pu * 9.; vec2 id = floor(g); vec2 c = fract(g) - .5 + (vec2(h21(id), h21(id + 7.)) - .5) * .35; float a = atan(c.y, c.x), r = length(c);
+          float p = .3 + .09 * cos(a * 5. + h21(id) * 6.); float f = smoothstep(p, p - .04, r); float coeur = smoothstep(.09, .06, r);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(uC2, uC3, step(.5, h21(id + 3.))) * lum, f); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .85, .2) * lum, coeur); }
+        if (uMotif > 1.5 && uMotif < 2.5) { vec2 g = pu * 70.; vec2 id = floor(g); float r = length(fract(g) - .5); float s = smoothstep(.45, .38, r);
+          float scint = pow(max(0., sin(uT * 3. + h21(id) * 40.)), 18.); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.35, s); motifE = s * scint; }
+        if (uMotif > 2.5 && uMotif < 3.5) { float l = smoothstep(.035, 0., abs(fract(pu.y * 6. + pu.x * 2.) - .5) - .0); motifE = l * 2.5; diffuseColor.rgb = mix(diffuseColor.rgb, uC2, l * .6); }
+        if (uMotif > 3.5 && uMotif < 4.5) { float l = smoothstep(.12, 0., abs(fract(pu.x * 40.) - .5)); diffuseColor.rgb = mix(diffuseColor.rgb, uC2 * lum, l * .7); }
+        if (uMotif > 4.5 && uMotif < 5.5) { vec2 g = pu * 7.; vec2 c = fract(g) - .5; float tete = smoothstep(.2, .17, length(c * vec2(1., .8))); float yeux = smoothstep(.06, .04, length((c - vec2(.07, .02)) * vec2(1., 2.))) + smoothstep(.06, .04, length((c - vec2(-.07, .02)) * vec2(1., 2.)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, uC2 * lum, tete); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.02), yeux * tete); motifE = tete * .3; }
+      }
+      #endif`)
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += (uMotif > 2.5 && uMotif < 3.5 ? uC2 : vec3(1., .95, .8)) * motifE;");
+  };
+  m.customProgramCacheKey = () => "tissu" + (t.motif || 0);
+}
+function accessoire(nom) {
+  const [type, coul] = nom.split(":");
+  const noir = mat("lun", { color: 0x050505, roughness: 0.05, metalness: 0.4, clearcoat: 1 }),
+    or = mat("or", { color: 0xffc43a, metalness: 1, roughness: 0.25 });
+  if (type === "lunettes")
+    return { sur: "tete", f: (h) => {
+      const g = new THREE.Group();
+      for (const s of [-1, 1]) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.006, 20).rotateX(Math.PI / 2), noir); (v.position.set(s * 0.034, 0, 0), g.add(v)); }
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.005, 0.005), or));
+      for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.004, 0.09), or); (b.position.set(s * 0.062, 0.004, -0.045), g.add(b)); }
+      return (g.position.set(0, h * 0.4, h * 0.46), g);
+    } };
+  if (type === "noeud" || type === "cravate")
+    return { sur: "nuque", f: (h) => {
+      const g = new THREE.Group(), m = mat("n" + coul, { color: new THREE.Color(coul || "#111"), roughness: 0.45, sheen: 0.6 });
+      if (type === "noeud") { for (const s of [-1, 1]) { const n = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.055, 4), m); ((n.rotation.z = (s * Math.PI) / 2), n.position.set(s * 0.028, 0, 0), g.add(n)); } g.add(new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), m)); }
+      else { const c = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.32, 0.01), m); ((c.position.y = -0.17), (c.rotation.x = -0.08), g.add(c), g.add(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 0.02), m))); }
+      return (g.position.set(0, -h * 0.05, h * 0.42), g);
+    } };
+  if (type === "chaine")
+    return { sur: "nuque", f: (h) => { const c = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 6, 36).rotateX(Math.PI / 2 - 0.45), or); return (c.position.set(0, -h * 0.25, h * 0.2), c); } };
+  if (type === "montre")
+    return { sur: "mainG", f: () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 20).rotateX(Math.PI / 2), or)); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.008, 16).rotateZ(Math.PI / 2), or); (c.position.x = 0.038, g.add(c)); return (g.position.y = -0.04, g); } };
+  if (type === "antennes")
+    return { sur: "tete", f: (h) => { const g = new THREE.Group(), m = mat("ant", { color: 0x7dff6a, emissive: 0x3a8a20, roughness: 0.3 });
+      for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.16, 6), m); (t.position.set(s * 0.05, h * 1.1, 0), (t.rotation.z = -s * 0.3), g.add(t)); const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), m); (b.position.set(s * 0.075, h * 1.1 + 0.08, 0), g.add(b)); }
+      return g; } };
+  if (type === "casque")
+    return { sur: "tete", f: (h) => { const g = new THREE.Group(), m = mat("casque", { color: 0x111118, roughness: 0.3, clearcoat: 1 }), led = mat("casqueL", { color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 2 });
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(h * 0.62, 0.012, 8, 24, Math.PI), m); ((arc.position.y = h * 0.45), g.add(arc));
+      for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 20).rotateZ(Math.PI / 2), m); (e.position.set(s * h * 0.62, h * 0.4, 0), g.add(e)); const r = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.005, 6, 20).rotateY(Math.PI / 2), led); (r.position.set(s * (h * 0.62 + 0.017), h * 0.4, 0), g.add(r)); }
+      return g; } };
+  return { sur: "tete", f: () => new THREE.Group() };
+}
+export function creerHumain(cle, { scale = 1 } = {}) {
+  const corps = AL.humain, t = TENUES[cle] || TENUES.classique;
+  const obj = SU.clone(corps.scene);
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    const n = o.material.name || "", k = cle + "|" + n;
+    corps.mats[k] ||= (() => {
+      const m = o.material.clone();
+      if (/Tshirt/.test(n)) ((m.color = new THREE.Color(t.haut).multiplyScalar(1.1)), (m.roughness = t.motif === 2 ? 0.35 : t.motif === 6 ? 0.9 : 0.7), (m.metalness = t.motif === 2 && cle === "jackpot" ? 0.6 : 0), motifTissu(m, t));
+      else if (/Trousers/.test(n)) ((m.color = new THREE.Color(t.bas).multiplyScalar(1.1)), (m.roughness = 0.8));
+      else if (/Shoes/.test(n)) ((m.color = new THREE.Color(t.chaus || "#1a1410")), (m.roughness = 0.25), (m.metalness = 0.1));
+      else if (/Button/.test(n)) m.color = new THREE.Color("#c9a24a");
+      else if (/Hair|Eyebrows/.test(n)) m.color = new THREE.Color(/Hair/.test(n) ? "#3a2618" : "#2a1a10");
+      return m;
+    })();
+    o.material = corps.mats[k];
+  });
+  return construire(corps, obj, { H: 1.78 * scale, hat: t.hat || null, cou: null, acc: (t.acc || []).map(accessoire), hatY: 0.74 });
 }

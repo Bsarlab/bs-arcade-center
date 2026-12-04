@@ -1,5 +1,5 @@
 import { tex as zTex, ledMur as zLedMur, chargerMeubles as zChargerMeubles, meuble as zMeuble, MEUBLES as zMEUBLES } from "./decor.js";
-import { AL, chargerAliens, creerAlien } from "./aliens.js";
+import { AL, chargerAliens, creerAlien, chargerHumain, creerHumain } from "./aliens.js?v=3";
 var vn = Object.defineProperty;
 var Da = (s, e, t) => (e in s ? vn(s, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : (s[e] = t));
 var Na = (s, e) => {
@@ -3354,7 +3354,8 @@ function Cr() {
 }
 var Bs = [11054500, 9412496, 10525352, 8299167, 11840406];
 var zr = 15525592;
-function Vt({ skin: s = 11054500, outfit: e = "tux", hat: t = null, scale: i = 1 } = {}) {
+function Vt({ skin: s = 11054500, outfit: e = "tux", hat: t = null, scale: i = 1, humain: hu = null } = {}) {
+  if (hu && AL.humain) return creerHumain(hu, { scale: i });
   if (AL.pret) return creerAlien({ skin: s, outfit: e, hat: t, scale: i });
   $r();
   let [o, n] = Sr(),
@@ -10888,7 +10889,7 @@ async function d0() {
     await Ks(10),
     Wn());
   try {
-    await Promise.all([chargerAliens(), zChargerMeubles()]);
+    (await Promise.all([chargerAliens(), zChargerMeubles()]), await chargerHumain());
   } catch (x) {
     console.warn("aliens", x);
   }
@@ -13027,11 +13028,11 @@ var ZS = {
   classique: { nom: "Smoking classique", outfit: "tux", skin: 11054500, c: "#0e1016" },
   costard: { nom: "Costard bleu", outfit: "suit", skin: 10525352, hat: "fedora", c: "#123f4a" },
   chemise: { nom: "Chemise hawaïenne", outfit: "hawaii", skin: 11840406, c: "#f5f5f5" },
-  robe: { nom: "Robe à paillettes", outfit: "gown", skin: 9412496, c: "#0f6a60" },
+  robe: { nom: "Paillettes émeraude", outfit: "gown", skin: 9412496, c: "#0f6a60" },
   pacha: { nom: "Le Pacha", outfit: "velvet", skin: 8299167, hat: "fez", c: "#2c0610", s: 1 },
   jackpot: { nom: "Roi du Jackpot", outfit: "gold", skin: 5216915, hat: "visor", c: "#c99a3e", s: 1 },
   blanc: { nom: "Smoking blanc", outfit: "blanc", skin: 11054500, hat: "fedora", c: "#f0f0f0", s: 1 },
-  alien: { nom: "Visiteur de l'espace", outfit: "alien", skin: 9427307, hat: "visor", c: "#22ae42", s: 1 },
+  alien: { nom: "Déguisement d'alien", outfit: "alien", skin: 9427307, hat: "visor", c: "#22ae42", s: 1 },
   flamant: { nom: "Flamant du désert", outfit: "rose", skin: 11840406, hat: "fedora", c: "#ff4fa3", s: 1 },
   neon: { nom: "Néon de minuit", outfit: "neon", skin: 10525352, hat: "visor", c: "#22d3ee", s: 1 },
   croupier: { nom: "Croupier de minuit", outfit: "vest", skin: 9420703, hat: "fez", c: "#12141a", s: 1 },
@@ -13057,8 +13058,8 @@ function zsActuel() {
 }
 function zsOpts(k, id) {
   var z = ZS[k];
-  if (z) return { outfit: z.outfit, skin: z.skin, hat: z.hat || null };
-  return { outfit: A0[(id || 0) % 6], skin: I0[(id || 0) % 6] };
+  if (z) return { outfit: z.outfit, skin: z.skin, hat: z.hat || null, humain: k };
+  return { outfit: A0[(id || 0) % 6], skin: I0[(id || 0) % 6], humain: ZS_BASE[(id || 0) % ZS_BASE.length] };
 }
 // Un joueur a changé de skin : on reconstruit son personnage
 function zsMaj(e) {
