@@ -1,3 +1,5 @@
+import { tex as zTex, ledMur as zLedMur, chargerMeubles as zChargerMeubles, meuble as zMeuble, MEUBLES as zMEUBLES } from "./decor.js";
+import { AL, chargerAliens, creerAlien } from "./aliens.js";
 var vn = Object.defineProperty;
 var Da = (s, e, t) => (e in s ? vn(s, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : (s[e] = t));
 var Na = (s, e) => {
@@ -1120,32 +1122,20 @@ function An(s, e, t, i, o, n = 0.12) {
 }
 function In() {
   let { c: e, g: t } = xe(1024);
-  ((t.fillStyle = "#130828"), t.fillRect(0, 0, 1024, 1024));
-  let boom = (x, y, r, a, c) => {
-      (t.save(), t.translate(x, y), t.rotate(a), (t.fillStyle = c), t.beginPath(), t.moveTo(-r, r * 0.25),
-        t.quadraticCurveTo(-r * 0.2, -r * 0.2, 0, -r * 0.75), t.quadraticCurveTo(r * 0.2, -r * 0.2, r, r * 0.25), t.quadraticCurveTo(0, -r * 0.1, -r, r * 0.25), t.fill(), t.restore());
-    },
-    tuile = (f, x, y) => { for (let l of [-1024, 0, 1024]) for (let k of [-1024, 0, 1024]) f(x + l, y + k); };
-  // trame de losanges très sombres
-  t.strokeStyle = "rgba(123,61,255,.16)"; t.lineWidth = 2;
-  for (let k = -1024; k < 2048; k += 64) { (t.beginPath(), t.moveTo(k, 0), t.lineTo(k + 1024, 1024), t.stroke(), t.beginPath(), t.moveTo(k, 1024), t.lineTo(k + 1024, 0), t.stroke()); }
-  for (let n = 0; n < 4; n++)
-    for (let a = 0; a < 4; a++) {
-      let x = (n + 0.5) * 256 + (a % 2) * 128, y = (a + 0.5) * 256, h = (n + a * 2) % 3;
-      tuile((f, c) => {
-        if (h === 0) {
-          (t.save(), t.translate(f, c), t.rotate(-0.18), (t.font = "bold 96px Bungee, Impact, sans-serif"), (t.textAlign = "center"), (t.textBaseline = "middle"),
-            (t.fillStyle = "#3a1066"), t.fillText("67", 5, 6), (t.fillStyle = "#a6ff3d"), (t.globalAlpha = 0.55), t.fillText("67", 0, 0), (t.globalAlpha = 1), t.restore());
-        } else if (h === 1) (boom(f, c, 78, (n + a) * 1.3, "#b0186a"), boom(f + 22, c + 34, 44, (n + a) * 2.1, "#1a8fb0"));
-        else {
-          ((t.strokeStyle = "#33c8e6"), (t.lineWidth = 4));
-          for (let u = 0; u < 3; u++) (t.beginPath(), t.ellipse(f, c, 72, 26, (u * Math.PI) / 3, 0, G), t.stroke());
-          ((t.fillStyle = "#ffd23f"), t.beginPath(), t.arc(f, c, 13, 0, G), t.fill());
-        }
-      }, x, y);
+  ((t.fillStyle = "#0d0619"), t.fillRect(0, 0, 1024, 1024));
+  // trame fine : losanges dorés très discrets, motif art-déco moderne
+  t.lineWidth = 2;
+  for (let k = -1024; k < 2048; k += 128) {
+    ((t.strokeStyle = "rgba(201,150,60,.16)"), t.beginPath(), t.moveTo(k, 0), t.lineTo(k + 1024, 1024), t.stroke(), t.beginPath(), t.moveTo(k, 1024), t.lineTo(k + 1024, 0), t.stroke());
+  }
+  for (let x = 0; x < 1024; x += 128)
+    for (let y = 0; y < 1024; y += 128) {
+      let cx = x + 64, cy = y + 64;
+      ((t.fillStyle = "rgba(120,40,160,.35)"), t.beginPath(), t.moveTo(cx, cy - 34), t.lineTo(cx + 34, cy), t.lineTo(cx, cy + 34), t.lineTo(cx - 34, cy), t.fill());
+      ((t.strokeStyle = "rgba(255,61,154,.28)"), (t.lineWidth = 2), t.stroke());
+      ((t.fillStyle = "rgba(255,210,63,.35)"), t.beginPath(), t.arc(cx, cy, 5, 0, G), t.fill());
     }
-  for (let k = 0; k < 140; k++) Et(t, $(1024), $(1024), $(4, 10), 1.5, ["#ffd23f", "#ff3d9a", "#33e6ff"][k % 3], 4);
-  return (An(t, 1024, 1024, 9e4, ["#000", "#fff", "#240a44"], 0.12), ve(e, { rep: [14, 10.5], aniso: 12 }));
+  return (An(t, 1024, 1024, 12e4, ["#000", "#2a1440", "#3a1a50"], 0.18), ve(e, { rep: [16, 12], aniso: 12 }));
 }
 function Bn() {
   let { c: s, g: e } = xe(256);
@@ -1553,7 +1543,7 @@ function Wn() {
     (b.steel = s({ color: 7832202, metalness: 0.9, roughness: 0.42 })),
     (b.black = s({ color: 724240, roughness: 0.5 })),
     (b.gloss = e({ color: 919576, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 })),
-    (b.coral = e({ color: 9047893, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3 })),
+    (b.coral = e({ color: 1313820, roughness: 0.22, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.6, sheen: 0.4, sheenColor: new de.Color(16727450) })),
     (b.teal = e({ color: 348255, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3 })),
     (b.cream = e({ color: 13221080, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.1 })),
     (b.mint = e({ color: 7331071, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 })),
@@ -1787,7 +1777,7 @@ function Nn(s, e = {}) {
   f(c);
   let u = new M.Mesh(
     c,
-    new M.MeshStandardMaterial({ map: In(), bumpMap: Bn(), bumpScale: 1.2, roughness: 0.92, lightMap: a, lightMapIntensity: 1.45 }),
+    new M.MeshStandardMaterial({ map: In(), bumpMap: Bn(), bumpScale: 1.6, roughness: 0.95, lightMap: a, lightMapIntensity: 1.3 }),
   );
   ((u.receiveShadow = !0), t.add(u), s.mirror.hide.push(u));
   let p = new M.Shape();
@@ -1805,15 +1795,16 @@ function Nn(s, e = {}) {
     for (let C = 0; C < T.count; C++) H.setXY(C, T.getX(C) / 5, T.getZ(C) / 5);
     f(v);
   }
-  let E = Gn(),
-    S = new M.MeshStandardMaterial({
-      map: E.map,
-      roughnessMap: E.rough,
-      roughness: 1,
-      metalness: 0.15,
+  let S = new M.MeshStandardMaterial({
+      map: zTex("marble_01_d", [0.35, 0.35]),
+      normalMap: zTex("marble_01_n", [0.35, 0.35], !1),
+      roughnessMap: zTex("marble_01_r", [0.35, 0.35], !1),
+      color: 3683652,
+      roughness: 0.55,
+      metalness: 0.1,
       lightMap: a,
-      lightMapIntensity: 1.5,
-      envMapIntensity: 0.7,
+      lightMapIntensity: 1.2,
+      envMapIntensity: 1.1,
     });
   S.onBeforeCompile = (T) => {
     ((T.uniforms.mirTex = s.mirror.tex),
@@ -1859,26 +1850,21 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
     let T = new M.Mesh(new M.RingGeometry(5.4, 5.47, 96).rotateX(-Math.PI / 2), b.brass);
     (T.position.set(0, 0.012, 3), t.add(T), s.mirror.hide.push(T));
   }
-  let B = Ln(),
+  let ledM = zLedMur(),
     U = (T) => {
-      let H = B.map.clone();
-      ((H.needsUpdate = !0), H.repeat.set(T / 7, 1), (H.wrapS = M.RepeatWrapping));
-      let C = B.bump.clone();
-      return (
-        (C.needsUpdate = !0),
-        C.repeat.set(T / 7, 1),
-        (C.wrapS = M.RepeatWrapping),
-        new M.MeshStandardMaterial({
-          map: H,
-          bumpMap: C,
-          bumpScale: 2,
-          roughness: 0.46,
-          metalness: 0.05,
-          emissive: 16777215,
-          emissiveMap: H,
-          emissiveIntensity: 0.55,
-        })
-      );
+      let led = ledM.clone();
+      ((led.needsUpdate = !0), led.repeat.set(T / 4, 1));
+      return new M.MeshStandardMaterial({
+        map: zTex("dark_paneled_wood_d", [T / 3, 2.4]),
+        normalMap: zTex("dark_paneled_wood_n", [T / 3, 2.4], !1),
+        roughnessMap: zTex("dark_paneled_wood_r", [T / 3, 2.4], !1),
+        color: 9070736,
+        roughness: 0.8,
+        metalness: 0.05,
+        emissive: 16777215,
+        emissiveMap: led,
+        emissiveIntensity: 1.6,
+      });
     },
     w = (T, H, C, X) => {
       let Z = new M.Mesh(new M.PlaneGeometry(T, Ee.h), U(T));
@@ -2143,6 +2129,13 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
       ));
   }
   function fe(T, H) {
+    if (zMEUBLES.bar_chair_round_01) {
+      for (let [X, Z] of H) {
+        let o = zMeuble("bar_chair_round_01", "y", 0.98);
+        (o.position.set(X, 0, Z), (o.rotation.y = Math.random() * 6.28), T.add(o));
+      }
+      return;
+    }
     let C = new ae();
     for (let [X, Z] of H)
       (C.cyl(b.chrome, 0.02, 0.03, 0.7, X, 0.36, Z, 12),
@@ -2156,11 +2149,11 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
     let T = new M.Shape();
     (T.moveTo(-0.3, 0),
       T.lineTo(0.42, 0),
-      T.lineTo(0.42, 0.86),
-      T.lineTo(0.28, 0.94),
-      T.lineTo(0.2, 1.62),
-      T.quadraticCurveTo(0.14, 1.95, -0.1, 2),
-      T.lineTo(-0.3, 2),
+      T.lineTo(0.42, 0.84),
+      T.lineTo(0.3, 0.92),
+      T.lineTo(0.18, 1.72),
+      T.quadraticCurveTo(0.12, 2.2, -0.12, 2.28),
+      T.lineTo(-0.3, 2.28),
       T.closePath());
     let H = new M.ExtrudeGeometry(T, { depth: 0.68, bevelEnabled: !0, bevelSize: 0.014, bevelThickness: 0.014, curveSegments: 8 });
     (H.rotateY(-Math.PI / 2), H.translate(0.34, 0, 0), H.computeVertexNormals());
@@ -2174,12 +2167,12 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
       X(-11.65, -11.3, -8.4, Math.PI / 2),
       X(-11.65, -5.2, -4, Math.PI / 2),
       X(-12.35, -7.1, -4, -Math.PI / 2));
-    let V = [b.coral, b.teal, b.cream].map((Ve) => new M.InstancedMesh(H, Ve, C.length)),
+    let V = [b.coral, b.gloss, b.teal].map((Ve) => new M.InstancedMesh(H, Ve, C.length)),
       pe = [0, 0, 0],
       ye = new M.Object3D(),
-      Ce = new M.PlaneGeometry(0.56, 0.44),
+      Ce = new M.PlaneGeometry(0.58, 0.62),
       Re = xe(128, 768);
-    ((Re.g.fillStyle = "#f7ecd3"), Re.g.fillRect(0, 0, 128, 768));
+    { let gr = Re.g.createLinearGradient(0, 0, 0, 128); (gr.addColorStop(0, "#2a0f4a"), gr.addColorStop(0.5, "#120624"), gr.addColorStop(1, "#2a0f4a"), (Re.g.fillStyle = "#120624"), Re.g.fillRect(0, 0, 128, 768)); for (let k = 0; k < 6; k++) ((Re.g.fillStyle = gr), Re.g.save(), Re.g.translate(0, k * 128), Re.g.fillRect(0, 0, 128, 128), Re.g.restore()); }
     for (let Ve = 0; Ve < 6; Ve++) yo(Re.g, Ve, 64, 64 + Ve * 128, 100);
     let Fe = ve(Re.c, { aniso: 2 });
     ((Fe.wrapT = M.RepeatWrapping), (i.slotAtlas = Fe));
@@ -2196,7 +2189,7 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
           float edge=smoothstep(.0,.02,fract(u.x*3.))*smoothstep(1.,.98,fract(u.x*3.));
           c*=mix(.25,1.,edge)*(.75+.25*sin(u.y*3.14));
           float rim=step(.96,max(abs(u.x-.5),abs(u.y-.5))*2.);
-          c=mix(c,vec3(3.2,2.,.7)*step(.5,fract(u.x*7.+u.y*7.-t*2.+vI)),rim);
+          c=mix(c,mix(vec3(3.4,.5,1.6),vec3(.5,2.6,3.4),step(.5,fract(vI*.13)))*step(.5,fract(u.x*7.+u.y*7.-t*2.+vI)),rim);
           gl_FragColor=vec4(c*1.25,1.);
         }`,
       }),
@@ -2210,25 +2203,38 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
         float d=smoothstep(.5,.35,distance(fract(vUv*vec2(10.,1.)),vec2(.5)));
         gl_FragColor=vec4(mix(vec3(.05),c*(.25+.75*s),d),1.); }`,
       }),
-      ro = new M.InstancedMesh(new M.PlaneGeometry(0.6, 0.06), ao, C.length);
+      ro = new M.InstancedMesh(new M.PlaneGeometry(0.6, 0.06), ao, C.length),
+      ledG = (() => {
+        let g1 = new M.BoxGeometry(0.018, 0.82, 0.018), g2 = g1.clone();
+        (g1.rotateX(0.15).translate(-0.335, 1.32, 0.245), g2.rotateX(0.15).translate(0.335, 1.32, 0.245));
+        let g3 = new M.BoxGeometry(0.62, 0.018, 0.018).translate(0, 2.22, 0.02);
+        return bo([g1, g2, g3], !1);
+      })(),
+      ledMat = new M.ShaderMaterial({
+        uniforms: { t: { value: 0 } },
+        vertexShader: "varying float vY; varying float vI; void main(){ vY=position.y+position.x; vI=instanceMatrix[3][2]*1.7+instanceMatrix[3][0]; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }",
+        fragmentShader: "varying float vY; varying float vI; uniform float t; void main(){ float k=.5+.5*sin(vY*9.-t*4.+vI); vec3 a=vec3(4.,.6,2.2), b2=vec3(.6,3.,4.); gl_FragColor=vec4(mix(a,b2,k),1.); }",
+      }),
+      ledI = new M.InstancedMesh(ledG, ledMat, C.length);
     (C.forEach(([Ve, gt, ns], $s) => {
       let as = $s % 3;
       (ye.position.set(Ve, 0, gt),
         ye.rotation.set(0, ns, 0),
         ye.scale.setScalar(1),
         ye.updateMatrix(),
-        V[as].setMatrixAt(pe[as]++, ye.matrix));
-      let xi = new M.Vector3(0, 1.3, 0.245).applyEuler(ye.rotation);
-      (ye.position.set(Ve + xi.x, xi.y, gt + xi.z), ye.rotation.set(-0.2, ns, 0, "YXZ"), ye.updateMatrix(), _t.setMatrixAt($s, ye.matrix));
+        V[as].setMatrixAt(pe[as]++, ye.matrix),
+        ledI.setMatrixAt($s, ye.matrix));
+      let xi = new M.Vector3(0, 1.32, 0.262).applyEuler(ye.rotation);
+      (ye.position.set(Ve + xi.x, xi.y, gt + xi.z), ye.rotation.set(-0.15, ns, 0, "YXZ"), ye.updateMatrix(), _t.setMatrixAt($s, ye.matrix));
       let vi = new M.Vector3(0, 0.9, 0.436).applyEuler(new M.Euler(0, ns, 0));
       (ye.position.set(Ve + vi.x, vi.y, gt + vi.z), ye.rotation.set(0, ns, 0, "XYZ"), ye.updateMatrix(), ro.setMatrixAt($s, ye.matrix));
     }),
       V.forEach((Ve, gt) => {
         ((Ve.count = pe[gt]), (Ve.castShadow = !0), t.add(Ve));
       }),
-      t.add(_t, ro),
+      t.add(_t, ro, ledI),
       i.update.push((Ve, gt) => {
-        ((ot.uniforms.t.value = gt), (ao.uniforms.t.value = gt));
+        ((ot.uniforms.t.value = gt), (ao.uniforms.t.value = gt), (ledMat.uniforms.t.value = gt));
       }),
       o(-12.85, -11.15, 3.5, 11.6),
       o(-12.85, -11.15, -11.7, -3.6),
@@ -2625,6 +2631,29 @@ varying vec3 vWP;uniform sampler2D mirTex;uniform mat4 mirMat;uniform float mirO
       i.update.push((H, C) => {
         T.material.uniforms.t.value = C;
       }));
+  }
+  // ---------- ZONE 67 : mobilier réaliste ----------
+  if (zMEUBLES.pret) {
+    let pose = (n, dim, val, x, z, ry = 0, y = 0) => {
+      let m = zMeuble(n, dim, val);
+      return m ? (m.position.set(x, y, z), (m.rotation.y = ry), t.add(m), m) : null;
+    };
+    // salon d'attente près de l'entrée
+    (pose("sofa_03", "x", 2.3, -8.2, 13.9, Math.PI), pose("modern_arm_chair_01", "y", 0.9, -10.3, 12.3, Math.PI * 0.62), pose("modern_arm_chair_01", "y", 0.9, -6.1, 12.3, -Math.PI * 0.62), pose("modern_coffee_table_01", "x", 1.2, -8.2, 12.4),
+      o(-9.5, -6.9, 13.2, 14.8), o(-10.9, -9.7, 11.7, 12.9), o(-6.7, -5.5, 11.7, 12.9), o(-8.8, -7.6, 12, 12.8));
+    pose("wine_bottles_01", "x", 0.5, -8.2, 12.4, 0.4, 0.42);
+    // salon de fumeurs (côté machines)
+    (pose("mid_century_lounge_chair", "y", 0.85, -17.5, -9, Math.PI / 2), pose("mid_century_lounge_chair", "y", 0.85, -17.5, -6.8, Math.PI / 2), o(-18.1, -16.9, -9.6, -6.2));
+    // plantes
+    for (let [x, z] of [[19.2, 14.2], [-10.8, 14.3], [-3.3, 14.3], [3.3, 14.3], [-19.2, -8], [19.2, 1.5], [-14, -14.3], [8.2, -12.9]]) (pose("potted_plant_04", "y", 1.5 + Math.random() * 0.4, x, z, Math.random() * 6.28), i.addCircle(x, z, 0.45));
+    // suspensions modernes au-dessus des tables
+    for (let [x, z] of [[-5.45, -1.95], [5.55, -1.6]]) {
+      let l = pose("modern_ceiling_lamp_01", "y", 0.5, x, z, 0, 3.35);
+      if (l) {
+        let fil = new M.Mesh(new M.CylinderGeometry(0.006, 0.006, Ee.h - 3.8, 6), b.black);
+        ((fil.position.y = (Ee.h - 3.8) / 2 + 0.45), l.add(fil));
+      }
+    }
   }
   return (
     (i.setNight = (T) => {
@@ -3326,6 +3355,7 @@ function Cr() {
 var Bs = [11054500, 9412496, 10525352, 8299167, 11840406];
 var zr = 15525592;
 function Vt({ skin: s = 11054500, outfit: e = "tux", hat: t = null, scale: i = 1 } = {}) {
+  if (AL.pret) return creerAlien({ skin: s, outfit: e, hat: t, scale: i });
   $r();
   let [o, n] = Sr(),
     a =
@@ -7712,14 +7742,14 @@ var Ys = 16,
         t.box(b.black, 0.72, 0.09, 0.1, 0, 0.34, 0.52),
         t.build(e, { cast: !0 }));
       let r = xe(256, 256 * Ys);
-      ((r.g.fillStyle = "#fbf1da"),
+      ((r.g.fillStyle = "#170833"),
         r.g.fillRect(0, 0, 256, 256 * Ys),
         Xs.forEach((v, E) => {
           let S = 256 * Ys - (E + 0.5) * 256;
           (yo(r.g, v, 128, S, 170), (r.g.fillStyle = "rgba(0,0,0,.08)"), r.g.fillRect(0, S + 127, 256, 2));
         }));
       let l = ve(r.c, { aniso: 8 }),
-        h = new Pe.MeshStandardMaterial({ map: l, roughness: 0.42, emissive: 16777215, emissiveMap: l, emissiveIntensity: 0.32 }),
+        h = new Pe.MeshStandardMaterial({ map: l, roughness: 0.3, emissive: 16777215, emissiveMap: l, emissiveIntensity: 0.85 }),
         f = (() => {
           let k = [],
             B = [],
@@ -7810,9 +7840,9 @@ var Ys = 16,
       let { g: t, t: i } = this.top,
         o = 720,
         n = 300;
-      ((t.fillStyle = "#0b2730"),
+      ((t.fillStyle = "#12051f"),
         t.fillRect(0, 0, o, n),
-        (t.strokeStyle = "#d9a441"),
+        (t.strokeStyle = "#ff3d9a"),
         (t.lineWidth = 6),
         t.strokeRect(10, 10, o - 20, n - 20));
       let a = [
@@ -7828,12 +7858,12 @@ var Ys = 16,
         (t.textBaseline = "middle"),
         a.forEach((r, l) => {
           let h = 36 + l * 38;
-          (e === r[2] + 1 && ((t.fillStyle = "#e8573f"), t.fillRect(20, h - 19, o - 40, 38)),
-            (t.fillStyle = "#f6e6c6"),
+          (e === r[2] + 1 && ((t.fillStyle = "#ff3d9a"), t.fillRect(20, h - 19, o - 40, 38)),
+            (t.fillStyle = "#fff1d6"),
             (t.textAlign = "left"),
             t.fillText(r[0], 44, h),
             (t.textAlign = "right"),
-            (t.fillStyle = e === r[2] + 1 ? "#fff" : "#ffc873"),
+            (t.fillStyle = e === r[2] + 1 ? "#fff" : "#33e6ff"),
             t.fillText(r[1], o - 44, h));
         }),
         (i.needsUpdate = !0));
@@ -10811,6 +10841,8 @@ async function d0() {
         return be;
       },
       startFree: () => gn(),
+      get boxes() { return j.boxes; },
+      get circles() { return j.circles; },
       z67: Z67,
       showMenu: () => gi(),
       openAtm: () => Ua(),
@@ -10855,6 +10887,11 @@ async function d0() {
     (Me = Kn(R("gl"))),
     await Ks(10),
     Wn());
+  try {
+    await Promise.all([chargerAliens(), zChargerMeubles()]);
+  } catch (x) {
+    console.warn("aliens", x);
+  }
   let e = {};
   (await Promise.all(Object.entries(os).map(async ([a, r]) => (e[a] = await h0(r)))), (j = Nn(oe, e)), ra(oe, j, e), await Ks(35));
   let t = (() => {

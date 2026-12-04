@@ -507,6 +507,7 @@ body.fievre #fievre{opacity:1;animation:pouls .4s infinite alternate}
 <div id="wait" hidden></div>
 <div id="how" class="screen" hidden><div class="sheet"><h2>Commandes</h2>
   <dl><div><dt>Se déplacer</dt><dd>ZQSD ou WASD</dd></div><div><dt>Regarder</dt><dd>Souris</dd></div><div><dt>Courir</dt><dd>Maj</dd></div><div><dt>Jouer, parler</dt><dd>E</dd></div><div><dt>Zoom</dt><dd>F ou molette</dd></div><div><dt>Sortir un objet</dt><dd>1 à 8</dd></div><div><dt>Utiliser l’objet</dt><dd>G ou clic gauche</dd></div><div><dt>Ouvrir le sac</dt><dd>Tab ou I</dd></div><div><dt>Décrocher, refuser</dt><dd>Y, N</dd></div><div><dt>Pause, quitter un jeu</dt><dd>Échap</dd></div></dl>
+  <p style="font-size:.8em;line-height:1.35;color:var(--dim);margin:10px 0 0">Modèles 3D sous licence CC-BY 4.0 (Sketchfab) : « Alien Walk » et « Grey Alien idle » par ShaxerTakkuY. Mobilier et textures : Poly Haven (CC0). Moteur : three.js.</p>
   <div class="row"><button class="big" id="how-x">Fermer</button></div>
 </div></div>
 
@@ -524,7 +525,7 @@ body.fievre #fievre{opacity:1;animation:pouls .4s infinite alternate}
 <script>
 setTimeout(function(){var f=document.getElementById('l-fill'),e=document.getElementById('l-err');if(f&&parseFloat(f.style.width||'0')<5&&e){e.hidden=false;e.textContent='Le moteur 3D tarde à se charger. Vérifie ta connexion puis recharge la page.';}},12000);
 </script>
-<script type="importmap">{ "imports": { "three": "./abysses/lib/three.module.js" } }</script>
-<script type="module" src="zone67/jeu.js?v=1"></script>
+<script type="importmap">{ "imports": { "three": "./abysses/lib/three.module.js", "three/addons/": "./abysses/lib/addons/" } }</script>
+<script type="module" src="zone67/jeu.js?v=2"></script>
 </body>
 </html>
