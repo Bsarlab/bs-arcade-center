@@ -5,7 +5,7 @@
 // (aucune allocation pendant le jeu).
 // =========================================================
 import * as THREE from "three";
-import { U, patch, avecAux } from "./rendu.js?v=9";
+import { U, patch, avecAux } from "./rendu.js?v=10";
 
 /* ---------------- remous (lus par le shader de l'océan) ---------------- */
 export const NB_ONDES = 16;

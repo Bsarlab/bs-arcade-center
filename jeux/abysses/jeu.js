@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=9";
+import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=10";
 import * as F from "./formes.js?v=10";
 import * as T from "./tex.js?v=9";
 import * as C from "./creatures.js?v=9";
@@ -1801,7 +1801,12 @@ function boucle(now) {
     if (!drag && Math.abs(lireClavier().av) + Math.abs(ent.tjy || 0) > 0) cam.lacetOff *= 1 - dt * 1.2;
     cam.fov += (62 + Math.min(7, V.len(sm.vel) * 0.6) - cam.fov) * dt * 2;
   }
-  if (mode === "base" || mode === "titre") { const c = posPont(), a = 3.75 + Math.sin(temps * 0.035) * 0.35; cam.pos = V.add(c, [Math.cos(a) * 30, 7 + Math.sin(temps * 0.2) * 0.6, Math.sin(a) * 30]); cam.cible = V.add(c, [7 * Math.cos(a + 1.9), 1.5, 7 * Math.sin(a + 1.9)]); cam.fov = 45; sm.pos = c; sm.lacet = 0; sm.tang = 0; sm.roul = 0; }
+  if (mode === "base" || mode === "titre") {
+    // soleil dans le dos : tout le navire est éclairé, sans reflet éblouissant ; le navire est cadré à droite du menu
+    const c = posPont(), ctr = [navire.pos[0] - 1, 3.2, navire.pos[2]], a = 1.2 + Math.sin(temps * 0.035) * 0.22, R0 = innerWidth < innerHeight ? 82 : 62;
+    cam.pos = V.add(ctr, [Math.cos(a) * R0, 10 + Math.sin(temps * 0.2) * 0.6, Math.sin(a) * R0]);
+    const d = V.norm(V.sub(ctr, cam.pos)), droite = V.norm([-d[2], 0, d[0]]), dec = innerWidth < innerHeight ? 0 : 12;
+    cam.cible = V.add(ctr, V.mul(droite, -dec)); cam.fov = 42; sm.pos = c; sm.lacet = 0; sm.tang = 0; sm.roul = 0; }
   if (secousse > 0) { const s = secousse * 0.35; cam.pos = V.add(cam.pos, [(Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s]); secousse = Math.max(0, secousse - dt * 1.4); }
   AB.majCreatures(dt, cam.pos, mode === "plongee" ? sm.pos : mode === "nage" ? nageur.pos : null, temps);
   if (gardienne.actif && mode !== "cine") { gardienne.t += dt * 0.05; const a = gardienne.t; gardienne.p = [Math.cos(a) * 70, AB.sol(0, 2200) + 18 + Math.sin(a * 3) * 4, 2200 + Math.sin(a) * 110]; const dd = [-Math.sin(a) * 70, 0, Math.cos(a) * 110]; gardienne.q = Q.euler(Math.atan2(-dd[2], dd[0]), 0, 0); }

@@ -4,7 +4,7 @@
 // =========================================================
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { patch } from "./rendu.js?v=9";
+import { patch } from "./rendu.js?v=10";
 import * as T from "./tex.js?v=9";
 
 const AB = window.AB;

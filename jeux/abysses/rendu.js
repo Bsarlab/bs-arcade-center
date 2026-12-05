@@ -164,9 +164,32 @@ export function creerRendu(canvas, qualite) {
   });
   composer.addPass(grade);
   composer.addPass(new OutputPass());
+  // lissage des contours (FXAA) quand l'anticrénelage matériel est coupé : une seule passe légère
+  let fxaa = null;
+  if (qualite === "moyenne") {
+    fxaa = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uPx: { value: new THREE.Vector2(1 / innerWidth, 1 / innerHeight) } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uPx; varying vec2 vUv;
+        void main(){
+          vec3 L = vec3(.299, .587, .114);
+          vec3 cM = texture2D(tDiffuse, vUv).rgb;
+          float nw = dot(texture2D(tDiffuse, vUv + vec2(-1., -1.) * uPx).rgb, L), ne = dot(texture2D(tDiffuse, vUv + vec2(1., -1.) * uPx).rgb, L);
+          float sw = dot(texture2D(tDiffuse, vUv + vec2(-1., 1.) * uPx).rgb, L), se = dot(texture2D(tDiffuse, vUv + vec2(1., 1.) * uPx).rgb, L), m = dot(cM, L);
+          float lo = min(m, min(min(nw, ne), min(sw, se))), hi = max(m, max(max(nw, ne), max(sw, se)));
+          if (hi - lo < max(.04, hi * .12)) { gl_FragColor = vec4(cM, 1.); return; }
+          vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));
+          float red = max((nw + ne + sw + se) * .03125, .0078125);
+          dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), -8., 8.) * uPx;
+          vec3 A = .5 * (texture2D(tDiffuse, vUv - dir * .1667).rgb + texture2D(tDiffuse, vUv + dir * .1667).rgb);
+          vec3 B = A * .5 + .25 * (texture2D(tDiffuse, vUv - dir * .5).rgb + texture2D(tDiffuse, vUv + dir * .5).rgb);
+          float lb = dot(B, L);
+          gl_FragColor = vec4((lb < lo || lb > hi) ? A : B, 1.);
+        }` });
+    composer.addPass(fxaa);
+  }
 
   const R = { renderer, scene, camera, hemi, soleil, spots, points, halo, composer, bloom, grade, qualite };
-  R.redim = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  R.redim = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); if (fxaa) { const pr = renderer.getPixelRatio(); fxaa.uniforms.uPx.value.set(1 / (w * pr), 1 / (h * pr)); } };
   addEventListener("resize", R.redim);
   R.redim();
   return R;
