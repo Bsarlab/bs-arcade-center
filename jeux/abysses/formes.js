@@ -643,3 +643,21 @@ export function creerCatalogue() {
   return { K, D };
 }
 export { fin, place, latheY, latheX, tube, ruban, phys, std };
+
+/* Couteau de plongée posé au sol dans le Nautile (à ramasser en début de partie) */
+export function couteauSol() {
+  const g = new THREE.Group();
+  const acier = phys({ color: 0xdfe4e8, metalness: 1, roughness: 0.16, emissive: 0x9fdfff, emissiveIntensity: 0 }, { cle: "couteauAcier" });
+  const caout = phys({ color: 0x1c2024, roughness: 0.7, metalness: 0.1 }, { cle: "couteauManche" });
+  const orange = phys({ color: 0xff6a12, roughness: 0.45, clearcoat: 0.5 }, { cle: "couteauOr" });
+  const mk = (geo, mat) => { const m = new THREE.Mesh(fin(geo.index ? geo.toNonIndexed() : geo), mat); m.castShadow = true; g.add(m); return m; };
+  const sh = new THREE.Shape(); sh.moveTo(0, -0.013); sh.lineTo(0.15, -0.015); sh.quadraticCurveTo(0.205, -0.01, 0.222, 0.012); sh.quadraticCurveTo(0.175, 0.016, 0.125, 0.019); sh.lineTo(0, 0.019); sh.closePath();
+  mk(place(new THREE.ExtrudeGeometry(sh, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0022, bevelSegments: 1, curveSegments: 8 }), [0.008, 0.02, -0.0015], [-PI / 2, 0, 0]), acier);
+  mk(place(new THREE.BoxGeometry(0.012, 0.018, 0.075), [0.004, 0.02, -0.003]), acier);
+  mk(place(new THREE.CylinderGeometry(0.016, 0.019, 0.125, 14), [-0.064, 0.02, -0.003], [0, 0, PI / 2]), caout);
+  for (const x of [-0.02, -0.108]) mk(place(new THREE.CylinderGeometry(0.0195, 0.0195, 0.008, 14), [x, 0.02, -0.003], [0, 0, PI / 2]), orange);
+  mk(place(new THREE.SphereGeometry(0.019, 12, 8), [-0.13, 0.02, -0.003]), acier);
+  mk(tube([[-0.14, 0.012, -0.003], [-0.19, 0.008, 0.03], [-0.23, 0.006, 0.0], [-0.19, 0.008, -0.04], [-0.14, 0.012, -0.003]], 0.004, 5, 14), orange);
+  g.scale.setScalar(1.5);
+  return { groupe: g, acier };
+}

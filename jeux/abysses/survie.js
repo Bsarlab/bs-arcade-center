@@ -84,7 +84,7 @@ export function invInit(S) {
   S.inv = S.inv || {};
   S.barre = Array.isArray(S.barre) ? S.barre.slice(0, NB_BARRE) : [];
   while (S.barre.length < NB_BARRE) S.barre.push(null);
-  if (!S.flags.invInit) { S.flags.invInit = 1; S.inv.couteau = 1; S.inv.bouteille = (S.inv.bouteille || 0) + 1; }
+  if (!S.flags.invInit) { S.flags.invInit = 1; S.flags.couteauSol = 1; S.inv.bouteille = (S.inv.bouteille || 0) + 1; }
   for (const id of ["couteau", "ration", "trousse", "bouteille"]) if (qte(S, id) > 0) epingler(S, id);
 }
 export function qte(S, id) {

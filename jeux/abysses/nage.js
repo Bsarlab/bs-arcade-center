@@ -69,7 +69,7 @@ export function ajouterClipsNage(def) {
   };
   const T = Math.PI * 2;
   // brasse : glisse bras tendus, écartement, ramené sous la poitrine, retour devant
-  const P0 = [[1, 0.22, 0.14], [1, 0.18, 0.04]], P1 = [[0.55, 0.32, 0.95], [0.45, 0.5, 0.75]], P2 = [[0.05, 0.55, 0.85], [-0.25, 0.95, -0.4]], P3 = [[0.6, 0.75, 0.22], [0.85, 0.5, -0.06]];
+  const P0 = [[1, 0.22, 0.14], [1, 0.18, 0.04]], P1 = [[0.55, 0.32, 0.95], [0.45, 0.5, 0.75]], P2 = [[0.05, 0.55, 0.85], [-0.25, 0.95, 0.12]], P3 = [[0.6, 0.75, 0.3], [0.85, 0.5, 0.12]];
   const brasse = (ph) => {
     const seg = [[0, 0.3, P0, P0], [0.3, 0.5, P0, P1], [0.5, 0.68, P1, P2], [0.68, 0.85, P2, P3], [0.85, 1.0001, P3, P0]].find(([a, b]) => ph >= a && ph < b);
     const k = doux(seg[0], seg[1], ph);
@@ -88,23 +88,44 @@ export function ajouterClipsNage(def) {
       jambe(c, haut, bas, d(-1, 0.3 * a - 0.2 * pl - 0.35, 0.02, c));
     }
   });
-  // Palmes : position de plongeur, bras le long du corps, grands battements
-  const palmes = faire("Palmes", 1.1, (ph) => {
-    const t = ph * T;
-    viser(B.chest, d(1, 0.04 * Math.sin(t * 2), 0));
-    viser(B.neck, d(1, -0.4, 0)); viser(B.head, d(1, -0.8, 0));
-    for (const c of [1, -1]) bras(c, d(-1, 0.16, 0.34, c), d(-0.25, 0.55, -0.8, c));
+  // tourne un os autour d'un axe du monde (roulis du buste)
+  const qr = new THREE.Quaternion();
+  const tourner = (b, axe, ang) => { if (!b) return; b.updateWorldMatrix(true, false); b.getWorldQuaternion(qa); qr.setFromAxisAngle(axe, ang); qb.copy(qr).multiply(qa); b.parent.getWorldQuaternion(qa); b.quaternion.copy(qa.invert().multiply(qb)); b.updateMatrixWorld(true); };
+  // courbe périodique lisse (Catmull-Rom) entre des poses clés [t, [brasHaut, avantBras]]
+  const courbe = (K, ph) => {
+    const n = K.length; let i = n - 1; for (let j = 0; j < n; j++) if (K[j][0] <= ph) i = j;
+    const i0 = (i - 1 + n) % n, i2 = (i + 1) % n, i3 = (i + 2) % n, t1 = K[i][0], t2 = i2 === 0 ? 1 + K[0][0] : K[i2][0], u = (ph - t1) / (t2 - t1);
+    const cr = (a, b, c, e) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - e) * u * u + (-a + 3 * b - 3 * c + e) * u * u * u);
+    return K[i][1].map((v, k) => v.map((_, m) => cr(K[i0][1][k][m], K[i][1][k][m], K[i2][1][k][m], K[i3][1][k][m])));
+  };
+  // un cycle de bras : allonge devant, prise d'appui, traction sous le corps, poussée jusqu'à la hanche,
+  // retour par le côté sous l'eau (jamais croisé devant la poitrine)
+  const CRAWL = [
+    [0.0, [[1, 0.14, 0.16], [1, 0.18, 0.1]]],
+    [0.14, [[0.78, 0.58, 0.22], [0.25, 1, 0.14]]],
+    [0.32, [[0.08, 1, 0.24], [-0.55, 0.85, 0.06]]],
+    [0.48, [[-0.9, 0.32, 0.26], [-1, 0.12, 0.16]]],
+    [0.64, [[-0.35, -0.12, 0.95], [0.15, 0.05, 1]]],
+    [0.82, [[0.6, -0.02, 0.8], [0.95, 0.08, 0.38]]],
+  ];
+  // Palmes : nage dynamique, bras en alternance, roulis du buste, battements de palmes (6 par cycle)
+  const palmes = faire("Palmes", 2.2, (ph) => {
+    const t = ph * T, roul = Math.sin(t) * 0.24;
+    viser(B.abdomen, d(1, 0.05 * Math.sin(t * 3), 0)); tourner(B.abdomen, U, -roul * 0.35);
+    viser(B.chest, d(1, 0.04 * Math.sin(t * 3 + 0.6), 0)); tourner(B.chest, U, roul);
+    viser(B.neck, d(1, -0.38, 0)); viser(B.head, d(1, -0.78, 0)); tourner(B.head, U, -roul * 0.6);
+    for (const c of [1, -1]) { const [h, b] = courbe(CRAWL, (ph + (c > 0 ? 0 : 0.5)) % 1); bras(c, d(h[0], h[1], h[2], c), d(b[0], b[1], b[2], c)); }
     for (const c of [1, -1]) {
-      const a = Math.sin(t + (c > 0 ? 0 : Math.PI)), pl = Math.max(0, Math.sin(t + (c > 0 ? 0 : Math.PI) + 1.3));
-      const haut = d(-1, 0.34 * a, 0.07, c), bas = d(-1, 0.34 * a - 0.4 * pl - 0.05, 0.05, c);
-      jambe(c, haut, bas, d(-1, 0.34 * a - 0.25 * pl - 0.38, 0.02, c));
+      const a = Math.sin(t * 3 + (c > 0 ? 0 : Math.PI)), pl = Math.max(0, Math.sin(t * 3 + (c > 0 ? 0 : Math.PI) + 1.3));
+      const haut = d(-1, 0.36 * a, 0.07, c), bas = d(-1, 0.36 * a - 0.42 * pl - 0.05, 0.05, c);
+      jambe(c, haut, bas, d(-1, 0.36 * a - 0.26 * pl - 0.4, 0.02, c));
     }
   });
   // Flotte : sur place, godille des mains, ciseaux lents
   const flotte = faire("Flotte", 2.6, (ph) => {
     const t = ph * T;
     viser(B.chest, d(1, 0.08, 0)); viser(B.head, d(1, -0.15, 0.05 * Math.sin(t)));
-    for (const c of [1, -1]) { const g = Math.sin(t * 2 + (c > 0 ? 0 : 0.6)); bras(c, d(-0.5, 0.35, 0.8, c), d(-0.1 + 0.1 * g, 0.9, 0.35 * g, c)); }
+    for (const c of [1, -1]) { const g = Math.sin(t * 2 + (c > 0 ? 0 : 0.6)); bras(c, d(-0.5, 0.35, 0.8, c), d(-0.1 + 0.1 * g, 0.9, 0.3 + 0.3 * g, c)); }
     for (const c of [1, -1]) {
       const a = Math.sin(t + (c > 0 ? 0 : Math.PI)), pl = Math.max(0, Math.sin(t + (c > 0 ? 0 : Math.PI) + 1));
       const haut = d(-1, 0.22 * a + 0.05, 0.09, c), bas = d(-1, 0.22 * a - 0.3 - 0.12 * pl, 0.05, c);

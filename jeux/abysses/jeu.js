@@ -7,12 +7,12 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { U, patch, creerRendu, creerFond, creerOcean, creerRelief, creerNeige, creerSprites, cone, materiauFaisceau, creerRayons, environnement } from "./rendu.js?v=10";
-import * as F from "./formes.js?v=10";
+import * as F from "./formes.js?v=11";
 import * as T from "./tex.js?v=9";
 import * as C from "./creatures.js?v=9";
 import { construireInterieur } from "./interieur.js?v=9";
-import * as SV from "./survie.js?v=9";
-import * as NG from "./nage.js?v=9";
+import * as SV from "./survie.js?v=10";
+import * as NG from "./nage.js?v=10";
 import { creerEau, uOndes, GLSL_ONDES } from "./eau.js?v=9";
 
 const AB = window.AB, { V, Q, lisse } = AB;
@@ -59,6 +59,8 @@ let R, fond, ocean, sol, neige, sprites, rayons, faisceaux = [], faisceauScan, E
 const SUBS = {}; let SUB = null, PILOTE = null, NAVIRE = null;
 const GLB = {}, CAT = {};
 const DECOR_MESH = [], DECOR_PAR_TYPE = {};
+let COUTEAU = null;
+const sansCouteau = () => !!S && SV.qte(S, "couteau") <= 0;
 const FAUNE = {};
 let GARDIENNE = null;
 const TRESORS3D = new Map();
@@ -109,6 +111,8 @@ async function initialiser() {
   INT.lumieres = INT.lampes.filter((_, i) => i !== 2).map((p) => { const l = new THREE.PointLight(0xffd8a8, 0, 9, 1.6); l.position.set(...p); INT.groupe.add(l); return l; });
   { const l = new THREE.PointLight(0x7fe8ff, 0, 6, 1.6); l.position.set(6.6, 1.6, 0); INT.groupe.add(l); INT.lumieres.push(l); }
   INT.perso = { x: 3, z: 0, lacet: 0 }; INT.proche = null; INT.court = false;
+  COUTEAU = F.couteauSol(); COUTEAU.groupe.position.set(-5.55, 0.005, 0.95); COUTEAU.groupe.rotation.y = 0.7; COUTEAU.groupe.visible = false; INT.groupe.add(COUTEAU.groupe);
+  INT.stations.push({ id: "couteau", p: [-5.55, 0.95], txt: "Ramasser le couteau de plongée" });
   neige = creerNeige(R.scene, qualite === "basse" ? 1200 : 2600);
   sprites = creerSprites(R.scene, 1400);
   rayons = creerRayons(R.scene);
@@ -121,7 +125,7 @@ async function initialiser() {
   progression(90, "Portraits du carnet…"); await frame();
   await faireVignettes();
   progression(100, "Prêt"); await attendre(200);
-  setTimeout(prechauffer, 400);
+  setTimeout(prechauffer, 1200);
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const LISTE_GLB = ["rock_07", "rock_09", "moon_rock_01", "moon_rock_03", "moon_rock_05", "namaqualand_boulder_02", "bronze_ray_statue", "bronze_shark_statue", "bronze_whale_statue", "cannon_01", "wooden_crate_01", "dutch_ship_large_01", "antique_ceramic_vase_01", "ceramic_vase_02", "brass_vase_01", "lambis_shell", "seadogs_compass", "treasure_chest", "marble_bust_01"];
@@ -479,21 +483,31 @@ function etatInt() {
 }
 // Prépare en tâche de fond les shaders de l'intérieur, du plongeur et de son équipement :
 // sans ça, le premier passage à bord ou dehors (surtout en passant une cinématique) fige l'écran.
+// Préchauffage des shaders, découpé en petites tâches réparties dans le temps libre du navigateur :
+// plus de gel de plusieurs secondes sur le menu, et les cinématiques ne compilent plus rien au moment de les passer.
+let chauffe = null;
 function prechauffer() {
   if (!R || !INT || !PILOTES.femme) return;
-  const niv = S ? NG.niveauTenue(S.inv) : 0, rtAvant = R.renderer.getRenderTarget(), sauve = [];
-  const vis = (o, v) => { if (o) { sauve.push([o, o.visible]); o.visible = v; } };
-  const lancer = () => { try { R.renderer.setRenderTarget(rtHub); const p = R.renderer.compileAsync(R.scene, R.camera); p && p.catch && p.catch(() => {}); } catch (e) {} finally { R.renderer.setRenderTarget(rtAvant); } };
-  const remettre = () => { for (const [o, v] of sauve.reverse()) o.visible = v; sauve.length = 0; };
-  const persos = S ? [kPerso()] : ["femme", "homme"];
-  try {
-    vis(INT.groupe, true); for (const l of INT.lumieres) vis(l, true);
-    for (const k of persos) { vis(PERSO_INT[k].obj, true); EQUIP_INT[k].regler(niv, 1); }
-    lancer(); for (const k of persos) EQUIP_INT[k].regler(niv, 0); remettre();
-    vis(INT.groupe, false); for (const d of DECOR_MESH) for (const c of d.chunks) vis(c.mesh, true);
-    for (const k of persos) { vis(PILOTES[k].obj, true); EQUIP_EXT[k].regler(niv, 1); }
-    lancer(); for (const k of persos) EQUIP_EXT[k].regler(niv, 0);
-  } catch (e) { console.warn("préchauffage", e); } finally { remettre(); }
+  if (chauffe) chauffe.annule = true;
+  const job = (chauffe = { annule: false }), taches = [];
+  const persos = S ? [kPerso()] : ["femme", "homme"], niv = S ? NG.niveauTenue(S.inv) : 0;
+  const interieur = (v) => { INT.groupe.visible = v; for (const l of INT.lumieres) l.visible = v; };
+  for (const k of persos) if (PERSO_INT[k]) taches.push({ obj: PERSO_INT[k].obj, int: true, eq: EQUIP_INT[k] });
+  for (const c of INT.groupe.children) if (c.isMesh || c.children.length) taches.push({ obj: c, int: true });
+  for (const k of persos) if (PILOTES[k]) taches.push({ obj: PILOTES[k].obj, eq: EQUIP_EXT[k] });
+  for (const d of DECOR_MESH) if (d.chunks[0]) taches.push({ obj: d.chunks[0].mesh });
+  const libre = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 700 }) : setTimeout(fn, 90));
+  const pas = () => {
+    if (job.annule || !taches.length) { if (chauffe === job) chauffe = null; return; }
+    if (mode === "cine" && cine && cine.t < 0.3) return libre(pas); // jamais pendant un changement de plan
+    const t = taches.shift(), rtA = R.renderer.getRenderTarget(), vG = INT.groupe.visible, vL = INT.lumieres.map((l) => l.visible);
+    let p = null;
+    try { if (t.int) interieur(true); const eqOk = t.eq && (mode === "titre" || mode === "base"); if (eqOk) t.eq.regler(niv, 1); R.renderer.setRenderTarget(rtHub); p = R.renderer.compileAsync(t.obj, R.camera, R.scene); }
+    catch (e) { console.warn("préchauffage", e); }
+    finally { if (t.eq && (mode === "titre" || mode === "base")) try { t.eq.regler(niv, 0); } catch (e) {} R.renderer.setRenderTarget(rtA); INT.groupe.visible = vG; INT.lumieres.forEach((l, i) => (l.visible = vL[i])); }
+    Promise.resolve(p).catch(() => {}).then(() => setTimeout(() => libre(pas), 60));
+  };
+  libre(pas);
 }
 function rendre(dt) {
   if (mode === "interieur" || (mode === "cine" && cine && cine.modeAvant === "interieur" && cine.opts.ensuite !== "base" && !cine.opts.dehors)) {
@@ -1014,7 +1028,9 @@ function majInterieur(dt) {
   cam.pos = V.lerp(cam.pos, V.add(INT0, eye), 1 - Math.exp(-dt * 8)); cam.cible = V.lerp(cam.cible, V.add(INT0, [tg[0] + f[0] * 0.6, tg[1] - 0.1, tg[2] + f[2] * 0.6]), 1 - Math.exp(-dt * 10)); cam.fov = 70;
   if (window.__camI) { const v = window.__camI; cam.pos = V.add(INT0, v[0]); cam.cible = V.add(INT0, v[1]); cam.fov = v[2] || 70; }
   // stations à portée
-  let best = null, bd = 1.05; for (const st of INT.stations) { const dd = Math.hypot(P.x - st.p[0], P.z - st.p[1]); if (dd < bd) { bd = dd; best = st; } }
+  const nc = sansCouteau(); if (COUTEAU) { COUTEAU.groupe.visible = nc; if (nc) COUTEAU.acier.emissiveIntensity = 0.25 + 0.25 * Math.sin(temps * 3.2); }
+  if (nc && !S.flags.couteauAvis) { S.flags.couteauAvis = 1; setTimeout(() => radio("Avant de sortir nager, ramasse ton couteau de plongée : il traîne par terre à l'arrière, près du sas. Approche-toi et appuie sur E."), 2500); }
+  let best = null, bd = 1.05; for (const st of INT.stations) { if (st.id === "couteau" && !nc) continue; const dd = Math.hypot(P.x - st.p[0], P.z - st.p[1]); if (dd < bd) { bd = dd; best = st; } }
   INT.proche = INT.action ? null : best;
   INT.caisses.forEach((c, i) => (c.visible = i < sm.soute.length));
   for (const e of INT.ecrans) e.material.emissiveIntensity = 2 + Math.sin(temps * 3 + e.id) * 0.25;
@@ -1073,6 +1089,7 @@ function interagir() {
   const st = INT.proche; if (!st || INT.action || mode !== "interieur") return;
   const V0 = S.vivres;
   if (st.id === "pilote") return prendreCommandes();
+  if (st.id === "couteau") { actionInt(0.9, "Interact", () => { SV.ajouter(S, "couteau", 1); majBarreInv(); AB.son.bip(1300, 0.08, 0.05); toast("🔪 Couteau de plongée récupéré : tu peux couper algues, coraux et éponges", ""); sauver(true); }); return; }
   if (st.id === "frigo") { if (V0.rations <= 0) { toast("Le frigo est vide : achète des rations à la surface", "rouge"); return; } actionInt(1.4, "Interact", () => { V0.rations--; S.faim = Math.min(100, S.faim + 35); S.vie = Math.min(100, S.vie + 3); AB.son.bip(700, 0.08, 0.05); toast(`Une ration avalée · faim ${Math.round(S.faim)}`, "vert"); }); return; }
   if (st.id === "cuisine") { if (V0.rations < 2) { toast("Il faut 2 rations pour cuisiner un ragoût", "rouge"); return; } toast("Le ragoût mijote…", ""); actionInt(3.2, "Interact", () => { V0.rations -= 2; S.faim = 100; S.vie = Math.min(100, S.vie + 20); S.endu = Math.min(100, S.endu + 10); AB.son.tresor(); toast("Un vrai repas chaud ! Faim 100 · +20 vie", "vert"); }); return; }
   if (st.id === "soins") { if (V0.trousses <= 0) { toast("Plus de trousse de soins : il y en a à la surface", "rouge"); return; } actionInt(1.6, "Interact", () => { V0.trousses--; S.vie = Math.min(100, S.vie + 50); AB.son.bip(1000, 0.1, 0.05); toast(`Bandages et antiseptique · vie ${Math.round(S.vie)}`, "vert"); }); return; }
@@ -1240,7 +1257,7 @@ function majRecolte(dt) {
   nageur.cible = c; if (!c) return;
   const inf = (c.inf = infoRecolte(c));
   c.manque = inf.outil && !SV.qte(S, inf.outil) ? inf.outil : null;
-  if (c.manque) { if (ent.scan && !nageur.averti) { nageur.averti = 1; toast(`Il te faut : ${SV.OBJETS[c.manque].ico} ${SV.OBJETS[c.manque].nom}`, "rouge"); } if (!ent.scan) nageur.averti = 0; return; }
+  if (c.manque) { if (ent.scan && !nageur.averti) { nageur.averti = 1; toast(`Il te faut : ${SV.OBJETS[c.manque].ico} ${SV.OBJETS[c.manque].nom}${c.manque === "couteau" ? " (il est par terre dans le Nautile, près du sas)" : ""}`, "rouge"); } if (!ent.scan) nageur.averti = 0; return; }
   if (ent.scan) {
     if (nageur.prog === 0) AB.son.bip(900, 0.04, 0.04);
     nageur.prog += dt / inf.duree;
