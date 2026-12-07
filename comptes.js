@@ -424,7 +424,7 @@
       : /JWT|401|expired/i.test(m) ? "Score non enregistré : reconnecte-toi à ton compte." : "Score non enregistré : " + (e?.message || "erreur inconnue"), 6000);
   }
   // ---------- Objectifs du jour des jeux du site (3 par jour ; 3 jours complets = le cadre du jeu) ----------
-  const JEUX_OBJECTIFS = { jmvgdsi5v: "Golf with TEC3H", jmvgplix8: "BRELAN", jmvhuwavm: "Loup-Garou de Brumeval", jmvp0a0wh: "Bal Masqué", jmvz9p0v8: "La Bousculade", jmw0lc154: "ZONE 67", jmw0rvbcc: "Cul Sec !" };
+  const JEUX_OBJECTIFS = { jmvgdsi5v: "Golf with TEC3H", jmvgplix8: "BRELAN", jmvhuwavm: "Loup-Garou de Brumeval", jmw0lc154: "ZONE 67", jmw0rvbcc: "Cul Sec !" };
   const JEUX_HEBDO = { jmw0lc154: true };
   const etatObjectifs = {};
   // Pendant qu'on joue (onglet visible), le site compte une minute de jeu toutes les minutes

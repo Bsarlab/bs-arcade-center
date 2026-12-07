@@ -563,15 +563,13 @@
     ] },
     { jeu: "BRELAN", id: "jmvgplix8", cadres: [ligue("brelan", "Cartes volantes", "Réussir tous les objectifs du jour de BRELAN 3 jours différents.")] },
     { jeu: "ZONE 67", id: "jmw0lc154", cadres: [ligue("z777", "Pluie de pièces", "Réussir tous les objectifs du jour de ZONE 67 3 jours différents.")] },
-    { jeu: "La Bousculade", id: "jmvz9p0v8", cadres: [ligue("bousc", "Ligne d'arrivée", "Réussir tous les objectifs du jour de La Bousculade 3 jours différents.")] },
     { jeu: "Golf with TEC3H", id: "jmvgdsi5v", cadres: [ligue("golf", "Trou en un", "Réussir tous les objectifs du jour de Golf with TEC3H 3 jours différents.")] },
     { jeu: "Loup-Garou de Brumeval", id: "jmvhuwavm", cadres: [ligue("loup", "Nuit de pleine lune", "Réussir tous les objectifs du jour du Loup-Garou 3 jours différents.")] },
-    { jeu: "Bal Masqué", id: "jmvp0a0wh", cadres: [ligue("bal", "Masque vénitien", "Réussir tous les objectifs du jour du Bal Masqué 3 jours différents.")] },
     { jeu: "Cul Sec !", id: "jmw0rvbcc", cadres: [ligue("culsec", "Santé !", "Réussir tous les objectifs du jour de Cul Sec ! 3 jours différents.")] },
   ];
   // Catalogue des cadres à gagner sur le site, jeu par jeu
-  // Anciens cadres de podium (avant les cadres de la semaine) : on les garde pour ceux qui les ont
-  const ANCIENS = [ligue("or", "Dragon rouge", "Ancien cadre du 1er de la ligue."), ligue("argent", "Couronne d'argent", "Ancien cadre du 2e de la ligue."), ligue("bronze", "Couronne de bronze", "Ancien cadre du 3e de la ligue.")];
+  // Anciens cadres (podiums d'avant, jeux retirés du site) : on les garde pour ceux qui les ont
+  const ANCIENS = [ligue("bousc", "Ligne d'arrivée", "Réussir tous les objectifs du jour de La Bousculade 3 jours différents."), ligue("bal", "Masque vénitien", "Réussir tous les objectifs du jour du Bal Masqué 3 jours différents."), ligue("or", "Dragon rouge", "Ancien cadre du 1er de la ligue."), ligue("argent", "Couronne d'argent", "Ancien cadre du 2e de la ligue."), ligue("bronze", "Couronne de bronze", "Ancien cadre du 3e de la ligue.")];
   const podiumDeLaSemaine = () => { const s = semaineEnCours(), code = `l${s.an}${String(s.sem).padStart(2, "0")}`; return ["a", "b", "c"].map((pl) => Object.assign(infoHebdo(code + pl), { comment: `Finir ${PLACES[pl].n} de la ligue CARDS CENTER cette semaine (du ${s.du} au ${s.au}). Nouveaux cadres chaque lundi !` })); };
   // Catalogue : les 3 cadres à gagner cette semaine, puis les podiums déjà gagnés (et les anciens), puis les autres cadres
   const catalogue = (mes = []) => JEUX.map((g, i) => {
