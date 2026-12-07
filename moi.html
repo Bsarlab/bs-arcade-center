@@ -526,10 +526,10 @@
 
     <!-- Assistant -->
     <div class="vue" data-vue="assistant">
-      <div class="titre-vue"><div><h1>Assistant</h1><p class="aide">Pose une question à Claude depuis ton espace.</p></div><button class="btn petit" id="a-vider" type="button">Nouvelle conversation</button></div>
+      <div class="titre-vue"><div><h1>Assistant</h1><p class="aide" id="a-moteur">Pose une question depuis ton espace.</p></div><button class="btn petit" id="a-vider" type="button">Nouvelle conversation</button></div>
       <section class="panneau verre">
         <div class="fil" id="a-fil" aria-live="polite"></div>
-        <p class="aide" id="a-inactif" hidden>L'assistant n'est pas encore allumé. Pour l'activer : crée une clé sur console.anthropic.com (payant à l'usage), puis ajoute-la dans ton Worker Cloudflare comme secret ANTHROPIC_API_KEY. Rien d'autre à changer ici.</p>
+        <p class="aide" id="a-inactif" hidden>L'assistant n'est pas encore allumé : ton API n'a pas accès à Workers AI. Demande à Claude de vérifier la liaison « AI » de ton Worker.</p>
         <form id="form-assistant" class="ecrire">
           <textarea id="a-texte" rows="2" placeholder="Pose ta question" required aria-label="Ta question"></textarea>
           <button class="btn plein" type="submit">Envoyer</button>
@@ -1259,6 +1259,8 @@
   // ---------- Assistant ----------
   let fil = lire("bs-moi-chat") || [];
   function afficherFil() {
+    const m = infoApi && infoApi.assistant;
+    $("#a-moteur").textContent = m === "claude" ? "Tu discutes avec Claude (payant à l'usage, via ta clé Anthropic)." : m === "gratuit" ? "Assistant gratuit (Workers AI de Cloudflare), dans la limite d'un quota offert chaque jour." : "Pose une question depuis ton espace.";
     $("#a-fil").innerHTML = fil.length ? fil.map((m) => `<div class="message ${m.role === "user" ? "moi" : "claude"}">${esc(m.content)}</div>`).join("")
       : `<p class="vide">Pose une question sur ton site, tes jeux ou tes outils.</p>`;
     $("#a-fil").scrollTop = $("#a-fil").scrollHeight;
@@ -1288,7 +1290,7 @@
     { g: "Pages", t: "Jeux", i: "i-jeux", f: () => aller("jeux"), k: "2" },
     { g: "Pages", t: "Fichiers", i: "i-fichiers", f: () => aller("fichiers"), k: "3" },
     { g: "Pages", t: "Outils", i: "i-outils", f: () => aller("outils"), k: "4" },
-    { g: "Pages", t: "Assistant", s: "discuter avec Claude", i: "i-assistant", f: () => aller("assistant"), k: "5" },
+    { g: "Pages", t: "Assistant", s: "poser une question", i: "i-assistant", f: () => aller("assistant"), k: "5" },
     { g: "Liens", t: "Admin du site", s: "jeux, textes, apparence", i: "i-admin", f: () => open("admin.html", "_blank", "noopener") },
     { g: "Liens", t: "Voir le site", s: "baptsrlbt.fr", i: "i-site", f: () => open("./", "_blank", "noopener") },
     { g: "Liens", t: "GitHub", s: "dépôt du site", i: "i-github", f: () => open("https://github.com/" + DEPOT_PUBLIC, "_blank", "noopener") },

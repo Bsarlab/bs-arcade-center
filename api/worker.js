@@ -14,17 +14,32 @@
 //   POST   /outils/:id/entrees               ajoute une entrée { donnees }
 //   PUT    /outils/:id/entrees/:entree       modifie une entrée
 //   DELETE /outils/:id/entrees/:entree       supprime une entrée
-//   POST   /assistant                        discuter avec Claude { messages } (si ANTHROPIC_API_KEY)
+//   POST   /assistant                        discuter avec l'assistant { messages } (gratuit, ou Claude si ANTHROPIC_API_KEY)
 
 const TYPES = ["texte", "long", "nombre", "date", "case", "choix", "note", "lien"];
 const ICONES = ["etoile", "coeur", "check", "livre", "note", "argent", "sport", "repas", "film", "musique", "idee", "calendrier", "cible", "outil"];
 const COULEURS = ["#22E6D0", "#7C5CFF", "#FF3D6E", "#FFB547", "#4DA3FF", "#8BE15A"];
 const MAX_CHAMPS = 20, MAX_OUTILS = 50, MAX_ENTREES = 5000;
 
-// Assistant : désactivé tant qu'il n'y a pas de secret ANTHROPIC_API_KEY (payant à l'usage)
+// Assistant : gratuit par défaut avec Workers AI de Cloudflare (10 000 « neurones » offerts par jour).
+// Si un secret ANTHROPIC_API_KEY est ajouté, il passe sur Claude (payant à l'usage).
 const MODELE_ASSISTANT = "claude-haiku-5-5";
+const MODELES_GRATUITS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
+const CONSIGNE = "Tu es l'assistant personnel de Baptiste dans son espace privé (site baptsrlbt.fr, jeux faits maison, outils perso). Réponds en français, simplement et brièvement.";
+async function assistantGratuit(env, messages) {
+  if (!env.AI) return json({ error: "Assistant pas encore activé", inactif: true }, 503);
+  let derniere = null;
+  for (const modele of MODELES_GRATUITS) {
+    try {
+      const r = await env.AI.run(modele, { messages: [{ role: "system", content: CONSIGNE }, ...messages], max_tokens: 1024 });
+      const texte = typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || "";
+      if (texte) return json({ reponse: texte, moteur: "gratuit" });
+    } catch (e) { derniere = e; }
+  }
+  const quota = /allocation|neuron|limit|429/i.test(String(derniere));
+  return json({ error: quota ? "Le quota gratuit du jour est atteint. Il se recharge chaque nuit à 1 h." : "L'assistant gratuit ne répond pas, réessaie dans un instant.", detail: String(derniere || "") }, quota ? 429 : 502);
+}
 async function assistant(request, env) {
-  if (!env.ANTHROPIC_API_KEY) return json({ error: "Assistant pas encore activé", inactif: true }, 503);
   const body = await lireCorps(request);
   const messages = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
@@ -32,19 +47,20 @@ async function assistant(request, env) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 8000) }));
   while (messages.length && messages[0].role !== "user") messages.shift();
   if (!messages.length) throw new Refus("Conversation vide");
+  if (!env.ANTHROPIC_API_KEY) return assistantGratuit(env, messages);
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: MODELE_ASSISTANT,
       max_tokens: 1024,
-      system: "Tu es l'assistant personnel de Baptiste dans son espace privé (site baptsrlbt.fr, jeux faits maison, outils perso). Réponds en français, simplement et brièvement.",
+      system: CONSIGNE,
       messages,
     }),
   });
   const data = await r.json().catch(() => null);
   if (!r.ok || !data) return json({ error: "Claude n'a pas répondu", detail: data?.error?.message || r.status }, 502);
-  return json({ reponse: (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n") });
+  return json({ reponse: (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n"), moteur: "claude" });
 }
 
 function corsHeaders() {
@@ -166,7 +182,7 @@ async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
 
-  if (racine === "moi" && m === "GET") return json({ ok: true, outils: await listeOutils(env), assistant: !!env.ANTHROPIC_API_KEY });
+  if (racine === "moi" && m === "GET") return json({ ok: true, outils: await listeOutils(env), assistant: env.ANTHROPIC_API_KEY ? "claude" : env.AI ? "gratuit" : "" });
   if (racine === "assistant") { if (m !== "POST") throw new Refus("Méthode non gérée", 405); return assistant(request, env); }
   if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
 
@@ -253,7 +269,7 @@ export default {
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "4", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "5", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     // Tout le reste demande la clé secrète
