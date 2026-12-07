@@ -178,12 +178,35 @@ async function trouverOutil(env, id) {
   return lireOutil(r);
 }
 
+// Sauvegardes d'applis entières (ex. le Kickoff du midi : joueurs, classement, historique)
+async function sauvegarde(request, env, cle) {
+  if (!/^[a-z0-9-]{1,40}$/.test(cle || "")) throw new Refus("Nom de sauvegarde invalide");
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS sauvegardes (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj INTEGER NOT NULL)").run();
+  const m = request.method;
+  if (m === "GET") {
+    const r = await env.DB.prepare("SELECT valeur, maj FROM sauvegardes WHERE cle = ?").bind(cle).first();
+    return json(r ? { maj: r.maj, valeur: JSON.parse(r.valeur) } : { maj: 0, valeur: null });
+  }
+  if (m === "PUT") {
+    const texte = await request.text();
+    if (new TextEncoder().encode(texte).length > 1900000) throw new Refus("Sauvegarde trop lourde : allège les photos des joueurs", 413);
+    let valeur;
+    try { valeur = JSON.parse(texte); } catch { throw new Refus("JSON invalide"); }
+    if (!valeur || typeof valeur !== "object") throw new Refus("Sauvegarde vide");
+    const maj = Date.now();
+    await env.DB.prepare("INSERT INTO sauvegardes (cle, valeur, maj) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur, maj = excluded.maj").bind(cle, JSON.stringify(valeur), maj).run();
+    return json({ ok: true, maj });
+  }
+  throw new Refus("Méthode non gérée", 405);
+}
+
 async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
 
   if (racine === "moi" && m === "GET") return json({ ok: true, outils: await listeOutils(env), assistant: env.ANTHROPIC_API_KEY ? "claude" : env.AI ? "gratuit" : "" });
   if (racine === "assistant") { if (m !== "POST") throw new Refus("Méthode non gérée", 405); return assistant(request, env); }
+  if (racine === "sauvegardes") return sauvegarde(request, env, idOutil);
   if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
 
   // /outils
@@ -269,7 +292,7 @@ export default {
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "5", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "6", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     // Tout le reste demande la clé secrète

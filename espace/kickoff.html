@@ -568,6 +568,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:30px;letter
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+.cloud{font-size:12px;font-weight:600;color:var(--mute);padding:5px 11px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}.cloud.ok{color:var(--ok);border-color:rgba(34,230,208,.35)}.cloud.ko{color:#FF8AA6;border-color:rgba(255,61,110,.35)}
 </style>
 </head>
 <body>
@@ -634,7 +635,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:30px;letter
 
   <section class="step" id="standBox">
     <div class="sh"><span class="num">04</span><h2>Classement du midi</h2>
-      <div class="aside"><label class="formtgl"><input type="checkbox" id="useForm"> Tenir compte de la forme dans l'équilibrage</label></div>
+      <div class="aside"><span class="cloud" id="cloudStat" hidden></span><label class="formtgl"><input type="checkbox" id="useForm"> Tenir compte de la forme dans l'équilibrage</label></div>
     </div>
     <p class="sd">Qui gagne le plus, qui marque, qui fait les passes et les arrêts. Les records en haut, puis le classement complet (victoires, % de victoire, points moyens, MVP, série et forme sur les 5 derniers matchs).</p>
     <div id="standings"></div>
@@ -723,11 +724,62 @@ function backupToAgent(){
     fetch(AGENT+"/sauvegarde",{method:"POST",headers:{"Content-Type":"text/plain"},body:json}).catch(()=>{});
   },4000);
 }
+let pretSauver=false;
 function save(){
+  if(pretSauver)state.t=Date.now();
+  try{cloudEnvoyer();}catch(e){}
   try{localStorage.setItem(KEY,JSON.stringify(state));$("saveWarn").textContent="";}
   catch(e){$("saveWarn").textContent="⚠️ Impossible d'enregistrer (stockage du navigateur plein ou bloqué). Essaie des photos plus légères.";}
   try{backupToAgent();}catch(e){}   // l'agent n'est peut-être pas encore prêt au démarrage
 }
+
+/* ================= Sauvegarde en ligne dans l'API de Mon espace ================= */
+/* Même clé que Mon espace : le classement et l'historique suivent sur le téléphone et sur tous les ordis */
+const CLOUD=(()=>{try{const m=JSON.parse(localStorage.getItem("bs-moi"));return m&&m.api&&m.cle?m:null;}catch(e){return null;}})();
+let cloudT=null,cloudPret=false,cloudEnCours=false;
+function cloudEtat(txt,ok){const el=$("cloudStat");if(!el)return;el.hidden=false;el.textContent=txt;el.className="cloud"+(ok===true?" ok":ok===false?" ko":"");}
+function cloudReq(methode,corps){
+  return fetch(CLOUD.api.replace(/\/$/,"")+"/sauvegardes/kickoff",{method:methode,cache:"no-store",body:corps,
+    headers:Object.assign({Authorization:"Bearer "+CLOUD.cle},corps?{"Content-Type":"application/json"}:{})})
+    .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===404?"mets à jour ton API":(d.error||"erreur "+r.status));return d;});
+}
+function cloudEnvoyer(){
+  if(!CLOUD||!cloudPret)return;
+  clearTimeout(cloudT);cloudEtat("☁️ Sauvegarde…");
+  cloudT=setTimeout(()=>{
+    let corps=JSON.stringify(state);
+    if(corps.length>1800000)corps=JSON.stringify(Object.assign({},state,{players:state.players.map(p=>Object.assign({},p,{photo:""}))}));  // photos trop lourdes : tout le reste part quand même
+    cloudReq("PUT",corps).then(()=>cloudEtat("☁️ Sauvegardé en ligne",true)).catch(e=>cloudEtat("☁️ Pas sauvegardé en ligne : "+e.message,false));
+  },2000);
+}
+function fusion(distant){
+  const local=state,recent=(distant.t||0)>(local.t||0)?distant:local,ancien=recent===local?distant:local;
+  const supp=new Set([...(local.supprimes||[]),...(distant.supprimes||[])]),parCle=new Map();
+  const ajouter=(liste,prio)=>(liste||[]).forEach(m=>{if(!m||supp.has(m.id))return;const k=m.guid||String(m.id);if(prio||!parCle.has(k))parCle.set(k,m);});
+  ajouter(ancien.matches,false);ajouter(recent.matches,true);
+  const res=Object.assign({},ancien,recent);
+  res.matches=[...parCle.values()].sort((a,b)=>b.t-a.t).slice(0,400);
+  res.supprimes=[...supp].slice(-500);
+  res.players=(res.players||[]).map(p=>{const l=(local.players||[]).find(x=>x.id===p.id);return !p.photo&&l&&l.photo?Object.assign({},p,{photo:l.photo}):p;});
+  return res;
+}
+async function cloudCharger(){
+  if(!CLOUD||cloudEnCours)return;
+  cloudEnCours=true;if(!cloudPret)cloudEtat("☁️ Connexion à ton API…");
+  try{
+    const d=await cloudReq("GET");
+    const avant=JSON.stringify(state);
+    if(d.valeur&&Array.isArray(d.valeur.players)){
+      state=fusion(d.valeur);
+      state.bench=state.bench||{};state.matches=state.matches||[];state.vus=state.vus||[];state.ignoredNames=state.ignoredNames||[];
+      if(JSON.stringify(state)!==avant){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}renderAll();if(typeof autoDraft==="function")autoDraft();}
+    }
+    cloudPret=true;cloudEtat("☁️ Sauvegardé en ligne",true);
+    if(!d.valeur||JSON.stringify(d.valeur)!==JSON.stringify(state))cloudEnvoyer();
+  }catch(e){cloudEtat("☁️ Sauvegarde en ligne indisponible : "+e.message,false);}
+  cloudEnCours=false;
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloudPret)cloudCharger();});
 
 /* ================= Visuels réutilisables ================= */
 /* Emblèmes originaux : plaque hexagonale, un symbole par palier, chevrons = division */
@@ -1382,7 +1434,7 @@ function renderHistory(){
   const more=$("histMore");if(more)more.onclick=()=>{histShow+=15;renderHistory();};
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
     if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Sûr ? Clique encore";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="🗑️ Supprimer ce match";}},2500);return;}
-    state.matches=state.matches.filter(m=>m.id!==+b.dataset.del);save();renderStandings();toast("Match supprimé");});
+    (state.supprimes=state.supprimes||[]).push(+b.dataset.del);state.matches=state.matches.filter(m=>m.id!==+b.dataset.del);save();renderStandings();toast("Match supprimé");});
 }
 
 /* ================= Score en direct (API Stats de Rocket League, PC) ================= */
@@ -1785,6 +1837,7 @@ $("useForm").onchange=e=>{state.useForm=e.target.checked;save();};
 $("liveBtn").onclick=()=>{if(state.live)liveStop();else{state.live=true;save();liveConnect();}};
 $("gx").onclick=()=>$("gx").classList.remove("show");
 renderAll();renderFiltres();renderAgent();autoDraft();
+pretSauver=true;cloudCharger();
 function runReconcile(){const r=reconcileHistory();
   const parts=[];if(r.learned.length)parts.push(r.learned.length===1?"🔗 "+r.learned[0]:`🔗 ${r.learned.length} pseudos reconnus`);
   if(r.added.length)parts.push(`🆕 ${r.added.length} nouveau${r.added.length>1?"x":""} joueur${r.added.length>1?"s":""} : ${r.added.map(p=>p.name).join(", ")}`);

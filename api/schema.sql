@@ -23,3 +23,11 @@ CREATE TABLE IF NOT EXISTS entrees (
   maj TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_entrees_outil ON entrees(outil, date DESC);
+
+-- Sauvegardes d'applis entières (le Kickoff du midi : joueurs, classement, historique).
+-- L'API la crée toute seule au premier usage.
+CREATE TABLE IF NOT EXISTS sauvegardes (
+  cle TEXT PRIMARY KEY,
+  valeur TEXT NOT NULL,
+  maj INTEGER NOT NULL
+);
