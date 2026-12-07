@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#060818">
   <title>Mon espace – BS</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322E6D0'/%3E%3Cstop offset='.55' stop-color='%237C5CFF'/%3E%3Cstop offset='1' stop-color='%23FF3D6E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23060818'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='url(%23g)' stroke-width='4' stroke-dasharray='118 40' stroke-linecap='round' transform='rotate(-60 32 32)'/%3E%3Ctext x='32' y='40.5' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='23' fill='%23E9ECFF' letter-spacing='-1'%3EBS%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cdefs%3E%3ClinearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2322E6D0%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%237C5CFF%27/%3E%3Cstop offset=%271%27 stop-color=%27%23FF3D6E%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27f%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%231E2466%27/%3E%3Cstop offset=%271%27 stop-color=%27%23070A1F%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%273%27 y=%273%27 width=%2794%27 height=%2794%27 rx=%2728%27 fill=%27url%28%23f%29%27/%3E%3Cg transform=%27translate%2850 50%29 scale%28.9%29 translate%28-51.5 -50%29%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%279%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M27 29v42M27 29h11.5a10.5 10.5 0 0 1 0 21H27M27 50h13a10.5 10.5 0 0 1 0 21H27%27/%3E%3Cpath d=%27M76 35.5C74 30.5 70 29 66 29c-6 0-9.5 3.4-9.5 8c0 10.5 20.5 6.5 20.5 21.5c0 7.6-5 12.5-11.5 12.5c-5.3 0-9-2.4-11-6.5%27/%3E%3C/g%3E%3Cellipse cx=%2750%27 cy=%2750%27 rx=%2742%27 ry=%2714%27 transform=%27rotate%28-20 50 50%29%27 fill=%27none%27 stroke=%27url%28%23a%29%27 stroke-width=%274%27 stroke-dasharray=%270 66 200%27/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap">
@@ -47,8 +47,7 @@
 
     /* ---------- Logo BS ---------- */
     .logo { display: block; }
-    .logo .anneau { transform-origin: 50% 50%; animation: tour 14s linear infinite; }
-    .logo .satellite { transform-origin: 50% 50%; animation: tour 6s linear infinite reverse; }
+    .logo { overflow: visible; }
 
     /* ---------- Briques ---------- */
     .verre { background: var(--verre); border: 1px solid var(--bord); border-radius: var(--rayon); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
@@ -210,6 +209,79 @@
 
     .vide { color: var(--doux); padding: 26px 20px; text-align: center; border: 1px dashed var(--bord-fort); border-radius: 16px; margin: 0; display: grid; gap: 12px; justify-items: center; }
 
+    /* ---------- Outils ---------- */
+    .sous-nav { display: grid; gap: 1px; margin: 2px 0 4px 30px; }
+    .sous-nav button { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border: 0; border-radius: 9px; background: none; color: var(--doux); font-size: 14px; cursor: pointer; text-align: left; }
+    .sous-nav button:hover { color: var(--texte); background: rgba(255,255,255,.05); }
+    .sous-nav button[aria-current="page"] { color: var(--texte); }
+    .sous-nav i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); box-shadow: 0 0 8px var(--c); }
+    .grille-outils { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .carte-outil { position: relative; display: grid; gap: 14px; align-content: start; padding: 20px; min-height: 170px; text-align: left; cursor: pointer; overflow: hidden; transition: border-color .2s, transform .2s; }
+    .carte-outil::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 35%, transparent), transparent 70%); pointer-events: none; }
+    .carte-outil:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); transform: translateY(-3px); }
+    .carte-outil p { margin: 0; color: var(--doux); font-size: 14px; }
+    .carte-outil .compte { margin-top: auto; font-size: 13px; color: var(--doux); }
+    .pastille-outil { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); flex: none; }
+    .pastille-outil svg { width: 23px; height: 23px; }
+    .pastille-outil.grande { width: 60px; height: 60px; border-radius: 19px; }
+    .pastille-outil.grande svg { width: 30px; height: 30px; }
+    .carte-outil.creer { border: 1px dashed var(--bord-fort); border-radius: var(--rayon); background: transparent; place-content: center; justify-items: center; text-align: center; --c: #22E6D0; }
+    .modeles { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tete-outil { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .tete-outil > div:nth-child(2) { flex: 1; min-width: 200px; }
+    .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .stat { padding: 14px 16px; border-radius: 14px; background: rgba(6,8,24,.45); border: 1px solid var(--bord); }
+    .stat b { display: block; font-family: "Unbounded", sans-serif; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 13px; color: var(--doux); }
+    .outil-corps { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .outil-corps { grid-template-columns: minmax(0, 1fr); } }
+    .outil-corps form { position: sticky; top: 20px; }
+    .entrees { display: grid; gap: 10px; }
+    .entree { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(6,8,24,.45); border: 1px solid var(--bord); animation: vue .3s ease-out; }
+    .entree.edition { border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
+    .entree-tete { display: flex; align-items: start; gap: 10px; }
+    .entree-tete strong { flex: 1; font-size: 16px; overflow-wrap: anywhere; }
+    .entree-tete .actions { gap: 4px; flex-wrap: nowrap; }
+    .icone-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid transparent; background: none; color: var(--doux); cursor: pointer; }
+    .icone-btn:hover { color: var(--texte); border-color: var(--bord-fort); }
+    .icone-btn.danger:hover { color: #FF8AA6; border-color: rgba(255,61,110,.4); }
+    .icone-btn svg { width: 16px; height: 16px; }
+    .valeurs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .valeur-champ { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--bord); color: var(--doux); overflow-wrap: anywhere; }
+    .valeur-champ b { color: var(--texte); font-weight: 600; }
+    .long-texte { margin: 0; color: var(--doux); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .entree small { color: var(--doux); font-size: 12px; }
+    .etoiles { display: inline-flex; gap: 2px; color: #FFB547; letter-spacing: 1px; }
+    .notes { display: flex; gap: 4px; }
+    .notes button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--bord); background: rgba(6,8,24,.5); color: var(--doux); font-size: 18px; cursor: pointer; }
+    .notes button[aria-pressed="true"] { color: #FFB547; border-color: rgba(255,181,71,.5); background: rgba(255,181,71,.1); }
+    .case { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--texte); }
+    .case input { width: 20px; height: 20px; accent-color: var(--signal); }
+    select { width: 100%; padding: 12px 14px; background: rgba(6,8,24,.55); border: 1px solid var(--bord); border-radius: 12px; }
+    select:focus { border-color: var(--signal); outline: none; }
+    input[type=number], input[type=date] { width: 100%; padding: 12px 14px; background: rgba(6,8,24,.55); border: 1px solid var(--bord); border-radius: 12px; }
+    input[type=number]:focus, input[type=date]:focus { border-color: var(--signal); outline: none; }
+
+    .atelier { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .atelier { grid-template-columns: minmax(0, 1fr); } }
+    .atelier .apercu { position: sticky; top: 20px; }
+    .icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+    .icones button { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--bord); background: rgba(6,8,24,.5); color: var(--doux); cursor: pointer; }
+    .icones button svg { width: 21px; height: 21px; }
+    .icones button[aria-pressed="true"] { color: var(--c); border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+    .couleurs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .couleurs button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; background: var(--sw); cursor: pointer; box-shadow: inset 0 0 0 3px var(--abysse); }
+    .couleurs button[aria-pressed="true"] { border-color: var(--sw); }
+    .champs-liste { display: grid; gap: 10px; }
+    .ligne-champ { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(120px, 1fr) auto; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(6,8,24,.4); border: 1px solid var(--bord); }
+    .ligne-champ .options { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ligne-champ .options input[type=text] { flex: 1; min-width: 180px; }
+    .ligne-champ .boutons { display: flex; gap: 2px; }
+    @media (max-width: 640px) { .ligne-champ { grid-template-columns: minmax(0, 1fr); } }
+    .zone-danger { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px; border: 1px solid rgba(255,61,110,.3); }
+    .btn.danger { color: #FF8AA6; border-color: rgba(255,61,110,.35); }
+    .btn.danger:hover { background: rgba(255,61,110,.1); border-color: #FF3D6E; }
+
     /* ---------- Palette de commandes ---------- */
     .palette-fond { position: fixed; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; padding: 12vh 16px 16px; background: rgba(3,4,14,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
     .palette { width: min(620px, 100%); max-height: 70vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: rgba(16,19,52,.94); border: 1px solid var(--bord-fort); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(34,230,208,.08); animation: pop .18s ease-out; }
@@ -245,9 +317,11 @@
 <!-- Icônes et logo -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="degrade-bs" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22E6D0"/><stop offset=".55" stop-color="#7C5CFF"/><stop offset="1" stop-color="#FF3D6E"/>
-    </linearGradient>
+    <linearGradient id="bs-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22E6D0"/><stop offset=".5" stop-color="#7C5CFF"/><stop offset="1" stop-color="#FF3D6E"/></linearGradient>
+    <linearGradient id="bs-lettres" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C2FF"/></linearGradient>
+    <linearGradient id="bs-fond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#171C4F"/><stop offset="1" stop-color="#070A1F"/></linearGradient>
+    <radialGradient id="bs-halo" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".45"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/></radialGradient>
+    <clipPath id="bs-avant"><rect x="0" y="50" width="100" height="50"/></clipPath>
   </defs>
   <symbol id="i-accueil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 3"/></symbol>
   <symbol id="i-jeux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 4.6 7l-.6 1.4a2.4 2.4 0 0 1-4 .5L15.4 15H8.6L7 16.9a2.4 2.4 0 0 1-4-.5L2.4 15A5 5 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01"/></symbol>
@@ -264,11 +338,40 @@
   <symbol id="i-sortie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
   <symbol id="i-fichier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
   <symbol id="logo-bs" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="46" fill="rgba(6,8,24,.55)"/>
-    <g class="anneau"><circle cx="50" cy="50" r="42" fill="none" stroke="url(#degrade-bs)" stroke-width="5" stroke-linecap="round" stroke-dasharray="190 74"/></g>
-    <g class="satellite"><circle cx="50" cy="6" r="4.5" fill="#22E6D0"/></g>
-    <text x="50" y="63" text-anchor="middle" font-family="Unbounded, Arial Black, sans-serif" font-weight="900" font-size="36" letter-spacing="-2.5" fill="#E9ECFF">BS</text>
+    <rect x="5" y="5" width="90" height="90" rx="27" fill="url(#bs-fond)"/>
+    <rect x="5" y="5" width="90" height="90" rx="27" fill="url(#bs-halo)"/>
+    <rect x="5.6" y="5.6" width="88.8" height="88.8" rx="26.4" fill="none" stroke="url(#bs-anneau)" stroke-opacity=".55" stroke-width="1.2"/>
+    <ellipse cx="50" cy="50" rx="41" ry="14" transform="rotate(-20 50 50)" fill="none" stroke="url(#bs-anneau)" stroke-width="2" stroke-opacity=".35"/>
+    <g transform="translate(50 50) scale(.84) translate(-51.5 -50)" fill="none" stroke="url(#bs-lettres)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M27 29v42M27 29h11.5a10.5 10.5 0 0 1 0 21H27M27 50h13a10.5 10.5 0 0 1 0 21H27"/>
+      <path d="M76 35.5C74 30.5 70 29 66 29c-6 0-9.5 3.4-9.5 8c0 10.5 20.5 6.5 20.5 21.5c0 7.6-5 12.5-11.5 12.5c-5.3 0-9-2.4-11-6.5"/>
+    </g>
+    <g transform="rotate(-20 50 50)" clip-path="url(#bs-avant)">
+      <ellipse cx="50" cy="50" rx="41" ry="14" fill="none" stroke="url(#bs-anneau)" stroke-width="2.4" stroke-linecap="round"/>
+      <circle r="3.2" fill="#22E6D0"><animateMotion dur="7s" repeatCount="indefinite" path="M91 50a41 14 0 1 1 -82 0a41 14 0 1 1 82 0"/></circle>
+    </g>
+    <path d="M79 14l1.6 4.4 4.4 1.6-4.4 1.6L79 26l-1.6-4.4L73 20l4.4-1.6z" fill="#22E6D0"/>
   </symbol>
+  <symbol id="t-etoile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+  <symbol id="t-coeur" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+  <symbol id="t-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="t-livre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="t-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3.5 3.5v13.5H6zM9 11h6M9 14.5h6M9 18h4"/></symbol>
+  <symbol id="t-argent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.9-1.4-1.3-2.5-1.3-1.5 0-2.5.8-2.5 1.9 0 2.6 5.2 1.4 5.2 4.1 0 1.1-1.1 2-2.7 2-1.2 0-2.1-.5-2.6-1.4M12 6.5v1.4M12 16.6V18"/></symbol>
+  <symbol id="t-sport" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="t-repas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5V13H17"/></symbol>
+  <symbol id="t-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9h17M3.5 15h17M8 5v4M16 5v4M8 15v4M16 15v4"/></symbol>
+  <symbol id="t-musique" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+  <symbol id="t-idee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="t-calendrier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="t-cible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="t-outil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14.5 4.5a4.5 4.5 0 0 0-5.8 5.8L4 15v5h5l4.7-4.7a4.5 4.5 0 0 0 5.8-5.8l-2.8 2.8-2.9-.6-.6-2.9z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-haut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></symbol>
 </svg>
 
 <!-- Connexion -->
@@ -296,6 +399,7 @@
     <button class="nav" data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg><span>Jeux</span><kbd>2</kbd></button>
     <button class="nav" data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg><span>Fichiers</span><kbd>3</kbd></button>
     <button class="nav" data-aller="outils" type="button"><svg><use href="#i-outils"/></svg><span>Outils</span><kbd>4</kbd></button>
+    <div class="sous-nav" id="nav-outils"></div>
     <p class="groupe">Liens</p>
     <a class="nav" href="admin.html" target="_blank" rel="noopener"><svg><use href="#i-admin"/></svg><span>Admin du site</span></a>
     <a class="nav" href="./" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
@@ -402,10 +506,7 @@
     </div>
 
     <!-- Outils -->
-    <div class="vue" data-vue="outils">
-      <div class="titre-vue"><div><h1>Outils</h1><p class="aide">Tes applis privées, invisibles sur le site.</p></div></div>
-      <div id="outils-liste"></div>
-    </div>
+    <div class="vue" data-vue="outils"><div id="outils-zone"></div></div>
   </main>
 
   <nav class="barre-mobile" aria-label="Navigation">
@@ -553,12 +654,13 @@
     document.querySelectorAll("[data-vue]").forEach((v) => { v.hidden = v.dataset.vue !== vue; });
     const el = document.querySelector(`[data-vue="${vue}"]`);
     if (!calme && vue !== vueActuelle) { el.classList.remove("anime"); void el.offsetWidth; el.classList.add("anime"); }
-    if (vue !== vueActuelle) scrollTo({ top: 0 });
-    document.title = { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils" }[vue] + " – BS";
+    if (vue !== vueActuelle || vue === "outils") scrollTo({ top: 0 });
+    const titreOutil = vue === "outils" && detail ? (detail.startsWith("nouveau") ? "Nouvel outil" : trouverOutilLocal(detail.split("/")[0])?.nom) : "";
+    document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils" }[vue]) + " – BS";
     vueActuelle = vue;
     if (vue === "accueil") { ajusterOrbites(); resume(); }
     if (vue === "jeux") dessinerJeux();
-    if (vue === "outils") dessinerOutils();
+    if (vue === "outils") { dessinerNavOutils(); dessinerOutils(detail); }
     if (vue === "fichiers") {
       if (!fichiersCharges) { fichiersCharges = true; await initFichiers(); }
       if (detail && (!ouvert || ouvert.path !== detail)) ouvrirFichier(detail);
@@ -585,6 +687,8 @@
     $("#ecran-connexion").hidden = true;
     $("#app").hidden = false;
     tic(); setInterval(tic, 15000);
+    dessinerNavOutils();
+    if (calme) document.querySelectorAll("svg").forEach((x) => x.pauseAnimations?.());
     afficher();
   }
 
@@ -604,7 +708,7 @@
     try {
       infoApi = infoApi || await api("GET", "/moi");
       etatApi.className = "etat ok"; etatApi.lastElementChild.textContent = "API en ligne";
-      $("#v-outils").textContent = (infoApi.outils || []).length;
+      dessinerNavOutils();
     } catch { etatApi.className = "etat ko"; etatApi.lastElementChild.textContent = "API injoignable"; }
     chargerActivite();
   }
@@ -644,12 +748,370 @@
   $("#jeux-filtre").addEventListener("input", dessinerJeux);
   document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-fichier]"); if (b) aller("fichiers", b.dataset.fichier); });
 
-  // ---------- Outils ----------
-  function dessinerOutils() {
-    const outils = (infoApi && infoApi.outils) || [];
-    $("#outils-liste").innerHTML = outils.length
-      ? `<div class="raccourcis">${outils.map((o) => `<div class="raccourci"><span class="ico"><svg><use href="#i-outils"/></svg></span><div><strong>${esc(o)}</strong><span>Outil privé</span></div></div>`).join("")}</div>`
-      : `<div class="vide verre"><svg width="42" height="42" style="color:var(--signal)"><use href="#i-outils"/></svg><h2>Pas encore d'outil</h2><p class="aide" style="max-width:48ch">Ton API est prête à en accueillir. Quand tu as une idée, demande à Claude : il crée l'outil, sa place dans ta base de données et sa page ici.</p></div>`;
+  // ---------- Outils (créés depuis cette page, sans code) ----------
+  const ICONES = ["etoile", "coeur", "check", "livre", "note", "argent", "sport", "repas", "film", "musique", "idee", "calendrier", "cible", "outil"];
+  const COULEURS = ["#22E6D0", "#7C5CFF", "#FF3D6E", "#FFB547", "#4DA3FF", "#8BE15A"];
+  const TYPES = [
+    { id: "texte", nom: "Texte court" }, { id: "long", nom: "Texte long" }, { id: "nombre", nom: "Nombre" },
+    { id: "date", nom: "Date" }, { id: "case", nom: "Case à cocher" }, { id: "choix", nom: "Liste de choix" },
+    { id: "note", nom: "Note sur 5" }, { id: "lien", nom: "Lien" },
+  ];
+  const MODELES = {
+    films: { nom: "Films et séries", description: "Ce que j'ai vu et ce que j'en ai pensé.", icone: "film", couleur: "#FF3D6E", champs: [
+      { label: "Titre", type: "texte", requis: true }, { label: "Type", type: "choix", options: ["Film", "Série"] }, { label: "Note", type: "note" }, { label: "Vu le", type: "date" }, { label: "Avis", type: "long" }] },
+    depenses: { nom: "Dépenses", description: "Où part mon argent.", icone: "argent", couleur: "#FFB547", champs: [
+      { label: "Quoi", type: "texte", requis: true }, { label: "Montant", type: "nombre", unite: "€", requis: true }, { label: "Catégorie", type: "choix", options: ["Courses", "Sorties", "Transport", "Abonnements", "Autre"] }, { label: "Date", type: "date" }] },
+    idees: { nom: "Idées", description: "Projets, jeux, vidéos à faire un jour.", icone: "idee", couleur: "#7C5CFF", champs: [
+      { label: "Idée", type: "texte", requis: true }, { label: "Détails", type: "long" }, { label: "Priorité", type: "choix", options: ["Basse", "Moyenne", "Haute"] }, { label: "Faite", type: "case" }] },
+    habitudes: { nom: "Habitudes", description: "Mes bonnes résolutions, jour après jour.", icone: "check", couleur: "#8BE15A", champs: [
+      { label: "Jour", type: "date", requis: true }, { label: "Sport", type: "case" }, { label: "Lecture", type: "case" }, { label: "Forme du jour", type: "note" }] },
+  };
+  const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) ? nom : "etoile"}"/></svg>`;
+  const outils = () => (infoApi && infoApi.outils) || [];
+  const trouverOutilLocal = (id) => outils().find((o) => o.id === id);
+  let entreesCache = {}, enEdition = null, brouillon = null;
+  const aujourdhui = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const jolieDateCourte = (v) => { try { return new Date(v + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch { return v; } };
+  const dateEntree = (d) => new Date(String(d).replace(" ", "T") + "Z");
+
+  async function rafraichirOutils() {
+    infoApi = await api("GET", "/moi");
+    dessinerNavOutils();
+    return outils();
+  }
+  function dessinerNavOutils() {
+    const { vue, detail } = lireHash();
+    const actif = vue === "outils" ? detail.split("/")[0] : "";
+    $("#nav-outils").innerHTML = outils().slice(0, 10).map((o) => `<button type="button" data-outil="${esc(o.id)}" style="--c:${esc(o.couleur)}" ${o.id === actif ? 'aria-current="page"' : ""}><i></i>${esc(o.nom)}</button>`).join("");
+    const n = outils().length;
+    $("#v-outils").textContent = n;
+  }
+  document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-outil]"); if (b) aller("outils", b.dataset.outil); });
+
+  function dessinerOutils(detail) {
+    const [id, action] = (detail || "").split("/");
+    const zone = $("#outils-zone");
+    if (id === "nouveau") return ouvrirAtelier(null, action);
+    if (id) {
+      const o = trouverOutilLocal(id);
+      if (!o) { zone.innerHTML = `<div class="vide verre"><h2>Outil introuvable</h2><p class="aide">Il a peut-être été supprimé.</p><button class="btn" type="button" data-aller="outils">Retour aux outils</button></div>`; return; }
+      return action === "modifier" ? ouvrirAtelier(o) : afficherOutil(o);
+    }
+    const liste = outils();
+    zone.innerHTML = `
+      <div class="vue" style="gap:22px">
+        <div class="titre-vue"><div><h1>Outils</h1><p class="aide">Tes applis privées, invisibles sur le site. Crée-les toi-même, sans code.</p></div>
+          <button class="btn plein" type="button" data-nouvel-outil><svg><use href="#i-plus"/></svg>Créer un outil</button></div>
+        ${liste.length ? "" : `<section class="panneau verre"><h2>Pour commencer</h2><p class="aide">Pars de zéro, ou d'un modèle que tu pourras modifier ensuite.</p>
+          <div class="modeles">${Object.entries(MODELES).map(([k, m]) => `<button class="btn" type="button" data-modele="${k}" style="--c:${m.couleur}"><svg style="color:${m.couleur}"><use href="#t-${m.icone}"/></svg>${esc(m.nom)}</button>`).join("")}</div></section>`}
+        <div class="grille-outils">
+          ${liste.map((o) => `<button class="carte-outil verre" type="button" data-outil="${esc(o.id)}" style="--c:${esc(o.couleur)}">
+            <span class="pastille-outil">${ico(o.icone)}</span>
+            <div><h3>${esc(o.nom)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ""}</div>
+            <span class="compte">${o.entrees || 0} entrée${(o.entrees || 0) > 1 ? "s" : ""}, ${o.champs.length} champ${o.champs.length > 1 ? "s" : ""}</span>
+          </button>`).join("")}
+          <button class="carte-outil creer" type="button" data-nouvel-outil><span class="pastille-outil"><svg><use href="#i-plus"/></svg></span><h3>Nouvel outil</h3><p>Choisis ses champs, sa couleur, son icône.</p></button>
+        </div>
+      </div>`;
+  }
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-nouvel-outil]")) { aller("outils", "nouveau"); return; }
+    const m = ev.target.closest("[data-modele]"); if (m) aller("outils", "nouveau/" + m.dataset.modele);
+  });
+
+  // ----- Atelier : créer ou modifier un outil -----
+  function ouvrirAtelier(outil, modele) {
+    const base = outil ? JSON.parse(JSON.stringify(outil)) : JSON.parse(JSON.stringify(MODELES[modele] || { nom: "", description: "", icone: "etoile", couleur: "#22E6D0", champs: [{ label: "Titre", type: "texte", requis: true }] }));
+    brouillon = { id: outil?.id || null, nom: base.nom, description: base.description || "", icone: base.icone, couleur: base.couleur, champs: base.champs.map((c) => ({ ...c, options: c.options || [], unite: c.unite || "" })) };
+    $("#outils-zone").innerHTML = `
+      <div class="vue" style="gap:22px">
+        <div>
+          <div class="fil-ariane"><button type="button" data-aller="outils">Outils</button><span>/</span><span>${outil ? esc(outil.nom) : "Nouvel outil"}</span></div>
+          <div class="titre-vue"><h1>${outil ? "Modifier l'outil" : "Créer un outil"}</h1></div>
+        </div>
+        <div class="atelier">
+          <form class="panneau verre" id="form-atelier" novalidate>
+            <div class="ligne">
+              <div class="champ"><label for="a-nom">Nom de l'outil</label><input type="text" id="a-nom" maxlength="60" required placeholder="Films vus, Dépenses, Idées…"></div>
+              <div class="champ"><label for="a-desc">Description (facultatif)</label><input type="text" id="a-desc" maxlength="200"></div>
+            </div>
+            <div class="champ"><label>Icône</label><div class="icones" id="a-icones" style="--c:${esc(brouillon.couleur)}">${ICONES.map((i) => `<button type="button" data-icone="${i}" aria-label="${i}" aria-pressed="${i === brouillon.icone}"><svg><use href="#t-${i}"/></svg></button>`).join("")}</div></div>
+            <div class="champ"><label>Couleur</label><div class="couleurs">${COULEURS.map((c) => `<button type="button" data-couleur="${c}" style="--sw:${c}" aria-label="Couleur ${c}" aria-pressed="${c === brouillon.couleur}"></button>`).join("")}</div></div>
+            <div class="champ"><label>Champs à remplir</label><div class="champs-liste" id="a-champs"></div>
+              <button class="btn" type="button" id="a-ajouter" style="justify-self:start"><svg><use href="#i-plus"/></svg>Ajouter un champ</button></div>
+            ${outil && outil.entrees ? `<p class="aide">Tes ${outil.entrees} entrées déjà notées gardent leurs valeurs, même si tu changes les champs.</p>` : ""}
+            <p class="erreur" id="a-erreur" hidden></p>
+            <div class="actions"><button class="btn plein" type="submit">${outil ? "Enregistrer l'outil" : "Créer l'outil"}</button><button class="btn" type="button" data-annuler>Annuler</button></div>
+          </form>
+          <aside class="apercu panneau verre" id="a-apercu"></aside>
+        </div>
+        ${outil ? `<div class="zone-danger"><div><h3>Supprimer cet outil</h3><p class="aide">L'outil et ses ${outil.entrees || 0} entrées seront effacés pour de bon.</p></div><button class="btn danger" type="button" data-supprimer-outil="${esc(outil.id)}">Supprimer l'outil</button></div>` : ""}
+      </div>`;
+    $("#a-nom").value = brouillon.nom; $("#a-desc").value = brouillon.description;
+    dessinerChamps(); dessinerApercu();
+    $("#a-nom").focus();
+  }
+  function dessinerChamps() {
+    $("#a-champs").innerHTML = brouillon.champs.map((c, i) => `
+      <div class="ligne-champ" data-i="${i}">
+        <input type="text" data-k="label" value="${esc(c.label)}" maxlength="60" placeholder="Nom du champ" aria-label="Nom du champ ${i + 1}">
+        <select data-k="type" aria-label="Type du champ ${i + 1}">${TYPES.map((t) => `<option value="${t.id}" ${t.id === c.type ? "selected" : ""}>${t.nom}</option>`).join("")}</select>
+        <div class="boutons">
+          <button class="icone-btn" type="button" data-bouger="-1" aria-label="Monter" ${i ? "" : "disabled"}><svg><use href="#i-haut"/></svg></button>
+          <button class="icone-btn" type="button" data-bouger="1" aria-label="Descendre" ${i < brouillon.champs.length - 1 ? "" : "disabled"}><svg><use href="#i-bas"/></svg></button>
+          <button class="icone-btn danger" type="button" data-retirer aria-label="Retirer ce champ" ${brouillon.champs.length > 1 ? "" : "disabled"}><svg><use href="#i-croix"/></svg></button>
+        </div>
+        <div class="options">
+          ${c.type === "choix" ? `<input type="text" data-k="options" value="${esc(c.options.join(", "))}" placeholder="Choix séparés par des virgules" aria-label="Choix possibles">` : ""}
+          ${c.type === "nombre" ? `<input type="text" data-k="unite" value="${esc(c.unite)}" maxlength="12" placeholder="Unité (€, km, min…)" style="max-width:200px" aria-label="Unité">` : ""}
+          ${c.type !== "case" ? `<label class="case" style="font-weight:500;color:var(--doux)"><input type="checkbox" data-k="requis" ${c.requis ? "checked" : ""}>Obligatoire</label>` : ""}
+        </div>
+      </div>`).join("");
+  }
+  function dessinerApercu() {
+    const a = $("#a-apercu"); if (!a) return;
+    $("#a-icones").style.setProperty("--c", brouillon.couleur);
+    a.style.setProperty("--c", brouillon.couleur);
+    a.innerHTML = `<p class="aide">Aperçu</p>
+      <div class="tete-outil"><span class="pastille-outil grande">${ico(brouillon.icone)}</span><div><h2>${esc(brouillon.nom || "Mon outil")}</h2>${brouillon.description ? `<p class="aide">${esc(brouillon.description)}</p>` : ""}</div></div>
+      <div style="display:grid;gap:12px;pointer-events:none;opacity:.85">${formulaireChamps({ champs: brouillon.champs.map((c, i) => ({ ...c, id: "apercu" + i })) }, {}, "ap")}</div>`;
+  }
+  function lireBrouillonDepuisDom(el) {
+    const ligne = el.closest(".ligne-champ"); if (!ligne) return;
+    const c = brouillon.champs[Number(ligne.dataset.i)], k = el.dataset.k;
+    if (k === "label") c.label = el.value;
+    if (k === "unite") c.unite = el.value;
+    if (k === "options") c.options = el.value.split(",").map((o) => o.trim()).filter(Boolean);
+    if (k === "requis") c.requis = el.checked;
+    if (k === "type") { c.type = el.value; if (c.type === "choix" && !c.options.length) c.options = ["Option 1", "Option 2"]; dessinerChamps(); }
+  }
+  document.addEventListener("input", (ev) => {
+    if (!brouillon || !ev.target.closest("#form-atelier")) return;
+    if (ev.target.id === "a-nom") brouillon.nom = ev.target.value;
+    else if (ev.target.id === "a-desc") brouillon.description = ev.target.value;
+    else if (ev.target.dataset.k && ev.target.dataset.k !== "type") lireBrouillonDepuisDom(ev.target);
+    dessinerApercu();
+  });
+  document.addEventListener("change", (ev) => {
+    if (!brouillon || !ev.target.closest("#form-atelier")) return;
+    if (ev.target.dataset.k === "type" || ev.target.dataset.k === "requis") { lireBrouillonDepuisDom(ev.target); dessinerApercu(); }
+  });
+  document.addEventListener("click", async (ev) => {
+    const f = ev.target.closest("#form-atelier");
+    if (f && brouillon) {
+      const i = ev.target.closest("[data-icone]"); if (i) { brouillon.icone = i.dataset.icone; f.querySelectorAll("[data-icone]").forEach((b) => b.setAttribute("aria-pressed", String(b === i))); dessinerApercu(); return; }
+      const c = ev.target.closest("[data-couleur]"); if (c) { brouillon.couleur = c.dataset.couleur; f.querySelectorAll("[data-couleur]").forEach((b) => b.setAttribute("aria-pressed", String(b === c))); dessinerApercu(); return; }
+      if (ev.target.closest("#a-ajouter")) { brouillon.champs.push({ label: "", type: "texte", requis: false, options: [], unite: "" }); dessinerChamps(); dessinerApercu(); $("#a-champs .ligne-champ:last-child input")?.focus(); return; }
+      const ligne = ev.target.closest(".ligne-champ");
+      if (ligne) {
+        const n = Number(ligne.dataset.i);
+        const bg = ev.target.closest("[data-bouger]");
+        if (bg) { const m = n + Number(bg.dataset.bouger); [brouillon.champs[n], brouillon.champs[m]] = [brouillon.champs[m], brouillon.champs[n]]; dessinerChamps(); dessinerApercu(); return; }
+        if (ev.target.closest("[data-retirer]")) { brouillon.champs.splice(n, 1); dessinerChamps(); dessinerApercu(); return; }
+      }
+      if (ev.target.closest("[data-annuler]")) { history.back(); return; }
+    }
+    const sup = ev.target.closest("[data-supprimer-outil]");
+    if (sup) {
+      const o = trouverOutilLocal(sup.dataset.supprimerOutil);
+      if (!o || prompt(`Pour supprimer « ${o.nom} » et ses ${o.entrees || 0} entrées, tape SUPPRIMER :`) !== "SUPPRIMER") return;
+      try { await api("DELETE", "/outils/" + encodeURIComponent(o.id)); delete entreesCache[o.id]; await rafraichirOutils(); toast("Outil supprimé"); aller("outils"); }
+      catch (e) { toast(e.message); }
+    }
+  });
+  document.addEventListener("submit", async (ev) => {
+    if (ev.target.id !== "form-atelier") return;
+    ev.preventDefault();
+    const err = $("#a-erreur"); err.hidden = true;
+    const corps = { nom: brouillon.nom.trim(), description: brouillon.description.trim(), icone: brouillon.icone, couleur: brouillon.couleur,
+      champs: brouillon.champs.map((c) => ({ id: c.id, label: c.label.trim(), type: c.type, requis: c.requis, options: c.options, unite: c.unite })) };
+    const btn = ev.target.querySelector('[type="submit"]'); btn.disabled = true;
+    try {
+      const o = brouillon.id ? await api("PUT", "/outils/" + encodeURIComponent(brouillon.id), corps) : await api("POST", "/outils", corps);
+      brouillon = null; await rafraichirOutils();
+      toast(corps.nom + (o && ev.target.querySelector('[type="submit"]').textContent.startsWith("Créer") ? " est prêt" : " enregistré"));
+      history.replaceState(null, "", "#outils/" + o.id); afficher();
+    } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }
+  });
+
+  // ----- Formulaire d'entrée généré à partir des champs -----
+  function formulaireChamps(outil, valeurs, prefixe) {
+    return outil.champs.map((c) => {
+      const id = `${prefixe}-${c.id}`, v = valeurs[c.id], req = c.requis ? "required" : "";
+      const etiquette = `<label for="${id}">${esc(c.label)}${c.requis ? " *" : ""}${c.type === "nombre" && c.unite ? ` (${esc(c.unite)})` : ""}</label>`;
+      switch (c.type) {
+        case "long": return `<div class="champ">${etiquette}<textarea id="${id}" data-champ="${esc(c.id)}" maxlength="5000" ${req}>${esc(v ?? "")}</textarea></div>`;
+        case "nombre": return `<div class="champ">${etiquette}<input type="number" step="any" id="${id}" data-champ="${esc(c.id)}" value="${esc(v ?? "")}" inputmode="decimal" ${req}></div>`;
+        case "date": return `<div class="champ">${etiquette}<input type="date" id="${id}" data-champ="${esc(c.id)}" value="${esc(v ?? (c.requis ? aujourdhui() : ""))}" ${req}></div>`;
+        case "case": return `<label class="case"><input type="checkbox" id="${id}" data-champ="${esc(c.id)}" ${v ? "checked" : ""}>${esc(c.label)}</label>`;
+        case "choix": return `<div class="champ">${etiquette}<select id="${id}" data-champ="${esc(c.id)}" ${req}><option value="">${c.requis ? "Choisis…" : "Aucun"}</option>${(c.options || []).map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+        case "note": return `<div class="champ"><label>${esc(c.label)}${c.requis ? " *" : ""}</label><div class="notes" data-champ="${esc(c.id)}" data-note="${v || ""}" role="group" aria-label="${esc(c.label)}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" aria-pressed="${n <= (v || 0)}" aria-label="${n} sur 5">★</button>`).join("")}</div></div>`;
+        case "lien": return `<div class="champ">${etiquette}<input type="url" id="${id}" data-champ="${esc(c.id)}" value="${esc(v ?? "")}" placeholder="https://" ${req}></div>`;
+        default: return `<div class="champ">${etiquette}<input type="text" id="${id}" data-champ="${esc(c.id)}" value="${esc(v ?? "")}" maxlength="300" ${req}></div>`;
+      }
+    }).join("");
+  }
+  document.addEventListener("click", (ev) => {
+    const n = ev.target.closest(".notes [data-n]"); if (!n) return;
+    const g = n.closest(".notes"), val = Number(n.dataset.n) === Number(g.dataset.note) ? "" : n.dataset.n;
+    g.dataset.note = val;
+    g.querySelectorAll("[data-n]").forEach((b) => b.setAttribute("aria-pressed", String(val && Number(b.dataset.n) <= Number(val))));
+  });
+  function lireFormulaire(form) {
+    const d = {};
+    form.querySelectorAll("[data-champ]").forEach((el) => {
+      const k = el.dataset.champ;
+      if (el.classList.contains("notes")) d[k] = el.dataset.note ? Number(el.dataset.note) : null;
+      else if (el.type === "checkbox") d[k] = el.checked;
+      else d[k] = el.value.trim() === "" ? null : el.value.trim();
+    });
+    return d;
+  }
+
+  // ----- Page d'un outil -----
+  function valeurLisible(c, v) {
+    if (v === undefined || v === null || v === "") return "";
+    switch (c.type) {
+      case "case": return v ? "oui" : "";
+      case "note": return `<span class="etoiles" aria-label="${v} sur 5">${"★".repeat(v)}<span style="opacity:.25">${"★".repeat(5 - v)}</span></span>`;
+      case "date": return esc(jolieDateCourte(v));
+      case "nombre": return esc(Number(v).toLocaleString("fr-FR")) + (c.unite ? " " + esc(c.unite) : "");
+      case "lien": return `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))}</a>`;
+      default: return esc(v);
+    }
+  }
+  function statsOutil(o, liste) {
+    const tuiles = [`<div class="stat"><b>${liste.length}</b><span>entrée${liste.length > 1 ? "s" : ""}</span></div>`];
+    for (const c of o.champs) {
+      if (tuiles.length >= 4) break;
+      const vals = liste.map((e) => e.donnees[c.id]).filter((v) => v !== undefined && v !== null && v !== "");
+      if (!vals.length) continue;
+      if (c.type === "nombre") { const t = vals.reduce((a, b) => a + Number(b), 0); tuiles.push(`<div class="stat"><b>${t.toLocaleString("fr-FR", { maximumFractionDigits: 2 })}${c.unite ? " " + esc(c.unite) : ""}</b><span>${esc(c.label)} au total</span></div>`); }
+      if (c.type === "note") { const m = vals.reduce((a, b) => a + Number(b), 0) / vals.length; tuiles.push(`<div class="stat"><b>${m.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 5</b><span>${esc(c.label)} en moyenne</span></div>`); }
+      if (c.type === "case") { const p = Math.round(vals.filter(Boolean).length / liste.length * 100); tuiles.push(`<div class="stat"><b>${p} %</b><span>${esc(c.label)}</span></div>`); }
+    }
+    return tuiles.join("");
+  }
+  async function afficherOutil(o) {
+    enEdition = null;
+    const zone = $("#outils-zone");
+    zone.style.setProperty("--c", o.couleur);
+    zone.innerHTML = `
+      <div class="vue" style="gap:22px">
+        <div>
+          <div class="fil-ariane"><button type="button" data-aller="outils">Outils</button><span>/</span><span>${esc(o.nom)}</span></div>
+          <div class="tete-outil" style="--c:${esc(o.couleur)}">
+            <span class="pastille-outil grande">${ico(o.icone)}</span>
+            <div><h1 style="font-size:clamp(26px,4vw,38px);font-weight:800">${esc(o.nom)}</h1>${o.description ? `<p class="aide">${esc(o.description)}</p>` : ""}</div>
+            <div class="actions"><button class="btn" type="button" data-exporter><svg><use href="#i-export"/></svg>Exporter</button><button class="btn" type="button" data-modifier-outil><svg><use href="#i-crayon"/></svg>Modifier l'outil</button></div>
+          </div>
+        </div>
+        <div class="stats" id="o-stats"></div>
+        <div class="outil-corps" style="--c:${esc(o.couleur)}">
+          <form class="panneau verre" id="form-entree" novalidate>
+            <h2 id="e-titre">Nouvelle entrée</h2>
+            <div style="display:grid;gap:14px" id="e-champs">${formulaireChamps(o, {}, "e")}</div>
+            <p class="erreur" id="e-erreur" hidden></p>
+            <div class="actions"><button class="btn plein" type="submit" id="e-bouton">Ajouter</button><button class="btn" type="button" id="e-annuler" hidden>Annuler</button></div>
+          </form>
+          <section class="section">
+            <div class="section-tete"><h2>Historique</h2><input type="search" id="e-filtre" placeholder="Rechercher" style="max-width:220px" aria-label="Rechercher dans l'historique"></div>
+            <div class="entrees" id="e-liste"><p class="aide">Chargement…</p></div>
+          </section>
+        </div>
+      </div>`;
+    try { entreesCache[o.id] = await api("GET", `/outils/${encodeURIComponent(o.id)}/entrees`); }
+    catch (e) { $("#e-liste").innerHTML = `<p class="erreur">${esc(e.message)}</p>`; return; }
+    dessinerEntrees(o);
+  }
+  function dessinerEntrees(o) {
+    const liste = entreesCache[o.id] || [];
+    $("#o-stats").innerHTML = statsOutil(o, liste);
+    const f = sansAccents(($("#e-filtre")?.value || "").trim());
+    const vues = liste.filter((e) => !f || sansAccents(Object.values(e.donnees).join(" ")).includes(f));
+    const principal = o.champs.find((c) => ["texte", "long", "choix", "date", "lien"].includes(c.type)) || o.champs[0];
+    $("#e-liste").innerHTML = vues.length ? vues.map((e) => {
+      const titre = valeurLisible(principal, e.donnees[principal.id]) || "Sans titre";
+      const autres = o.champs.filter((c) => c !== principal && c.type !== "long").map((c) => { const v = valeurLisible(c, e.donnees[c.id]); return v ? `<span class="valeur-champ">${c.type === "case" ? `<b>${esc(c.label)}</b>` : `${esc(c.label)} : <b>${v}</b>`}</span>` : ""; }).join("");
+      const longs = o.champs.filter((c) => c !== principal && c.type === "long" && e.donnees[c.id]).map((c) => `<p class="long-texte">${esc(e.donnees[c.id])}</p>`).join("");
+      return `<article class="entree ${enEdition === e.id ? "edition" : ""}" data-entree="${e.id}">
+        <div class="entree-tete"><strong>${titre}</strong><div class="actions">
+          <button class="icone-btn" type="button" data-editer="${e.id}" aria-label="Modifier"><svg><use href="#i-crayon"/></svg></button>
+          <button class="icone-btn danger" type="button" data-effacer="${e.id}" aria-label="Supprimer"><svg><use href="#i-croix"/></svg></button></div></div>
+        ${autres ? `<div class="valeurs">${autres}</div>` : ""}${longs}
+        <small>${esc(ilYa(dateEntree(e.date)))}${e.maj ? ", modifiée" : ""}</small>
+      </article>`;
+    }).join("") : `<p class="vide">${liste.length ? "Aucune entrée ne correspond." : "Rien pour l'instant. Ajoute ta première entrée avec le formulaire."}</p>`;
+  }
+  document.addEventListener("input", (ev) => { if (ev.target.id === "e-filtre") { const o = outilAffiche(); if (o) dessinerEntrees(o); } });
+  const outilAffiche = () => { const { vue, detail } = lireHash(); return vue === "outils" ? trouverOutilLocal(detail.split("/")[0]) : null; };
+  function finirEdition(o) {
+    enEdition = null;
+    $("#e-champs").innerHTML = formulaireChamps(o, {}, "e");
+    $("#e-titre").textContent = "Nouvelle entrée"; $("#e-bouton").textContent = "Ajouter"; $("#e-annuler").hidden = true;
+    dessinerEntrees(o);
+  }
+  document.addEventListener("click", async (ev) => {
+    const o = outilAffiche(); if (!o) return;
+    if (ev.target.closest("[data-modifier-outil]")) { aller("outils", o.id + "/modifier"); return; }
+    if (ev.target.closest("[data-exporter]")) { exporterCsv(o); return; }
+    if (ev.target.closest("#e-annuler")) { finirEdition(o); return; }
+    const ed = ev.target.closest("[data-editer]");
+    if (ed) {
+      const e = (entreesCache[o.id] || []).find((x) => x.id === Number(ed.dataset.editer)); if (!e) return;
+      enEdition = e.id;
+      $("#e-champs").innerHTML = formulaireChamps(o, e.donnees, "e");
+      $("#e-titre").textContent = "Modifier l'entrée"; $("#e-bouton").textContent = "Enregistrer"; $("#e-annuler").hidden = false;
+      dessinerEntrees(o);
+      $("#form-entree").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
+      $("#e-champs [data-champ]")?.focus();
+      return;
+    }
+    const ef = ev.target.closest("[data-effacer]");
+    if (ef) {
+      if (!confirm("Supprimer cette entrée ?")) return;
+      const eid = Number(ef.dataset.effacer);
+      try {
+        await api("DELETE", `/outils/${encodeURIComponent(o.id)}/entrees/${eid}`);
+        entreesCache[o.id] = entreesCache[o.id].filter((x) => x.id !== eid); o.entrees = Math.max(0, (o.entrees || 1) - 1);
+        if (enEdition === eid) finirEdition(o); else dessinerEntrees(o);
+        toast("Entrée supprimée");
+      } catch (e) { toast(e.message); }
+    }
+  });
+  document.addEventListener("submit", async (ev) => {
+    if (ev.target.id !== "form-entree") return;
+    ev.preventDefault();
+    const o = outilAffiche(); if (!o) return;
+    const err = $("#e-erreur"); err.hidden = true;
+    const donnees = lireFormulaire(ev.target);
+    const manquant = o.champs.find((c) => c.requis && c.type !== "case" && (donnees[c.id] === null || donnees[c.id] === undefined));
+    if (manquant) { err.textContent = `Remplis « ${manquant.label} »`; err.hidden = false; ev.target.querySelector(`[data-champ="${manquant.id}"]`)?.focus(); return; }
+    const btn = $("#e-bouton"); btn.disabled = true;
+    try {
+      if (enEdition) {
+        const e = await api("PUT", `/outils/${encodeURIComponent(o.id)}/entrees/${enEdition}`, { donnees });
+        entreesCache[o.id] = entreesCache[o.id].map((x) => (x.id === e.id ? e : x));
+        toast("Entrée modifiée"); finirEdition(o);
+      } else {
+        const e = await api("POST", `/outils/${encodeURIComponent(o.id)}/entrees`, { donnees });
+        entreesCache[o.id] = [e, ...(entreesCache[o.id] || [])]; o.entrees = (o.entrees || 0) + 1;
+        toast("Entrée ajoutée"); finirEdition(o);
+        $("#e-champs [data-champ]")?.focus();
+      }
+    } catch (e2) { err.textContent = e2.message; err.hidden = false; }
+    btn.disabled = false;
+  });
+  function exporterCsv(o) {
+    const liste = entreesCache[o.id] || [];
+    const cellule = (v) => { const t = v === null || v === undefined ? "" : typeof v === "boolean" ? (v ? "oui" : "non") : String(v); return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const lignes = [["Ajoutée le", ...o.champs.map((c) => c.label)], ...liste.map((e) => [dateEntree(e.date).toLocaleString("fr-FR"), ...o.champs.map((c) => e.donnees[c.id])])];
+    const csv = "﻿" + lignes.map((l) => l.map(cellule).join(";")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = o.nom.replace(/[^\p{L}\p{N} _-]/gu, "").trim() + ".csv";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Fichier exporté, il s'ouvre dans Excel ou Numbers");
   }
 
   // ---------- Fichiers du site (GitHub) ----------
@@ -766,12 +1228,14 @@
     const q = sansAccents($("#palette-texte").value.trim());
     const tout = [
       ...ACTIONS,
+      { g: "Outils", t: "Créer un outil", i: "i-plus", f: () => aller("outils", "nouveau") },
+      ...outils().map((o) => ({ g: "Outils", t: o.nom, s: (o.entrees || 0) + " entrées", i: "t-" + o.icone, f: () => aller("outils", o.id) })),
       ...(jeux || []).map((j) => ({ g: "Jeux", t: "Jouer à " + j.titre, s: j.genre, i: "i-jouer", f: () => open(j.fichier, "_blank", "noopener") })),
       ...(q ? tous.map((t) => ({ g: "Fichiers", t: t.path, i: "i-fichier", f: () => aller("fichiers", t.path) })) : []),
     ];
     const note = (c) => { const h = sansAccents(c.t + " " + (c.s || "")); if (!q) return 1; if (sansAccents(c.t).startsWith(q)) return 3; if (h.split(/[\s/.-]+/).some((m) => m.startsWith(q))) return 2; return h.includes(q) ? 1 : 0; };
     choix = tout.map((c) => ({ c, n: note(c) })).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 40).map((x) => x.c);
-    if (q) { const ordre = ["Pages", "Jeux", "Fichiers", "Liens"]; choix.sort((a, b) => ordre.indexOf(a.g) - ordre.indexOf(b.g)); }
+    if (q) { const ordre = ["Pages", "Outils", "Jeux", "Fichiers", "Liens"]; choix.sort((a, b) => ordre.indexOf(a.g) - ordre.indexOf(b.g)); }
     selection = Math.min(selection, Math.max(0, choix.length - 1));
     let g = null, html = "";
     choix.forEach((c, i) => {

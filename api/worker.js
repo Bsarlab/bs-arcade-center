@@ -1,19 +1,30 @@
-// baptsrlbt-api : l'API privée de baptsrlbt.fr (Mon espace et futurs outils).
+// baptsrlbt-api : l'API privée de baptsrlbt.fr (Mon espace et ses outils).
 // Déployée automatiquement par Cloudflare à chaque modification de ce dossier sur GitHub.
 // Besoins côté Cloudflare :
 //   - un secret API_KEY (Paramètres > Variables et secrets, type "Secret")
-//   - la base D1 liée sous le nom DB (voir wrangler.jsonc)
+//   - la base D1 liée sous le nom DB (voir wrangler.jsonc, tables dans schema.sql)
+//
+// Les outils se créent depuis Mon espace, sans toucher au code :
+//   GET    /moi                              vérifie la clé, renvoie la liste des outils
+//   GET    /outils                           liste des outils
+//   POST   /outils                           crée un outil { nom, description, icone, couleur, champs }
+//   PUT    /outils/:id                       modifie un outil
+//   DELETE /outils/:id                       supprime un outil et toutes ses entrées
+//   GET    /outils/:id/entrees               les entrées d'un outil (les plus récentes d'abord)
+//   POST   /outils/:id/entrees               ajoute une entrée { donnees }
+//   PUT    /outils/:id/entrees/:entree       modifie une entrée
+//   DELETE /outils/:id/entrees/:entree       supprime une entrée
 
-// Outils privés : une ligne par outil, son adresse (= nom de la table D1) et ses champs.
-// Vide pour l'instant : on y ajoutera les prochains outils.
-// Exemple : notes: ["titre", "texte"]  ->  GET/POST /notes, DELETE /notes/12
-const APPS = {};
+const TYPES = ["texte", "long", "nombre", "date", "case", "choix", "note", "lien"];
+const ICONES = ["etoile", "coeur", "check", "livre", "note", "argent", "sport", "repas", "film", "musique", "idee", "calendrier", "cible", "outil"];
+const COULEURS = ["#22E6D0", "#7C5CFF", "#FF3D6E", "#FFB547", "#4DA3FF", "#8BE15A"];
+const MAX_CHAMPS = 20, MAX_OUTILS = 50, MAX_ENTREES = 5000;
 
 function corsHeaders() {
   // Tout est protégé par la clé secrète : on peut accepter les appels de n'importe quelle page.
   return {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
   };
 }
@@ -23,6 +34,10 @@ function json(data, status = 200) {
     status,
     headers: { "Content-Type": "application/json", ...corsHeaders() },
   });
+}
+
+class Refus extends Error {
+  constructor(message, status = 400) { super(message); this.status = status; }
 }
 
 // Vérifie la clé secrète envoyée dans l'en-tête : Authorization: Bearer <clé>
@@ -37,18 +52,180 @@ function isAuthorized(request, env) {
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
+async function lireCorps(request) {
+  const texte = await request.text();
+  if (texte.length > 100000) throw new Refus("Contenu trop lourd");
+  try { return JSON.parse(texte || "{}"); } catch { throw new Refus("JSON invalide"); }
+}
+
+const court = (v, max) => String(v ?? "").trim().slice(0, max);
+const nouvelId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+
+// Nettoie la définition d'un outil envoyée par Mon espace
+function verifierOutil(b) {
+  const nom = court(b.nom, 60);
+  if (!nom) throw new Refus("Donne un nom à ton outil");
+  if (!Array.isArray(b.champs) || !b.champs.length) throw new Refus("Ajoute au moins un champ");
+  if (b.champs.length > MAX_CHAMPS) throw new Refus(`${MAX_CHAMPS} champs maximum`);
+  const vus = new Set();
+  const champs = b.champs.map((c) => {
+    const type = TYPES.includes(c.type) ? c.type : "texte";
+    const label = court(c.label, 60);
+    if (!label) throw new Refus("Chaque champ doit avoir un nom");
+    let id = court(c.id, 24).replace(/[^a-z0-9_]/gi, "") || "c" + nouvelId().slice(0, 6);
+    while (vus.has(id)) id += "x";
+    vus.add(id);
+    const champ = { id, label, type, requis: !!c.requis };
+    if (type === "choix") {
+      const options = (Array.isArray(c.options) ? c.options : []).map((o) => court(o, 40)).filter(Boolean).slice(0, 20);
+      if (!options.length) throw new Refus(`Ajoute des choix au champ « ${label} »`);
+      champ.options = [...new Set(options)];
+    }
+    if (type === "nombre") champ.unite = court(c.unite, 12);
+    return champ;
+  });
+  return {
+    nom,
+    description: court(b.description, 200),
+    icone: ICONES.includes(b.icone) ? b.icone : "etoile",
+    couleur: COULEURS.includes(b.couleur) ? b.couleur : COULEURS[0],
+    champs,
+  };
+}
+
+// Vérifie une entrée selon les champs de l'outil
+function verifierEntree(outil, donnees) {
+  if (!donnees || typeof donnees !== "object") throw new Refus("Entrée vide");
+  const propre = {};
+  for (const c of outil.champs) {
+    let v = donnees[c.id];
+    const vide = v === undefined || v === null || v === "";
+    if (vide) {
+      if (c.requis && c.type !== "case") throw new Refus(`Le champ « ${c.label} » est obligatoire`);
+      if (c.type === "case") propre[c.id] = false;
+      continue;
+    }
+    switch (c.type) {
+      case "nombre": v = Number(v); if (!Number.isFinite(v)) throw new Refus(`« ${c.label} » doit être un nombre`); break;
+      case "note": v = Math.round(Number(v)); if (!(v >= 1 && v <= 5)) throw new Refus(`« ${c.label} » doit être une note de 1 à 5`); break;
+      case "case": v = v === true || v === "true" || v === 1 || v === "1"; break;
+      case "date": v = court(v, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new Refus(`« ${c.label} » doit être une date`); break;
+      case "choix": v = court(v, 40); if (!c.options.includes(v)) throw new Refus(`Choix inconnu pour « ${c.label} »`); break;
+      case "lien": v = court(v, 500); if (!/^https?:\/\//i.test(v)) throw new Refus(`« ${c.label} » doit commencer par https://`); break;
+      case "long": v = court(v, 5000); break;
+      default: v = court(v, 300);
+    }
+    propre[c.id] = v;
+  }
+  return propre;
+}
+
+const lireOutil = (r) => r && { id: r.id, nom: r.nom, description: r.description || "", icone: r.icone, couleur: r.couleur, champs: JSON.parse(r.champs), ordre: r.ordre, cree: r.cree, maj: r.maj, entrees: r.entrees ?? undefined };
+const lireEntree = (r) => ({ id: r.id, date: r.date, maj: r.maj, donnees: JSON.parse(r.donnees) });
+
+async function listeOutils(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT o.*, (SELECT COUNT(*) FROM entrees e WHERE e.outil = o.id) AS entrees FROM outils o ORDER BY o.ordre, o.cree"
+  ).all();
+  return results.map(lireOutil);
+}
+async function trouverOutil(env, id) {
+  const r = await env.DB.prepare("SELECT * FROM outils WHERE id = ?").bind(id).first();
+  if (!r) throw new Refus("Outil introuvable", 404);
+  return lireOutil(r);
+}
+
+async function router(request, env, parts) {
+  const [racine, idOutil, sous, idEntree] = parts;
+  const m = request.method;
+
+  if (racine === "moi" && m === "GET") return json({ ok: true, outils: await listeOutils(env) });
+  if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
+
+  // /outils
+  if (!idOutil) {
+    if (m === "GET") return json(await listeOutils(env));
+    if (m === "POST") {
+      const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM outils").first();
+      if (n >= MAX_OUTILS) throw new Refus(`${MAX_OUTILS} outils maximum`);
+      const o = verifierOutil(await lireCorps(request));
+      const id = nouvelId();
+      await env.DB.prepare("INSERT INTO outils (id, nom, description, icone, couleur, champs, ordre) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, o.nom, o.description, o.icone, o.couleur, JSON.stringify(o.champs), n).run();
+      return json(await trouverOutil(env, id), 201);
+    }
+    throw new Refus("Méthode non gérée", 405);
+  }
+
+  const outil = await trouverOutil(env, idOutil);
+
+  // /outils/:id
+  if (!sous) {
+    if (m === "GET") return json(outil);
+    if (m === "PUT") {
+      const o = verifierOutil(await lireCorps(request));
+      await env.DB.prepare("UPDATE outils SET nom = ?, description = ?, icone = ?, couleur = ?, champs = ?, maj = datetime('now') WHERE id = ?")
+        .bind(o.nom, o.description, o.icone, o.couleur, JSON.stringify(o.champs), outil.id).run();
+      return json(await trouverOutil(env, outil.id));
+    }
+    if (m === "DELETE") {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM entrees WHERE outil = ?").bind(outil.id),
+        env.DB.prepare("DELETE FROM outils WHERE id = ?").bind(outil.id),
+      ]);
+      return json({ ok: true });
+    }
+    throw new Refus("Méthode non gérée", 405);
+  }
+
+  if (sous !== "entrees") throw new Refus("Adresse inconnue", 404);
+
+  // /outils/:id/entrees
+  if (!idEntree) {
+    if (m === "GET") {
+      const { results } = await env.DB.prepare("SELECT * FROM entrees WHERE outil = ? ORDER BY date DESC, id DESC LIMIT 500").bind(outil.id).all();
+      return json(results.map(lireEntree));
+    }
+    if (m === "POST") {
+      const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM entrees WHERE outil = ?").bind(outil.id).first();
+      if (n >= MAX_ENTREES) throw new Refus(`${MAX_ENTREES} entrées maximum par outil`);
+      const corps = await lireCorps(request);
+      const donnees = verifierEntree(outil, corps.donnees);
+      const res = await env.DB.prepare("INSERT INTO entrees (outil, donnees) VALUES (?, ?)").bind(outil.id, JSON.stringify(donnees)).run();
+      const r = await env.DB.prepare("SELECT * FROM entrees WHERE id = ?").bind(res.meta.last_row_id).first();
+      return json(lireEntree(r), 201);
+    }
+    throw new Refus("Méthode non gérée", 405);
+  }
+
+  // /outils/:id/entrees/:entree
+  const eid = Number(idEntree);
+  if (!Number.isInteger(eid)) throw new Refus("Entrée introuvable", 404);
+  if (m === "PUT") {
+    const corps = await lireCorps(request);
+    const donnees = verifierEntree(outil, corps.donnees);
+    const res = await env.DB.prepare("UPDATE entrees SET donnees = ?, maj = datetime('now') WHERE id = ? AND outil = ?").bind(JSON.stringify(donnees), eid, outil.id).run();
+    if (!res.meta.changes) throw new Refus("Entrée introuvable", 404);
+    return json(lireEntree(await env.DB.prepare("SELECT * FROM entrees WHERE id = ?").bind(eid).first()));
+  }
+  if (m === "DELETE") {
+    await env.DB.prepare("DELETE FROM entrees WHERE id = ? AND outil = ?").bind(eid, outil.id).run();
+    return json({ ok: true });
+  }
+  throw new Refus("Méthode non gérée", 405);
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders() });
     }
 
-    const url = new URL(request.url);
-    const [app, id] = url.pathname.split("/").filter(Boolean);
+    const parts = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent);
 
     // Seule adresse publique : pour vérifier que l'API répond
-    if (!app || app === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "2", cle: env.API_KEY ? "configurée" : "absente" });
+    if (!parts.length || parts[0] === "ping") {
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "3", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     // Tout le reste demande la clé secrète
@@ -56,39 +233,10 @@ export default {
       return json({ error: "Accès refusé" }, 401);
     }
 
-    // GET /moi : vérifie la clé et liste les outils disponibles (utilisé par Mon espace)
-    if (app === "moi") {
-      return json({ ok: true, outils: Object.keys(APPS) });
-    }
-
-    const fields = APPS[app];
-    if (!fields) return json({ error: "Outil inconnu" }, 404);
-
     try {
-      // GET /outil : les 100 dernières entrées
-      if (request.method === "GET" && !id) {
-        const { results } = await env.DB.prepare(`SELECT * FROM ${app} ORDER BY date DESC LIMIT 100`).all();
-        return json(results);
-      }
-
-      // POST /outil : ajoute une entrée (JSON avec les champs de l'outil)
-      if (request.method === "POST" && !id) {
-        const body = await request.json();
-        const cols = fields.filter((f) => body[f] !== undefined);
-        if (cols.length === 0) return json({ error: "Aucun champ valide" }, 400);
-        const sql = `INSERT INTO ${app} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`;
-        const res = await env.DB.prepare(sql).bind(...cols.map((c) => body[c])).run();
-        return json({ ok: true, id: res.meta.last_row_id }, 201);
-      }
-
-      // DELETE /outil/12 : supprime l'entrée n°12
-      if (request.method === "DELETE" && id) {
-        await env.DB.prepare(`DELETE FROM ${app} WHERE id = ?`).bind(Number(id)).run();
-        return json({ ok: true });
-      }
-
-      return json({ error: "Méthode non gérée" }, 405);
+      return await router(request, env, parts);
     } catch (err) {
+      if (err instanceof Refus) return json({ error: err.message }, err.status);
       return json({ error: "Erreur serveur", detail: String(err) }, 500);
     }
   },
