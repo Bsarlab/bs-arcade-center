@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060818">
+<title>Courses & repas – BS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#060818; --panel:rgba(24,30,76,.72); --panel2:rgba(10,13,38,.7); --line:rgba(150,160,255,.16); --line2:rgba(150,160,255,.32);
+  --text:#E9ECFF; --mute:#9BA3D6; --vert:#8BE15A; --vert2:#C6F5A0; --soleil:#FFB547; --tomate:#FF6B5A; --signal:#22E6D0; --plasma:#7C5CFF;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(139,225,90,.14),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(124,92,255,.16),transparent 60%),var(--bg);color:var(--text);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--vert);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:"Unbounded",sans-serif;margin:0;letter-spacing:-.01em;line-height:1.15}
+.page{width:min(1040px,100%);margin:0 auto;padding:22px 18px 60px}
+
+/* En-tête illustré */
+.tete{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:18px}
+.tete h1{font-size:clamp(26px,5vw,38px);font-weight:800}
+.tete p{margin:6px 0 0;color:var(--mute);max-width:52ch}
+.resume{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.puce{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:600;color:var(--mute)}
+.puce b{color:var(--text)}
+.puce.cloud.ok{color:var(--vert);border-color:rgba(139,225,90,.35)}
+.puce.cloud.ko{color:#FF8AA6;border-color:rgba(255,61,110,.35)}
+.bol{width:150px;height:130px;overflow:visible}
+.bol .flotte{animation:flotte 5s ease-in-out infinite alternate}
+.bol .flotte.b{animation-duration:6.5s;animation-delay:-2s}
+.bol .vapeur{animation:vapeur 3.2s ease-in-out infinite;opacity:0}
+.bol .vapeur.b{animation-delay:1.1s}.bol .vapeur.c{animation-delay:2.1s}
+@keyframes flotte{to{transform:translateY(-4px) rotate(3deg)}}
+@keyframes vapeur{0%{opacity:0;transform:translateY(6px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
+@media (max-width:560px){.bol{width:104px;height:92px}}
+
+/* Onglets */
+.onglets{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;margin:0 -2px 18px;border-radius:16px;background:rgba(10,13,38,.85);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.onglets button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;border:0;border-radius:12px;background:none;color:var(--mute);font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+.onglets button svg{width:18px;height:18px;flex:none}
+.onglets button[aria-selected="true"]{background:linear-gradient(100deg,rgba(139,225,90,.22),rgba(34,230,208,.12));color:var(--text)}
+.onglets .nb{min-width:20px;padding:1px 6px;border-radius:999px;background:var(--vert);color:#0B1A05;font-size:11px}
+.vue{animation:entre .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes entre{from{opacity:0;transform:translateY(8px)}}
+
+/* Briques */
+.carte{background:var(--panel);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);cursor:pointer;font-weight:700;white-space:nowrap;transition:border-color .2s,background .2s,transform .15s}
+.btn:hover{border-color:var(--vert);background:rgba(139,225,90,.08)}
+.btn:active{transform:scale(.97)}
+.btn.plein{border:0;color:#0B1A05;background:linear-gradient(100deg,var(--vert),var(--vert2))}
+.btn.petit{padding:6px 12px;font-size:13px}
+.btn svg{width:16px;height:16px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.icone{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid transparent;background:none;color:var(--mute);cursor:pointer;flex:none}
+.icone:hover{color:var(--text);border-color:var(--line2)}
+.icone svg{width:17px;height:17px}
+.aide{color:var(--mute);font-size:14px;margin:0}
+.erreur{color:#FF8AA6;font-size:14px;margin:0}
+input[type=text],textarea,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(6,8,24,.6)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--vert)}
+
+/* Réglages de la semaine */
+.reglages{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;padding:16px 18px;margin-bottom:14px}
+.reglage{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.pas{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.pas button{width:34px;height:32px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--mute)}
+.pas button:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.pas b{min-width:26px;text-align:center;font-family:"Unbounded",sans-serif;font-size:14px}
+.bascule{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:13px;font-weight:600;color:var(--mute);user-select:none}
+.bascule i{width:28px;height:16px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .2s}
+.bascule i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s}
+.bascule[aria-pressed="true"]{color:var(--text);border-color:rgba(139,225,90,.4)}
+.bascule[aria-pressed="true"] i{background:var(--vert)}
+.bascule[aria-pressed="true"] i::after{transform:translateX(12px)}
+.barre-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+
+/* Jours */
+.jours{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.jour{padding:14px 14px 10px;display:grid;gap:4px;align-content:start;position:relative;overflow:hidden}
+.jour.aujourdhui{border-color:rgba(139,225,90,.5);box-shadow:0 0 0 1px rgba(139,225,90,.25),0 10px 40px rgba(139,225,90,.08)}
+.jour h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.jour h3 small{font:600 11px "Instrument Sans",sans-serif;color:#0B1A05;background:var(--vert);padding:2px 8px;border-radius:999px}
+.creneau{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 6px;border-radius:12px;transition:background .2s}
+.creneau:hover{background:rgba(255,255,255,.04)}
+.creneau .moment{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.creneau .moment svg{width:18px;height:18px}
+.m-pdj{background:rgba(255,181,71,.15);color:var(--soleil)}
+.m-midi{background:rgba(139,225,90,.15);color:var(--vert)}
+.m-soir{background:rgba(124,92,255,.2);color:#B9A8FF}
+.creneau .plat{border:0;background:none;padding:0;text-align:left;cursor:pointer;min-width:0}
+.creneau .plat small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.creneau .plat span{display:block;font-weight:600;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.creneau .plat em{font-style:normal;color:var(--mute);font-size:12px}
+.creneau .vide{color:var(--mute);font-style:italic;font-weight:500}
+.creneau .outils{display:flex;gap:0}
+.reperes{padding:16px 18px;margin-top:18px}
+.reperes summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:10px;list-style:none}
+.reperes summary::-webkit-details-marker{display:none}
+.reperes summary::after{content:"▾";margin-left:auto;color:var(--mute);transition:transform .2s}
+.reperes[open] summary::after{transform:rotate(180deg)}
+.reperes ul{margin:12px 0 0;padding-left:20px;color:var(--mute);display:grid;gap:6px;font-size:14.5px}
+.reperes li b{color:var(--text)}
+.assiette{display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.assiette svg{width:96px;height:96px;flex:none}
+.assiette .leg{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.assiette .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* Courses */
+.progres{padding:16px 18px;display:grid;gap:10px;margin-bottom:14px}
+.progres .ligne{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.progres strong{font-family:"Unbounded",sans-serif;font-size:20px}
+.jauge{height:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.jauge i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--signal),var(--vert));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.rayons{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+.rayon{padding:14px 14px 8px}
+.rayon h3{font-size:14px;display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.rayon h3 .pastille{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.06)}
+.rayon h3 small{margin-left:auto;font:600 12px "Instrument Sans",sans-serif;color:var(--mute)}
+.article{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 6px;border-radius:12px;cursor:pointer;transition:background .2s,opacity .3s}
+.article:hover{background:rgba(255,255,255,.04)}
+.article input{appearance:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);display:grid;place-items:center;cursor:pointer;margin:0;transition:background .2s,border-color .2s}
+.article input:checked{background:var(--vert);border-color:var(--vert)}
+.article input:checked::after{content:"";width:6px;height:11px;border:solid #0B1A05;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.article span{font-weight:600;overflow-wrap:anywhere}
+.article .qte{color:var(--mute);font-size:13.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.article.coche{opacity:.45}
+.article.coche span{text-decoration:line-through;text-decoration-color:var(--vert)}
+.article .icone{width:28px;height:28px}
+.ajout{display:flex;gap:8px;margin-top:6px;padding:4px 2px 8px}
+.ajout input{padding:8px 12px}
+
+/* Recettes */
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filtre{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600;font-size:13.5px;color:var(--mute)}
+.filtre[aria-pressed="true"]{color:#0B1A05;background:var(--vert);border-color:var(--vert)}
+.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.recette{display:grid;gap:10px;align-content:start;padding:0;overflow:hidden;text-align:left;cursor:pointer;transition:transform .25s,border-color .2s}
+.recette:hover{transform:translateY(-3px);border-color:rgba(139,225,90,.4)}
+.recette .vignette{height:92px;position:relative;overflow:hidden}
+.recette .vignette svg{position:absolute;inset:0;width:100%;height:100%}
+.recette .corps{padding:0 14px 14px;display:grid;gap:6px}
+.recette h3{font-size:14.5px;line-height:1.25}
+.etiquettes{display:flex;gap:6px;flex-wrap:wrap}
+.etiquette{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--mute)}
+.etiquette.v{background:rgba(139,225,90,.14);color:var(--vert)}
+.etiquette.p{background:rgba(255,181,71,.14);color:var(--soleil)}
+.etiquette.ia{background:rgba(124,92,255,.2);color:#C9BDFF}
+.generer{padding:16px 18px;display:grid;gap:10px;margin-bottom:16px;border-color:rgba(124,92,255,.35);background:linear-gradient(120deg,rgba(124,92,255,.16),rgba(34,230,208,.06))}
+.generer h2{font-size:16px;display:flex;align-items:center;gap:10px}
+.generer .ligne{display:flex;gap:10px;flex-wrap:wrap}
+.generer .ligne input{flex:1;min-width:200px}
+
+/* Fiche recette */
+.fond{position:fixed;inset:0;z-index:20;display:grid;place-items:end center;background:rgba(3,4,14,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:0}
+@media (min-width:700px){.fond{place-items:center;padding:20px}}
+.fiche{width:min(620px,100%);max-height:92vh;overflow:auto;background:rgba(16,20,54,.97);border:1px solid var(--line2);border-radius:24px 24px 0 0;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:monte .3s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:700px){.fiche{border-radius:24px}}
+@keyframes monte{from{transform:translateY(30px);opacity:0}}
+.fiche .vignette{height:150px;position:relative}
+.fiche .vignette svg{position:absolute;inset:0;width:100%;height:100%}
+.fiche .fermer{position:absolute;top:12px;right:12px;background:rgba(6,8,24,.6);color:#fff;z-index:1}
+.fiche .contenu{padding:4px 22px 22px;display:grid;gap:16px}
+.fiche h2{font-size:21px}
+.fiche h3{font-size:14px;margin-bottom:8px}
+.ingr{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ingr li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ingr li b{font-weight:600;color:var(--mute);white-space:nowrap}
+.etapes{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:e}
+.etapes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:15px;counter-increment:e}
+.etapes li::before{content:counter(e);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px "Unbounded",sans-serif;background:rgba(139,225,90,.16);color:var(--vert)}
+.placer{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+@media (max-width:480px){.placer{grid-template-columns:1fr 1fr}.placer .btn{grid-column:1/-1}}
+.choix{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.choix button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;text-align:left}
+.choix button:hover{background:rgba(255,255,255,.05);border-color:var(--line)}
+.choix button span{flex:1;font-weight:600}
+.choix button small{color:var(--mute)}
+
+.toast{position:fixed;z-index:30;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;padding:10px 18px;border-radius:999px;background:rgba(24,30,76,.95);border:1px solid var(--line2);font-weight:600;font-size:14px;animation:monte .25s ease-out}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-semaine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-panier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-1.8 9.2a2 2 0 0 1-2 1.8H6.8a2 2 0 0 1-2-1.8z"/><path d="M8 9l3-5M16 9l-3-5M9 13v3M15 13v3"/></symbol>
+  <symbol id="i-livre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="i-pdj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="4"/><path d="M12 3v2.5M4.9 6l1.8 1.8M19.1 6l-1.8 1.8M3 13h2.5M18.5 13H21M5 20h14"/></symbol>
+  <symbol id="i-midi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5V13H17"/></symbol>
+  <symbol id="i-soir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-change" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-copier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+  <symbol id="i-etincelle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="tete">
+    <div>
+      <h1>Courses & repas</h1>
+      <p>Des recettes simples et pas chères, ta semaine prévue, et la liste de courses qui se fait toute seule.</p>
+      <div class="resume" id="resume"></div>
+    </div>
+    <svg class="bol" viewBox="0 0 150 130" aria-hidden="true">
+      <defs>
+        <linearGradient id="g-bol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#2B1F7A"/></linearGradient>
+        <linearGradient id="g-bord" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22E6D0"/><stop offset="1" stop-color="#8BE15A"/></linearGradient>
+        <radialGradient id="g-tomate" cx=".35" cy=".3"><stop offset="0" stop-color="#FF9C8A"/><stop offset="1" stop-color="#E0402F"/></radialGradient>
+        <radialGradient id="g-oeuf" cx=".4" cy=".35"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#FFB547"/></radialGradient>
+      </defs>
+      <path class="vapeur" d="M58 30c-6-6 6-10 0-17" fill="none" stroke="#C9D0FF" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="vapeur b" d="M75 26c-6-6 6-10 0-17" fill="none" stroke="#C9D0FF" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="vapeur c" d="M92 30c-6-6 6-10 0-17" fill="none" stroke="#C9D0FF" stroke-width="2.4" stroke-linecap="round"/>
+      <g class="flotte"><path d="M36 58c4-14 14-22 22-22-2 10-10 20-22 22z" fill="#8BE15A"/><path d="M36 58c8-6 14-12 20-20" stroke="#4E9A2A" stroke-width="1.6" fill="none"/></g>
+      <g class="flotte b"><path d="M104 40l16-4-4 6 6 2-18 4z" fill="#4E9A2A"/><path d="M98 62l18-22c3 2 4 5 2 8L104 66z" fill="#FF8A3D"/><path d="M104 58l4 2M108 52l4 2M112 47l3 1.6" stroke="#C85A1A" stroke-width="1.4" stroke-linecap="round"/></g>
+      <circle cx="62" cy="58" r="11" fill="url(#g-tomate)"/><path d="M58 48l4 3 4-3" stroke="#4E9A2A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="84" cy="58" rx="13" ry="9" fill="#F6F3EF"/><circle cx="84" cy="58" r="5" fill="url(#g-oeuf)"/>
+      <path d="M20 62h110c0 30-24 50-55 50S20 92 20 62z" fill="url(#g-bol)"/>
+      <path d="M20 62h110" stroke="url(#g-bord)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M34 76c6 16 22 26 41 26" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="75" cy="120" rx="40" ry="5" fill="#000" opacity=".35"/>
+    </svg>
+  </header>
+
+  <nav class="onglets" role="tablist" aria-label="Sections">
+    <button role="tab" data-onglet="semaine" aria-selected="true"><svg><use href="#i-semaine"/></svg>Semaine</button>
+    <button role="tab" data-onglet="courses" aria-selected="false"><svg><use href="#i-panier"/></svg>Courses <span class="nb" id="nb-courses" hidden></span></button>
+    <button role="tab" data-onglet="recettes" aria-selected="false"><svg><use href="#i-livre"/></svg>Recettes</button>
+  </nav>
+
+  <main id="vue"></main>
+</div>
+
+<div class="fond" id="fond" hidden><div class="fiche" id="fiche" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sansAccents = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+
+/* ================= Ingrédients : nom, rayon, unité ================= */
+const RAYONS = [
+  { id: "fl", nom: "Fruits et légumes", emoji: "🥕" },
+  { id: "fr", nom: "Frais", emoji: "🥛" },
+  { id: "vp", nom: "Viande et poisson", emoji: "🍗" },
+  { id: "su", nom: "Surgelés", emoji: "❄️" },
+  { id: "ep", nom: "Épicerie", emoji: "🥫" },
+  { id: "bo", nom: "Boulangerie", emoji: "🍞" },
+  { id: "au", nom: "Autres", emoji: "🛒" },
+  { id: "pl", nom: "Placard : vérifie qu'il t'en reste", emoji: "🧂" },
+];
+const ING = {
+  banane: ["Bananes", "fl", "pièce"], pomme: ["Pommes", "fl", "pièce"], orange: ["Oranges", "fl", "pièce"], citron: ["Citrons", "fl", "pièce"],
+  tomate: ["Tomates", "fl", "pièce"], concombre: ["Concombre", "fl", "pièce"], salade: ["Salade (laitue)", "fl", "pièce"], oignon: ["Oignons", "fl", "pièce"],
+  ail: ["Ail", "fl", "gousse"], carotte: ["Carottes", "fl", "g"], courgette: ["Courgettes", "fl", "g"], poivron: ["Poivrons", "fl", "pièce"],
+  pdt: ["Pommes de terre", "fl", "g"], patate: ["Patates douces", "fl", "g"],
+  oeuf: ["Œufs", "fr", "pièce"], yaourt: ["Yaourts nature", "fr", "pièce"], fblanc: ["Fromage blanc", "fr", "g"], lait: ["Lait demi-écrémé", "fr", "ml"],
+  emmental: ["Emmental râpé", "fr", "g"], feta: ["Feta", "fr", "g"], creme: ["Crème légère", "fr", "ml"],
+  poulet: ["Blancs de poulet", "vp", "g"], dinde: ["Escalopes de dinde", "vp", "g"], steak: ["Steaks hachés 5 %", "vp", "pièce"], jambon: ["Jambon blanc", "vp", "tranche"],
+  haricots: ["Haricots verts", "su", "g"], brocoli: ["Brocoli", "su", "g"], epinards: ["Épinards", "su", "g"], petitspois: ["Petits pois", "su", "g"],
+  poelee: ["Poêlée de légumes", "su", "g"], colin: ["Filets de colin", "su", "g"], fruitsrouges: ["Fruits rouges", "su", "g"],
+  avoine: ["Flocons d'avoine", "ep", "g"], riz: ["Riz", "ep", "g"], pates: ["Pâtes complètes", "ep", "g"], semoule: ["Semoule complète", "ep", "g"],
+  lentilles: ["Lentilles corail", "ep", "g"], poischiches: ["Pois chiches (boîte)", "ep", "g"], haricotsrouges: ["Haricots rouges (boîte)", "ep", "g"],
+  tomconc: ["Tomates concassées (boîte)", "ep", "g"], thon: ["Thon au naturel", "ep", "boîte"], sardines: ["Sardines", "ep", "boîte"],
+  cacahuete: ["Beurre de cacahuète", "ep", "c. à s."], noix: ["Noix ou amandes", "ep", "g"], tortilla: ["Galettes de blé (wraps)", "ep", "pièce"], miel: ["Miel", "ep", "c. à c."],
+  pain: ["Pain complet", "bo", "tranche"],
+  huile: ["Huile d'olive", "pl", "c. à s."], cannelle: ["Cannelle", "pl", "c. à c."], curry: ["Curry", "pl", "c. à c."], cumin: ["Cumin", "pl", "c. à c."],
+  soja: ["Sauce soja", "pl", "c. à s."], bouillon: ["Bouillon cube", "pl", "pièce"],
+};
+
+/* ================= Recettes (quantités pour 1 personne) ================= */
+// prot : la source de protéines, pour varier la semaine
+const BASE = [
+  { id: "p1", nom: "Porridge banane-cannelle", moment: "pdj", min: 5, prot: "laitier", tags: ["Végé", "Rapide"], ing: [["avoine", 50], ["lait", 200], ["banane", 1], ["cannelle", .5]],
+    etapes: ["Fais chauffer les flocons dans le lait 3 à 4 minutes en remuant.", "Ajoute la banane en rondelles et la cannelle."] },
+  { id: "p2", nom: "Tartines complètes et œuf au plat", moment: "pdj", min: 5, prot: "oeuf", tags: ["Végé", "Rapide"], ing: [["pain", 2], ["oeuf", 1], ["orange", 1]],
+    etapes: ["Fais griller le pain.", "Cuis l'œuf au plat dans une poêle antiadhésive, sans matière grasse.", "Mange l'orange à côté."] },
+  { id: "p3", nom: "Fromage blanc, avoine et pomme", moment: "pdj", min: 3, prot: "laitier", tags: ["Végé", "Rapide"], ing: [["fblanc", 150], ["avoine", 30], ["pomme", 1], ["miel", 1]],
+    etapes: ["Coupe la pomme en dés.", "Mélange le fromage blanc, les flocons, la pomme et le miel."] },
+  { id: "p4", nom: "Omelette et tartine", moment: "pdj", min: 7, prot: "oeuf", tags: ["Végé"], ing: [["oeuf", 2], ["pain", 1], ["tomate", 1]],
+    etapes: ["Bats les œufs avec sel et poivre.", "Cuis l'omelette 2 à 3 minutes à feu moyen.", "Sers avec le pain grillé et la tomate en tranches."] },
+  { id: "p5", nom: "Flocons de la veille aux fruits rouges", moment: "pdj", min: 3, prot: "laitier", tags: ["Végé", "À préparer la veille"], ing: [["avoine", 50], ["yaourt", 1], ["lait", 100], ["fruitsrouges", 80]],
+    etapes: ["Le soir, mélange les flocons, le yaourt et le lait dans un bocal.", "Ajoute les fruits rouges encore surgelés et laisse au frigo toute la nuit.", "Le matin, c'est prêt."] },
+  { id: "p6", nom: "Tartines cacahuète-banane et yaourt", moment: "pdj", min: 3, prot: "laitier", tags: ["Végé", "Rapide"], ing: [["pain", 2], ["cacahuete", 1], ["banane", 1], ["yaourt", 1]],
+    etapes: ["Tartine le beurre de cacahuète sur le pain.", "Ajoute la banane en rondelles.", "Un yaourt nature à côté."] },
+  { id: "p7", nom: "Pancakes banane-avoine", moment: "pdj", min: 10, prot: "oeuf", tags: ["Végé"], ing: [["banane", 1], ["oeuf", 2], ["avoine", 40], ["huile", .5]],
+    etapes: ["Écrase la banane, puis mélange avec les œufs et les flocons.", "Dans une poêle à peine huilée, verse de petites louches de pâte.", "Cuis 2 minutes de chaque côté."] },
+  { id: "p8", nom: "Bol yaourt, flocons, noix et pomme", moment: "pdj", min: 3, prot: "laitier", tags: ["Végé", "Rapide"], ing: [["yaourt", 2], ["avoine", 40], ["noix", 15], ["pomme", 1]],
+    etapes: ["Verse les yaourts dans un bol.", "Ajoute les flocons, les noix concassées et la pomme en dés."] },
+
+  { id: "c1", nom: "Poulet, riz et haricots verts", moment: "plat", min: 20, prot: "volaille", tags: [], ing: [["poulet", 120], ["riz", 70], ["haricots", 150], ["huile", 1]],
+    etapes: ["Cuis le riz dans l'eau bouillante salée (temps indiqué sur le paquet).", "Fais cuire les haricots verts 8 minutes à la vapeur ou à la poêle.", "Coupe le poulet en morceaux et dore-le 8 minutes dans l'huile, sel et poivre."] },
+  { id: "c2", nom: "Dahl de lentilles corail", moment: "plat", min: 25, prot: "legumineuse", tags: ["Végé"], ing: [["lentilles", 80], ["tomconc", 120], ["oignon", .5], ["ail", 1], ["curry", 1], ["riz", 50], ["huile", .5]],
+    etapes: ["Fais revenir l'oignon et l'ail émincés dans l'huile avec le curry.", "Ajoute les lentilles, les tomates et 2 fois leur volume d'eau.", "Laisse mijoter 15 minutes en remuant, jusqu'à ce que ce soit fondant.", "Sers avec le riz."] },
+  { id: "c3", nom: "Pâtes complètes au thon et à la tomate", moment: "plat", min: 15, prot: "poisson", tags: ["Rapide"], ing: [["pates", 90], ["thon", .5], ["tomconc", 150], ["oignon", .5], ["huile", .5]],
+    etapes: ["Cuis les pâtes.", "Fais revenir l'oignon dans l'huile, ajoute les tomates et laisse réduire 8 minutes.", "Ajoute le thon émietté, puis mélange avec les pâtes."] },
+  { id: "c4", nom: "Omelette de pommes de terre et salade", moment: "plat", min: 25, prot: "oeuf", tags: ["Végé"], ing: [["oeuf", 3], ["pdt", 200], ["oignon", .5], ["salade", .25], ["huile", 1]],
+    etapes: ["Coupe les pommes de terre en petits dés et fais-les dorer 12 minutes avec l'oignon dans l'huile.", "Verse les œufs battus, couvre et cuis 5 minutes à feu doux.", "Sers avec la salade."] },
+  { id: "c5", nom: "Chili aux haricots rouges", moment: "plat", min: 25, prot: "legumineuse", tags: ["Végé"], ing: [["haricotsrouges", 120], ["tomconc", 150], ["poivron", .5], ["oignon", .5], ["cumin", 1], ["riz", 60], ["huile", .5]],
+    etapes: ["Fais revenir l'oignon et le poivron en dés dans l'huile.", "Ajoute les haricots rincés, les tomates et le cumin, puis mijote 15 minutes.", "Sers avec le riz."] },
+  { id: "c6", nom: "Colin, pommes de terre et brocoli", moment: "plat", min: 25, prot: "poisson", tags: [], ing: [["colin", 130], ["pdt", 200], ["brocoli", 150], ["citron", .25], ["huile", .5]],
+    etapes: ["Cuis les pommes de terre 20 minutes dans l'eau bouillante, ajoute le brocoli pour les 8 dernières minutes.", "Cuis le colin à la poêle 4 minutes de chaque côté.", "Arrose de citron et d'un filet d'huile."] },
+  { id: "c7", nom: "Wraps poulet-crudités", moment: "plat", min: 15, prot: "volaille", tags: ["Rapide"], ing: [["tortilla", 2], ["poulet", 100], ["tomate", 1], ["salade", .25], ["fblanc", 40]],
+    etapes: ["Dore le poulet en lamelles 6 à 8 minutes, sel et poivre.", "Tartine les galettes de fromage blanc.", "Garnis de salade, de tomate et de poulet, puis roule."] },
+  { id: "c8", nom: "Semoule aux pois chiches et légumes", moment: "plat", min: 20, prot: "legumineuse", tags: ["Végé"], ing: [["semoule", 70], ["poischiches", 100], ["courgette", 150], ["carotte", 100], ["cumin", 1], ["huile", .5]],
+    etapes: ["Coupe la courgette et la carotte en dés et fais-les revenir 10 minutes dans l'huile avec le cumin.", "Ajoute les pois chiches rincés et réchauffe 3 minutes.", "Verse de l'eau bouillante sur la semoule (même volume), couvre 5 minutes, puis mélange."] },
+  { id: "c9", nom: "Riz sauté aux œufs et petits pois", moment: "plat", min: 15, prot: "oeuf", tags: ["Rapide"], ing: [["riz", 70], ["oeuf", 2], ["petitspois", 80], ["jambon", 1], ["soja", 1], ["huile", .5]],
+    etapes: ["Cuis le riz (encore mieux avec du riz de la veille).", "Dans une poêle chaude, brouille les œufs puis réserve.", "Fais sauter le riz, les petits pois et le jambon en dés 5 minutes, ajoute les œufs et la sauce soja."] },
+  { id: "c10", nom: "Poêlée de légumes et œufs au plat", moment: "plat", min: 15, prot: "oeuf", tags: ["Végé", "Rapide"], ing: [["poelee", 250], ["oeuf", 2], ["pain", 1]],
+    etapes: ["Fais cuire la poêlée de légumes 10 minutes.", "Creuse deux trous, casse les œufs dedans et couvre 3 minutes.", "Sers avec le pain."] },
+  { id: "c11", nom: "Steak haché, purée maison et carottes", moment: "plat", min: 25, prot: "viande", tags: [], ing: [["steak", 1], ["pdt", 200], ["lait", 50], ["carotte", 150]],
+    etapes: ["Cuis les pommes de terre et les carottes en rondelles 20 minutes dans l'eau bouillante.", "Écrase les pommes de terre avec le lait chaud, sel et poivre.", "Cuis le steak 2 à 3 minutes de chaque côté."] },
+  { id: "c12", nom: "Salade pois chiches, feta et concombre", moment: "plat", min: 10, prot: "legumineuse", tags: ["Végé", "Rapide"], ing: [["poischiches", 120], ["concombre", .5], ["tomate", 1], ["feta", 40], ["huile", 1], ["citron", .25]],
+    etapes: ["Rince les pois chiches.", "Coupe le concombre, la tomate et la feta en dés.", "Assaisonne avec l'huile, le citron, sel et poivre."] },
+  { id: "c13", nom: "Soupe de légumes et tartines au fromage", moment: "plat", min: 30, prot: "laitier", tags: ["Végé"], ing: [["carotte", 150], ["pdt", 100], ["courgette", 150], ["oignon", .5], ["bouillon", .5], ["pain", 2], ["emmental", 25]],
+    etapes: ["Coupe les légumes en morceaux et couvre-les d'eau avec le bouillon.", "Laisse cuire 20 minutes puis mixe.", "Fais gratiner le pain avec l'emmental au four ou à la poêle."] },
+  { id: "c14", nom: "Bolognaise de lentilles", moment: "plat", min: 25, prot: "legumineuse", tags: ["Végé"], ing: [["pates", 80], ["lentilles", 40], ["tomconc", 150], ["oignon", .5], ["carotte", 60], ["huile", .5]],
+    etapes: ["Fais revenir l'oignon et la carotte râpée dans l'huile.", "Ajoute les lentilles, les tomates et un verre d'eau, mijote 15 minutes.", "Mélange avec les pâtes cuites."] },
+  { id: "c15", nom: "Poulet au curry et courgettes", moment: "plat", min: 25, prot: "volaille", tags: [], ing: [["poulet", 120], ["creme", 50], ["oignon", .5], ["courgette", 150], ["curry", 1], ["riz", 70]],
+    etapes: ["Cuis le riz.", "Dore le poulet en morceaux avec l'oignon, ajoute la courgette en dés et le curry, cuis 10 minutes.", "Ajoute la crème et laisse 2 minutes."] },
+  { id: "c16", nom: "Patate douce rôtie, œufs et épinards", moment: "plat", min: 35, prot: "oeuf", tags: ["Végé"], ing: [["patate", 250], ["oeuf", 2], ["epinards", 150], ["huile", 1]],
+    etapes: ["Coupe la patate douce en cubes, huile-les et fais-les rôtir 25 minutes au four à 200 °C.", "Réchauffe les épinards à la poêle.", "Cuis les œufs au plat ou mollets (6 minutes dans l'eau bouillante)."] },
+  { id: "c17", nom: "Croque complet et salade", moment: "plat", min: 15, prot: "viande", tags: ["Rapide"], ing: [["pain", 2], ["jambon", 1], ["emmental", 20], ["salade", .25], ["tomate", 1]],
+    etapes: ["Garnis le pain de jambon et d'emmental.", "Fais dorer 3 minutes de chaque côté à la poêle ou au four.", "Sers avec la salade et la tomate."] },
+  { id: "c18", nom: "Sardines, pommes de terre et salade", moment: "plat", min: 20, prot: "poisson", tags: [], ing: [["sardines", 1], ["pdt", 200], ["salade", .25], ["citron", .25]],
+    etapes: ["Cuis les pommes de terre 20 minutes dans l'eau bouillante.", "Sers avec les sardines égouttées, la salade et un trait de citron."] },
+  { id: "c19", nom: "Œufs pochés à la tomate (shakshuka)", moment: "plat", min: 20, prot: "oeuf", tags: ["Végé"], ing: [["oeuf", 2], ["tomconc", 200], ["poivron", .5], ["oignon", .5], ["cumin", .5], ["pain", 1], ["huile", .5]],
+    etapes: ["Fais revenir l'oignon et le poivron dans l'huile, ajoute les tomates et le cumin, mijote 8 minutes.", "Casse les œufs dans la sauce, couvre et cuis 5 minutes.", "Sers avec le pain."] },
+  { id: "c20", nom: "Dinde, semoule et courgettes", moment: "plat", min: 20, prot: "volaille", tags: ["Rapide"], ing: [["dinde", 120], ["semoule", 60], ["courgette", 200], ["huile", 1], ["citron", .25]],
+    etapes: ["Fais revenir la courgette en rondelles 10 minutes dans la moitié de l'huile.", "Cuis la dinde 4 minutes de chaque côté dans le reste d'huile.", "Prépare la semoule avec le même volume d'eau bouillante et un trait de citron."] },
+];
+
+/* ================= État, sauvegarde locale et en ligne ================= */
+const CLE = "bs-courses-v1";
+const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+const MOMENTS = [{ id: "pdj", nom: "Petit-déj", ico: "i-pdj" }, { id: "midi", nom: "Midi", ico: "i-midi" }, { id: "soir", nom: "Soir", ico: "i-soir" }];
+let state = { personnes: 2, repas: { pdj: true, midi: true, soir: true }, restes: true, semaine: {}, coches: {}, extras: [], mes: [], t: 0 };
+try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && typeof s === "object") state = Object.assign(state, s); } catch {}
+let onglet = "semaine", filtre = "tout", recherche = "", pretSauver = false;
+
+const CLOUD = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
+let cloudT = null, cloudPret = false, cloudEtatTxt = "", cloudEtatOk = null;
+function cloudEtat(t, ok) { cloudEtatTxt = t; cloudEtatOk = ok; const el = $("#cloud"); if (el) { el.textContent = t; el.className = "puce cloud" + (ok === true ? " ok" : ok === false ? " ko" : ""); } }
+function appelApi(methode, chemin, corps) {
+  return fetch(CLOUD.api.replace(/\/$/, "") + chemin, { method: methode, cache: "no-store", body: corps,
+    headers: Object.assign({ Authorization: "Bearer " + CLOUD.cle }, corps ? { "Content-Type": "application/json" } : {}) })
+    .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error || "erreur " + r.status); e.statut = r.status; throw e; } return d; });
+}
+function sauver() {
+  if (pretSauver) state.t = Date.now();
+  try { localStorage.setItem(CLE, JSON.stringify(state)); } catch {}
+  if (!CLOUD || !cloudPret) return;
+  clearTimeout(cloudT); cloudEtat("☁️ Sauvegarde…");
+  cloudT = setTimeout(() => appelApi("PUT", "/sauvegardes/courses", JSON.stringify(state)).then(() => cloudEtat("☁️ Sauvegardé en ligne", true)).catch((e) => cloudEtat("☁️ Pas sauvegardé : " + e.message, false)), 1500);
+}
+async function cloudCharger() {
+  if (!CLOUD) return;
+  if (!cloudPret) cloudEtat("☁️ Connexion…");
+  try {
+    const d = await appelApi("GET", "/sauvegardes/courses");
+    if (d.valeur && (d.valeur.t || 0) > (state.t || 0)) {
+      state = Object.assign(state, d.valeur);
+      try { localStorage.setItem(CLE, JSON.stringify(state)); } catch {}
+      dessiner();
+    }
+    cloudPret = true; cloudEtat("☁️ Sauvegardé en ligne", true);
+    if (!d.valeur || (state.t || 0) > (d.valeur.t || 0)) sauver();
+  } catch (e) { cloudEtat("☁️ Hors ligne : " + e.message, false); }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && cloudPret) cloudCharger(); });
+
+/* ================= Outils ================= */
+const recettes = () => [...BASE, ...(state.mes || [])];
+const recette = (id) => recettes().find((r) => r.id === id);
+function infoIng(item) {   // item = [cle, qte] pour les recettes de base, ou {nom, q, u, rayon} pour les recettes générées
+  if (Array.isArray(item)) { const d = ING[item[0]] || [item[0], "au", "pièce"]; return { cle: item[0], nom: d[0], rayon: d[1], u: d[2], q: item[1] }; }
+  const n = sansAccents(item.nom);
+  const connu = Object.entries(ING).find(([, d]) => sansAccents(d[0]) === n || sansAccents(d[0]).replace(/s\b/g, "") === n.replace(/s\b/g, ""));
+  if (connu && connu[1][2] === item.u) return { cle: connu[0], nom: connu[1][0], rayon: connu[1][1], u: item.u, q: item.q };
+  return { cle: "x:" + n + "|" + item.u, nom: item.nom.charAt(0).toUpperCase() + item.nom.slice(1), rayon: item.rayon || "au", u: item.u, q: item.q };
+}
+const FRACTIONS = { .25: "¼", .5: "½", .75: "¾" };
+function joliNombre(q) {
+  const e = Math.floor(q), f = Math.round((q - e) * 4) / 4;
+  if (f === 1) return String(e + 1);
+  if (FRACTIONS[f]) return (e ? e + " " : "") + FRACTIONS[f];
+  return String(Math.round(q * 10) / 10).replace(".", ",");
+}
+function qteRecette(q, u) {
+  if (u === "g" || u === "ml") { const v = Math.round(q / 5) * 5; return v >= 1000 ? (v / 1000).toString().replace(".", ",") + (u === "g" ? " kg" : " L") : v + " " + u; }
+  const n = joliNombre(q);
+  if (u === "pièce") return n;
+  const pl = q > 1 && !u.startsWith("c.");
+  return n + " " + (pl ? u.replace("pièce", "pièces").replace(/^(tranche|boîte|gousse)$/, "$1s") : u);
+}
+function qteCourses(q, u) {
+  if (u === "g" || u === "ml") { const v = Math.ceil(q / 10) * 10; return v >= 1000 ? (Math.ceil(v / 100) / 10).toString().replace(".", ",") + (u === "g" ? " kg" : " L") : v + " " + u; }
+  const n = Math.ceil(q - 1e-9);
+  if (u === "pièce") return "× " + n;
+  if (u.startsWith("c.")) return "";
+  return n + " " + u + (n > 1 ? "s" : "");
+}
+const graine = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) + 0x6D2B79F5 >>> 0) / 4294967296);
+const hachage = (t) => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+
+/* ================= Planning automatique ================= */
+// Varie les sources de protéines, évite les répétitions et privilégie les recettes qui réutilisent les mêmes ingrédients (moins de gaspillage, moins cher)
+function remplirSemaine(garderExistant) {
+  const sem = garderExistant ? { ...state.semaine } : {};
+  const pdjs = recettes().filter((r) => r.moment === "pdj"), plats = recettes().filter((r) => r.moment === "plat");
+  const rnd = graine(Date.now() & 0xffffffff);
+  const melange = (a) => a.map((x) => [rnd(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  const pdjChoisis = melange(pdjs).slice(0, 4);
+  const derniers = [], panier = new Set();
+  const choisirPlat = () => {
+    let meilleur = null, note = -1e9;
+    for (const r of plats) {
+      if (derniers.slice(-Math.min(9, plats.length - 3)).includes(r.id)) continue;
+      let n = rnd() * 2;
+      const prec = derniers.length ? recette(derniers[derniers.length - 1]) : null;
+      if (prec && prec.prot === r.prot) n -= 3;
+      const ings = r.ing.map(infoIng).filter((i) => i.rayon !== "pl");
+      n += ings.filter((i) => panier.has(i.cle)).length * 1.2 - ings.length * .3;
+      if (n > note) { note = n; meilleur = r; }
+    }
+    meilleur = meilleur || plats[Math.floor(rnd() * plats.length)];
+    derniers.push(meilleur.id); meilleur.ing.map(infoIng).forEach((i) => panier.add(i.cle));
+    return meilleur.id;
+  };
+  for (let j = 0; j < 7; j++) {
+    if (state.repas.pdj && !(garderExistant && sem[j + "-pdj"])) sem[j + "-pdj"] = { id: pdjChoisis[j % pdjChoisis.length].id };
+    if (state.repas.midi && !(garderExistant && sem[j + "-midi"])) {
+      const hier = sem[(j - 1) + "-soir"];
+      sem[j + "-midi"] = state.restes && state.repas.soir && hier ? { id: hier.id, reste: true } : { id: choisirPlat() };
+    }
+    if (state.repas.soir && !(garderExistant && sem[j + "-soir"])) sem[j + "-soir"] = { id: choisirPlat() };
+  }
+  state.semaine = sem;
+}
+function changerCreneau(cle) {
+  const [j, m] = cle.split("-"), actuel = state.semaine[cle];
+  const moment = m === "pdj" ? "pdj" : "plat";
+  const voisins = new Set(Object.values(state.semaine).map((c) => c && c.id));
+  const options = recettes().filter((r) => r.moment === moment && (!actuel || r.id !== actuel.id));
+  const libres = options.filter((r) => !voisins.has(r.id));
+  const liste = libres.length ? libres : options;
+  const r = liste[Math.floor(Math.random() * liste.length)];
+  if (!r) return;
+  poser(+j, m, r.id);
+}
+function poser(j, m, id) {
+  state.semaine[j + "-" + m] = { id };
+  // le midi de demain suit le dîner s'il s'agit des restes
+  const demain = state.semaine[(j + 1) + "-midi"];
+  if (m === "soir" && demain && demain.reste) state.semaine[(j + 1) + "-midi"] = { id, reste: true };
+  if (m === "midi" && state.semaine[(j - 1) + "-soir"]?.id !== id) delete state.semaine[j + "-" + m].reste;
+  sauver(); dessiner();
+}
+
+/* ================= Liste de courses ================= */
+function listeCourses() {
+  const tot = new Map();
+  for (const [cle, c] of Object.entries(state.semaine)) {
+    const m = cle.split("-")[1];
+    if (!c || !state.repas[m]) continue;
+    const r = recette(c.id); if (!r) continue;
+    for (const it of r.ing) {
+      const i = infoIng(it), k = i.cle;
+      const e = tot.get(k) || { cle: k, nom: i.nom, rayon: i.rayon, u: i.u, q: 0, plats: new Set() };
+      e.q += i.q * state.personnes; e.plats.add(r.nom); tot.set(k, e);
+    }
+  }
+  for (const x of state.extras || []) tot.set("e:" + x.id, { cle: "e:" + x.id, nom: x.texte, rayon: "au", u: "", q: 0, extra: true, plats: new Set() });
+  return [...tot.values()];
+}
+
+/* ================= Vignettes dessinées pour chaque recette ================= */
+const TEINTES = { pdj: ["#FFB547", "#FF7A59"], volaille: ["#FFB547", "#8BE15A"], poisson: ["#22E6D0", "#4DA3FF"], oeuf: ["#FFD166", "#FF9F43"], legumineuse: ["#FF6B5A", "#FFB547"], viande: ["#FF3D6E", "#FF9F43"], laitier: ["#9BA3FF", "#22E6D0"], autre: ["#7C5CFF", "#22E6D0"] };
+function vignette(r) {
+  const h = hachage(r.id), rnd = graine(h), [a, b] = r.moment === "pdj" ? TEINTES.pdj : TEINTES[r.prot] || TEINTES.autre, u = "v" + (h % 100000);
+  let formes = "";
+  for (let i = 0; i < 7; i++) {
+    const x = 20 + rnd() * 260, y = 10 + rnd() * 80, s = 6 + rnd() * 14, k = Math.floor(rnd() * 3), c = [a, b, "#fff"][Math.floor(rnd() * 3)], o = (.18 + rnd() * .35).toFixed(2);
+    formes += k === 0 ? `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(0)}" fill="${c}" opacity="${o}"/>`
+      : k === 1 ? `<path d="M${x.toFixed(0)} ${y.toFixed(0)}c${s} -${s * 1.4} ${s * 2.2} -${s * .6} ${s * 2.4} 0c-${s * .9} ${s * .8} -${s * 1.8} ${s * .9} -${s * 2.4} 0z" fill="${c}" opacity="${o}"/>`
+      : `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${(s * 1.2).toFixed(0)}" height="${(s * 1.2).toFixed(0)}" rx="${(s * .35).toFixed(0)}" transform="rotate(${(rnd() * 90).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})" fill="${c}" opacity="${o}"/>`;
+  }
+  return `<svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}" stop-opacity=".45"/><stop offset="1" stop-color="${b}" stop-opacity=".18"/></linearGradient></defs>
+    <rect width="300" height="100" fill="url(#${u})"/>${formes}
+    <g transform="translate(232 54)"><ellipse cx="0" cy="22" rx="40" ry="5" fill="#000" opacity=".25"/><path d="M-38 0h76c0 18-17 30-38 30s-38-12-38-30z" fill="#14183F"/><path d="M-38 0h76" stroke="${a}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="-14" cy="-6" r="9" fill="${a}"/><circle cx="6" cy="-8" r="8" fill="${b}"/><circle cx="20" cy="-3" r="6" fill="#fff" opacity=".85"/></g></svg>`;
+}
+
+/* ================= Affichage ================= */
+function dessinerResume() {
+  const nbRepas = Object.entries(state.semaine).filter(([k, c]) => c && state.repas[k.split("-")[1]]).length;
+  const a = listeCourses().filter((i) => i.rayon !== "pl"), restants = a.filter((i) => !state.coches[i.cle]).length;
+  $("#resume").innerHTML = `<span class="puce"><b>${nbRepas}</b> repas prévus</span><span class="puce"><b>${state.personnes}</b> personne${state.personnes > 1 ? "s" : ""}</span><span class="puce"><b>${restants}</b> article${restants > 1 ? "s" : ""} à acheter</span>${CLOUD ? `<span class="puce cloud" id="cloud"></span>` : ""}`;
+  if (CLOUD) cloudEtat(cloudEtatTxt || "☁️ Connexion…", cloudEtatOk);
+  const nb = $("#nb-courses"); nb.hidden = !restants; nb.textContent = restants;
+}
+function dessinerSemaine() {
+  const vide = !Object.keys(state.semaine).length;
+  const auj = (new Date().getDay() + 6) % 7;
+  let html = `<section class="reglages carte">
+    <div class="reglage">Pour <span class="pas"><button data-pers="-1" aria-label="Une personne de moins">−</button><b>${state.personnes}</b><button data-pers="1" aria-label="Une personne de plus">+</button></span> personne${state.personnes > 1 ? "s" : ""}</div>
+    ${MOMENTS.map((m) => `<button class="bascule" data-repas="${m.id}" aria-pressed="${!!state.repas[m.id]}"><i></i>${m.nom}</button>`).join("")}
+    <button class="bascule" data-restes aria-pressed="${!!state.restes}" ${state.repas.midi && state.repas.soir ? "" : "disabled"}><i></i>Le midi, les restes de la veille</button>
+  </section>
+  <div class="barre-actions">
+    <button class="btn plein" data-remplir><svg><use href="#i-etincelle"/></svg>${vide ? "Remplir ma semaine" : "Refaire toute la semaine"}</button>
+    ${vide ? "" : `<button class="btn" data-aller="courses"><svg><use href="#i-panier"/></svg>Voir la liste de courses</button><button class="btn" data-vider>Vider la semaine</button>`}
+  </div>`;
+  if (vide) {
+    html += `<section class="carte" style="padding:26px 22px;text-align:center;display:grid;gap:10px;justify-items:center">
+      <h2 style="font-size:18px">Ta semaine est vide</h2>
+      <p class="aide" style="max-width:48ch">Touche « Remplir ma semaine » : je choisis des repas variés et équilibrés, qui réutilisent les mêmes ingrédients pour dépenser moins. Tu pourras changer chaque repas d'un geste.</p></section>`;
+  } else {
+    html += `<div class="jours">` + JOURS.map((nom, j) => `<section class="jour carte${j === auj ? " aujourdhui" : ""}"><h3>${nom}${j === auj ? "<small>Aujourd'hui</small>" : ""}</h3>
+      ${MOMENTS.filter((m) => state.repas[m.id]).map((m) => {
+        const c = state.semaine[j + "-" + m.id], r = c && recette(c.id);
+        return `<div class="creneau"><span class="moment m-${m.id}"><svg><use href="#${m.ico}"/></svg></span>
+          ${r ? `<button class="plat" data-voir="${esc(r.id)}"><small>${m.nom}</small><span>${esc(r.nom)}</span>${c.reste ? `<em>Restes d'hier soir</em>` : `<em>${r.min} min</em>`}</button>`
+              : `<button class="plat" data-choisir="${j}-${m.id}"><small>${m.nom}</small><span class="vide">Choisir un repas</span></button>`}
+          <span class="outils"><button class="icone" data-changer="${j}-${m.id}" aria-label="Autre idée pour ${nom} ${m.nom}" title="Autre idée"><svg><use href="#i-change"/></svg></button><button class="icone" data-choisir="${j}-${m.id}" aria-label="Choisir le repas de ${nom} ${m.nom}" title="Choisir"><svg><use href="#i-liste"/></svg></button></span></div>`;
+      }).join("")}</section>`).join("") + `</div>`;
+  }
+  html += `<details class="reperes carte"><summary>🥗 Les repères pour bien manger sans se compliquer</summary>
+    <div class="assiette"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#14183F" stroke="rgba(150,160,255,.3)"/><path d="M50 50V8a42 42 0 0 1 0 84z" fill="#8BE15A" opacity=".85"/><path d="M50 50v42A42 42 0 0 1 8 50z" fill="#FFB547" opacity=".85"/><path d="M50 50H8A42 42 0 0 1 50 8z" fill="#FF6B5A" opacity=".85"/></svg>
+      <div class="leg"><span><i style="background:#8BE15A"></i><b>La moitié</b> : des légumes</span><span><i style="background:#FFB547"></i><b>Un quart</b> : féculents, complets si possible</span><span><i style="background:#FF6B5A"></i><b>Un quart</b> : protéines (œufs, poulet, poisson, lentilles…)</span></div></div>
+    <ul>
+      <li><b>Un petit-déj qui tient jusqu'à midi</b> : des protéines (œuf, yaourt, fromage blanc) avec des flocons ou du pain complet et un fruit. Moins de fringale à 10 h.</li>
+      <li><b>Les surgelés nature</b> (légumes, poisson) coûtent peu, ne se perdent pas et sont aussi bons que le frais.</li>
+      <li><b>Les légumineuses</b> (lentilles, pois chiches, haricots) remplacent la viande deux ou trois fois par semaine : c'est rassasiant et très bon marché.</li>
+      <li><b>De l'eau</b> à table plutôt que des sodas ou des jus, et du pain complet plutôt que blanc.</li>
+      <li><b>Cuisiner pour deux repas</b> le soir (l'option « les restes de la veille ») fait gagner du temps et de l'argent.</li>
+    </ul></details>`;
+  return html;
+}
+function dessinerCourses() {
+  const liste = listeCourses();
+  if (!liste.length) return `<section class="carte" style="padding:26px 22px;text-align:center;display:grid;gap:12px;justify-items:center"><h2 style="font-size:18px">Pas encore de liste</h2><p class="aide">Prévois ta semaine d'abord : la liste se calcule toute seule à partir des repas.</p><button class="btn plein" data-aller="semaine">Prévoir ma semaine</button></section>
+    ${blocExtras([])}`;
+  const achats = liste.filter((i) => i.rayon !== "pl"), faits = achats.filter((i) => state.coches[i.cle]).length;
+  let html = `<section class="progres carte"><div class="ligne"><span><strong>${faits} / ${achats.length}</strong> <span class="aide" style="display:inline">dans le caddie</span></span>
+      <span class="barre-actions" style="margin:0"><button class="btn petit" data-copier><svg><use href="#i-copier"/></svg>Copier la liste</button><button class="btn petit" data-decocher>Tout décocher</button></span></div>
+    <div class="jauge"><i style="width:${achats.length ? faits / achats.length * 100 : 0}%"></i></div>
+    <p class="aide">Quantités pour ${state.personnes} personne${state.personnes > 1 ? "s" : ""} et toute la semaine, arrondies pour l'achat. Touche un article quand il est dans le caddie.</p></section>
+    <div class="rayons">`;
+  for (const ry of RAYONS) {
+    const items = liste.filter((i) => i.rayon === ry.id && !i.extra).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    if (ry.id === "au") { html += blocExtras(liste.filter((i) => i.rayon === "au")); continue; }
+    if (!items.length) continue;
+    const reste = items.filter((i) => !state.coches[i.cle]).length;
+    html += `<section class="rayon carte"><h3><span class="pastille">${ry.emoji}</span>${esc(ry.nom)}<small>${ry.id === "pl" ? "" : reste ? reste + " à prendre" : "✓ fini"}</small></h3>
+      ${items.map((i) => ligneArticle(i, ry.id === "pl" ? "" : qteCourses(i.q, i.u))).join("")}</section>`;
+  }
+  return html + `</div>`;
+}
+function ligneArticle(i, qte, suppr) {
+  return `<label class="article${state.coches[i.cle] ? " coche" : ""}" title="${esc([...i.plats].join(", "))}"><input type="checkbox" data-coche="${esc(i.cle)}" ${state.coches[i.cle] ? "checked" : ""}><span>${esc(i.nom)}</span><b class="qte">${esc(qte)}</b>${suppr ? `<button class="icone" data-suppr-extra="${esc(suppr)}" aria-label="Retirer ${esc(i.nom)}"><svg><use href="#i-croix"/></svg></button>` : "<i></i>"}</label>`;
+}
+function blocExtras(items) {
+  return `<section class="rayon carte"><h3><span class="pastille">🛒</span>En plus<small>${items.length ? items.filter((i) => !state.coches[i.cle]).length + " à prendre" : ""}</small></h3>
+    ${items.map((i) => ligneArticle(i, "", i.cle.slice(2))).join("")}
+    <form class="ajout" data-ajout><input type="text" id="extra" placeholder="Ajouter un article (café, papier toilette…)" maxlength="60" aria-label="Ajouter un article"><button class="btn petit plein" type="submit"><svg><use href="#i-plus"/></svg>Ajouter</button></form></section>`;
+}
+function dessinerRecettes() {
+  const q = sansAccents(recherche);
+  const liste = recettes().filter((r) => (filtre === "tout" || (filtre === "pdj" && r.moment === "pdj") || (filtre === "plat" && r.moment === "plat") || r.tags.includes(filtre) || (filtre === "mes" && r.ia)) && (!q || sansAccents(r.nom + " " + r.ing.map((i) => infoIng(i).nom).join(" ")).includes(q)));
+  const f = (id, nom) => `<button class="filtre" data-filtre="${id}" aria-pressed="${filtre === id}">${nom}</button>`;
+  return `<section class="generer carte">
+      <h2><svg width="20" height="20" style="color:#C9BDFF"><use href="#i-etincelle"/></svg>Une nouvelle recette rien que pour toi</h2>
+      <p class="aide">Dis ce que tu as dans le frigo ou ce dont tu as envie. L'assistant de ton API invente une recette simple et équilibrée, qui s'ajoute ici et dans tes courses.</p>
+      ${CLOUD ? `<form class="ligne" data-generer><input type="text" id="envie" placeholder="Ex. : j'ai des œufs et des courgettes, un petit-déj sans pain…" maxlength="200"><button class="btn plein" type="submit" id="btn-generer"><svg><use href="#i-etincelle"/></svg>Inventer</button></form><p class="aide" id="msg-generer" role="status"></p>`
+              : `<p class="erreur">Ouvre cet outil depuis ton espace pour utiliser l'assistant.</p>`}
+    </section>
+    <div class="filtres">${f("tout", "Toutes")}${f("pdj", "Petits-déj")}${f("plat", "Plats")}${f("Végé", "Végé")}${f("Rapide", "Rapides")}${(state.mes || []).length ? f("mes", "Mes recettes") : ""}</div>
+    <input type="text" id="recherche" placeholder="Chercher une recette ou un ingrédient" value="${esc(recherche)}" style="margin-bottom:14px" aria-label="Chercher une recette">
+    <div class="grille">${liste.map((r) => `<button class="recette carte" data-voir="${esc(r.id)}"><div class="vignette">${vignette(r)}</div><div class="corps"><h3>${esc(r.nom)}</h3>
+      <div class="etiquettes"><span class="etiquette p">${r.moment === "pdj" ? "Petit-déj" : "Plat"}</span><span class="etiquette">${r.min} min</span>${r.tags.map((t) => `<span class="etiquette${t === "Végé" ? " v" : ""}">${esc(t)}</span>`).join("")}${r.ia ? `<span class="etiquette ia">Inventée</span>` : ""}</div></div></button>`).join("") || `<p class="aide">Aucune recette ne correspond.</p>`}</div>`;
+}
+function dessiner() {
+  document.querySelectorAll("[data-onglet]").forEach((b) => b.setAttribute("aria-selected", b.dataset.onglet === onglet));
+  const v = $("#vue");
+  const focus = document.activeElement && document.activeElement.id;
+  v.innerHTML = onglet === "semaine" ? dessinerSemaine() : onglet === "courses" ? dessinerCourses() : dessinerRecettes();
+  dessinerResume();
+  if (focus === "recherche") { const r = $("#recherche"); r.focus(); r.setSelectionRange(r.value.length, r.value.length); }
+}
+function changerOnglet(o) { onglet = o; const v = $("#vue"); v.classList.remove("vue"); void v.offsetWidth; v.classList.add("vue"); dessiner(); scrollTo({ top: 0, behavior: calme ? "auto" : "smooth" }); }
+
+/* ================= Fiche recette et choix ================= */
+let retourFocus = null;
+function ouvrirFiche(html) { retourFocus = document.activeElement; $("#fiche").innerHTML = html; $("#fond").hidden = false; $("#fiche").querySelector("button, input, select")?.focus(); }
+function fermerFiche() { $("#fond").hidden = true; $("#fiche").innerHTML = ""; retourFocus?.focus?.(); }
+function voirRecette(id) {
+  const r = recette(id); if (!r) return;
+  const p = state.personnes;
+  ouvrirFiche(`<div class="vignette">${vignette(r)}<button class="icone fermer" data-fermer aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
+    <div class="contenu"><div><h2>${esc(r.nom)}</h2><div class="etiquettes" style="margin-top:8px"><span class="etiquette p">${r.moment === "pdj" ? "Petit-déj" : "Plat"}</span><span class="etiquette">${r.min} min</span>${r.tags.map((t) => `<span class="etiquette${t === "Végé" ? " v" : ""}">${esc(t)}</span>`).join("")}</div></div>
+    <div><h3>Ingrédients pour ${p} personne${p > 1 ? "s" : ""}</h3><ul class="ingr">${r.ing.map(infoIng).map((i) => `<li><span>${esc(i.nom)}</span><b>${esc(qteRecette(i.q * p, i.u))}</b></li>`).join("")}</ul></div>
+    <div><h3>Préparation</h3><ol class="etapes">${r.etapes.map((e) => `<li><span>${esc(e)}</span></li>`).join("")}</ol></div>
+    <div><h3>Mettre dans ma semaine</h3><div class="placer"><select id="pl-jour" aria-label="Jour">${JOURS.map((j, i) => `<option value="${i}">${j}</option>`).join("")}</select>
+      <select id="pl-moment" aria-label="Repas">${MOMENTS.filter((m) => (r.moment === "pdj") === (m.id === "pdj")).map((m) => `<option value="${m.id}">${m.nom}</option>`).join("")}</select>
+      <button class="btn plein" data-placer="${esc(r.id)}">Ajouter</button></div></div>
+    ${r.ia ? `<button class="btn" data-suppr-recette="${esc(r.id)}" style="justify-self:start">Supprimer cette recette</button>` : ""}</div>`);
+}
+function choisirPour(cle) {
+  const [j, m] = cle.split("-"), moment = m === "pdj" ? "pdj" : "plat";
+  ouvrirFiche(`<div class="contenu" style="padding-top:20px"><div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">${JOURS[j]}, ${MOMENTS.find((x) => x.id === m).nom.toLowerCase()}</h2><button class="icone" data-fermer aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
+    <ul class="choix">${state.semaine[cle] ? `<li><button data-retirer="${cle}"><span>Rien de prévu (je mange dehors)</span></button></li>` : ""}
+    ${recettes().filter((r) => r.moment === moment).map((r) => `<li><button data-poser="${cle}|${esc(r.id)}"><span>${esc(r.nom)}</span><small>${r.min} min</small></button></li>`).join("")}</ul></div>`);
+}
+
+/* ================= Recette inventée par l'assistant ================= */
+async function inventer(envie) {
+  const btn = $("#btn-generer"), msg = $("#msg-generer");
+  btn.disabled = true; msg.className = "aide"; msg.textContent = "L'assistant cuisine ta recette…";
+  const consigne = `Invente UNE recette simple, pas chère, équilibrée et rassasiante, avec des ingrédients de supermarché faciles à trouver en France. Demande : ${envie || "une idée de plat pour le soir"}.
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour et sans balises, exactement de cette forme :
+{"nom":"…","moment":"plat","minutes":20,"vege":false,"ingredients":[{"nom":"riz","quantite":70,"unite":"g","rayon":"ep"}],"etapes":["…","…"]}
+Règles : quantités pour UNE personne ; "moment" vaut "pdj" pour un petit-déjeuner, sinon "plat" ; 4 à 8 ingrédients ; 3 à 6 étapes courtes ; "unite" parmi g, ml, pièce, tranche, boîte, c. à s., c. à c., gousse ; "rayon" parmi fl (fruits et légumes), fr (frais), vp (viande et poisson), su (surgelés), ep (épicerie), bo (boulangerie), pl (épices, huile, sauces).`;
+  try {
+    const d = await appelApi("POST", "/assistant", JSON.stringify({ messages: [{ role: "user", content: consigne }] }));
+    const t = String(d.reponse || ""), brut = t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1);
+    const j = JSON.parse(brut);
+    const unites = ["g", "ml", "pièce", "tranche", "boîte", "c. à s.", "c. à c.", "gousse"], rayons = RAYONS.map((x) => x.id);
+    const ing = (j.ingredients || []).filter((i) => i && i.nom).slice(0, 10).map((i) => ({
+      nom: String(i.nom).slice(0, 40), q: Math.max(0, Math.min(2000, Number(i.quantite) || 1)),
+      u: unites.includes(i.unite) ? i.unite : "pièce", rayon: rayons.includes(i.rayon) ? i.rayon : "au" }));
+    const etapes = (j.etapes || []).map((e) => String(e).slice(0, 300)).filter(Boolean).slice(0, 8);
+    if (!j.nom || ing.length < 2 || !etapes.length) throw new Error("recette incomplète");
+    const r = { id: "ia" + Date.now().toString(36), nom: String(j.nom).slice(0, 70), moment: j.moment === "pdj" ? "pdj" : "plat", min: Math.max(2, Math.min(120, Number(j.minutes) || 20)),
+      prot: "autre", tags: j.vege ? ["Végé"] : [], ia: true, ing, etapes };
+    state.mes = [r, ...(state.mes || [])].slice(0, 60); sauver();
+    filtre = "tout"; recherche = ""; dessiner(); voirRecette(r.id);
+  } catch (e) {
+    msg.className = "erreur";
+    msg.textContent = e.statut === 429 ? "Le quota gratuit du jour est atteint : réessaie demain." : e.statut === 503 ? "L'assistant n'est pas encore allumé dans ton API." : "L'assistant n'a pas réussi cette fois. Réessaie, éventuellement avec une demande plus simple.";
+    btn.disabled = false;
+  }
+}
+
+/* ================= Événements ================= */
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("button, [data-coche]"); if (!t) { if (ev.target === $("#fond")) fermerFiche(); return; }
+  const d = t.dataset;
+  if (d.onglet) return changerOnglet(d.onglet);
+  if (d.aller) return changerOnglet(d.aller);
+  if (d.pers) { state.personnes = Math.max(1, Math.min(8, state.personnes + Number(d.pers))); sauver(); return dessiner(); }
+  if (d.repas) { state.repas[d.repas] = !state.repas[d.repas]; if (state.repas[d.repas] && Object.keys(state.semaine).length) remplirSemaine(true); sauver(); return dessiner(); }
+  if ("restes" in d) { state.restes = !state.restes; remplirSemaine(false); sauver(); return dessiner(); }
+  if ("remplir" in d) { remplirSemaine(false); sauver(); dessiner(); return toast("Semaine prête : ta liste de courses est à jour"); }
+  if ("vider" in d) { if (!confirm("Vider toute la semaine ?")) return; state.semaine = {}; sauver(); return dessiner(); }
+  if (d.changer) return changerCreneau(d.changer);
+  if (d.choisir) return choisirPour(d.choisir);
+  if (d.voir) return voirRecette(d.voir);
+  if (d.poser) { const [cle, id] = d.poser.split("|"), [j, m] = cle.split("-"); fermerFiche(); return poser(+j, m, id); }
+  if (d.retirer) { delete state.semaine[d.retirer]; fermerFiche(); sauver(); return dessiner(); }
+  if (d.placer) { const j = +$("#pl-jour").value, m = $("#pl-moment").value; fermerFiche(); poser(j, m, d.placer); return toast(`Ajouté : ${JOURS[j]}, ${MOMENTS.find((x) => x.id === m).nom.toLowerCase()}`); }
+  if (d.supprRecette) { if (!confirm("Supprimer cette recette ?")) return; state.mes = state.mes.filter((r) => r.id !== d.supprRecette); for (const k in state.semaine) if (state.semaine[k]?.id === d.supprRecette) delete state.semaine[k]; fermerFiche(); sauver(); return dessiner(); }
+  if ("fermer" in d) return fermerFiche();
+  if (d.filtre) { filtre = d.filtre; return dessiner(); }
+  if ("decocher" in d) { state.coches = {}; sauver(); return dessiner(); }
+  if (d.supprExtra) { ev.preventDefault(); state.extras = state.extras.filter((x) => String(x.id) !== d.supprExtra); delete state.coches["e:" + d.supprExtra]; sauver(); return dessiner(); }
+  if ("copier" in d) {
+    const liste = listeCourses();
+    const txt = "🛒 Courses de la semaine (" + state.personnes + " pers.)\n" + RAYONS.map((ry) => {
+      const it = liste.filter((i) => i.rayon === ry.id && !state.coches[i.cle]); if (!it.length) return "";
+      return "\n" + ry.emoji + " " + ry.nom + "\n" + it.map((i) => "- " + i.nom + (ry.id !== "pl" && qteCourses(i.q, i.u) ? " : " + qteCourses(i.q, i.u).replace("× ", "") : "")).join("\n");
+    }).join("");
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Liste copiée : colle-la dans tes notes ou un message")).catch(() => toast("Copie impossible ici"));
+  }
+});
+document.addEventListener("change", (ev) => {
+  const c = ev.target.closest("[data-coche]"); if (!c) return;
+  if (c.checked) state.coches[c.dataset.coche] = true; else delete state.coches[c.dataset.coche];
+  sauver(); dessiner();
+});
+document.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (ev.target.matches("[data-ajout]")) { const v = $("#extra").value.trim(); if (!v) return; state.extras = [...(state.extras || []), { id: Date.now(), texte: v.slice(0, 60) }]; sauver(); dessiner(); $("#extra")?.focus(); }
+  if (ev.target.matches("[data-generer]")) inventer($("#envie").value.trim());
+});
+document.addEventListener("input", (ev) => { if (ev.target.id === "recherche") { recherche = ev.target.value; dessiner(); } });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#fond").hidden) fermerFiche(); });
+
+dessiner();
+pretSauver = true;
+cloudCharger();
+})();
+</script>
+</body>
+</html>
