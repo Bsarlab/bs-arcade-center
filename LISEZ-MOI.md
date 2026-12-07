@@ -28,3 +28,10 @@ Ne la partage jamais. Si elle expire, recrée-en une de la même façon.
 Modifie ce que tu veux : tu vois le résultat en direct à droite. Clique sur **Publier** quand c'est prêt : le site se met à jour en 1 à 2 minutes.
 
 Chaque jeu doit être un seul fichier `.html` de 25 Mo maximum.
+
+## L'API (dossier `api/`)
+- `api/worker.js` : le code de l'API baptsrlbt-api (Cloudflare Workers).
+- `api/wrangler.jsonc` : sa configuration (nom, base de données D1).
+- `api/schema.sql` : les tables de la base.
+
+Cloudflare redéploie l'API automatiquement à chaque modification de ce dossier. Les clés secrètes restent dans Cloudflare, jamais dans ce dépôt.

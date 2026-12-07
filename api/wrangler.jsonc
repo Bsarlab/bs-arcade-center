@@ -1,0 +1,18 @@
+// Configuration de baptsrlbt-api, déployée automatiquement par Cloudflare
+// à chaque modification de ce dossier sur GitHub.
+// Les secrets (API_KEY, ANTHROPIC_API_KEY) restent dans Cloudflare, jamais ici.
+{
+  "name": "baptsrlbt-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "baptsrlbt-db",
+      "database_id": "a2b6883b-852b-4b1f-a9ff-18dee4c22ea5"
+    }
+  ]
+}
