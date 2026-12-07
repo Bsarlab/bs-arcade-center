@@ -1,16 +1,15 @@
-// baptsrlbt-api : une seule API pour le site et toutes les applis perso.
+// baptsrlbt-api : l'API privée de baptsrlbt.fr (Mon espace et futurs outils).
+// Déployée automatiquement par Cloudflare à chaque modification de ce dossier sur GitHub.
 // Besoins côté Cloudflare :
 //   - un secret API_KEY (Paramètres > Variables et secrets, type "Secret")
-//   - une base D1 liée sous le nom DB (Paramètres > Liaisons > D1)
+//   - la base D1 liée sous le nom DB (voir wrangler.jsonc)
 
-// Une ligne par appli : son adresse (= nom de la table) et ses champs.
-// Pour ajouter une appli : une ligne ici + sa table dans schema.sql.
-const APPS = {
-  repas: ["nom", "calories", "moment"],
-  sport: ["activite", "duree_min", "notes"],
-};
+// Outils privés : une ligne par outil, son adresse (= nom de la table D1) et ses champs.
+// Vide pour l'instant : on y ajoutera les prochains outils.
+// Exemple : notes: ["titre", "texte"]  ->  GET/POST /notes, DELETE /notes/12
+const APPS = {};
 
-function corsHeaders(request) {
+function corsHeaders() {
   // Tout est protégé par la clé secrète : on peut accepter les appels de n'importe quelle page.
   return {
     "Access-Control-Allow-Origin": "*",
@@ -19,10 +18,10 @@ function corsHeaders(request) {
   };
 }
 
-function json(request, data, status = 200) {
+function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders(request) },
+    headers: { "Content-Type": "application/json", ...corsHeaders() },
   });
 }
 
@@ -38,48 +37,10 @@ function isAuthorized(request, env) {
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
-// Modèle utilisé par l'assistant (le moins cher). Remplaçable par "claude-sonnet-5-5".
-const MODELE_ASSISTANT = "claude-haiku-5-5";
-
-async function assistant(request, env) {
-  if (!env.ANTHROPIC_API_KEY) {
-    return json(request, { error: "Assistant pas encore activé", inactif: true }, 503);
-  }
-  let body;
-  try { body = await request.json(); } catch { return json(request, { error: "JSON invalide" }, 400); }
-  const messages = (Array.isArray(body.messages) ? body.messages : [])
-    .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
-    .slice(-20)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 8000) }));
-  if (!messages.length || messages[0].role !== "user") {
-    return json(request, { error: "Conversation vide" }, 400);
-  }
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model: MODELE_ASSISTANT,
-      max_tokens: 1024,
-      system: "Tu es l'assistant personnel de Baptiste dans son back-office (site baptsrlbt.fr, jeux faits maison, suivi des repas et du sport). Réponds en français, simplement et brièvement.",
-      messages,
-    }),
-  });
-  const data = await r.json().catch(() => null);
-  if (!r.ok || !data) {
-    return json(request, { error: "Claude n'a pas répondu", detail: data && data.error ? data.error.message : r.status }, 502);
-  }
-  const texte = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
-  return json(request, { reponse: texte });
-}
-
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders(request) });
+      return new Response(null, { headers: corsHeaders() });
     }
 
     const url = new URL(request.url);
@@ -87,51 +48,48 @@ export default {
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!app || app === "ping") {
-      return json(request, { ok: true, message: "baptsrlbt-api en ligne", version: "github-1", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "2", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     // Tout le reste demande la clé secrète
     if (!isAuthorized(request, env)) {
-      return json(request, { error: "Accès refusé" }, 401);
+      return json({ error: "Accès refusé" }, 401);
     }
 
-    // POST /assistant : discuter avec Claude (désactivé tant qu'il n'y a pas de secret ANTHROPIC_API_KEY)
-    if (app === "assistant") {
-      if (request.method !== "POST") return json(request, { error: "Méthode non gérée" }, 405);
-      return assistant(request, env);
+    // GET /moi : vérifie la clé et liste les outils disponibles (utilisé par Mon espace)
+    if (app === "moi") {
+      return json({ ok: true, outils: Object.keys(APPS) });
     }
 
     const fields = APPS[app];
-    if (!fields) return json(request, { error: "Appli inconnue" }, 404);
+    if (!fields) return json({ error: "Outil inconnu" }, 404);
 
     try {
-      // GET /repas : les 100 dernières entrées
+      // GET /outil : les 100 dernières entrées
       if (request.method === "GET" && !id) {
-        const { results } = await env.DB
-          .prepare(`SELECT * FROM ${app} ORDER BY date DESC LIMIT 100`)
-          .all();
-        return json(request, results);
+        const { results } = await env.DB.prepare(`SELECT * FROM ${app} ORDER BY date DESC LIMIT 100`).all();
+        return json(results);
       }
 
-      // POST /repas : ajoute une entrée (JSON avec les champs de l'appli)
+      // POST /outil : ajoute une entrée (JSON avec les champs de l'outil)
       if (request.method === "POST" && !id) {
         const body = await request.json();
         const cols = fields.filter((f) => body[f] !== undefined);
-        if (cols.length === 0) return json(request, { error: "Aucun champ valide" }, 400);
+        if (cols.length === 0) return json({ error: "Aucun champ valide" }, 400);
         const sql = `INSERT INTO ${app} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`;
         const res = await env.DB.prepare(sql).bind(...cols.map((c) => body[c])).run();
-        return json(request, { ok: true, id: res.meta.last_row_id }, 201);
+        return json({ ok: true, id: res.meta.last_row_id }, 201);
       }
 
-      // DELETE /repas/12 : supprime l'entrée n°12
+      // DELETE /outil/12 : supprime l'entrée n°12
       if (request.method === "DELETE" && id) {
         await env.DB.prepare(`DELETE FROM ${app} WHERE id = ?`).bind(Number(id)).run();
-        return json(request, { ok: true });
+        return json({ ok: true });
       }
 
-      return json(request, { error: "Méthode non gérée" }, 405);
+      return json({ error: "Méthode non gérée" }, 405);
     } catch (err) {
-      return json(request, { error: "Erreur serveur", detail: String(err) }, 500);
+      return json({ error: "Erreur serveur", detail: String(err) }, 500);
     }
   },
 };
