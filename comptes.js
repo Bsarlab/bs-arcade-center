@@ -67,7 +67,7 @@
       const c = reglages();
       // Retour d'un mail (mot de passe oublié, confirmation d'inscription) : Supabase ajoute ses jetons
       // à la fin de l'adresse, parfois après « #/compte ». On les remet seuls pour que Supabase les lise.
-      const retourMail = location.hash.match(/#((?:access_token|error)=.*)$/);
+      const retourMail = location.hash.match(/[#&?\/]((?:access_token|error)=.*)$/);
       let retour = null;
       if (retourMail) {
         const p = new URLSearchParams(retourMail[1]);

@@ -995,6 +995,8 @@ function lireAdresse() {
   if ((m = h.match(/^#\/jeux(?:\?genre=(.+))?$/))) return { page: "jeux", genre: m[1] || "" };
   if ((m = h.match(/^#\/(a-propos|contact)$/))) return { page: m[1] };
   if (h === "#/compte" && PAGES.compte) return { page: "compte" };
+  // Retour d'un mail de compte (mot de passe oublié, confirmation) : jetons Supabase dans l'adresse
+  if (/[#&?/](access_token|error)=/.test(h) && PAGES.compte) return { page: "compte" };
   if (h === "#/amis" && PAGES.amis) return { page: "amis" };
   if (h === "#/gta6" && PAGES.gta6) return { page: "gta6" };
   if (h.startsWith("#/")) return { page: "introuvable" };
