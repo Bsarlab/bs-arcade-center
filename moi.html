@@ -121,7 +121,7 @@
     .entete-mobile .logo { width: 40px; height: 40px; }
 
     /* ---------- Accueil ---------- */
-    .poste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); align-items: center; gap: 24px; min-height: 400px; }
+    .poste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 540px); align-items: center; gap: 24px; min-height: 400px; }
     @media (max-width: 980px) { .poste { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
     .salut { display: grid; gap: 16px; }
     .salut h1 { font-size: clamp(36px, 6vw, 62px); font-weight: 800; line-height: 1; background: linear-gradient(95deg, var(--texte) 10%, var(--signal) 55%, var(--plasma) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 200% 100%; animation: reflet 8s ease-in-out infinite alternate; }
@@ -134,34 +134,51 @@
     .etat.ko i { background: var(--braise); }
     @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgba(34,230,208,.6); } 70%, 100% { box-shadow: 0 0 0 10px rgba(34,230,208,0); } }
 
-    .orbites { position: relative; width: min(470px, 92vw); aspect-ratio: 1; margin: 0 auto; }
-    .orbite { position: absolute; inset: var(--i); border-radius: 50%; border: 1px dashed rgba(150,160,255,.22); animation: tour var(--d) linear infinite var(--sens, normal), anneau-entre .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: 0s, var(--retard-anneau, 0ms); }
+    .orbites { position: relative; width: min(530px, 92vw); aspect-ratio: 1; margin: 0 auto; }
+    .orbite { position: absolute; inset: var(--i); border-radius: 50%; border: 1px dashed rgba(150,160,255,.2); box-shadow: inset 0 0 0 1px rgba(150,160,255,.04), 0 0 40px rgba(124,92,255,.05) inset; animation: tour var(--d) linear infinite var(--sens, normal), anneau-entre .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: 0s, var(--retard-anneau, 0ms); }
     .orbite::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, rgba(124,92,255,.35) 85%, rgba(34,230,208,.6) 100%); -webkit-mask: radial-gradient(circle, transparent calc(70.71% - 1.5px), #000 calc(70.71% - 1px), #000 70.71%, transparent calc(70.71% + .5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); opacity: .8; }
     @keyframes anneau-entre { from { opacity: 0; scale: .6; } }
     .planete { position: absolute; left: 50%; top: 0; translate: -50% -50%; rotate: var(--a); transform-origin: 50% calc(50% + var(--r)); }
-    .planete > button { position: relative; display: grid; place-items: center; width: var(--taille, 58px); height: var(--taille, 58px); padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
-      border: 1px solid color-mix(in srgb, var(--c) 70%, white 10%);
-      background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--c) 30%, white) 0, var(--c) 42%, color-mix(in srgb, var(--c) 35%, #060818) 100%);
-      box-shadow: 0 0 22px color-mix(in srgb, var(--c) 55%, transparent), inset -6px -8px 14px rgba(0,0,0,.35), inset 3px 4px 8px rgba(255,255,255,.25);
-      animation: tour var(--d) linear infinite var(--contre, reverse); transition: scale .35s cubic-bezier(.2,.9,.3,1.4), box-shadow .3s; }
-    .planete > button > span { display: grid; place-items: center; rotate: calc(var(--a) * -1); animation: astre-entre .8s cubic-bezier(.2,.9,.3,1.35) both; animation-delay: var(--retard, 0ms); }
+    .planete > button { position: relative; display: block; width: var(--taille, 58px); height: var(--taille, 58px); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; color: #fff;
+      filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c) 45%, transparent));
+      animation: tour var(--d) linear infinite var(--contre, reverse); transition: scale .4s cubic-bezier(.2,.9,.3,1.4), filter .3s; }
+    .planete > button > span { position: absolute; inset: 0; display: block; rotate: calc(var(--a) * -1); animation: astre-entre .9s cubic-bezier(.2,.9,.3,1.35) both; animation-delay: var(--retard, 0ms); }
+    .planete .astre { position: absolute; inset: -37.5%; width: 175%; height: 175%; overflow: visible; pointer-events: none; }
+    .insigne { position: absolute; right: -8%; bottom: -8%; width: 42%; height: 42%; display: grid; place-items: center; border-radius: 50%; background: rgba(6,8,24,.85); border: 1.5px solid var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); }
+    .insigne svg { width: 58%; height: 58%; }
+    .sillage { position: absolute; inset: -1px; border-radius: 50%; rotate: var(--a); background: var(--trace); pointer-events: none;
+      -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px), #000 calc(100% - .5px), transparent 100%);
+      mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px), #000 calc(100% - .5px), transparent 100%);
+      animation: sillage-entre 1.2s ease-out both; animation-delay: calc(var(--retard, 0ms) + 200ms); }
+    @keyframes sillage-entre { from { opacity: 0; } }
     @keyframes astre-entre { 0% { opacity: 0; scale: 0; filter: blur(6px); } 60% { opacity: 1; filter: none; } 100% { opacity: 1; scale: 1; } }
-    .planete > button::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; pointer-events: none; animation: onde .9s ease-out both; animation-delay: calc(var(--retard, 0ms) + 150ms); }
+    .planete > button::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; pointer-events: none; animation: onde .9s ease-out both; animation-delay: calc(var(--retard, 0ms) + 150ms); }
     @keyframes onde { 0% { opacity: .9; scale: .6; } 100% { opacity: 0; scale: 1.9; } }
-    .planete > button:hover, .planete > button:focus-visible { scale: 1.18; box-shadow: 0 0 36px var(--c), inset -6px -8px 14px rgba(0,0,0,.3), inset 3px 4px 8px rgba(255,255,255,.3); }
-    .planete svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+    .planete > button:hover, .planete > button:focus-visible { scale: 1.16; filter: drop-shadow(0 0 22px var(--c)); }
     .planete small { position: absolute; top: calc(var(--taille, 58px) + 8px); left: 50%; translate: -50% 4px; padding: 3px 10px; border-radius: 999px; background: rgba(6,8,24,.85); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .2s, translate .2s; pointer-events: none; }
     .planete > button:hover small, .planete > button:focus-visible small { opacity: 1; translate: -50% 0; }
     @media (hover: none) { .planete small { opacity: 1; translate: -50% 0; background: none; border: 0; color: var(--doux); } }
-    .noyau { position: absolute; inset: 36%; display: grid; place-items: center; animation: noyau-entre 1s cubic-bezier(.2,.9,.3,1.3) both; }
+    .noyau { position: absolute; inset: 37%; display: grid; place-items: center; animation: noyau-entre 1s cubic-bezier(.2,.9,.3,1.3) both; }
     @keyframes noyau-entre { from { opacity: 0; scale: .3; rotate: -40deg; } }
-    .noyau::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle, rgba(124,92,255,.5), transparent 70%); filter: blur(12px); animation: respire 5s ease-in-out infinite; }
-    .noyau .logo { position: relative; width: 100%; height: 100%; }
+    .noyau::before { content: ""; position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, rgba(255,181,71,.28), rgba(124,92,255,.35) 40%, transparent 70%); filter: blur(12px); animation: respire 5s ease-in-out infinite; }
+    .noyau .logo { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(124,92,255,.6)); }
+    .couronne { position: absolute; inset: -32%; width: 164%; height: 164%; overflow: visible; animation: tour 90s linear infinite; pointer-events: none; }
+    .couronne.b { animation-duration: 140s; animation-direction: reverse; opacity: .6; }
     @keyframes respire { 50% { transform: scale(1.12); opacity: .7; } }
 
     .chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 640px) { .chiffres { grid-template-columns: minmax(0, 1fr); } }
-    .chiffre { padding: 18px 20px; display: grid; gap: 4px; }
+    .chiffre { padding: 18px 20px; display: grid; gap: 4px; overflow: hidden; }
+    .chiffre > :not(.mini) { position: relative; z-index: 1; }
+    .chiffre .mini { position: absolute; right: -30px; top: 50%; width: 128px; height: 128px; translate: 0 -50%; opacity: .85; pointer-events: none; transition: translate .6s cubic-bezier(.2,.8,.2,1), rotate .6s; }
+    .chiffre:hover .mini { translate: -8px -50%; rotate: -8deg; }
+    .chiffre .mini .astre { width: 100%; height: 100%; }
+    main { position: relative; }
+    .vue { position: relative; z-index: 1; }
+    .astre-page { position: absolute; z-index: 0; top: -84px; right: -96px; width: 280px; aspect-ratio: 1; pointer-events: none; animation: flotte 9s ease-in-out infinite alternate; }
+    .astre-page .astre { width: 100%; height: 100%; overflow: visible; }
+    @keyframes flotte { to { translate: -6px 16px; rotate: 5deg; } }
+    @media (max-width: 860px) { .astre-page { width: 180px; top: 30px; right: -50px; opacity: .6; } }
     .chiffre .valeur { font-family: "Unbounded", sans-serif; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .chiffre .valeur small { font-size: 14px; font-weight: 400; color: var(--doux); margin-left: 4px; }
 
@@ -317,6 +334,7 @@
     @keyframes vt-entree { from { opacity: 0; transform: translateX(36px) scale(.985); filter: blur(6px); } }
     @keyframes vt-sortie-arriere { to { opacity: 0; transform: translateX(28px) scale(.985); filter: blur(6px); } }
     @keyframes vt-entree-arriere { from { opacity: 0; transform: translateX(-36px) scale(.985); filter: blur(6px); } }
+    ::view-transition-group(astre) { animation-duration: .75s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
     ::view-transition-group(pastille-outil) { animation-duration: .55s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
 
     /* Apparition en cascade des éléments d'une page */
@@ -472,6 +490,7 @@
   </nav>
 
   <main>
+    <div class="astre-page" id="astre-page" aria-hidden="true" hidden></div>
     <div class="entete-mobile">
       <svg class="logo" role="img" aria-label="BS"><use href="#logo-bs"/></svg>
       <button class="btn petit" type="button" data-palette><svg><use href="#i-chercher"/></svg>Aller à…</button>
@@ -493,9 +512,9 @@
       </section>
 
       <div class="chiffres echelon">
-        <div class="chiffre verre"><span class="aide">Jeux en ligne</span><div class="valeur"><span id="v-jeux">0</span><small>jeux</small></div></div>
-        <div class="chiffre verre"><span class="aide">Dernière mise à jour du site</span><div class="valeur" id="v-maj" style="font-size:22px">–</div></div>
-        <div class="chiffre verre"><span class="aide">Outils privés</span><div class="valeur"><span id="v-outils">0</span><small>outils</small></div></div>
+        <div class="chiffre verre"><span class="mini" data-astre="v:jeux"></span><span class="aide">Jeux en ligne</span><div class="valeur"><span id="v-jeux">0</span><small>jeux</small></div></div>
+        <div class="chiffre verre"><span class="mini" data-astre="v:site"></span><span class="aide">Dernière mise à jour du site</span><div class="valeur" id="v-maj" style="font-size:22px">–</div></div>
+        <div class="chiffre verre"><span class="mini" data-astre="v:outils"></span><span class="aide">Outils privés</span><div class="valeur"><span id="v-outils">0</span><small>outils</small></div></div>
       </div>
 
       <div class="deux">
@@ -619,55 +638,200 @@
     document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
   }
 
-  // ---------- Fond : constellation qui dérive et s'écarte de la souris ----------
+  // ---------- Fond : nébuleuses, étoiles en profondeur qui scintillent, étoiles filantes ----------
   (function ciel() {
     const c = $("#ciel"), x = c.getContext("2d");
-    let L, H, pts = [], souris = { x: -999, y: -999 };
+    let L, H, couches = [], neb, noeuds = [], filantes = [], prochaine = 1800;
+    const vise = { x: .5, y: .5 }, souris = { x: .5, y: .5 }, pointeur = { x: -999, y: -999 };
+    const TEINTES = ["255,255,255", "255,255,255", "205,212,255", "34,230,208", "190,170,255", "255,175,205", "255,215,160"];
+    const etoiles = (n, a, b) => Array.from({ length: Math.round(n) }, () => ({ x: Math.random() * L, y: Math.random() * H, r: a + Math.random() * (b - a), ph: Math.random() * 6.3, v: .0005 + Math.random() * .0022, t: TEINTES[Math.random() * TEINTES.length | 0] }));
+    function peindreNebuleuse() {
+      const o = document.createElement("canvas"), W = L * 1.15, Hh = H * 1.15, k = .5;
+      o.width = Math.ceil(W * k); o.height = Math.ceil(Hh * k);
+      const g = o.getContext("2d"); g.scale(k, k); g.globalCompositeOperation = "lighter";
+      const cols = ["124,92,255", "34,230,208", "255,61,110", "77,163,255", "150,90,255", "255,181,71"];
+      for (let i = 0; i < 18; i++) {
+        const cx = Math.random() * W, cy = Math.random() * Hh, rr = Math.max(W, Hh) * (.1 + Math.random() * .28), col = cols[i % cols.length];
+        g.save(); g.translate(cx, cy); g.rotate(Math.random() * 3.2); g.scale(1, .35 + Math.random() * .55);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rr);
+        gr.addColorStop(0, `rgba(${col},${(.05 + Math.random() * .08) * (i % cols.length === 5 ? .5 : 1)})`); gr.addColorStop(.5, `rgba(${col},${.02 + Math.random() * .03})`); gr.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill(); g.restore();
+      }
+      g.globalCompositeOperation = "source-over";
+      for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .3})`; g.fillRect(Math.random() * W, Math.random() * Hh, 1.4, 1.4); }
+      return o;
+    }
     const taille = () => {
-      const r = devicePixelRatio || 1; L = innerWidth; H = innerHeight;
+      const r = Math.min(devicePixelRatio || 1, 2); L = innerWidth; H = innerHeight;
       c.width = L * r; c.height = H * r; x.setTransform(r, 0, 0, r, 0, 0);
-      const n = Math.min(90, Math.round(L * H / 16000));
-      pts = Array.from({ length: n }, () => ({ x: Math.random() * L, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, t: Math.random() < .25 }));
+      const n = Math.min(420, L * H / 4200);
+      couches = [{ p: 8, e: etoiles(n * .62, .4, 1) }, { p: 20, e: etoiles(n * .28, .8, 1.5) }, { p: 38, e: etoiles(n * .1, 1.3, 2.3) }];
+      neb = peindreNebuleuse();
+      noeuds = Array.from({ length: Math.min(34, Math.round(L * H / 40000)) }, () => ({ x: Math.random() * L, y: Math.random() * H, vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22 }));
     };
-    const dessin = () => {
+    const dessin = (t = 0) => {
+      souris.x += (vise.x - souris.x) * .05; souris.y += (vise.y - souris.y) * .05;
+      const ox = souris.x - .5, oy = souris.y - .5;
       x.clearRect(0, 0, L, H);
-      for (const p of pts) {
+      x.drawImage(neb, -L * .075 - ox * 34 + Math.sin(t / 23000) * 16, -H * .075 - oy * 34 + Math.cos(t / 29000) * 12, L * 1.15, H * 1.15);
+      for (const k of couches) {
+        const dx = -ox * k.p, dy = -oy * k.p;
+        for (const e of k.e) {
+          const a = calme ? .8 : .3 + .7 * (.5 + .5 * Math.sin(t * e.v + e.ph));
+          const px = ((e.x + dx) % L + L) % L, py = ((e.y + dy) % H + H) % H;
+          x.fillStyle = `rgba(${e.t},${a.toFixed(2)})`; x.beginPath(); x.arc(px, py, e.r, 0, 7); x.fill();
+          if (e.r > 1.5 && a > .8) {
+            const s = e.r * 6, f = (a - .8) * 4;
+            x.strokeStyle = `rgba(${e.t},${f.toFixed(2)})`; x.lineWidth = .7;
+            x.beginPath(); x.moveTo(px - s, py); x.lineTo(px + s, py); x.moveTo(px, py - s); x.lineTo(px, py + s); x.stroke();
+          }
+        }
+      }
+      // constellation qui dérive et s'écarte de la souris
+      for (const p of noeuds) {
         if (!calme) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > L) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
-        const dx = p.x - souris.x, dy = p.y - souris.y, d = Math.hypot(dx, dy);
-        if (d < 140 && d > 0) { p.x += dx / d * .6; p.y += dy / d * .6; }
+        const dx = p.x - pointeur.x, dy = p.y - pointeur.y, d = Math.hypot(dx, dy);
+        if (d < 150 && d > 0) { p.x += dx / d * .7; p.y += dy / d * .7; }
       }
-      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 130) { x.strokeStyle = `rgba(140,150,255,${(1 - d / 130) * .22})`; x.lineWidth = 1; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+      x.lineWidth = 1;
+      for (let i = 0; i < noeuds.length; i++) for (let j = i + 1; j < noeuds.length; j++) {
+        const a = noeuds[i], b = noeuds[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 170) { x.strokeStyle = `rgba(140,150,255,${((1 - d / 170) * .2).toFixed(3)})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
       }
-      for (const p of pts) { x.fillStyle = p.t ? "rgba(34,230,208,.9)" : "rgba(200,205,255,.7)"; x.beginPath(); x.arc(p.x, p.y, p.t ? 1.8 : 1.2, 0, 7); x.fill(); }
+      for (const p of noeuds) { x.fillStyle = "rgba(34,230,208,.85)"; x.beginPath(); x.arc(p.x, p.y, 1.7, 0, 7); x.fill(); }
+      // étoiles filantes
+      if (!calme && t > prochaine) {
+        prochaine = t + 3000 + Math.random() * 6000;
+        const ang = .3 + Math.random() * .45, sens = Math.random() < .5 ? -1 : 1, v = 9 + Math.random() * 6;
+        filantes.push({ x: L * (.15 + Math.random() * .7), y: H * Math.random() * .35, vx: Math.cos(ang) * v * sens, vy: Math.sin(ang) * v, vie: 1 });
+      }
+      for (const f of filantes) {
+        f.x += f.vx; f.y += f.vy; f.vie -= .016;
+        const qx = f.x - f.vx * 16, qy = f.y - f.vy * 16, g = x.createLinearGradient(f.x, f.y, qx, qy);
+        g.addColorStop(0, `rgba(255,255,255,${f.vie.toFixed(2)})`); g.addColorStop(.3, `rgba(34,230,208,${(f.vie * .5).toFixed(2)})`); g.addColorStop(1, "rgba(124,92,255,0)");
+        x.strokeStyle = g; x.lineWidth = 1.8; x.lineCap = "round"; x.beginPath(); x.moveTo(f.x, f.y); x.lineTo(qx, qy); x.stroke();
+        x.fillStyle = `rgba(255,255,255,${f.vie.toFixed(2)})`; x.beginPath(); x.arc(f.x, f.y, 1.8, 0, 7); x.fill();
+      }
+      filantes = filantes.filter((f) => f.vie > 0);
       if (!calme && !document.hidden) requestAnimationFrame(dessin);
     };
     addEventListener("resize", () => { taille(); if (calme) dessin(); });
-    addEventListener("pointermove", (e) => { souris = { x: e.clientX, y: e.clientY }; });
+    addEventListener("pointermove", (e) => { vise.x = e.clientX / L; vise.y = e.clientY / H; pointeur.x = e.clientX; pointeur.y = e.clientY; }, { passive: true });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !calme) requestAnimationFrame(dessin); });
     taille(); dessin();
   })();
 
-  // ---------- Orbites : chaque destination et chaque outil est une planète de sa couleur ----------
-  function couleurPlanete(i, n) { return `hsl(${Math.round((205 + i * 360 / Math.max(n, 1)) % 360)} 85% 62%)`; }
+  // ---------- Astres dessinés : chaque planète a sa surface, son relief, sa lumière ----------
+  const hachage = (t) => { let h = 2166136261; for (const ch of String(t)) h = Math.imul(h ^ ch.codePointAt(0), 16777619); return h >>> 0; };
+  const graine = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const STYLES_ASTRE = ["gazeuse", "anneaux", "oceane", "rocheuse", "lave", "glace"];
+  let uidAstre = 0;
+  function svgAstre(teinte, style, cle) {
+    const u = "as" + (uidAstre++), r = graine(hachage(cle)), f = (n) => (+n).toFixed(1);
+    const c = (l, s = 78, dh = 0) => `hsl(${Math.round(((teinte + dh) % 360 + 360) % 360)} ${Math.round(s)}% ${Math.round(l)}%)`;
+    const corps = style === "lave" ? [c(34, 70, 10), c(16, 60), c(5, 40)] : style === "glace" ? [c(97, 70), c(80, 55), c(42, 45)] : [c(82), c(57), c(20, 70)];
+    const blob = (x0, y0, s, fill, op) => {
+      const n = 7, p = [];
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283, d = s * (.55 + r() * .6); p.push([x0 + Math.cos(a) * d, y0 + Math.sin(a) * d * .75]); }
+      let d = `M${f((p[n - 1][0] + p[0][0]) / 2)} ${f((p[n - 1][1] + p[0][1]) / 2)}`;
+      for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; d += `Q${f(a[0])} ${f(a[1])} ${f((a[0] + b[0]) / 2)} ${f((a[1] + b[1]) / 2)}`; }
+      return `<path d="${d}Z" fill="${fill}" opacity="${op}"/>`;
+    };
+    const fissure = () => { let x0 = r() * 80, y0 = 12 + r() * 76, d = `M${f(x0)} ${f(y0)}`; for (let i = 0; i < 5; i++) { x0 += 4 + r() * 9; y0 += (r() - .5) * 12; d += `L${f(x0)} ${f(y0)}`; } return d; };
+    // Motif de surface sur une bande de 80 de large, répété pour tourner sans couture
+    let m = "";
+    if (style === "gazeuse" || style === "anneaux") {
+      let y = 6;
+      while (y < 94) {
+        const h = 3 + r() * 9, a = (r() - .5) * 7;
+        m += `<path d="M0 ${f(y)}C27 ${f(y - a)} 53 ${f(y + a)} 80 ${f(y)}V${f(y + h)}C53 ${f(y + h + a)} 27 ${f(y + h - a)} 0 ${f(y + h)}Z" fill="${c(30 + r() * 52, 60 + r() * 35, (r() - .5) * 46)}" opacity="${f(.4 + r() * .5)}"/>`;
+        y += h + r() * 3;
+      }
+      if (style === "gazeuse") { const sx = 15 + r() * 50, sy = 56 + r() * 14; m += `<ellipse cx="${f(sx)}" cy="${f(sy)}" rx="10" ry="5" fill="${c(62, 90, 28)}" opacity=".9"/><ellipse cx="${f(sx)}" cy="${f(sy)}" rx="5.5" ry="2.4" fill="${c(86, 90, 28)}"/>`; }
+    } else if (style === "oceane") {
+      for (let i = 0; i < 6; i++) m += blob(r() * 80, 16 + r() * 68, 6 + r() * 9, c(48, 58, 120), .95);
+      for (let i = 0; i < 7; i++) { const x0 = r() * 80, y0 = 10 + r() * 80; m += `<path d="M${f(x0)} ${f(y0)}q${f(6 + r() * 6)} ${f(-2 - r() * 2)} ${f(14 + r() * 10)} 0" fill="none" stroke="#fff" stroke-opacity="${f(.45 + r() * .35)}" stroke-width="${f(1.6 + r() * 2.2)}" stroke-linecap="round"/>`; }
+    } else if (style === "rocheuse") {
+      for (let i = 0; i < 4; i++) m += blob(r() * 80, 14 + r() * 72, 8 + r() * 8, c(34, 45), .45);
+      for (let i = 0; i < 13; i++) { const x0 = r() * 80, y0 = 10 + r() * 80, ra = 1.6 + r() * 5.5; m += `<circle cx="${f(x0)}" cy="${f(y0)}" r="${f(ra)}" fill="${c(26, 40)}" opacity=".6"/><path d="M${f(x0 - ra * .85)} ${f(y0 + ra * .3)}A${f(ra)} ${f(ra)} 0 0 0 ${f(x0 + ra * .85)} ${f(y0 + ra * .3)}" fill="none" stroke="${c(88, 40)}" stroke-opacity=".55" stroke-width=".9"/>`; }
+    } else if (style === "lave") {
+      for (let i = 0; i < 4; i++) m += blob(r() * 80, 14 + r() * 72, 7 + r() * 7, c(26, 60, 15), .7);
+      for (let i = 0; i < 8; i++) { const d = fissure(); m += `<path d="${d}" fill="none" stroke="${c(58, 100, 25)}" stroke-width="3.4" stroke-opacity=".35" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c(78, 100, 35)}" stroke-width="1.1" stroke-linejoin="round"/>`; }
+      for (let i = 0; i < 5; i++) m += `<circle cx="${f(r() * 80)}" cy="${f(15 + r() * 70)}" r="${f(1 + r() * 2)}" fill="${c(80, 100, 40)}"/>`;
+    } else if (style === "glace") {
+      for (let i = 0; i < 5; i++) m += blob(r() * 80, 14 + r() * 72, 7 + r() * 9, c(92, 50), .55);
+      for (let i = 0; i < 7; i++) m += `<path d="${fissure()}" fill="none" stroke="${c(55, 70)}" stroke-width=".8" stroke-opacity=".65" stroke-linejoin="round"/>`;
+    }
+    const anime = !calme;
+    const tour = anime ? `<animateTransform attributeName="transform" type="translate" from="0 0" to="-80 0" dur="${f(22 + r() * 26)}s" repeatCount="indefinite"/>` : "";
+    const surface = `<g>${tour}<g transform="translate(-70 0)">${m}</g><g transform="translate(10 0)">${m}</g><g transform="translate(90 0)">${m}</g></g>`;
+    const anneaux = style === "anneaux", inclinaison = f(-14 - r() * 14);
+    const rings = `<ellipse cx="50" cy="50" rx="70" ry="15" fill="none" stroke="${c(88, 40, 30)}" stroke-width="1.1" opacity=".55"/><ellipse cx="50" cy="50" rx="64" ry="13.4" fill="none" stroke="${c(74, 60, 20)}" stroke-width="5.5" opacity=".6"/><ellipse cx="50" cy="50" rx="57" ry="11.6" fill="none" stroke="${c(60, 80, -12)}" stroke-width="2.6" opacity=".85"/>`;
+    const calottes = style === "glace" ? `<ellipse cx="50" cy="12" rx="22" ry="7" fill="#fff" opacity=".85"/><ellipse cx="50" cy="89" rx="17" ry="5" fill="#fff" opacity=".7"/>` : "";
+    const lune = r() < .5 ? `<g>${anime ? `<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="${r() < .5 ? 360 : -360} 50 50" dur="${f(9 + r() * 9)}s" repeatCount="indefinite"/>` : ""}<circle cx="50" cy="-7" r="${f(3 + r() * 2.5)}" fill="${c(86, 25, 60)}"/><circle cx="51" cy="-6" r="${f(2.4)}" fill="#03040f" opacity=".25"/></g>` : "";
+    return `<svg class="astre" viewBox="-20 -20 140 140" aria-hidden="true"><defs>
+      <radialGradient id="${u}c" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="${corps[0]}"/><stop offset=".5" stop-color="${corps[1]}"/><stop offset="1" stop-color="${corps[2]}"/></radialGradient>
+      <radialGradient id="${u}o" cx=".34" cy=".3" r=".82"><stop offset=".48" stop-color="#03040f" stop-opacity="0"/><stop offset=".84" stop-color="#03040f" stop-opacity=".72"/><stop offset="1" stop-color="#03040f" stop-opacity=".94"/></radialGradient>
+      <radialGradient id="${u}a"><stop offset=".76" stop-color="${c(72, 95)}" stop-opacity="0"/><stop offset=".81" stop-color="${c(72, 95)}" stop-opacity=".55"/><stop offset="1" stop-color="${c(72, 95)}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${u}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="${u}k"><circle cx="50" cy="50" r="40"/></clipPath>
+      ${anneaux ? `<clipPath id="${u}h"><rect x="-30" y="-30" width="160" height="80"/></clipPath><clipPath id="${u}v"><rect x="-30" y="50" width="160" height="80"/></clipPath>` : ""}
+    </defs>
+    <circle cx="50" cy="50" r="50" fill="url(#${u}a)"/>
+    ${anneaux ? `<g transform="rotate(${inclinaison} 50 50)" clip-path="url(#${u}h)">${rings}</g>` : ""}
+    <circle cx="50" cy="50" r="40" fill="url(#${u}c)"/>
+    <g clip-path="url(#${u}k)">${surface}${calottes}<circle cx="50" cy="50" r="40" fill="url(#${u}o)"/><ellipse cx="35" cy="30" rx="14" ry="8" transform="rotate(-38 35 30)" fill="#fff" opacity=".2"/></g>
+    <circle cx="50" cy="50" r="39.5" fill="none" stroke="url(#${u}l)" stroke-width="1.3"/>
+    ${anneaux ? `<g transform="rotate(${inclinaison} 50 50)" clip-path="url(#${u}v)">${rings}</g>` : ""}
+    ${lune}</svg>`;
+  }
+  function couronne(cls, n, graineN) {
+    const r = graine(graineN), cols = ["#22E6D0", "#7C5CFF", "#FF3D6E", "#FFB547"];
+    let s = `<svg class="couronne ${cls}" viewBox="-100 -100 200 200" aria-hidden="true">`;
+    for (let i = 0; i < n; i++) {
+      const l = 8 + r() * (i % 3 ? 16 : 34);
+      s += `<line x1="0" y1="-52" x2="0" y2="${-(52 + l).toFixed(1)}" stroke="${cols[i % 4]}" stroke-width="${(1 + r() * 1.8).toFixed(1)}" stroke-linecap="round" opacity="${(.3 + r() * .55).toFixed(2)}" transform="rotate(${(i / n * 360).toFixed(1)})"/>`;
+    }
+    return s + `<circle r="58" fill="none" stroke="#7C5CFF" stroke-opacity=".25" stroke-dasharray="1 5"/></svg>`;
+  }
+
+  // ---------- Orbites : chaque destination et chaque outil est une planète dessinée, de sa couleur ----------
+  const teinteAstre = (i, n) => Math.round((205 + i * 360 / Math.max(n, 1)) % 360);
   function planetes() {
     const base = [
-      { nom: "Jeux", ico: "i-jeux", attr: 'data-aller="jeux"' },
-      { nom: "Fichiers", ico: "i-fichiers", attr: 'data-aller="fichiers"' },
-      { nom: "Outils", ico: "i-outils", attr: 'data-aller="outils"' },
-      { nom: "Assistant", ico: "i-assistant", attr: 'data-aller="assistant"' },
-      { nom: "Admin", ico: "i-admin", attr: 'data-lien="admin.html"' },
-      { nom: "Le site", ico: "i-site", attr: 'data-lien="./"' },
+      { cle: "v:jeux", nom: "Jeux", ico: "i-jeux", attr: 'data-aller="jeux"', style: "anneaux" },
+      { cle: "v:fichiers", nom: "Fichiers", ico: "i-fichiers", attr: 'data-aller="fichiers"', style: "rocheuse" },
+      { cle: "v:outils", nom: "Outils", ico: "i-outils", attr: 'data-aller="outils"', style: "gazeuse" },
+      { cle: "v:assistant", nom: "Assistant", ico: "i-assistant", attr: 'data-aller="assistant"', style: "glace" },
+      { cle: "v:admin", nom: "Admin", ico: "i-admin", attr: 'data-lien="admin.html"', style: "lave" },
+      { cle: "v:site", nom: "Le site", ico: "i-site", attr: 'data-lien="./"', style: "oceane" },
     ];
     const outilsListe = [...(typeof INTEGRES !== "undefined" ? INTEGRES : []), ...((infoApi && infoApi.outils) || [])]
-      .map((o) => ({ nom: o.nom, ico: "t-" + (o.icone || "etoile"), attr: `data-outil="${esc(o.id)}"` }));
+      .map((o) => ({ cle: "o:" + o.id, nom: o.nom, ico: "t-" + (o.icone || "etoile"), attr: `data-outil="${esc(o.id)}"`, style: STYLES_ASTRE[hachage(o.id) % STYLES_ASTRE.length] }));
     return [...base, ...outilsListe];
   }
-  let orbitesSignature = "";
+  function astreDe(cle) {
+    const l = planetes(), i = l.findIndex((p) => p.cle === cle);
+    return i < 0 ? null : { teinte: teinteAstre(i, l.length), style: l[i].style };
+  }
+  function dessinerMinis() {
+    document.querySelectorAll(".mini[data-astre]").forEach((el) => {
+      const a = astreDe(el.dataset.astre), sig = a ? a.teinte + a.style : "";
+      if (a && el.dataset.sig !== sig) { el.innerHTML = svgAstre(a.teinte, a.style, el.dataset.astre); el.dataset.sig = sig; }
+    });
+  }
+  function majAstrePage(cle) {
+    const el = $("#astre-page"), a = cle && astreDe(cle);
+    if (!a) { el.hidden = true; return; }
+    const sig = cle + a.teinte;
+    if (el.dataset.sig !== sig) { el.innerHTML = svgAstre(a.teinte, a.style, cle); el.dataset.sig = sig; }
+    el.hidden = false;
+    if (morphAstre) el.style.viewTransitionName = "astre";
+  }
+  let orbitesSignature = "", morphAstre = null;
   function dessinerOrbites(forcer) {
     const zone = $("#orbites"); if (!zone) return;
-    const liste = planetes(), sig = liste.map((p) => p.nom).join("|");
+    const liste = planetes(), sig = liste.map((p) => p.cle).join("|");
     if (!forcer && sig === orbitesSignature && zone.childElementCount) return;
     orbitesSignature = sig;
     // Répartition sur les anneaux, proportionnelle à leur taille (plus de planètes sur les grands anneaux)
@@ -677,21 +841,29 @@
     const anneaux = rayons.map((r) => Math.max(1, Math.round(total * r / somme)));
     let ecart = total - anneaux.reduce((a, b) => a + b, 0);
     for (let a = anneaux.length - 1; ecart !== 0; a = (a + anneaux.length - 1) % anneaux.length) { if (ecart > 0) { anneaux[a]++; ecart--; } else if (anneaux[a] > 1) { anneaux[a]--; ecart++; } }
-    const taille = nb >= 3 ? 46 : nb === 2 ? 52 : 58;
+    const largeur = zone.offsetWidth || 500, taille = Math.round(largeur * (nb >= 3 ? .094 : nb === 2 ? .108 : .12));
     let html = "", idx = 0;
     anneaux.forEach((n, a) => {
-      const depart = a * 37;
-      html += `<div class="orbite" style="--i:${insets[a]}%;--d:${42 + a * 18}s;--sens:${a % 2 ? "reverse" : "normal"};--contre:${a % 2 ? "normal" : "reverse"};--retard-anneau:${a * 160}ms;--taille:${taille}px">`;
+      const depart = a * 37, inverse = a % 2 === 1;
+      let planetesHtml = "", sillages = "";
       for (let j = 0; j < n; j++, idx++) {
-        const p = liste[idx];
-        html += `<div class="planete" style="--a:${depart + j * 360 / n}deg;--c:${couleurPlanete(idx, liste.length)};--retard:${400 + idx * 170}ms">
-          <button type="button" ${p.attr} aria-label="${esc(p.nom)}"><span><svg><use href="#${p.ico}"/></svg><small>${esc(p.nom)}</small></span></button></div>`;
+        const p = liste[idx], ang = depart + j * 360 / n, h = teinteAstre(idx, total), coul = `hsl(${h} 85% 64%)`;
+        const trace = inverse ? `conic-gradient(from 0deg, ${coul}, transparent 46deg)` : `conic-gradient(from -46deg, transparent, ${coul} 46deg, transparent 46deg)`;
+        const retard = 400 + idx * 170, t = p.cle.startsWith("v:") ? Math.round(taille * 1.1) : taille;
+        sillages += `<div class="sillage" style="--a:${ang}deg;--trace:${trace};--retard:${retard}ms"></div>`;
+        planetesHtml += `<div class="planete" style="--a:${ang}deg;--c:${coul};--retard:${retard}ms;--taille:${t}px">
+          <button type="button" ${p.attr} aria-label="${esc(p.nom)}"><span>${svgAstre(h, p.style, p.cle)}<i class="insigne"><svg><use href="#${p.ico}"/></svg></i><small>${esc(p.nom)}</small></span></button></div>`;
       }
-      html += `</div>`;
+      html += `<div class="orbite" style="--i:${insets[a]}%;--d:${46 + a * 20}s;--sens:${inverse ? "reverse" : "normal"};--contre:${inverse ? "normal" : "reverse"};--retard-anneau:${a * 160}ms">${sillages}${planetesHtml}</div>`;
     });
-    zone.innerHTML = html + `<div class="noyau"><svg class="logo" role="img" aria-label="BS"><use href="#logo-bs"/></svg></div>`;
+    zone.innerHTML = html + `<div class="noyau">${couronne("a", 48, 7)}${couronne("b", 30, 19)}<svg class="logo" role="img" aria-label="BS"><use href="#logo-bs"/></svg></div>`;
     ajusterOrbites();
+    dessinerMinis();
   }
+  $("#orbites").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".planete > button"); if (!b || calme || b.dataset.lien) return;
+    const s = b.querySelector(".astre"); if (s) { s.style.viewTransitionName = "astre"; morphAstre = s; }
+  }, true);
   function ajusterOrbites() {
     document.querySelectorAll(".orbite").forEach((orb) => {
       const r = orb.offsetWidth / 2;
@@ -780,7 +952,7 @@
     if (!document.startViewTransition || calme) { maj(); return; }
     enTransition = true;
     const vt = document.startViewTransition(() => { maj(); });
-    vt.finished.finally(() => { enTransition = false; if (morph) { morph.style.viewTransitionName = ""; morph = null; } document.querySelectorAll(".pastille-outil.grande").forEach((x) => (x.style.viewTransitionName = "")); });
+    vt.finished.finally(() => { enTransition = false; if (morphAstre) { morphAstre.style.viewTransitionName = ""; morphAstre = null; } $("#astre-page").style.viewTransitionName = ""; if (morph) { morph.style.viewTransitionName = ""; morph = null; } document.querySelectorAll(".pastille-outil.grande").forEach((x) => (x.style.viewTransitionName = "")); });
   }
   let enTransition = false, dernierHash = location.hash;
   function aller(vue, detail = "") {
@@ -811,6 +983,7 @@
       if (morph) { const t = document.querySelector("#outils-zone .tete-outil .pastille-outil"); if (t) t.style.viewTransitionName = "pastille-outil"; }
     }
     if (vue === "assistant") afficherFil();
+    majAstrePage(vue === "outils" && detail && !detail.startsWith("nouveau") ? "o:" + detail.split("/")[0] : vue !== "accueil" ? "v:" + vue : "");
     if (vue === "fichiers") {
       if (!fichiersCharges) { fichiersCharges = true; await initFichiers(); }
       if (detail && (!ouvert || ouvert.path !== detail)) ouvrirFichier(detail);
@@ -859,6 +1032,7 @@
       infoApi = infoApi || await api("GET", "/moi");
       etatApi.className = "etat ok"; etatApi.lastElementChild.textContent = "API en ligne";
       dessinerNavOutils(); dessinerOrbites();
+      if (vueActuelle !== "accueil") { const { vue, detail } = lireHash(); majAstrePage(vue === "outils" && detail && !detail.startsWith("nouveau") ? "o:" + detail.split("/")[0] : "v:" + vue); }
     } catch { etatApi.className = "etat ko"; etatApi.lastElementChild.textContent = "API injoignable"; }
     chargerActivite();
   }
