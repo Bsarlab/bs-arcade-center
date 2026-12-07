@@ -1711,6 +1711,9 @@
   $("#tel").addEventListener("click", (ev) => { if (ev.target === $("#tel")) fermerTel(); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#tel").hidden) fermerTel(); });
 
+  // Toujours la dernière version, même dans l'appli de l'écran d'accueil
+  if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
   // ---------- Lancement ----------
   if (moi && moi.cle) api("GET", "/moi").then((d) => { infoApi = d; demarrer(); }).catch(() => { $("#ecran-connexion").hidden = false; });
   else $("#ecran-connexion").hidden = false;
