@@ -65,8 +65,23 @@
     try {
       await chargerLib();
       const c = reglages();
+      // Retour d'un mail (mot de passe oublié, confirmation d'inscription) : Supabase ajoute ses jetons
+      // à la fin de l'adresse, parfois après « #/compte ». On les remet seuls pour que Supabase les lise.
+      const retourMail = location.hash.match(/#((?:access_token|error)=.*)$/);
+      let retour = null;
+      if (retourMail) {
+        const p = new URLSearchParams(retourMail[1]);
+        retour = { recuperation: p.get("type") === "recovery", erreur: p.get("error_description") || p.get("error") };
+        history.replaceState(null, "", location.pathname + location.search + "#" + retourMail[1]);
+      }
       sb = window.supabase.createClient(c.url.trim(), c.cle.trim(), { auth: { persistSession: true, storageKey: "bs-session" } });
       ({ data: { session } } = await sb.auth.getSession());
+      if (retour) {
+        if (retour.erreur) etat = { ...etat, mode: "oubli", message: "", erreur: "Ce lien a expiré ou a déjà servi. Redemande un mail ci-dessous." };
+        else if (retour.recuperation && session) etat = { ...etat, mode: "nouveau-mdp", message: "", erreur: "" };
+        history.replaceState(null, "", location.pathname + location.search);
+        location.hash = "#/compte";
+      }
       await lireProfil();
       partagerProfil();
       setTimeout(() => window.BS_PLATEFORME.verifierNouveautes?.(), 1200);
