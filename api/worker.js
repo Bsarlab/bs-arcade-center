@@ -87,7 +87,7 @@ export default {
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!app || app === "ping") {
-      return json(request, { ok: true, message: "baptsrlbt-api en ligne", cle: env.API_KEY ? "configurée" : "absente" });
+      return json(request, { ok: true, message: "baptsrlbt-api en ligne", version: "github-1", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     // Tout le reste demande la clé secrète
