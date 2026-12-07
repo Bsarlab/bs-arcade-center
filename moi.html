@@ -282,6 +282,11 @@
     .btn.danger { color: #FF8AA6; border-color: rgba(255,61,110,.35); }
     .btn.danger:hover { background: rgba(255,61,110,.1); border-color: #FF3D6E; }
 
+    .integre { display: grid; gap: 14px; }
+    .integre iframe { width: 100%; height: calc(100vh - 170px); min-height: 560px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--abysse); }
+    @media (max-width: 860px) { .integre iframe { height: calc(100vh - 230px); } }
+    .badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+
     /* ---------- Palette de commandes ---------- */
     .palette-fond { position: fixed; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; padding: 12vh 16px 16px; background: rgba(3,4,14,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
     .palette { width: min(620px, 100%); max-height: 70vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: rgba(16,19,52,.94); border: 1px solid var(--bord-fort); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(34,230,208,.08); animation: pop .18s ease-out; }
@@ -366,6 +371,7 @@
   <symbol id="t-calendrier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
   <symbol id="t-cible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
   <symbol id="t-outil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14.5 4.5a4.5 4.5 0 0 0-5.8 5.8L4 15v5h5l4.7-4.7a4.5 4.5 0 0 0 5.8-5.8l-2.8 2.8-2.9-.6-.6-2.9z"/></symbol>
+  <symbol id="t-ballon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.6 2.6-1.4 4.2H9.8L8.4 10.2z"/><path d="M12 3.5v4.1M20.1 9.4l-4.5.8M17.2 19.3l-3-4.9M6.8 19.3l3-4.9M3.9 9.4l4.5.8"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-haut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
   <symbol id="i-bas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
@@ -766,9 +772,13 @@
     habitudes: { nom: "Habitudes", description: "Mes bonnes résolutions, jour après jour.", icone: "check", couleur: "#8BE15A", champs: [
       { label: "Jour", type: "date", requis: true }, { label: "Sport", type: "case" }, { label: "Lecture", type: "case" }, { label: "Forme du jour", type: "note" }] },
   };
-  const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) ? nom : "etoile"}"/></svg>`;
+  // Outils intégrés : des pages complètes rangées dans le dossier espace/ du site
+  const INTEGRES = [
+    { id: "kickoff", nom: "Kickoff du midi", description: "Équipes équilibrées pour Rocket League, score en direct et stats du midi.", icone: "ballon", couleur: "#4DA3FF", page: "espace/kickoff.html", integre: true },
+  ];
+  const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) || nom === "ballon" ? nom : "etoile"}"/></svg>`;
   const outils = () => (infoApi && infoApi.outils) || [];
-  const trouverOutilLocal = (id) => outils().find((o) => o.id === id);
+  const trouverOutilLocal = (id) => INTEGRES.find((o) => o.id === id) || outils().find((o) => o.id === id);
   let entreesCache = {}, enEdition = null, brouillon = null;
   const aujourdhui = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const jolieDateCourte = (v) => { try { return new Date(v + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch { return v; } };
@@ -782,8 +792,8 @@
   function dessinerNavOutils() {
     const { vue, detail } = lireHash();
     const actif = vue === "outils" ? detail.split("/")[0] : "";
-    $("#nav-outils").innerHTML = outils().slice(0, 10).map((o) => `<button type="button" data-outil="${esc(o.id)}" style="--c:${esc(o.couleur)}" ${o.id === actif ? 'aria-current="page"' : ""}><i></i>${esc(o.nom)}</button>`).join("");
-    const n = outils().length;
+    $("#nav-outils").innerHTML = [...INTEGRES, ...outils()].slice(0, 12).map((o) => `<button type="button" data-outil="${esc(o.id)}" style="--c:${esc(o.couleur)}" ${o.id === actif ? 'aria-current="page"' : ""}><i></i>${esc(o.nom)}</button>`).join("");
+    const n = outils().length + INTEGRES.length;
     $("#v-outils").textContent = n;
   }
   document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-outil]"); if (b) aller("outils", b.dataset.outil); });
@@ -794,6 +804,7 @@
     if (id === "nouveau") return ouvrirAtelier(null, action);
     if (id) {
       const o = trouverOutilLocal(id);
+      if (o && o.integre) return afficherIntegre(o);
       if (!o) { zone.innerHTML = `<div class="vide verre"><h2>Outil introuvable</h2><p class="aide">Il a peut-être été supprimé.</p><button class="btn" type="button" data-aller="outils">Retour aux outils</button></div>`; return; }
       return action === "modifier" ? ouvrirAtelier(o) : afficherOutil(o);
     }
@@ -805,6 +816,11 @@
         ${liste.length ? "" : `<section class="panneau verre"><h2>Pour commencer</h2><p class="aide">Pars de zéro, ou d'un modèle que tu pourras modifier ensuite.</p>
           <div class="modeles">${Object.entries(MODELES).map(([k, m]) => `<button class="btn" type="button" data-modele="${k}" style="--c:${m.couleur}"><svg style="color:${m.couleur}"><use href="#t-${m.icone}"/></svg>${esc(m.nom)}</button>`).join("")}</div></section>`}
         <div class="grille-outils">
+          ${INTEGRES.map((o) => `<button class="carte-outil verre" type="button" data-outil="${esc(o.id)}" style="--c:${esc(o.couleur)}">
+            <span class="pastille-outil">${ico(o.icone)}</span>
+            <div><h3>${esc(o.nom)}</h3><p>${esc(o.description)}</p></div>
+            <span class="compte"><span class="badge">Outil complet</span></span>
+          </button>`).join("")}
           ${liste.map((o) => `<button class="carte-outil verre" type="button" data-outil="${esc(o.id)}" style="--c:${esc(o.couleur)}">
             <span class="pastille-outil">${ico(o.icone)}</span>
             <div><h3>${esc(o.nom)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ""}</div>
@@ -818,6 +834,20 @@
     if (ev.target.closest("[data-nouvel-outil]")) { aller("outils", "nouveau"); return; }
     const m = ev.target.closest("[data-modele]"); if (m) aller("outils", "nouveau/" + m.dataset.modele);
   });
+
+  // ----- Outil intégré (page complète affichée dans l'espace) -----
+  function afficherIntegre(o) {
+    const zone = $("#outils-zone");
+    zone.innerHTML = `
+      <div class="integre" style="--c:${esc(o.couleur)}">
+        <div class="tete-outil">
+          <span class="pastille-outil">${ico(o.icone)}</span>
+          <div><div class="fil-ariane" style="margin:0"><button type="button" data-aller="outils">Outils</button><span>/</span><span>${esc(o.nom)}</span></div><h1 style="font-size:clamp(22px,3vw,30px);font-weight:800">${esc(o.nom)}</h1></div>
+          <div class="actions"><a class="btn" href="${esc(o.page)}" target="_blank" rel="noopener"><svg><use href="#i-externe"/></svg>Plein écran</a></div>
+        </div>
+        <iframe title="${esc(o.nom)}" src="${esc(o.page)}?v=${Date.now()}" allow="fullscreen; clipboard-write; local-network-access; local-network; loopback-network"></iframe>
+      </div>`;
+  }
 
   // ----- Atelier : créer ou modifier un outil -----
   function ouvrirAtelier(outil, modele) {
@@ -1229,6 +1259,7 @@
     const tout = [
       ...ACTIONS,
       { g: "Outils", t: "Créer un outil", i: "i-plus", f: () => aller("outils", "nouveau") },
+      ...INTEGRES.map((o) => ({ g: "Outils", t: o.nom, s: "outil complet", i: "t-" + o.icone, f: () => aller("outils", o.id) })),
       ...outils().map((o) => ({ g: "Outils", t: o.nom, s: (o.entrees || 0) + " entrées", i: "t-" + o.icone, f: () => aller("outils", o.id) })),
       ...(jeux || []).map((j) => ({ g: "Jeux", t: "Jouer à " + j.titre, s: j.genre, i: "i-jouer", f: () => open(j.fichier, "_blank", "noopener") })),
       ...(q ? tous.map((t) => ({ g: "Fichiers", t: t.path, i: "i-fichier", f: () => aller("fichiers", t.path) })) : []),
