@@ -110,7 +110,7 @@
     @media (max-width: 860px) {
       .app { grid-template-columns: minmax(0, 1fr); }
       .rail { display: none; }
-      .barre-mobile { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bord); background: rgba(6,8,24,.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+      .barre-mobile { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bord); background: rgba(6,8,24,.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
       .barre-mobile button { display: grid; justify-items: center; gap: 3px; padding: 7px 2px; border: 0; border-radius: 12px; background: none; color: var(--doux); font-size: 11px; font-weight: 600; cursor: pointer; }
       .barre-mobile svg { width: 22px; height: 22px; }
       .barre-mobile button[aria-current="page"] { color: var(--signal); }
@@ -287,6 +287,14 @@
     @media (max-width: 860px) { .integre iframe { height: calc(100vh - 230px); } }
     .badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
 
+    /* ---------- Assistant ---------- */
+    .fil { display: grid; gap: 12px; max-height: 58vh; min-height: 200px; overflow-y: auto; padding: 4px; align-content: start; }
+    .message { padding: 12px 15px; border-radius: 18px; white-space: pre-wrap; max-width: 85%; animation: vue .3s ease-out; overflow-wrap: anywhere; }
+    .message.moi { justify-self: end; color: #060818; background: linear-gradient(100deg, var(--signal), #8BF7E9); border-bottom-right-radius: 6px; }
+    .message.claude { justify-self: start; background: var(--verre-fort); border: 1px solid var(--bord); border-bottom-left-radius: 6px; }
+    .ecrire { display: flex; gap: 10px; align-items: end; }
+    .ecrire textarea { min-height: 52px; resize: vertical; }
+
     /* ---------- Palette de commandes ---------- */
     .palette-fond { position: fixed; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; padding: 12vh 16px 16px; background: rgba(3,4,14,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
     .palette { width: min(620px, 100%); max-height: 70vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: rgba(16,19,52,.94); border: 1px solid var(--bord-fort); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(34,230,208,.08); animation: pop .18s ease-out; }
@@ -372,6 +380,7 @@
   <symbol id="t-cible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
   <symbol id="t-outil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14.5 4.5a4.5 4.5 0 0 0-5.8 5.8L4 15v5h5l4.7-4.7a4.5 4.5 0 0 0 5.8-5.8l-2.8 2.8-2.9-.6-.6-2.9z"/></symbol>
   <symbol id="t-ballon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.6 2.6-1.4 4.2H9.8L8.4 10.2z"/><path d="M12 3.5v4.1M20.1 9.4l-4.5.8M17.2 19.3l-3-4.9M6.8 19.3l3-4.9M3.9 9.4l4.5.8"/></symbol>
+  <symbol id="i-assistant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-haut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
   <symbol id="i-bas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
@@ -406,6 +415,7 @@
     <button class="nav" data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg><span>Fichiers</span><kbd>3</kbd></button>
     <button class="nav" data-aller="outils" type="button"><svg><use href="#i-outils"/></svg><span>Outils</span><kbd>4</kbd></button>
     <div class="sous-nav" id="nav-outils"></div>
+    <button class="nav" data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg><span>Assistant</span><kbd>5</kbd></button>
     <p class="groupe">Liens</p>
     <a class="nav" href="admin.html" target="_blank" rel="noopener"><svg><use href="#i-admin"/></svg><span>Admin du site</span></a>
     <a class="nav" href="./" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
@@ -513,6 +523,20 @@
 
     <!-- Outils -->
     <div class="vue" data-vue="outils"><div id="outils-zone"></div></div>
+
+    <!-- Assistant -->
+    <div class="vue" data-vue="assistant">
+      <div class="titre-vue"><div><h1>Assistant</h1><p class="aide">Pose une question à Claude depuis ton espace.</p></div><button class="btn petit" id="a-vider" type="button">Nouvelle conversation</button></div>
+      <section class="panneau verre">
+        <div class="fil" id="a-fil" aria-live="polite"></div>
+        <p class="aide" id="a-inactif" hidden>L'assistant n'est pas encore allumé. Pour l'activer : crée une clé sur console.anthropic.com (payant à l'usage), puis ajoute-la dans ton Worker Cloudflare comme secret ANTHROPIC_API_KEY. Rien d'autre à changer ici.</p>
+        <form id="form-assistant" class="ecrire">
+          <textarea id="a-texte" rows="2" placeholder="Pose ta question" required aria-label="Ta question"></textarea>
+          <button class="btn plein" type="submit">Envoyer</button>
+        </form>
+        <span id="a-msg" class="aide" role="status"></span>
+      </section>
+    </div>
   </main>
 
   <nav class="barre-mobile" aria-label="Navigation">
@@ -520,6 +544,7 @@
     <button data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg>Jeux</button>
     <button data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg>Fichiers</button>
     <button data-aller="outils" type="button"><svg><use href="#i-outils"/></svg>Outils</button>
+    <button data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg>Assistant</button>
     <button data-palette type="button"><svg><use href="#i-chercher"/></svg>Aller à</button>
   </nav>
 </div>
@@ -639,7 +664,7 @@
   $("#deconnexion").addEventListener("click", () => { ecrire("bs-moi", null); location.reload(); });
 
   // ---------- Navigation (avec le bouton retour du navigateur) ----------
-  const VUES = ["accueil", "jeux", "fichiers", "outils"];
+  const VUES = ["accueil", "jeux", "fichiers", "outils", "assistant"];
   let vueActuelle = null, fichiersCharges = false, infoApi = null;
   function lireHash() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -662,11 +687,12 @@
     if (!calme && vue !== vueActuelle) { el.classList.remove("anime"); void el.offsetWidth; el.classList.add("anime"); }
     if (vue !== vueActuelle || vue === "outils") scrollTo({ top: 0 });
     const titreOutil = vue === "outils" && detail ? (detail.startsWith("nouveau") ? "Nouvel outil" : trouverOutilLocal(detail.split("/")[0])?.nom) : "";
-    document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils" }[vue]) + " – BS";
+    document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant" }[vue]) + " – BS";
     vueActuelle = vue;
     if (vue === "accueil") { ajusterOrbites(); resume(); }
     if (vue === "jeux") dessinerJeux();
     if (vue === "outils") { dessinerNavOutils(); dessinerOutils(detail); }
+    if (vue === "assistant") afficherFil();
     if (vue === "fichiers") {
       if (!fichiersCharges) { fichiersCharges = true; await initFichiers(); }
       if (detail && (!ouvert || ouvert.path !== detail)) ouvrirFichier(detail);
@@ -1230,6 +1256,31 @@
     ecrire("bs-admin", gh); $("#g-erreur").hidden = true; initFichiers();
   });
 
+  // ---------- Assistant ----------
+  let fil = lire("bs-moi-chat") || [];
+  function afficherFil() {
+    $("#a-fil").innerHTML = fil.length ? fil.map((m) => `<div class="message ${m.role === "user" ? "moi" : "claude"}">${esc(m.content)}</div>`).join("")
+      : `<p class="vide">Pose une question sur ton site, tes jeux ou tes outils.</p>`;
+    $("#a-fil").scrollTop = $("#a-fil").scrollHeight;
+  }
+  $("#form-assistant").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const zone = $("#a-texte"), texte = zone.value.trim(), msg = $("#a-msg"); if (!texte) return;
+    fil.push({ role: "user", content: texte }); zone.value = ""; afficherFil(); msg.textContent = "Claude réfléchit…";
+    try {
+      const r = await api("POST", "/assistant", { messages: fil });
+      fil.push({ role: "assistant", content: r.reponse || "(réponse vide)" }); msg.textContent = "";
+      $("#a-inactif").hidden = true;
+    } catch (e) {
+      fil.pop(); zone.value = texte;
+      if (e.data && e.data.inactif) { $("#a-inactif").hidden = false; msg.textContent = ""; }
+      else msg.textContent = e.message;
+    }
+    fil = fil.slice(-30); ecrire("bs-moi-chat", fil); afficherFil();
+  });
+  $("#a-texte").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("#form-assistant").requestSubmit(); } });
+  $("#a-vider").addEventListener("click", () => { fil = []; ecrire("bs-moi-chat", fil); afficherFil(); });
+
   // ---------- Palette de commandes (⌘K) ----------
   let choix = [], selection = 0, retourFocus = null;
   const ACTIONS = [
@@ -1237,6 +1288,7 @@
     { g: "Pages", t: "Jeux", i: "i-jeux", f: () => aller("jeux"), k: "2" },
     { g: "Pages", t: "Fichiers", i: "i-fichiers", f: () => aller("fichiers"), k: "3" },
     { g: "Pages", t: "Outils", i: "i-outils", f: () => aller("outils"), k: "4" },
+    { g: "Pages", t: "Assistant", s: "discuter avec Claude", i: "i-assistant", f: () => aller("assistant"), k: "5" },
     { g: "Liens", t: "Admin du site", s: "jeux, textes, apparence", i: "i-admin", f: () => open("admin.html", "_blank", "noopener") },
     { g: "Liens", t: "Voir le site", s: "baptsrlbt.fr", i: "i-site", f: () => open("./", "_blank", "noopener") },
     { g: "Liens", t: "GitHub", s: "dépôt du site", i: "i-github", f: () => open("https://github.com/" + DEPOT_PUBLIC, "_blank", "noopener") },
