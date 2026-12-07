@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Mon espace · BS arcade center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;700&display=swap">
+  <style>
+    :root { --fond:#0B0B0C; --panneau:#141416; --champ:#1C1C1F; --trait:#2A2A2E; --texte:#F3F3F4; --doux:#9A9AA2; --rouge:#E3121B; --vert:#3BC47A; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.5 "Barlow", system-ui, sans-serif; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--rouge); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    h1, h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; margin: 0; letter-spacing: .02em; }
+    h1 span { color: var(--rouge); }
+    a { color: inherit; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border: 1px solid var(--trait); background: var(--champ); border-radius: 8px; cursor: pointer; font-weight: 700; text-decoration: none; }
+    .btn:hover { border-color: var(--doux); }
+    .btn.rouge { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+    .btn.petit { padding: 5px 9px; font-size: 13px; }
+    .btn.danger { color: #FF6B70; }
+    .btn[disabled] { opacity: .5; cursor: progress; }
+    input[type=text], input[type=password], input[type=number], input[type=url], textarea, select { width: 100%; padding: 9px 11px; background: var(--champ); border: 1px solid var(--trait); border-radius: 8px; }
+    textarea { min-height: 80px; resize: vertical; }
+    .champ { display: grid; gap: 5px; }
+    .champ > label { font-weight: 700; font-size: 13px; }
+    .aide { color: var(--doux); font-size: 13px; margin: 0; }
+    .erreur { color: #FF6B70; font-size: 14px; }
+    .ok { color: var(--vert); font-size: 14px; }
+
+    .tete { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--panneau); border-bottom: 1px solid var(--trait); }
+    .tete h1 { font-size: 22px; }
+    .onglets { position: sticky; top: 57px; z-index: 2; display: flex; gap: 2px; padding: 0 10px; background: var(--panneau); border-bottom: 1px solid var(--trait); overflow-x: auto; }
+    .onglet { background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 12px; cursor: pointer; color: var(--doux); font-weight: 700; white-space: nowrap; }
+    .onglet[aria-selected="true"] { color: var(--texte); border-bottom-color: var(--rouge); }
+    main { width: min(900px, 100%); margin: 0 auto; padding: 22px 16px 60px; display: grid; gap: 22px; }
+    .bloc { background: var(--panneau); border: 1px solid var(--trait); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+    .bloc > h2 { font-family: "Barlow", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .1em; color: var(--doux); }
+    .ligne { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .tuiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .tuile { display: grid; gap: 6px; padding: 16px; background: var(--champ); border: 1px solid var(--trait); border-radius: 12px; text-decoration: none; cursor: pointer; text-align: left; }
+    .tuile:hover { border-color: var(--doux); }
+    .tuile strong { font-size: 16px; }
+    .tuile span { color: var(--doux); font-size: 13px; }
+    .chiffre { font-family: "Anton", Impact, sans-serif; font-size: 34px; line-height: 1; }
+
+    .liste { display: grid; gap: 8px; }
+    .entree { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--champ); border: 1px solid var(--trait); border-radius: 10px; }
+    .entree .txt { flex: 1; min-width: 0; }
+    .entree .txt small { display: block; color: var(--doux); }
+
+    .fichiers { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 14px; }
+    @media (max-width: 760px) { .fichiers { grid-template-columns: minmax(0, 1fr); } }
+    .arbre { max-height: 60vh; overflow: auto; display: grid; gap: 2px; align-content: start; }
+    .arbre button { background: none; border: 0; text-align: left; padding: 5px 8px; border-radius: 6px; cursor: pointer; color: var(--doux); font-size: 13px; word-break: break-all; }
+    .arbre button:hover, .arbre button.actif { background: var(--champ); color: var(--texte); }
+    .editeur { font: 13px/1.5 ui-monospace, Menlo, monospace; min-height: 55vh; white-space: pre; tab-size: 2; }
+
+    .fil { display: grid; gap: 10px; max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+    .bulle { padding: 10px 13px; border-radius: 12px; white-space: pre-wrap; max-width: 85%; }
+    .bulle.moi { justify-self: end; background: var(--rouge); color: #fff; }
+    .bulle.claude { justify-self: start; background: var(--champ); border: 1px solid var(--trait); }
+
+    .connexion { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+    .connexion .bloc { width: min(460px, 100%); }
+  </style>
+</head>
+<body>
+
+<!-- Écran de connexion -->
+<section class="connexion" id="ecran-connexion" hidden>
+  <form class="bloc" id="form-connexion">
+    <h1>Mon <span>espace</span></h1>
+    <p class="aide">Colle la clé secrète de ton API (le secret <b>API_KEY</b> mis dans Cloudflare). Elle reste uniquement dans ce navigateur.</p>
+    <div class="champ">
+      <label for="c-api">Adresse de l'API</label>
+      <input type="url" id="c-api" required>
+    </div>
+    <div class="champ">
+      <label for="c-cle">Clé secrète</label>
+      <input type="password" id="c-cle" required autocomplete="current-password">
+    </div>
+    <p class="erreur" id="c-erreur" hidden></p>
+    <button class="btn rouge" type="submit">Entrer</button>
+  </form>
+</section>
+
+<!-- Application -->
+<div id="app" hidden>
+  <header class="tete">
+    <h1>Mon <span>espace</span></h1>
+    <div class="actions">
+      <a class="btn petit" href="./" target="_blank" rel="noopener">Voir le site</a>
+      <button class="btn petit" id="deconnexion" type="button">Se déconnecter</button>
+    </div>
+  </header>
+  <nav class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-onglet="accueil" type="button">Accueil</button>
+    <button class="onglet" role="tab" data-onglet="repas" type="button">Repas</button>
+    <button class="onglet" role="tab" data-onglet="sport" type="button">Sport</button>
+    <button class="onglet" role="tab" data-onglet="fichiers" type="button">Fichiers du site</button>
+    <button class="onglet" role="tab" data-onglet="assistant" type="button">Assistant</button>
+  </nav>
+
+  <main>
+    <!-- Accueil -->
+    <div data-vue="accueil">
+      <section class="bloc">
+        <h2>AUJOURD'HUI</h2>
+        <div class="tuiles">
+          <div class="tuile"><span>Calories du jour</span><div class="chiffre" id="r-total-jour">–</div></div>
+          <div class="tuile"><span>Sport sur 7 jours</span><div class="chiffre" id="s-total-semaine">–</div></div>
+        </div>
+      </section>
+      <section class="bloc" style="margin-top:22px">
+        <h2>MON SITE</h2>
+        <div class="tuiles">
+          <a class="tuile" href="admin.html" target="_blank" rel="noopener"><strong>Modifier le site</strong><span>Jeux, textes de l'accueil, apparence, carrousel…</span></a>
+          <button class="tuile" type="button" data-aller="fichiers"><strong>Fichiers du site</strong><span>Ouvrir et modifier n'importe quel fichier du dépôt</span></button>
+          <a class="tuile" href="./" target="_blank" rel="noopener"><strong>Voir le site</strong><span>baptsrlbt.fr</span></a>
+        </div>
+      </section>
+      <section class="bloc" style="margin-top:22px">
+        <h2>MES OUTILS</h2>
+        <div class="tuiles">
+          <button class="tuile" type="button" data-aller="repas"><strong>Repas</strong><span>Noter ce que je mange</span></button>
+          <button class="tuile" type="button" data-aller="sport"><strong>Sport</strong><span>Noter mes séances</span></button>
+          <button class="tuile" type="button" data-aller="assistant"><strong>Assistant</strong><span>Discuter avec Claude</span></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Repas -->
+    <div data-vue="repas">
+      <form class="bloc" id="form-repas">
+        <h2>AJOUTER UN REPAS</h2>
+        <div class="ligne">
+          <div class="champ"><label for="r-nom">Ce que j'ai mangé</label><input type="text" id="r-nom" required maxlength="200" placeholder="Pâtes carbo"></div>
+          <div class="champ"><label for="r-cal">Calories (facultatif)</label><input type="number" id="r-cal" min="0" max="10000" inputmode="numeric"></div>
+          <div class="champ"><label for="r-moment">Moment</label>
+            <select id="r-moment"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Goûter</option><option>Dîner</option><option>En-cas</option></select>
+          </div>
+        </div>
+        <div class="actions"><button class="btn rouge" type="submit">Ajouter</button><span id="r-msg" class="aide"></span></div>
+      </form>
+      <section class="bloc" style="margin-top:22px">
+        <h2>HISTORIQUE</h2>
+        <div class="liste" id="r-liste"><p class="aide">Chargement…</p></div>
+      </section>
+    </div>
+
+    <!-- Sport -->
+    <div data-vue="sport">
+      <form class="bloc" id="form-sport">
+        <h2>AJOUTER UNE SÉANCE</h2>
+        <div class="ligne">
+          <div class="champ"><label for="s-act">Activité</label><input type="text" id="s-act" required maxlength="200" placeholder="Course, muscu, foot…"></div>
+          <div class="champ"><label for="s-duree">Durée (min)</label><input type="number" id="s-duree" min="0" max="1440" inputmode="numeric"></div>
+        </div>
+        <div class="champ"><label for="s-notes">Notes (facultatif)</label><input type="text" id="s-notes" maxlength="500"></div>
+        <div class="actions"><button class="btn rouge" type="submit">Ajouter</button><span id="s-msg" class="aide"></span></div>
+      </form>
+      <section class="bloc" style="margin-top:22px">
+        <h2>HISTORIQUE</h2>
+        <div class="liste" id="s-liste"><p class="aide">Chargement…</p></div>
+      </section>
+    </div>
+
+    <!-- Fichiers -->
+    <div data-vue="fichiers">
+      <section class="bloc" id="f-connexion" hidden>
+        <h2>CONNEXION À GITHUB</h2>
+        <p class="aide">Pour modifier les fichiers, il faut la même clé GitHub que pour l'admin (elle commence par <code>github_pat_</code>). Si tu es déjà connecté à <a href="admin.html" target="_blank" rel="noopener">l'admin</a> dans ce navigateur, recharge cette page.</p>
+        <form id="form-gh" class="ligne">
+          <div class="champ"><label for="g-pseudo">Pseudo GitHub</label><input type="text" id="g-pseudo" value="Bsarlab" required></div>
+          <div class="champ"><label for="g-depot">Dépôt</label><input type="text" id="g-depot" value="bs-arcade-center" required></div>
+          <div class="champ"><label for="g-cle">Clé GitHub</label><input type="password" id="g-cle" required></div>
+          <button class="btn rouge" type="submit">Connecter</button>
+        </form>
+        <p class="erreur" id="g-erreur" hidden></p>
+      </section>
+      <section class="bloc" id="f-zone" hidden>
+        <h2>FICHIERS DU SITE</h2>
+        <div class="fichiers">
+          <div>
+            <input type="text" id="f-filtre" placeholder="Rechercher un fichier…" style="margin-bottom:8px">
+            <div class="arbre" id="f-arbre"></div>
+          </div>
+          <div style="display:grid;gap:10px;align-content:start">
+            <p class="aide" id="f-chemin">Choisis un fichier à gauche.</p>
+            <textarea class="editeur" id="f-contenu" spellcheck="false" disabled></textarea>
+            <div class="actions">
+              <button class="btn rouge" id="f-enregistrer" type="button" disabled>Enregistrer sur le site</button>
+              <span id="f-msg" class="aide"></span>
+            </div>
+            <p class="aide">Chaque enregistrement met le site à jour en 1 à 2 minutes. Pour les jeux et les textes, l'admin reste plus simple.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Assistant -->
+    <div data-vue="assistant">
+      <section class="bloc">
+        <h2>ASSISTANT</h2>
+        <div class="fil" id="a-fil"></div>
+        <p class="aide" id="a-inactif" hidden>L'assistant n'est pas encore activé. Pour l'allumer : crée une clé sur <b>console.anthropic.com</b> (payant à l'usage), puis ajoute-la dans ton Worker Cloudflare comme secret <b>ANTHROPIC_API_KEY</b>. Rien d'autre à changer ici.</p>
+        <form id="form-assistant" class="actions">
+          <textarea id="a-texte" rows="2" placeholder="Pose ta question…" style="flex:1;min-height:48px" required></textarea>
+          <button class="btn rouge" type="submit">Envoyer</button>
+        </form>
+        <div class="actions"><button class="btn petit" id="a-vider" type="button">Nouvelle conversation</button><span id="a-msg" class="aide"></span></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const API_DEFAUT = "https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev";
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const lire = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+  const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const dateDe = (d) => new Date(String(d).replace(" ", "T") + "Z");
+  const jolieDate = (d) => dateDe(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  // ---------- API Cloudflare ----------
+  let moi = lire("bs-moi");
+  async function api(methode, chemin, corps) {
+    const r = await fetch(moi.api.replace(/\/$/, "") + chemin, {
+      method: methode,
+      headers: { Authorization: "Bearer " + moi.cle, ...(corps ? { "Content-Type": "application/json" } : {}) },
+      body: corps ? JSON.stringify(corps) : undefined,
+      cache: "no-store",
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || "Erreur " + r.status); e.statut = r.status; e.data = data; throw e; }
+    return data;
+  }
+
+  // ---------- Connexion ----------
+  $("#c-api").value = (moi && moi.api) || API_DEFAUT;
+  $("#form-connexion").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const err = $("#c-erreur"); err.hidden = true;
+    moi = { api: $("#c-api").value.trim(), cle: $("#c-cle").value.trim() };
+    try { await api("GET", "/repas"); ecrire("bs-moi", moi); demarrer(); }
+    catch (e) { err.textContent = e.statut === 401 ? "Clé refusée." : "Impossible de joindre l'API. Vérifie l'adresse."; err.hidden = false; }
+  });
+  $("#deconnexion").addEventListener("click", () => { ecrire("bs-moi", null); location.reload(); });
+
+  // ---------- Onglets ----------
+  let charge = {};
+  function ouvrir(nom) {
+    document.querySelectorAll(".onglet").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.onglet === nom)));
+    document.querySelectorAll("[data-vue]").forEach((v) => { v.hidden = v.dataset.vue !== nom; });
+    history.replaceState(null, "", "#" + nom);
+    if (nom === "accueil") resume();
+    if (nom === "repas") chargerRepas();
+    if (nom === "sport") chargerSport();
+    if (nom === "fichiers" && !charge.fichiers) { charge.fichiers = true; initFichiers(); }
+    if (nom === "assistant") afficherFil();
+  }
+  document.querySelectorAll(".onglet").forEach((b) => b.addEventListener("click", () => ouvrir(b.dataset.onglet)));
+  document.querySelectorAll("[data-aller]").forEach((b) => b.addEventListener("click", () => ouvrir(b.dataset.aller)));
+
+  function demarrer() {
+    $("#ecran-connexion").hidden = true;
+    $("#app").hidden = false;
+    const h = location.hash.slice(1);
+    ouvrir(["repas", "sport", "fichiers", "assistant"].includes(h) ? h : "accueil");
+  }
+
+  // ---------- Résumé ----------
+  async function resume() {
+    try {
+      const [repas, sport] = await Promise.all([api("GET", "/repas"), api("GET", "/sport")]);
+      const auj = new Date().toDateString();
+      const cal = repas.filter((r) => dateDe(r.date).toDateString() === auj).reduce((t, r) => t + (Number(r.calories) || 0), 0);
+      const il7 = Date.now() - 7 * 864e5;
+      const min = sport.filter((s) => dateDe(s.date).getTime() >= il7).reduce((t, s) => t + (Number(s.duree_min) || 0), 0);
+      $("#r-total-jour").textContent = cal + " kcal";
+      $("#s-total-semaine").textContent = min + " min";
+    } catch { /* le résumé n'est pas indispensable */ }
+  }
+
+  // ---------- Repas ----------
+  async function chargerRepas() {
+    const l = $("#r-liste");
+    try {
+      const rows = await api("GET", "/repas");
+      l.innerHTML = rows.length ? rows.map((r) => `
+        <div class="entree"><div class="txt"><strong>${esc(r.nom)}</strong>${r.calories != null ? ` · ${esc(r.calories)} kcal` : ""}
+        <small>${esc(r.moment || "")} · ${esc(jolieDate(r.date))}</small></div>
+        <button class="btn petit danger" data-suppr-repas="${Number(r.id)}" type="button">Supprimer</button></div>`).join("")
+        : `<p class="aide">Aucun repas noté pour l'instant.</p>`;
+    } catch (e) { l.innerHTML = `<p class="erreur">${esc(e.message)}</p>`; }
+  }
+  $("#form-repas").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const msg = $("#r-msg"), cal = $("#r-cal").value;
+    try {
+      await api("POST", "/repas", { nom: $("#r-nom").value.trim(), calories: cal === "" ? null : Number(cal), moment: $("#r-moment").value });
+      ev.target.reset(); msg.textContent = "Ajouté ✓"; chargerRepas();
+    } catch (e) { msg.textContent = e.message; }
+  });
+  $("#r-liste").addEventListener("click", async (ev) => {
+    const id = ev.target.dataset.supprRepas; if (!id || !confirm("Supprimer ce repas ?")) return;
+    try { await api("DELETE", "/repas/" + id); chargerRepas(); } catch (e) { alert(e.message); }
+  });
+
+  // ---------- Sport ----------
+  async function chargerSport() {
+    const l = $("#s-liste");
+    try {
+      const rows = await api("GET", "/sport");
+      l.innerHTML = rows.length ? rows.map((s) => `
+        <div class="entree"><div class="txt"><strong>${esc(s.activite)}</strong>${s.duree_min != null ? ` · ${esc(s.duree_min)} min` : ""}
+        <small>${esc(jolieDate(s.date))}${s.notes ? " · " + esc(s.notes) : ""}</small></div>
+        <button class="btn petit danger" data-suppr-sport="${Number(s.id)}" type="button">Supprimer</button></div>`).join("")
+        : `<p class="aide">Aucune séance notée pour l'instant.</p>`;
+    } catch (e) { l.innerHTML = `<p class="erreur">${esc(e.message)}</p>`; }
+  }
+  $("#form-sport").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const msg = $("#s-msg"), d = $("#s-duree").value, n = $("#s-notes").value.trim();
+    try {
+      await api("POST", "/sport", { activite: $("#s-act").value.trim(), duree_min: d === "" ? null : Number(d), notes: n || null });
+      ev.target.reset(); msg.textContent = "Ajouté ✓"; chargerSport();
+    } catch (e) { msg.textContent = e.message; }
+  });
+  $("#s-liste").addEventListener("click", async (ev) => {
+    const id = ev.target.dataset.supprSport; if (!id || !confirm("Supprimer cette séance ?")) return;
+    try { await api("DELETE", "/sport/" + id); chargerSport(); } catch (e) { alert(e.message); }
+  });
+
+  // ---------- Fichiers du site (GitHub) ----------
+  // Réutilise la connexion de l'admin (même navigateur), sinon en demande une.
+  let gh = lire("bs-admin");
+  let tous = [], ouvert = null;
+  const TEXTE = /\.(html?|css|js|mjs|json|md|txt|svg|webmanifest|xml|ps1)$|(^|\/)CNAME$/i;
+  const depot = () => `/repos/${encodeURIComponent(gh.pseudo)}/${encodeURIComponent(gh.depot)}`;
+  async function github(methode, chemin, corps, brut) {
+    const r = await fetch("https://api.github.com" + chemin, {
+      method: methode,
+      headers: { Authorization: "Bearer " + gh.cle, Accept: brut ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(corps ? { "Content-Type": "application/json" } : {}) },
+      body: corps ? JSON.stringify(corps) : undefined,
+      cache: "no-store",
+    });
+    if (!r.ok) { const e = new Error("github"); e.statut = r.status; throw e; }
+    return brut ? r.text() : r.json();
+  }
+  const msgGh = (e) => ({ 401: "Clé GitHub refusée ou expirée.", 403: "Cette clé n'a pas le droit d'écrire sur ce dépôt.", 404: "Dépôt introuvable.", 409: "Le fichier a changé entre-temps : rouvre-le puis réessaie.", 422: "GitHub a refusé l'envoi." }[e.statut] || "Impossible de joindre GitHub.");
+  const versBase64 = (txt) => { const o = new TextEncoder().encode(txt); let s = ""; for (let i = 0; i < o.length; i += 0x8000) s += String.fromCharCode.apply(null, o.subarray(i, i + 0x8000)); return btoa(s); };
+
+  async function initFichiers() {
+    if (!gh || !gh.cle) { $("#f-connexion").hidden = false; return; }
+    try {
+      if (!gh.branche) gh.branche = (await github("GET", depot())).default_branch;
+      const arbre = await github("GET", `${depot()}/git/trees/${encodeURIComponent(gh.branche)}?recursive=1`);
+      tous = arbre.tree.filter((t) => t.type === "blob" && TEXTE.test(t.path));
+      $("#f-connexion").hidden = true; $("#f-zone").hidden = false;
+      dessinerArbre();
+    } catch (e) {
+      $("#f-connexion").hidden = false;
+      const err = $("#g-erreur"); err.textContent = msgGh(e); err.hidden = false;
+    }
+  }
+  function dessinerArbre() {
+    const f = $("#f-filtre").value.trim().toLowerCase();
+    $("#f-arbre").innerHTML = tous.filter((t) => !f || t.path.toLowerCase().includes(f))
+      .map((t) => `<button type="button" data-chemin="${esc(t.path)}" class="${ouvert && ouvert.path === t.path ? "actif" : ""}">${esc(t.path)}</button>`).join("");
+  }
+  $("#f-filtre").addEventListener("input", dessinerArbre);
+  $("#f-arbre").addEventListener("click", async (ev) => {
+    const chemin = ev.target.dataset.chemin; if (!chemin) return;
+    const t = tous.find((x) => x.path === chemin);
+    $("#f-chemin").textContent = "Ouverture de " + chemin + "…"; $("#f-msg").textContent = "";
+    try {
+      const contenu = await github("GET", `${depot()}/contents/${chemin.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(gh.branche)}`, null, true);
+      ouvert = { path: chemin, sha: t.sha };
+      $("#f-contenu").value = contenu; $("#f-contenu").disabled = false; $("#f-enregistrer").disabled = false;
+      $("#f-chemin").textContent = chemin; dessinerArbre();
+    } catch (e) { $("#f-chemin").textContent = msgGh(e); }
+  });
+  $("#f-enregistrer").addEventListener("click", async () => {
+    if (!ouvert) return;
+    const b = $("#f-enregistrer"), msg = $("#f-msg"); b.disabled = true; msg.textContent = "Envoi…";
+    try {
+      const r = await github("PUT", `${depot()}/contents/${ouvert.path.split("/").map(encodeURIComponent).join("/")}`, {
+        message: "Modification de " + ouvert.path + " depuis Mon espace",
+        content: versBase64($("#f-contenu").value), sha: ouvert.sha, branch: gh.branche,
+      });
+      ouvert.sha = r.content.sha;
+      const t = tous.find((x) => x.path === ouvert.path); if (t) t.sha = r.content.sha;
+      msg.textContent = "Enregistré ✓ Le site se met à jour d'ici 1 à 2 minutes.";
+    } catch (e) { msg.textContent = msgGh(e); }
+    b.disabled = false;
+  });
+  $("#form-gh").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    gh = { pseudo: $("#g-pseudo").value.trim(), depot: $("#g-depot").value.trim(), cle: $("#g-cle").value.trim() };
+    ecrire("bs-admin", gh); $("#g-erreur").hidden = true; initFichiers();
+  });
+
+  // ---------- Assistant ----------
+  let fil = lire("bs-moi-chat") || [];
+  function afficherFil() {
+    $("#a-fil").innerHTML = fil.length ? fil.map((m) => `<div class="bulle ${m.role === "user" ? "moi" : "claude"}">${esc(m.content)}</div>`).join("")
+      : `<p class="aide">Pose une question sur ton site, tes jeux, tes repas…</p>`;
+    $("#a-fil").scrollTop = $("#a-fil").scrollHeight;
+  }
+  $("#form-assistant").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const zone = $("#a-texte"), texte = zone.value.trim(), msg = $("#a-msg"); if (!texte) return;
+    fil.push({ role: "user", content: texte }); zone.value = ""; afficherFil(); msg.textContent = "Claude réfléchit…";
+    try {
+      const r = await api("POST", "/assistant", { messages: fil });
+      fil.push({ role: "assistant", content: r.reponse || "(réponse vide)" }); msg.textContent = "";
+      $("#a-inactif").hidden = true;
+    } catch (e) {
+      fil.pop(); zone.value = texte;
+      if (e.data && e.data.inactif) { $("#a-inactif").hidden = false; msg.textContent = ""; }
+      else msg.textContent = e.message;
+    }
+    fil = fil.slice(-30); ecrire("bs-moi-chat", fil); afficherFil();
+  });
+  $("#a-texte").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("#form-assistant").requestSubmit(); } });
+  $("#a-vider").addEventListener("click", () => { fil = []; ecrire("bs-moi-chat", fil); afficherFil(); });
+
+  // ---------- Lancement ----------
+  if (moi && moi.cle) {
+    api("GET", "/repas").then(demarrer).catch(() => { $("#ecran-connexion").hidden = false; });
+  } else {
+    $("#ecran-connexion").hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
