@@ -239,7 +239,10 @@
     if (/Email not confirmed/i.test(s)) return "Confirme d'abord ton e-mail grâce au lien reçu.";
     if (/rate limit|too many/i.test(s)) return "Trop d'essais, réessaie dans quelques minutes.";
     if (/valid email|invalid email/i.test(s)) return "Cette adresse e-mail n'est pas valide.";
-    return "Une erreur est survenue. Réessaie dans un instant.";
+    const attente = s.match(/after (\d+) seconds?/i);
+    if (attente) return `Un e-mail vient déjà d'être demandé. Réessaie dans ${attente[1]} secondes.`;
+    if (/sending (recovery|confirmation|magic link)? ?e-?mail/i.test(s)) return "L'e-mail n'a pas pu partir. Réessaie dans quelques minutes.";
+    return "Une erreur est survenue. Réessaie dans un instant." + (s ? ` (${s.slice(0, 120)})` : "");
   };
   async function redimensionner(fichier) {
     const img = await createImageBitmap(fichier);
