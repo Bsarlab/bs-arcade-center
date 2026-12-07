@@ -254,7 +254,20 @@
     const err = $("#c-erreur"); err.hidden = true;
     moi = { api: $("#c-api").value.trim(), cle: $("#c-cle").value.trim() };
     try { await api("GET", "/repas"); ecrire("bs-moi", moi); demarrer(); }
-    catch (e) { err.textContent = e.statut === 401 ? "Clé refusée." : "Impossible de joindre l'API. Vérifie l'adresse."; err.hidden = false; }
+    catch (e) {
+      let txt;
+      if (e.statut === 401) {
+        const p = await fetch(moi.api.replace(/\/$/, "") + "/ping", { cache: "no-store" }).then((r) => r.json()).catch(() => ({}));
+        txt = p.cle === "absente"
+          ? "Ton API n'a pas de secret API_KEY : ajoute-le dans Cloudflare (Paramètres > Variables et secrets, type Secret), puis déploie."
+          : "Clé refusée : elle ne correspond pas au secret API_KEY de Cloudflare. Remets un nouveau mot de passe dans le secret et colle exactement le même ici.";
+      } else if (e.statut) {
+        txt = "L'API a répondu une erreur " + e.statut + " : " + e.message;
+      } else {
+        txt = "Impossible de joindre l'API. Vérifie l'adresse, et que la dernière version de worker.js est bien déployée.";
+      }
+      err.textContent = txt; err.hidden = false;
+    }
   });
   $("#deconnexion").addEventListener("click", () => { ecrire("bs-moi", null); location.reload(); });
 
