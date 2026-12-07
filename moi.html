@@ -134,18 +134,27 @@
     .etat.ko i { background: var(--braise); }
     @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgba(34,230,208,.6); } 70%, 100% { box-shadow: 0 0 0 10px rgba(34,230,208,0); } }
 
-    .orbites { position: relative; width: min(420px, 90vw); aspect-ratio: 1; margin: 0 auto; }
-    .orbite { position: absolute; inset: var(--i); border-radius: 50%; border: 1px dashed rgba(150,160,255,.22); animation: tour var(--d) linear infinite; }
-    .orbite.inverse { animation-direction: reverse; }
+    .orbites { position: relative; width: min(470px, 92vw); aspect-ratio: 1; margin: 0 auto; }
+    .orbite { position: absolute; inset: var(--i); border-radius: 50%; border: 1px dashed rgba(150,160,255,.22); animation: tour var(--d) linear infinite var(--sens, normal), anneau-entre .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: 0s, var(--retard-anneau, 0ms); }
+    .orbite::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, rgba(124,92,255,.35) 85%, rgba(34,230,208,.6) 100%); -webkit-mask: radial-gradient(circle, transparent calc(70.71% - 1.5px), #000 calc(70.71% - 1px), #000 70.71%, transparent calc(70.71% + .5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); opacity: .8; }
+    @keyframes anneau-entre { from { opacity: 0; scale: .6; } }
     .planete { position: absolute; left: 50%; top: 0; translate: -50% -50%; rotate: var(--a); transform-origin: 50% calc(50% + var(--r)); }
-    .planete > button { position: relative; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--bord-fort); background: var(--verre-fort); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--texte); cursor: pointer; animation: tour var(--d) linear infinite reverse; transition: border-color .2s, box-shadow .2s; }
-    .orbite.inverse .planete > button { animation-direction: normal; }
-    .planete > button > span { display: grid; place-items: center; rotate: calc(var(--a) * -1); }
-    .planete > button:hover, .planete > button:focus-visible { border-color: var(--signal); box-shadow: 0 0 24px rgba(34,230,208,.45); }
-    .planete svg { width: 23px; height: 23px; }
-    .planete small { position: absolute; top: 68px; left: 50%; translate: -50% 0; padding: 3px 9px; border-radius: 999px; background: var(--verre-fort); border: 1px solid var(--bord); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
-    .planete > button:hover small, .planete > button:focus-visible small { opacity: 1; }
-    .noyau { position: absolute; inset: 31%; display: grid; place-items: center; }
+    .planete > button { position: relative; display: grid; place-items: center; width: var(--taille, 58px); height: var(--taille, 58px); padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
+      border: 1px solid color-mix(in srgb, var(--c) 70%, white 10%);
+      background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--c) 30%, white) 0, var(--c) 42%, color-mix(in srgb, var(--c) 35%, #060818) 100%);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--c) 55%, transparent), inset -6px -8px 14px rgba(0,0,0,.35), inset 3px 4px 8px rgba(255,255,255,.25);
+      animation: tour var(--d) linear infinite var(--contre, reverse); transition: scale .35s cubic-bezier(.2,.9,.3,1.4), box-shadow .3s; }
+    .planete > button > span { display: grid; place-items: center; rotate: calc(var(--a) * -1); animation: astre-entre .8s cubic-bezier(.2,.9,.3,1.35) both; animation-delay: var(--retard, 0ms); }
+    @keyframes astre-entre { 0% { opacity: 0; scale: 0; filter: blur(6px); } 60% { opacity: 1; filter: none; } 100% { opacity: 1; scale: 1; } }
+    .planete > button::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; pointer-events: none; animation: onde .9s ease-out both; animation-delay: calc(var(--retard, 0ms) + 150ms); }
+    @keyframes onde { 0% { opacity: .9; scale: .6; } 100% { opacity: 0; scale: 1.9; } }
+    .planete > button:hover, .planete > button:focus-visible { scale: 1.18; box-shadow: 0 0 36px var(--c), inset -6px -8px 14px rgba(0,0,0,.3), inset 3px 4px 8px rgba(255,255,255,.3); }
+    .planete svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+    .planete small { position: absolute; top: calc(var(--taille, 58px) + 8px); left: 50%; translate: -50% 4px; padding: 3px 10px; border-radius: 999px; background: rgba(6,8,24,.85); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .2s, translate .2s; pointer-events: none; }
+    .planete > button:hover small, .planete > button:focus-visible small { opacity: 1; translate: -50% 0; }
+    @media (hover: none) { .planete small { opacity: 1; translate: -50% 0; background: none; border: 0; color: var(--doux); } }
+    .noyau { position: absolute; inset: 36%; display: grid; place-items: center; animation: noyau-entre 1s cubic-bezier(.2,.9,.3,1.3) both; }
+    @keyframes noyau-entre { from { opacity: 0; scale: .3; rotate: -40deg; } }
     .noyau::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle, rgba(124,92,255,.5), transparent 70%); filter: blur(12px); animation: respire 5s ease-in-out infinite; }
     .noyau .logo { position: relative; width: 100%; height: 100%; }
     @keyframes respire { 50% { transform: scale(1.12); opacity: .7; } }
@@ -295,6 +304,44 @@
     .ecrire { display: flex; gap: 10px; align-items: end; }
     .ecrire textarea { min-height: 52px; resize: vertical; }
 
+    /* ---------- Transitions entre les pages ---------- */
+    main { view-transition-name: contenu; }
+    .rail { view-transition-name: rail; }
+    .barre-mobile { view-transition-name: barre; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+    ::view-transition-old(contenu) { animation: vt-sortie .28s cubic-bezier(.4,0,.2,1) both; }
+    ::view-transition-new(contenu) { animation: vt-entree .5s cubic-bezier(.2,.8,.2,1) both; }
+    html[data-sens="arriere"]::view-transition-old(contenu) { animation-name: vt-sortie-arriere; }
+    html[data-sens="arriere"]::view-transition-new(contenu) { animation-name: vt-entree-arriere; }
+    @keyframes vt-sortie { to { opacity: 0; transform: translateX(-28px) scale(.985); filter: blur(6px); } }
+    @keyframes vt-entree { from { opacity: 0; transform: translateX(36px) scale(.985); filter: blur(6px); } }
+    @keyframes vt-sortie-arriere { to { opacity: 0; transform: translateX(28px) scale(.985); filter: blur(6px); } }
+    @keyframes vt-entree-arriere { from { opacity: 0; transform: translateX(-36px) scale(.985); filter: blur(6px); } }
+    ::view-transition-group(pastille-outil) { animation-duration: .55s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+
+    /* Apparition en cascade des éléments d'une page */
+    .echelon > * { animation: echelon .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 55ms + 80ms); }
+    @keyframes echelon { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+    /* Lumière qui suit la souris sur les panneaux */
+    .verre { background-image: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(160,170,255,.09), transparent 45%); }
+    .verre { position: relative; }
+    .verre:not(.carte-outil)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+      background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgba(34,230,208,.55), transparent 60%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    .chiffre, .panneau, .carte-outil, .raccourci, .jeu, .stat { position: relative; }
+    .raccourci, .stat { background-image: radial-gradient(300px circle at var(--mx, -999px) var(--my, -999px), rgba(160,170,255,.08), transparent 45%); }
+
+    /* Cartes de jeux qui s'inclinent */
+    .grille-jeux { perspective: 1000px; }
+    .jeu { transform-style: preserve-3d; transition: border-color .2s, transform .25s ease-out; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0)); }
+    .jeu:hover { --ty: -4px; }
+    .jeu::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.18), transparent 50%); opacity: 0; transition: opacity .3s; }
+    .jeu:hover::after { opacity: 1; }
+
+    /* Barre de menu : la pastille active brille */
+    .nav[aria-current="page"] svg { color: var(--signal); filter: drop-shadow(0 0 6px rgba(34,230,208,.6)); }
+
     /* ---------- Palette de commandes ---------- */
     .palette-fond { position: fixed; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; padding: 12vh 16px 16px; background: rgba(3,4,14,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
     .palette { width: min(620px, 100%); max-height: 70vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: rgba(16,19,52,.94); border: 1px solid var(--bord-fort); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(34,230,208,.08); animation: pop .18s ease-out; }
@@ -318,6 +365,7 @@
 
     @media (hover: none) { .clavier, .chercher kbd, .actions > kbd { display: none; } }
     @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
@@ -441,21 +489,10 @@
             <span class="etat" id="etat-api"><i></i><span>API…</span></span>
           </div>
         </div>
-        <div class="orbites" aria-label="Raccourcis">
-          <div class="orbite" style="--i:4%;--d:80s">
-            <div class="planete" style="--a:25deg;--r:200px"><button type="button" data-aller="jeux" aria-label="Jeux"><span><svg><use href="#i-jeux"/></svg><small>Jeux</small></span></button></div>
-            <div class="planete" style="--a:145deg;--r:200px"><button type="button" data-lien="admin.html" aria-label="Admin du site"><span><svg><use href="#i-admin"/></svg><small>Admin</small></span></button></div>
-            <div class="planete" style="--a:265deg;--r:200px"><button type="button" data-aller="fichiers" aria-label="Fichiers"><span><svg><use href="#i-fichiers"/></svg><small>Fichiers</small></span></button></div>
-          </div>
-          <div class="orbite inverse" style="--i:19%;--d:52s">
-            <div class="planete" style="--a:70deg;--r:130px"><button type="button" data-aller="outils" aria-label="Outils"><span><svg><use href="#i-outils"/></svg><small>Outils</small></span></button></div>
-            <div class="planete" style="--a:250deg;--r:130px"><button type="button" data-lien="./" aria-label="Voir le site"><span><svg><use href="#i-site"/></svg><small>Le site</small></span></button></div>
-          </div>
-          <div class="noyau"><svg class="logo" role="img" aria-label="BS"><use href="#logo-bs"/></svg></div>
-        </div>
+        <div class="orbites" id="orbites" aria-label="Raccourcis"></div>
       </section>
 
-      <div class="chiffres">
+      <div class="chiffres echelon">
         <div class="chiffre verre"><span class="aide">Jeux en ligne</span><div class="valeur"><span id="v-jeux">0</span><small>jeux</small></div></div>
         <div class="chiffre verre"><span class="aide">Dernière mise à jour du site</span><div class="valeur" id="v-maj" style="font-size:22px">–</div></div>
         <div class="chiffre verre"><span class="aide">Outils privés</span><div class="valeur"><span id="v-outils">0</span><small>outils</small></div></div>
@@ -468,7 +505,7 @@
         </section>
         <section class="panneau verre">
           <h2>Raccourcis</h2>
-          <div class="raccourcis" style="grid-template-columns:minmax(0,1fr)">
+          <div class="raccourcis echelon" style="grid-template-columns:minmax(0,1fr)">
             <a class="raccourci cyan" href="admin.html" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-admin"/></svg></span><div><strong>Admin du site</strong><span>Jeux, textes, apparence</span></div></a>
             <a class="raccourci" href="https://github.com/Bsarlab/bs-arcade-center" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-github"/></svg></span><div><strong>GitHub</strong><span>Le dépôt du site</span></div></a>
             <a class="raccourci rose" href="https://dash.cloudflare.com/" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-nuage"/></svg></span><div><strong>Cloudflare</strong><span>Ton API et sa base</span></div></a>
@@ -612,14 +649,78 @@
     taille(); dessin();
   })();
 
-  // ---------- Orbites : rayon adapté à la taille de l'écran ----------
+  // ---------- Orbites : chaque destination et chaque outil est une planète de sa couleur ----------
+  function couleurPlanete(i, n) { return `hsl(${Math.round((205 + i * 360 / Math.max(n, 1)) % 360)} 85% 62%)`; }
+  function planetes() {
+    const base = [
+      { nom: "Jeux", ico: "i-jeux", attr: 'data-aller="jeux"' },
+      { nom: "Fichiers", ico: "i-fichiers", attr: 'data-aller="fichiers"' },
+      { nom: "Outils", ico: "i-outils", attr: 'data-aller="outils"' },
+      { nom: "Assistant", ico: "i-assistant", attr: 'data-aller="assistant"' },
+      { nom: "Admin", ico: "i-admin", attr: 'data-lien="admin.html"' },
+      { nom: "Le site", ico: "i-site", attr: 'data-lien="./"' },
+    ];
+    const outilsListe = [...(typeof INTEGRES !== "undefined" ? INTEGRES : []), ...((infoApi && infoApi.outils) || [])]
+      .map((o) => ({ nom: o.nom, ico: "t-" + (o.icone || "etoile"), attr: `data-outil="${esc(o.id)}"` }));
+    return [...base, ...outilsListe];
+  }
+  let orbitesSignature = "";
+  function dessinerOrbites(forcer) {
+    const zone = $("#orbites"); if (!zone) return;
+    const liste = planetes(), sig = liste.map((p) => p.nom).join("|");
+    if (!forcer && sig === orbitesSignature && zone.childElementCount) return;
+    orbitesSignature = sig;
+    // Répartition sur les anneaux, proportionnelle à leur taille (plus de planètes sur les grands anneaux)
+    const total = liste.length, nb = Math.min(3, Math.max(1, Math.ceil(total / 6)));
+    const insets = { 1: [9], 2: [21, 5], 3: [25, 15, 5] }[nb];
+    const rayons = insets.map((i) => 50 - i), somme = rayons.reduce((a, b) => a + b, 0);
+    const anneaux = rayons.map((r) => Math.max(1, Math.round(total * r / somme)));
+    let ecart = total - anneaux.reduce((a, b) => a + b, 0);
+    for (let a = anneaux.length - 1; ecart !== 0; a = (a + anneaux.length - 1) % anneaux.length) { if (ecart > 0) { anneaux[a]++; ecart--; } else if (anneaux[a] > 1) { anneaux[a]--; ecart++; } }
+    const taille = nb >= 3 ? 46 : nb === 2 ? 52 : 58;
+    let html = "", idx = 0;
+    anneaux.forEach((n, a) => {
+      const depart = a * 37;
+      html += `<div class="orbite" style="--i:${insets[a]}%;--d:${42 + a * 18}s;--sens:${a % 2 ? "reverse" : "normal"};--contre:${a % 2 ? "normal" : "reverse"};--retard-anneau:${a * 160}ms;--taille:${taille}px">`;
+      for (let j = 0; j < n; j++, idx++) {
+        const p = liste[idx];
+        html += `<div class="planete" style="--a:${depart + j * 360 / n}deg;--c:${couleurPlanete(idx, liste.length)};--retard:${400 + idx * 170}ms">
+          <button type="button" ${p.attr} aria-label="${esc(p.nom)}"><span><svg><use href="#${p.ico}"/></svg><small>${esc(p.nom)}</small></span></button></div>`;
+      }
+      html += `</div>`;
+    });
+    zone.innerHTML = html + `<div class="noyau"><svg class="logo" role="img" aria-label="BS"><use href="#logo-bs"/></svg></div>`;
+    ajusterOrbites();
+  }
   function ajusterOrbites() {
     document.querySelectorAll(".orbite").forEach((orb) => {
-      const r = orb.getBoundingClientRect().width / 2;
+      const r = orb.offsetWidth / 2;
       if (r) orb.querySelectorAll(".planete").forEach((p) => p.style.setProperty("--r", r + "px"));
     });
   }
   addEventListener("resize", ajusterOrbites);
+
+  // ---------- Effets : cascade, lumière qui suit la souris, cartes qui s'inclinent ----------
+  function echelonner(el) {
+    if (!el || calme) return;
+    [...el.children].forEach((c, i) => c.style.setProperty("--n", Math.min(i, 18)));
+    el.classList.remove("echelon"); void el.offsetWidth; el.classList.add("echelon");
+  }
+  if (!calme && !matchMedia("(hover: none)").matches) {
+    document.addEventListener("pointermove", (ev) => {
+      const c = ev.target.closest?.(".verre, .raccourci, .stat, .jeu"); if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", ev.clientX - r.left + "px"); c.style.setProperty("--my", ev.clientY - r.top + "px");
+      if (c.classList.contains("jeu")) {
+        c.style.setProperty("--ry", ((ev.clientX - r.left) / r.width - .5) * 12 + "deg");
+        c.style.setProperty("--rx", -((ev.clientY - r.top) / r.height - .5) * 10 + "deg");
+      }
+    }, { passive: true });
+    document.addEventListener("pointerout", (ev) => {
+      const c = ev.target.closest?.(".jeu"); if (!c || c.contains(ev.relatedTarget)) return;
+      c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg");
+    });
+  }
 
   // ---------- Horloge ----------
   function tic() {
@@ -671,10 +772,23 @@
     const [vue, ...reste] = h.split("/");
     return { vue: VUES.includes(vue) ? vue : "accueil", detail: reste.join("/") };
   }
+  // Transitions : la page glisse dans le sens de la navigation, les éléments partagés se transforment
+  const rang = (h) => { const [v, ...d] = decodeURIComponent(h.replace(/^#/, "")).split("/"); return Math.max(0, VUES.indexOf(v)) * 10 + d.filter(Boolean).length; };
+  let morph = null;
+  function transition(maj, sens) {
+    document.documentElement.dataset.sens = sens;
+    if (!document.startViewTransition || calme) { maj(); return; }
+    enTransition = true;
+    const vt = document.startViewTransition(() => { maj(); });
+    vt.finished.finally(() => { enTransition = false; if (morph) { morph.style.viewTransitionName = ""; morph = null; } document.querySelectorAll(".pastille-outil.grande").forEach((x) => (x.style.viewTransitionName = "")); });
+  }
+  let enTransition = false, dernierHash = location.hash;
   function aller(vue, detail = "") {
     const cible = "#" + vue + (detail ? "/" + detail : "");
+    const sens = rang(cible) >= rang(location.hash) ? "avant" : "arriere";
     if (location.hash !== cible) history.pushState(null, "", cible);
-    afficher();
+    dernierHash = cible;
+    transition(() => afficher(), sens);
   }
   async function afficher() {
     const { vue, detail } = lireHash();
@@ -684,21 +798,25 @@
     document.querySelectorAll("[data-aller]").forEach((b) => { if (b.classList.contains("marque")) return; b.dataset.aller === vue ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
     document.querySelectorAll("[data-vue]").forEach((v) => { v.hidden = v.dataset.vue !== vue; });
     const el = document.querySelector(`[data-vue="${vue}"]`);
-    if (!calme && vue !== vueActuelle) { el.classList.remove("anime"); void el.offsetWidth; el.classList.add("anime"); }
+    if (!calme && vue !== vueActuelle && !enTransition) { el.classList.remove("anime"); void el.offsetWidth; el.classList.add("anime"); }
     if (vue !== vueActuelle || vue === "outils") scrollTo({ top: 0 });
     const titreOutil = vue === "outils" && detail ? (detail.startsWith("nouveau") ? "Nouvel outil" : trouverOutilLocal(detail.split("/")[0])?.nom) : "";
     document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant" }[vue]) + " – BS";
+    const precedente = vueActuelle;
     vueActuelle = vue;
-    if (vue === "accueil") { ajusterOrbites(); resume(); }
+    if (vue === "accueil") { if (precedente !== "accueil" || !$("#orbites").childElementCount) { dessinerOrbites(true); echelonner($(".chiffres")); echelonner($(".raccourcis")); } resume(); }
     if (vue === "jeux") dessinerJeux();
-    if (vue === "outils") { dessinerNavOutils(); dessinerOutils(detail); }
+    if (vue === "outils") {
+      dessinerNavOutils(); dessinerOutils(detail);
+      if (morph) { const t = document.querySelector("#outils-zone .tete-outil .pastille-outil"); if (t) t.style.viewTransitionName = "pastille-outil"; }
+    }
     if (vue === "assistant") afficherFil();
     if (vue === "fichiers") {
       if (!fichiersCharges) { fichiersCharges = true; await initFichiers(); }
       if (detail && (!ouvert || ouvert.path !== detail)) ouvrirFichier(detail);
     }
   }
-  addEventListener("popstate", afficher);
+  addEventListener("popstate", () => { const sens = rang(location.hash) >= rang(dernierHash) ? "avant" : "arriere"; dernierHash = location.hash; transition(() => afficher(), sens); });
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-aller]"); if (b) { ev.preventDefault(); aller(b.dataset.aller); return; }
     const l = ev.target.closest("[data-lien]"); if (l) { open(l.dataset.lien, "_blank", "noopener"); return; }
@@ -740,7 +858,7 @@
     try {
       infoApi = infoApi || await api("GET", "/moi");
       etatApi.className = "etat ok"; etatApi.lastElementChild.textContent = "API en ligne";
-      dessinerNavOutils();
+      dessinerNavOutils(); dessinerOrbites();
     } catch { etatApi.className = "etat ko"; etatApi.lastElementChild.textContent = "API injoignable"; }
     chargerActivite();
   }
@@ -754,6 +872,7 @@
       activiteChargee = true;
       if (commits[0]) $("#v-maj").textContent = ilYa(commits[0].commit.author.date);
       ul.innerHTML = commits.map((c) => `<li><strong>${esc(c.commit.message.split("\n")[0])}</strong><span>${esc(ilYa(c.commit.author.date))}</span></li>`).join("");
+      echelonner(ul);
     } catch { ul.innerHTML = `<li><span>L'historique n'a pas pu être chargé. Réessaie dans quelques minutes.</span></li>`; }
   }
 
@@ -776,6 +895,7 @@
         </div>
       </article>`).join("")
       : `<p class="vide">Aucun jeu ne correspond à « ${esc($("#jeux-filtre").value)} ».</p>`;
+    if (!$("#jeux-filtre").value) echelonner($("#jeux"));
   }
   $("#jeux-filtre").addEventListener("input", dessinerJeux);
   document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-fichier]"); if (b) aller("fichiers", b.dataset.fichier); });
@@ -812,7 +932,7 @@
 
   async function rafraichirOutils() {
     infoApi = await api("GET", "/moi");
-    dessinerNavOutils();
+    dessinerNavOutils(); dessinerOrbites();
     return outils();
   }
   function dessinerNavOutils() {
@@ -822,7 +942,12 @@
     const n = outils().length + INTEGRES.length;
     $("#v-outils").textContent = n;
   }
-  document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-outil]"); if (b) aller("outils", b.dataset.outil); });
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-outil]"); if (!b) return;
+    const pa = b.querySelector(".pastille-outil");
+    if (pa && !calme) { pa.style.viewTransitionName = "pastille-outil"; morph = pa; }
+    aller("outils", b.dataset.outil);
+  });
 
   function dessinerOutils(detail) {
     const [id, action] = (detail || "").split("/");
@@ -852,9 +977,10 @@
             <div><h3>${esc(o.nom)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ""}</div>
             <span class="compte">${o.entrees || 0} entrée${(o.entrees || 0) > 1 ? "s" : ""}, ${o.champs.length} champ${o.champs.length > 1 ? "s" : ""}</span>
           </button>`).join("")}
-          <button class="carte-outil creer" type="button" data-nouvel-outil><span class="pastille-outil"><svg><use href="#i-plus"/></svg></span><h3>Nouvel outil</h3><p>Choisis ses champs, sa couleur, son icône.</p></button>
+          <button class="carte-outil creer" type="button" data-nouvel-outil data-dernier><span class="pastille-outil"><svg><use href="#i-plus"/></svg></span><h3>Nouvel outil</h3><p>Choisis ses champs, sa couleur, son icône.</p></button>
         </div>
       </div>`;
+    echelonner(zone.querySelector(".grille-outils"));
   }
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-nouvel-outil]")) { aller("outils", "nouveau"); return; }
