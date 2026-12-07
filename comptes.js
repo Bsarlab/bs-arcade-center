@@ -89,14 +89,16 @@
       setTimeout(rafraichirPastilleObjectifs, 2500);
       setTimeout(() => window.BS_PLATEFORME.demarrerFil?.(), 3000);
       setTimeout(() => { if (new Date().getDay() === 1) window.BS_PLATEFORME.recapSemaine?.(false); }, 6000);
-      sb.auth.onAuthStateChange(async (evt, s) => {
+      // Ne jamais attendre un appel Supabase directement dans ce rappel : la bibliothèque reste
+      // bloquée (ex. « Enregistrer » le nouveau mot de passe ne répondait plus). On décale avec setTimeout.
+      sb.auth.onAuthStateChange((evt, s) => setTimeout(async () => {
         session = s;
         if (evt === "PASSWORD_RECOVERY") { etat.mode = "nouveau-mdp"; }
         await lireProfil(); partagerProfil();
         if (evt === "SIGNED_IN") setTimeout(() => window.BS_PLATEFORME.verifierNouveautes?.(), 1200);
         if (evt === "SIGNED_IN" || evt === "SIGNED_OUT") { window.dispatchEvent(new CustomEvent("bs-session")); rafraichirPastilleObjectifs(); }
         if (typeof pageActuelle !== "undefined" && pageActuelle === "compte") rafraichir();
-      });
+      }, 0));
       if (typeof pageActuelle !== "undefined" && pageActuelle === "compte") rafraichir();
     } catch (e) {
       console.error(e);
@@ -239,6 +241,9 @@
     if (/Email not confirmed/i.test(s)) return "Confirme d'abord ton e-mail grâce au lien reçu.";
     if (/rate limit|too many/i.test(s)) return "Trop d'essais, réessaie dans quelques minutes.";
     if (/valid email|invalid email/i.test(s)) return "Cette adresse e-mail n'est pas valide.";
+    if (/different from the old/i.test(s)) return "Choisis un mot de passe différent de l'ancien.";
+    if (/session missing|session_not_found/i.test(s)) return "Ce lien n'est plus valable. Redemande un mail « mot de passe oublié ».";
+    if (/^Le serveur/.test(s)) return s;
     const attente = s.match(/after (\d+) seconds?/i);
     if (attente) return `Un e-mail vient déjà d'être demandé. Réessaie dans ${attente[1]} secondes.`;
     if (/sending (recovery|confirmation|magic link)? ?e-?mail/i.test(s)) return "L'e-mail n'a pas pu partir. Réessaie dans quelques minutes.";
@@ -301,9 +306,10 @@
         if (error) throw error;
         etat.message = "Si un compte existe, un e-mail pour changer de mot de passe vient d'être envoyé.";
       } else if (mode === "nouveau-mdp") {
-        const { error } = await sb.auth.updateUser({ password: v("cMdp") });
+        const delai = new Promise((_, non) => setTimeout(() => non(new Error("Le serveur ne répond pas. Recharge la page puis réessaie.")), 20000));
+        const { error } = await Promise.race([sb.auth.updateUser({ password: v("cMdp") }), delai]);
         if (error) throw error;
-        etat.mode = "connexion"; etat.message = "Mot de passe changé !";
+        etat.mode = "connexion"; etat.message = "Mot de passe changé ! Tu es connecté.";
       } else if (mode === "profil") {
         if (!v("cPseudo")) throw new Error("pseudo");
         let avatar = avatarChoisi || profil?.avatar || AVATARS[0];
