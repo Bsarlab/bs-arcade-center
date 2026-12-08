@@ -309,8 +309,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--vert)}
 <div class="page">
   <header class="tete">
     <div>
-      <h1><span>Nutrition & courses</span>Bien manger pour être en forme</h1>
-      <p>Des repas simples et pas chers, riches en protéines pour le muscle, ta semaine prévue et la liste de courses qui se fait toute seule.</p>
+      <h1><span>Nutrition & courses</span>Manger léger, rester en forme</h1>
+      <p>Des repas simples, pas chers et rassasiants pour perdre du poids sans fringale, ta semaine prévue et la liste de courses qui se fait toute seule.</p>
       <div class="resume" id="resume"></div>
     </div>
     <div class="scene" id="scene" aria-hidden="true">
@@ -513,6 +513,24 @@ const PROT = {
   haricots: .02, brocoli: .03, epinards: .03, petitspois: .055, poelee: .02, colin: .17, fruitsrouges: .01,
   avoine: .13, riz: .07, pates: .13, semoule: .12, lentilles: .24, poischiches: .07, haricotsrouges: .08, tomconc: .012, thon: 26, sardines: 20, cacahuete: 4, noix: .18, tortilla: 3, miel: 0, pain: 3, farine: .1, champignons: .03, nouilles: .12, raisins: .03,
 };
+/* Calories approximatives par unité (kcal pour 1 g, 1 ml, 1 pièce, 1 tranche, 1 boîte, 1 cuillère), d'après les tables nutritionnelles courantes */
+const KCAL = {
+  banane: 105, pomme: 80, orange: 60, citron: 15, tomate: 20, concombre: 40, salade: 30, oignon: 40, ail: 4, carotte: .41, courgette: .17, poivron: 30, pdt: .77, patate: .86, champignons: .22,
+  oeuf: 75, yaourt: 65, fblanc: .5, skyr: .6, lait: .46, emmental: 3.8, feta: 2.6, creme: 1.3,
+  poulet: 1.1, dinde: 1.1, steak: 125, jambon: 45, haricots: .3, brocoli: .3, epinards: .25, petitspois: .8, poelee: .5, colin: .8, fruitsrouges: .45,
+  avoine: 3.7, riz: 3.5, pates: 3.5, semoule: 3.5, nouilles: 3.6, farine: 3.4, lentilles: 3.4, poischiches: 1.2, haricotsrouges: 1.1, tomconc: .25,
+  thon: 110, sardines: 200, cacahuete: 95, noix: 6.5, tortilla: 130, miel: 20, pain: 70, raisins: 3,
+  huile: 90, cannelle: 0, curry: 5, cumin: 5, soja: 10, bouillon: 10,
+};
+/* Mode perte de poids : moins de féculents et de matières grasses, plus de légumes, mêmes protéines */
+const FECULENTS = new Set(["riz", "pates", "semoule", "nouilles", "pdt", "patate", "pain", "tortilla", "avoine", "farine"]);
+const GRAS = new Set(["huile", "creme", "emmental", "feta", "cacahuete", "noix", "miel", "raisins"]);
+const LEGUMES = new Set(["carotte", "courgette", "haricots", "brocoli", "epinards", "poelee", "champignons"]);
+const facteur = (cle) => (state.objectif !== "perte" ? 1 : FECULENTS.has(cle) ? 1 : GRAS.has(cle) ? .7 : LEGUMES.has(cle) ? 1.3 : 1);
+// Ce que vise la semaine automatique : ton repère, sinon un repère modéré (perdre doucement en faisant du sport, sans tomber trop bas)
+const cibleJour = () => state.kcalObj || (state.objectif === "perte" ? 1800 : 2200);
+const PART = { pdj: .22, midi: .32, collation: .1, soir: .36 };
+
 /* Ce qu'on dessine dans l'assiette pour chaque ingrédient */
 const DESSIN = {
   riz: "grains", semoule: "grains", pates: "pates", poulet: "viande", dinde: "viande", steak: "steak", jambon: "jambon", colin: "poisson", thon: "thon", sardines: "sardine", oeuf: "oeuf",
@@ -528,10 +546,10 @@ const CLE = "bs-courses-v1";
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const MOMENTS = [{ id: "pdj", nom: "Petit-déj", ico: "i-pdj" }, { id: "midi", nom: "Midi", ico: "i-midi" }, { id: "collation", nom: "Collation", ico: "i-collation" }, { id: "soir", nom: "Soir", ico: "i-soir" }];
 const typeMoment = (m) => (m === "pdj" ? "pdj" : m === "collation" ? "collation" : "plat");
-let state = { personnes: 1, objectif: "muscle", poids: null, repas: { pdj: true, midi: true, collation: true, soir: true }, restes: true, semaine: {}, coches: {}, extras: [], mes: [], choix: { pdj: [], midi: [], collation: [], soir: [] }, t: 0 };
+let state = { personnes: 1, objectif: "perte", poids: null, kcalObj: null, repas: { pdj: true, midi: true, collation: true, soir: true }, restes: true, semaine: {}, coches: {}, extras: [], mes: [], choix: { pdj: [], midi: [], collation: [], soir: [] }, t: 0 };
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && typeof s === "object") state = Object.assign(state, s); } catch {}
 if (state.repas.collation === undefined) state.repas.collation = true;
-if (!state.objectif) state.objectif = "muscle";
+if (!state.objectif || state.objectif === "muscle") state.objectif = "perte";
 const normaliserChoix = () => { state.choix = Object.assign({ pdj: [], midi: [], collation: [], soir: [] }, state.choix || {}); };
 normaliserChoix();
 let onglet = "plats", section = "pdj", filtre = "tout", recherche = "", pretSauver = false;
@@ -559,7 +577,7 @@ async function cloudCharger() {
     if (d.valeur && (d.valeur.t || 0) > (state.t || 0)) {
       state = Object.assign(state, d.valeur);
       if (state.repas.collation === undefined) state.repas.collation = true;
-      normaliserChoix();
+      normaliserChoix(); if (state.objectif === "muscle") state.objectif = "perte";
       try { localStorage.setItem(CLE, JSON.stringify(state)); } catch {}
       dessiner();
     }
@@ -572,7 +590,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && cl
 /* ================= Outils ================= */
 const recettes = () => [...BASE, ...(state.mes || [])];
 const recette = (id) => recettes().find((r) => r.id === id);
-function infoIng(item) {
+function infoIng(item) { const i = infoIngBrut(item); i.q = i.q * facteur(i.cle); return i; }
+function infoIngBrut(item) {
   if (Array.isArray(item)) { const d = ING[item[0]] || [item[0], "au", "pièce"]; return { cle: item[0], nom: d[0], rayon: d[1], u: d[2], q: item[1] }; }
   const n = sansAccents(item.nom);
   const connu = Object.entries(ING).find(([, d]) => sansAccents(d[0]) === n || sansAccents(d[0]).replace(/s\b/g, "") === n.replace(/s\b/g, ""));
@@ -583,7 +602,15 @@ function proteines(r) {   // pour 1 personne
   if (!r) return 0;
   return r.ing.map(infoIng).reduce((s, i) => s + (PROT[i.cle] != null ? PROT[i.cle] * i.q : 0), 0) + (r.protIa || 0);
 }
-const objectifJour = () => (state.poids ? Math.round(state.poids * (state.objectif === "muscle" ? 1.6 : 1.2)) : null);
+function calories(r) {   // pour 1 personne
+  if (!r) return 0;
+  return r.ing.map(infoIng).reduce((s, i) => s + (KCAL[i.cle] != null ? KCAL[i.cle] * i.q : 0), 0) + (r.kcalIa || 0);
+}
+const SEUIL_LEGER = { pdj: 380, collation: 200, plat: 520 };
+const estLeger = (r) => calories(r) <= SEUIL_LEGER[r.moment];
+const kcalJour = (j) => MOMENTS.filter((m) => state.repas[m.id]).reduce((s, m) => { const c = state.semaine[j + "-" + m.id]; return s + (c ? calories(recette(c.id)) : 0); }, 0);
+const kal = (n) => Math.round(n / 10) * 10;
+const objectifJour = () => (state.poids ? Math.round(state.poids * (state.objectif === "perte" ? 1.4 : 1.2)) : null);
 function protJour(j) { return MOMENTS.filter((m) => state.repas[m.id]).reduce((s, m) => { const c = state.semaine[j + "-" + m.id]; return s + (c ? proteines(recette(c.id)) : 0); }, 0); }
 const FRACTIONS = { .25: "¼", .5: "½", .75: "¾" };
 function joliNombre(q) { const e = Math.floor(q), f = Math.round((q - e) * 4) / 4; if (f === 1) return String(e + 1); if (FRACTIONS[f]) return (e ? e + " " : "") + FRACTIONS[f]; return String(Math.round(q * 10) / 10).replace(".", ","); }
@@ -759,10 +786,10 @@ function candidats(m) {
 }
 function remplirSemaine(garderExistant) {
   const sem = garderExistant ? { ...state.semaine } : {};
-  const muscle = state.objectif === "muscle", rnd = graine(Date.now() & 0xffffffff);
+  const perte = state.objectif === "perte", rnd = graine(Date.now() & 0xffffffff);
   // petit-déj et collation : tes plats choisis à tour de rôle, sinon les plus adaptés à ton objectif
   const tourner = (m, n) => { const c = candidats(m), choisis = (state.choix[m] || []).length;
-    return c.map((r) => [choisis ? rnd() : proteines(r) * (muscle ? 1 : .3) + rnd() * 14, r]).sort((x, y) => (choisis ? x[0] - y[0] : y[0] - x[0])).slice(0, choisis ? c.length : n).map((x) => x[1]); };
+    return c.map((r) => [choisis ? rnd() : proteines(r) * .4 - Math.abs(calories(r) - cibleJour() * PART[m]) / 12 + rnd() * 12, r]).sort((x, y) => (choisis ? x[0] - y[0] : y[0] - x[0])).slice(0, choisis ? c.length : n).map((x) => x[1]); };
   const pdjs = tourner("pdj", 4), cols = tourner("collation", 3);
   const derniers = [], panier = new Set();
   const choisirPlat = (m) => {
@@ -775,7 +802,7 @@ function remplirSemaine(garderExistant) {
       if (prec && prec.prot === r.prot && liste.length > 3) n -= 3;
       const ings = r.ing.map(infoIng).filter((i) => i.rayon !== "pl");
       n += ings.filter((i) => panier.has(i.cle)).length * 1.1 - ings.length * .3;
-      if (muscle) n += proteines(r) / 12;
+      n += proteines(r) / 30 - Math.abs(calories(r) - cibleJour() * PART[m]) / 110;
       if (n > note) { note = n; meilleur = r; }
     }
     meilleur = meilleur || liste[Math.floor(rnd() * liste.length)];
@@ -828,21 +855,22 @@ const g = (n) => Math.round(n);
 function dessinerResume() {
   const a = listeCourses().filter((i) => i.rayon !== "pl"), restants = a.filter((i) => !state.coches[i.cle]).length;
   const obj = objectifJour();
-  $("#resume").innerHTML = `<span class="puce">${state.objectif === "muscle" ? "💪 Objectif <b>muscle</b>" : "🌿 Objectif <b>forme</b>"}</span>${obj ? `<span class="puce"><b>${obj} g</b> de protéines par jour</span>` : ""}<span class="puce"><b>${restants}</b> article${restants > 1 ? "s" : ""} à acheter</span>${CLOUD ? `<span class="puce cloud" id="cloud"></span>` : ""}`;
+  $("#resume").innerHTML = `<span class="puce">${state.objectif === "perte" ? "🔥 Objectif <b>perte de poids</b>" : "🌿 Objectif <b>forme</b>"}</span>${state.kcalObj ? `<span class="puce">Repère <b>${state.kcalObj} kcal</b> par jour</span>` : ""}<span class="puce"><b>${restants}</b> article${restants > 1 ? "s" : ""} à acheter</span>${CLOUD ? `<span class="puce cloud" id="cloud"></span>` : ""}`;
   if (CLOUD) cloudEtat(cloudEtatTxt || "☁️ Connexion…", cloudEtatOk);
   const nb = $("#nb-courses"); nb.hidden = !restants; nb.textContent = restants;
 }
 function blocAujourdhui() {
-  const j = (new Date().getDay() + 6) % 7, total = protJour(j), obj = objectifJour();
-  const circ = 2 * Math.PI * 54, ratio = obj ? Math.min(1, total / obj) : (total ? .75 : 0);
+  const j = (new Date().getDay() + 6) % 7, kc = kcalJour(j), pr = protJour(j), obj = objectifJour(), ko = state.kcalObj;
+  const circ = 2 * Math.PI * 54, ratio = ko ? Math.min(1, kc / ko) : (kc ? .75 : 0);
   const repas = MOMENTS.filter((m) => state.repas[m.id]).map((m) => ({ m, c: state.semaine[j + "-" + m.id] })).filter((x) => x.c && recette(x.c.id));
+  const phrase = !kc ? "" : ko ? (kc <= ko ? `<b>${kal(kc)} kcal</b> prévues, dans ton repère de ${ko} kcal. 👍` : `<b>${kal(kc)} kcal</b> prévues, un peu au-dessus de ton repère de ${ko} kcal : change un plat pour un plus léger (🌿).`) : `<b>${kal(kc)} kcal</b> prévues aujourd'hui. Tu peux fixer un repère de calories dans les réglages.`;
   return `<section class="aujourdhui carte">
     <div class="anneau"><svg viewBox="0 0 120 120"><circle class="fond-a" cx="60" cy="60" r="54" fill="none" stroke-width="11"/><circle class="val" cx="60" cy="60" r="54" fill="none" stroke-width="11" stroke-dasharray="${f2(circ)}" stroke-dashoffset="${f2(circ)}" data-cible="${f2(circ * (1 - ratio))}"/></svg>
-      <div class="centre"><b>${g(total)}</b><small>g protéines</small></div></div>
+      <div class="centre"><b>${kal(kc)}</b><small>kcal</small></div></div>
     <div><h2>Aujourd'hui, ${JOURS[j].toLowerCase()}</h2>
-      <p class="obj">${obj ? (total >= obj * .95 ? `<b>Objectif atteint</b> : ${g(total)} g sur ${obj} g de protéines prévus. 💪` : `<b>${g(total)} g</b> sur ${obj} g de protéines prévus.${total ? " Ajoute une collation ou un plat plus protéiné pour compléter." : ""}`) : `Indique ton poids dans les réglages pour voir ton objectif de protéines.`}</p>
-      ${repas.length ? `<div class="repas-jour">${repas.map(({ m, c }) => { const r = recette(c.id); return `<button data-voir="${esc(r.id)}"><span class="moment m-${m.id}"><svg width="16" height="16"><use href="#${m.ico}"/></svg></span><span>${esc(r.nom)}</span><em>${g(proteines(r))} g</em></button>`; }).join("")}</div>`
-        : `<p class="aide">Rien de prévu aujourd'hui : remplis ta semaine juste en dessous.</p>`}
+      <p class="obj">${phrase || "Rien de prévu pour l'instant."}${kc ? ` Protéines : <b>${g(pr)} g</b>${obj ? ` sur ${obj} g` : ""}, pour garder ton muscle et tenir sans faim.` : ""}${kc && kc < 1450 ? ` <b style="color:var(--jaune)">C'est un peu juste pour une journée avec du sport : ajoute une collation ou un peu plus de féculents.</b>` : ""}</p>
+      ${repas.length ? `<div class="repas-jour">${repas.map(({ m, c }) => { const r = recette(c.id); return `<button data-voir="${esc(r.id)}"><span class="moment m-${m.id}"><svg width="16" height="16"><use href="#${m.ico}"/></svg></span><span>${esc(r.nom)}</span><em>${kal(calories(r))} kcal</em></button>`; }).join("")}</div>`
+        : `<p class="aide">Choisis tes plats dans « Mes plats », puis fais ta semaine.</p>`}
     </div></section>`;
 }
 const f2 = (n) => n.toFixed(1);
@@ -851,7 +879,8 @@ function dessinerSemaine() {
   let html = blocAujourdhui();
   html += `<section class="reglages carte">
     <div class="ligne">
-      <div class="segment" role="group" aria-label="Objectif"><button data-objectif="muscle" aria-pressed="${state.objectif === "muscle"}">💪 Prendre du muscle</button><button data-objectif="forme" aria-pressed="${state.objectif === "forme"}">🌿 Être en forme</button></div>
+      <div class="segment" role="group" aria-label="Objectif"><button data-objectif="perte" aria-pressed="${state.objectif === "perte"}">🔥 Perdre du poids</button><button data-objectif="forme" aria-pressed="${state.objectif === "forme"}">🌿 Rester en forme</button></div>
+      <label class="reglage">Repère calories <input type="number" id="kcal-obj" min="1400" max="4000" step="50" inputmode="numeric" placeholder="facultatif" value="${state.kcalObj || ""}" style="width:110px"> kcal/jour</label>
       <label class="reglage">Ton poids <input type="number" id="poids" min="30" max="200" step="1" inputmode="numeric" placeholder="kg" value="${state.poids || ""}"> kg</label>
       <div class="reglage">Pour <span class="pas"><button data-pers="-1" aria-label="Une personne de moins">−</button><b>${state.personnes}</b><button data-pers="1" aria-label="Une personne de plus">+</button></span> pers.</div>
     </div>
@@ -867,33 +896,33 @@ function dessinerSemaine() {
   if (vide) {
     html += `<section class="carte" style="padding:26px 22px;margin-top:14px;text-align:center;display:grid;gap:10px;justify-items:center">
       <h2 style="font-size:18px">Ta semaine est vide</h2>
-      <p class="aide" style="max-width:50ch">Touche « Remplir ma semaine » : je choisis des repas variés, riches en protéines, qui réutilisent les mêmes ingrédients pour dépenser moins. Tu pourras changer chaque repas d'un geste.</p></section>`;
+      <p class="aide" style="max-width:50ch">Touche « Remplir ma semaine » : je choisis des repas variés, légers et rassasiants, qui réutilisent les mêmes ingrédients pour dépenser moins. Tu pourras changer chaque repas d'un geste.</p></section>`;
   } else {
     html += `<div class="carrousel-tete"><h2>Ta semaine</h2><button class="icone" data-defiler="-1" aria-label="Jour précédent"><svg><use href="#i-gauche"/></svg></button><button class="icone" data-defiler="1" aria-label="Jour suivant"><svg><use href="#i-droite"/></svg></button></div>
     <div class="carrousel" id="carrousel">` + JOURS.map((nom, j) => {
-      const pj = protJour(j), ratio = obj ? Math.min(1.2, pj / obj) : 0;
+      const pj = protJour(j), kj = kcalJour(j), ko = state.kcalObj, ratio = ko ? kj / ko : 0;
       return `<section class="jour carte${j === auj ? " today" : ""}" data-jour="${j}"><h3>${nom}${j === auj ? "<small>Aujourd'hui</small>" : ""}</h3>
-      <div class="barre-prot"><div class="jauge"><i class="${ratio >= .95 ? "plus" : ""}" style="width:${obj ? Math.min(100, ratio * 100) : 0}%"></i></div><span>${g(pj)} g${obj ? " / " + obj : ""} prot.</span></div>
+      <div class="barre-prot"><div class="jauge"><i class="${ratio > 1.03 ? "plus" : ""}" style="width:${ko ? Math.min(100, ratio * 100) : 0}%"></i></div><span>${kal(kj)}${ko ? " / " + ko : ""} kcal · ${g(pj)} g prot.</span></div>
       ${MOMENTS.filter((m) => state.repas[m.id]).map((m) => {
         const c = state.semaine[j + "-" + m.id], r = c && recette(c.id);
         return `<div class="creneau">${r && photoDe(r) ? `<span class="mini-photo m-${m.id}"><img src="${esc(photoDe(r))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-rid="${esc(r.id)}" data-taille="44"></span>` : `<span class="moment m-${m.id}"><svg><use href="#${m.ico}"/></svg></span>`}
-          ${r ? `<button class="plat" data-voir="${esc(r.id)}"><small>${m.nom}</small><span>${esc(r.nom)}</span><em><b>${g(proteines(r))} g prot.</b> · ${c.reste ? "restes d'hier soir" : r.min + " min"}</em></button>`
+          ${r ? `<button class="plat" data-voir="${esc(r.id)}"><small>${m.nom}</small><span>${esc(r.nom)}</span><em><b>${kal(calories(r))} kcal</b> · ${g(proteines(r))} g prot. · ${c.reste ? "restes d'hier soir" : r.min + " min"}</em></button>`
               : `<button class="plat" data-choisir="${j}-${m.id}"><small>${m.nom}</small><span class="vide">Choisir un repas</span></button>`}
           <span class="outils"><button class="icone" data-changer="${j}-${m.id}" aria-label="Autre idée pour ${nom} ${m.nom}" title="Autre idée"><svg><use href="#i-change"/></svg></button><button class="icone" data-choisir="${j}-${m.id}" aria-label="Choisir le repas de ${nom} ${m.nom}" title="Choisir"><svg><use href="#i-liste"/></svg></button></span></div>`;
       }).join("")}</section>`;
     }).join("") + `</div><div class="points" id="points">${JOURS.map((n, j) => `<button data-aller-jour="${j}" aria-label="${n}"></button>`).join("")}</div>`;
   }
-  html += `<details class="reperes carte"${vide ? " open" : ""}><summary>🥗 Les repères pour être en forme et prendre du muscle</summary>
+  html += `<details class="reperes carte"${vide ? " open" : ""}><summary>🥗 Les repères pour perdre du poids sans se priver</summary>
     <div class="contenu-r"><div><div class="plateau"><svg class="disque" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#F4EFE7"/><circle cx="50" cy="50" r="40" fill="#FFFDF9"/><path d="M50 50V10a40 40 0 0 1 0 80z" fill="#6DBE4B"/><path d="M50 50v40A40 40 0 0 1 10 50z" fill="#F2C14E"/><path d="M50 50H10A40 40 0 0 1 50 10z" fill="#E0603F"/><circle cx="68" cy="40" r="5" fill="#3F8C3A"/><circle cx="62" cy="64" r="4" fill="#E2412F"/><circle cx="30" cy="62" r="2" fill="#fff"/><circle cx="36" cy="68" r="2" fill="#fff"/><rect x="26" y="28" width="14" height="8" rx="3" fill="#C77B42"/></svg></div>
       <div class="leg"><span><i style="background:#6DBE4B"></i>½ légumes</span><span><i style="background:#F2C14E"></i>¼ féculents</span><span><i style="background:#E0603F"></i>¼ protéines</span></div></div>
     <ul>
-      <li><b>Des protéines à chaque repas</b> : œufs, skyr ou fromage blanc, poulet, thon, lentilles. Pour prendre du muscle, le repère courant est d'environ <b>1,6 g par kilo de poids et par jour</b> (environ 1,2 g pour simplement être en forme).</li>
-      <li><b>Le muscle se construit à l'entraînement</b> : l'assiette fournit les matériaux, la séance fait le travail. Dormir 7 à 9 h compte autant.</li>
-      <li><b>Ne saute pas de repas</b> : pour prendre du muscle il faut assez manger. Une collation l'après-midi ou après la séance aide beaucoup.</li>
-      <li><b>Un petit-déj qui tient</b> : protéines + flocons ou pain complet + un fruit. Moins de fringale à 10 h.</li>
-      <li><b>Pas cher</b> : œufs, lentilles, thon en boîte, skyr et surgelés nature sont parmi les protéines les moins chères.</li>
+      <li><b>La moitié de l'assiette en légumes</b> : beaucoup de volume pour peu de calories, ça cale. Les portions de l'outil en mettent déjà plus.</li>
+      <li><b>Des protéines à chaque repas</b> (œufs, skyr, poulet, thon, lentilles) : elles rassasient et protègent ton muscle pendant que tu perds du poids, surtout avec la salle et la course.</li>
+      <li><b>Féculents en petite portion</b>, complets si possible, et peu de matière grasse ajoutée : en mode perte de poids, l'outil réduit déjà les quantités de riz, pâtes, pain, huile et fromage.</li>
+      <li><b>Ne saute pas de repas</b> et garde une collation légère : c'est ce qui évite les grosses fringales du soir. De l'eau plutôt que des sodas ou des jus.</li>
+      <li><b>Un rythme qui tient</b> : environ 0,5 kg par semaine. Aller beaucoup plus vite, c'est souvent de la fatigue, du muscle perdu et des kilos qui reviennent.</li>
     </ul></div>
-    <p class="aide" style="margin-top:12px">Les grammes de protéines sont des estimations à partir des tables nutritionnelles courantes.</p></details>`;
+    <p class="aide" style="margin-top:12px">Calories et protéines sont des estimations à partir des tables nutritionnelles courantes. Pour un repère de calories adapté à toi, un médecin ou un diététicien peut t'aider.</p></details>`;
   return html;
 }
 function dessinerCourses() {
@@ -932,22 +961,22 @@ const SECTIONS = [{ id: "pdj", nom: "Petit-déj", ico: "i-pdj" }, { id: "midi", 
 function dessinerPlats() {
   const type = typeMoment(section), q = sansAccents(recherche), choisis = new Set(state.choix[section]);
   const liste = recettes().filter((r) => r.moment === type)
-    .filter((r) => filtre === "tout" || (filtre === "choisis" && choisis.has(r.id)) || r.tags.includes(filtre) || (filtre === "mes" && r.ia))
+    .filter((r) => filtre === "tout" || (filtre === "choisis" && choisis.has(r.id)) || (filtre === "leger" && estLeger(r)) || r.tags.includes(filtre) || (filtre === "mes" && r.ia))
     .filter((r) => !q || sansAccents(r.nom + " " + r.ing.map((i) => infoIng(i).nom).join(" ")).includes(q))
-    .sort((a, b) => (choisis.has(b.id) - choisis.has(a.id)) || (filtre === "Protéiné" ? proteines(b) - proteines(a) : 0));
+    .sort((a, b) => (choisis.has(b.id) - choisis.has(a.id)) || (filtre === "Protéiné" ? proteines(b) - proteines(a) : filtre === "leger" ? calories(a) - calories(b) : 0));
   const total = SECTIONS.reduce((s2, x) => s2 + state.choix[x.id].length, 0);
   const fb = (id, nom) => `<button class="filtre" data-filtre="${id}" aria-pressed="${filtre === id}">${nom}</button>`;
   const sec = SECTIONS.find((x) => x.id === section);
   return `<section class="intro-plats carte"><div><h2>Choisis les plats que tu aimes</h2>
-      <p class="aide">Touche le cœur des plats qui te plaisent, pour chaque repas. Ta semaine et ta liste de courses se feront uniquement avec eux. Si tu n'en choisis aucun pour un repas, je pioche dans tous.</p></div>
+      <p class="aide">Touche le cœur des plats qui te plaisent, pour chaque repas. Les plats marqués 🌿 Léger sont les meilleurs pour perdre du poids. Ta semaine et ta liste de courses se feront uniquement avec eux. Si tu n'en choisis aucun pour un repas, je pioche dans tous.</p></div>
       <button class="btn plein" data-preparer ${total ? "" : "disabled"}><svg><use href="#i-etincelle"/></svg>Faire ma semaine avec mes ${total || ""} plats</button></section>
     <div class="sections" role="tablist" aria-label="Repas">${SECTIONS.map((x) => `<button role="tab" data-section="${x.id}" aria-selected="${x.id === section}"><span class="moment m-${x.id}"><svg><use href="#${x.ico}"/></svg></span><span>${x.nom}</span>${state.choix[x.id].length ? `<b>${state.choix[x.id].length}</b>` : ""}</button>`).join("")}</div>
-    <div class="filtres">${fb("tout", "Tous")}${fb("choisis", "♥ Mes choix")}${fb("Protéiné", "💪 Protéinés")}${fb("Végé", "Végé")}${fb("Rapide", "Rapides")}${(state.mes || []).some((r) => r.moment === type) ? fb("mes", "Inventés") : ""}</div>
+    <div class="filtres">${fb("tout", "Tous")}${fb("choisis", "♥ Mes choix")}${fb("leger", "🌿 Légers")}${fb("Protéiné", "💪 Protéinés")}${fb("Végé", "Végé")}${fb("Rapide", "Rapides")}${(state.mes || []).some((r) => r.moment === type) ? fb("mes", "Inventés") : ""}</div>
     <input type="text" id="recherche" placeholder="Chercher un plat ou un ingrédient" value="${esc(recherche)}" style="margin-bottom:14px" aria-label="Chercher un plat">
     <div class="grille cascade">${liste.map((r, k) => { const ok = choisis.has(r.id); return `<article class="recette carte${ok ? " choisie" : ""}" style="--n:${Math.min(k, 12)}">
       <button class="coeur" data-choix="${esc(r.id)}" aria-pressed="${ok}" aria-label="${ok ? "Retirer" : "Choisir"} ${esc(r.nom)} pour ${esc(sec.nom.toLowerCase())}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>
-      <button class="ouvrir" data-voir="${esc(r.id)}"><div class="scene-plat${photoDe(r) ? " a-photo" : ""}" style="--c1:${ambiance(r)}">${visuel(r, 136)}<span class="badge-prot">${g(proteines(r))} g prot.</span></div>
-      <div class="corps"><h3>${esc(r.nom)}</h3><div class="etiquettes"><span class="etiquette">${r.min} min</span>${r.tags.filter((t) => t !== "Rapide").map((t) => `<span class="etiquette${t === "Végé" ? " v" : t === "Protéiné" ? " pr" : ""}">${esc(t)}</span>`).join("")}${r.ia ? `<span class="etiquette ia">Inventé</span>` : ""}</div></div></button></article>`; }).join("") || `<p class="aide">Aucun plat ne correspond.</p>`}</div>
+      <button class="ouvrir" data-voir="${esc(r.id)}"><div class="scene-plat${photoDe(r) ? " a-photo" : ""}" style="--c1:${ambiance(r)}">${visuel(r, 136)}<span class="badge-prot">${kal(calories(r))} kcal · ${g(proteines(r))} g prot.</span></div>
+      <div class="corps"><h3>${esc(r.nom)}</h3><div class="etiquettes">${estLeger(r) ? `<span class="etiquette v">🌿 Léger</span>` : ""}<span class="etiquette">${r.min} min</span>${r.tags.filter((t) => t !== "Rapide").map((t) => `<span class="etiquette${t === "Végé" ? " v" : t === "Protéiné" ? " pr" : ""}">${esc(t)}</span>`).join("")}${r.ia ? `<span class="etiquette ia">Inventé</span>` : ""}</div></div></button></article>`; }).join("") || `<p class="aide">Aucun plat ne correspond.</p>`}</div>
     <section class="generer carte" style="margin-top:18px">
       <h2><svg width="20" height="20" style="color:#C9BDFF"><use href="#i-etincelle"/></svg>Un plat qui n'est pas dans la liste ?</h2>
       <p class="aide">Dis ce que tu as envie de manger. L'assistant de ton API invente la recette, riche en protéines, et l'ajoute à tes plats.</p>
@@ -965,7 +994,7 @@ function dessiner() {
   const car = $("#carrousel"), defil = car ? car.scrollLeft : null;
   v.innerHTML = onglet === "semaine" ? dessinerSemaine() : onglet === "courses" ? dessinerCourses() : dessinerPlats();
   dessinerResume();
-  if (focus === "recherche" || focus === "poids") { const r = document.getElementById(focus); if (r) { r.focus(); try { r.setSelectionRange(r.value.length, r.value.length); } catch {} } }
+  if (focus === "recherche" || focus === "poids" || focus === "kcal-obj") { const r = document.getElementById(focus); if (r) { r.focus(); try { r.setSelectionRange(r.value.length, r.value.length); } catch {} } }
   // anneau de protéines
   const val = v.querySelector(".anneau .val");
   if (val) requestAnimationFrame(() => requestAnimationFrame(() => { val.style.strokeDashoffset = val.dataset.cible; }));
@@ -1013,7 +1042,7 @@ function voirRecette(id) {
   const ph = photos[r.id];
   ouvrirFiche(`<div class="scene-fiche${photoDe(r) ? " a-photo" : ""}" style="--c1:${ambiance(r)}">${visuel(r, 200)}${photoDe(r) ? `<a class="credit-photo" href="https://${ph.l}.wikipedia.org/wiki/${encodeURIComponent(ph.t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Photo : Wikipédia</a>` : ""}<button class="icone fermer" data-fermer aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
     <div class="contenu"><div><h2>${esc(r.nom)}</h2><div class="etiquettes" style="margin-top:8px"><span class="etiquette p">${r.moment === "pdj" ? "Petit-déj" : r.moment === "collation" ? "Collation" : "Plat"}</span><span class="etiquette">${r.min} min</span>${r.tags.map((t) => `<span class="etiquette${t === "Végé" ? " v" : t === "Protéiné" ? " pr" : ""}">${esc(t)}</span>`).join("")}</div></div>
-    <div class="nutri"><b class="gros">≈ ${g(pr)} g</b><p>de protéines par personne${obj ? `, soit environ <b style="color:var(--text)">${Math.round(pr / obj * 100)} %</b> de ton objectif du jour (${obj} g)` : ""}.</p></div>
+    <div class="nutri"><b class="gros">≈ ${kal(calories(r))} kcal</b><p>et ${g(pr)} g de protéines par personne${state.kcalObj ? `, soit environ <b style="color:var(--text)">${Math.round(calories(r) / state.kcalObj * 100)} %</b> de ton repère du jour` : ""}.${estLeger(r) ? " 🌿 Plat léger, idéal pour perdre du poids." : ""}${state.objectif === "perte" ? " Portions déjà allégées." : ""}</p></div>
     <div><h3>Ingrédients pour ${p} personne${p > 1 ? "s" : ""}</h3><ul class="ingr">${r.ing.map(infoIng).map((i) => `<li><span>${esc(i.nom)}</span><b>${esc(qteRecette(i.q * p, i.u))}</b></li>`).join("")}</ul></div>
     <div><h3>Préparation</h3><ol class="etapes">${r.etapes.map((e) => `<li><span>${esc(e)}</span></li>`).join("")}</ol></div>
     <div class="choix-fiche">${SECTIONS.filter((x) => typeMoment(x.id) === r.moment).map((x) => `<button class="bascule" data-choix-fiche="${x.id}|${esc(r.id)}" aria-pressed="${state.choix[x.id].includes(r.id)}"><i></i>♥ Dans mes plats du ${x.nom.toLowerCase()}</button>`).join("")}</div>
@@ -1025,20 +1054,20 @@ function voirRecette(id) {
 function choisirPour(cle) {
   const [j, m] = cle.split("-"), moment = typeMoment(m);
   const choisis = new Set(state.choix[m] || []);
-  const liste = recettes().filter((r) => r.moment === moment).sort((a, b) => (choisis.has(b.id) - choisis.has(a.id)) || proteines(b) - proteines(a));
+  const liste = recettes().filter((r) => r.moment === moment).sort((a, b) => (choisis.has(b.id) - choisis.has(a.id)) || calories(a) - calories(b));
   ouvrirFiche(`<div class="contenu" style="padding-top:20px"><div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">${JOURS[j]}, ${MOMENTS.find((x) => x.id === m).nom.toLowerCase()}</h2><button class="icone" data-fermer aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
     <ul class="choix">${state.semaine[cle] ? `<li><button data-retirer="${cle}"><span>Rien de prévu (je mange dehors)</span></button></li>` : ""}
-    ${liste.map((r) => `<li><button data-poser="${cle}|${esc(r.id)}">${visuel(r, 44)}<span>${esc(r.nom)}</span><small>${g(proteines(r))} g prot.</small></button></li>`).join("")}</ul></div>`);
+    ${liste.map((r) => `<li><button data-poser="${cle}|${esc(r.id)}">${visuel(r, 44)}<span>${esc(r.nom)}</span><small>${kal(calories(r))} kcal</small></button></li>`).join("")}</ul></div>`);
 }
 
 /* ================= Recette inventée par l'assistant ================= */
 async function inventer(envie) {
   const btn = $("#btn-generer"), msg = $("#msg-generer");
   btn.disabled = true; msg.className = "aide"; msg.textContent = "L'assistant cuisine ta recette…";
-  const consigne = `Invente UNE recette simple, pas chère, équilibrée et ${state.objectif === "muscle" ? "riche en protéines (au moins 25 g de protéines par portion pour un plat, 15 g pour un petit-déjeuner ou une collation), pour quelqu'un qui veut prendre du muscle" : "rassasiante, pour être en forme"}, avec des ingrédients de supermarché faciles à trouver en France. Demande : ${envie || "une idée de plat pour le soir"}.
+  const consigne = `Invente UNE recette simple, pas chère, équilibrée et ${state.objectif === "perte" ? "légère et rassasiante pour perdre du poids (environ 400 à 520 kcal pour un plat, moins de 380 kcal pour un petit-déjeuner, moins de 200 kcal pour une collation), avec des protéines et beaucoup de légumes, peu de matière grasse ajoutée" : "rassasiante, pour être en forme"}, avec des ingrédients de supermarché faciles à trouver en France. Demande : ${envie || "une idée de plat pour le soir"}.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour et sans balises, exactement de cette forme :
-{"nom":"…","moment":"plat","minutes":20,"vege":false,"proteines":30,"wikipedia":"titre exact d'un article Wikipédia en français sur ce plat ou un plat très proche","ingredients":[{"nom":"riz","quantite":70,"unite":"g","rayon":"ep"}],"etapes":["…","…"]}
-Règles : quantités pour UNE personne ; "moment" vaut "pdj" pour un petit-déjeuner, "collation" pour un en-cas, sinon "plat" ; "proteines" = grammes de protéines estimés pour la portion ; 4 à 8 ingrédients ; 3 à 6 étapes courtes ; "unite" parmi g, ml, pièce, tranche, boîte, c. à s., c. à c., gousse ; "rayon" parmi fl (fruits et légumes), fr (frais), vp (viande et poisson), su (surgelés), ep (épicerie), bo (boulangerie), pl (épices, huile, sauces).`;
+{"nom":"…","moment":"plat","minutes":20,"vege":false,"proteines":30,"calories":450,"wikipedia":"titre exact d'un article Wikipédia en français sur ce plat ou un plat très proche","ingredients":[{"nom":"riz","quantite":70,"unite":"g","rayon":"ep"}],"etapes":["…","…"]}
+Règles : quantités pour UNE personne ; "moment" vaut "pdj" pour un petit-déjeuner, "collation" pour un en-cas, sinon "plat" ; "proteines" = grammes de protéines et "calories" = kcal estimées pour la portion ; 4 à 8 ingrédients ; 3 à 6 étapes courtes ; "unite" parmi g, ml, pièce, tranche, boîte, c. à s., c. à c., gousse ; "rayon" parmi fl (fruits et légumes), fr (frais), vp (viande et poisson), su (surgelés), ep (épicerie), bo (boulangerie), pl (épices, huile, sauces).`;
   try {
     const d = await appelApi("POST", "/assistant", JSON.stringify({ messages: [{ role: "user", content: consigne }] }));
     const t = String(d.reponse || ""), j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
@@ -1051,6 +1080,8 @@ Règles : quantités pour UNE personne ; "moment" vaut "pdj" pour un petit-déje
     // si l'estimation de l'assistant dépasse celle des ingrédients connus, on garde l'écart pour les ingrédients qu'on ne connaît pas
     const connues = proteines(r), annoncees = Math.max(0, Math.min(90, Number(j.proteines) || 0));
     if (annoncees > connues) r.protIa = Math.round(annoncees - connues);
+    const kConnues = calories(r), kAnnoncees = Math.max(0, Math.min(2000, Number(j.calories) || 0));
+    if (kAnnoncees > kConnues) r.kcalIa = Math.round(kAnnoncees - kConnues);
     if (proteines(r) >= 25) r.tags.push("Protéiné");
     state.mes = [r, ...(state.mes || [])].slice(0, 60); sauver();
     const cible = r.moment === "pdj" ? "pdj" : r.moment === "collation" ? "collation" : section === "midi" ? "midi" : "soir";
@@ -1071,7 +1102,7 @@ document.addEventListener("click", (ev) => {
   if (d.aller) return changerOnglet(d.aller);
   if (d.allerJour) return allerJour(+d.allerJour);
   if (d.defiler) { const c = $("#carrousel"); if (c) c.scrollBy({ left: Number(d.defiler) * (c.firstElementChild.offsetWidth + 16), behavior: calme ? "auto" : "smooth" }); return; }
-  if (d.objectif) { state.objectif = d.objectif; sauver(); dessiner(); return toast(d.objectif === "muscle" ? "Objectif muscle : plus de protéines dans les repas proposés" : "Objectif forme : des repas équilibrés et variés"); }
+  if (d.objectif) { state.objectif = d.objectif; sauver(); dessiner(); return toast(d.objectif === "perte" ? "Perte de poids : portions allégées et plats légers en priorité" : "Rester en forme : portions normales et repas variés"); }
   if (d.pers) { state.personnes = Math.max(1, Math.min(8, state.personnes + Number(d.pers))); sauver(); return dessiner(); }
   if (d.repas) { state.repas[d.repas] = !state.repas[d.repas]; if (state.repas[d.repas] && Object.keys(state.semaine).length) remplirSemaine(true); sauver(); return dessiner(); }
   if ("restes" in d) { state.restes = !state.restes; remplirSemaine(false); sauver(); return dessiner(); }
@@ -1102,6 +1133,7 @@ document.addEventListener("click", (ev) => {
   }
 });
 document.addEventListener("change", (ev) => {
+  if (ev.target.id === "kcal-obj") { const v = Math.round(Number(ev.target.value)); state.kcalObj = v >= 1400 && v <= 4000 ? v : null; if (v && v < 1400) toast("En dessous de 1 400 kcal par jour avec du sport, c'est trop bas : demande l'avis d'un médecin."); sauver(); return dessiner(); }
   if (ev.target.id === "poids") { const p = Math.round(Number(ev.target.value)); state.poids = p >= 30 && p <= 200 ? p : null; sauver(); return dessiner(); }
   const c = ev.target.closest("[data-coche]"); if (!c) return;
   if (c.checked) state.coches[c.dataset.coche] = true; else delete state.coches[c.dataset.coche];
@@ -1113,7 +1145,7 @@ document.addEventListener("submit", (ev) => {
   if (ev.target.matches("[data-generer]")) inventer($("#envie").value.trim());
 });
 document.addEventListener("input", (ev) => { if (ev.target.id === "recherche") { recherche = ev.target.value; dessiner(); } });
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#fond").hidden) fermerFiche(); if (ev.key === "Enter" && ev.target.id === "poids") ev.target.blur(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#fond").hidden) fermerFiche(); if (ev.key === "Enter" && (ev.target.id === "poids" || ev.target.id === "kcal-obj")) ev.target.blur(); });
 addEventListener("resize", () => requestAnimationFrame(perspectiveJours));
 
 dessiner();
