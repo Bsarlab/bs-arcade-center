@@ -8,6 +8,7 @@
 <title>CHRONOS</title>
 <link rel="icon" href="chronos.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="chronos-192.png">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -259,6 +260,11 @@ textarea:focus-visible{outline:none}
 .d-corps{overflow-y:auto;padding:18px;display:grid;gap:18px;align-content:start;width:var(--d)}
 .scene{position:relative;border-radius:14px;overflow:hidden;background:#07080B;border:1px solid var(--ligne);display:grid;place-items:center;min-height:240px}
 .scene img{display:block;max-width:100%;max-height:64vh;object-fit:contain}
+.scene canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:62vh;cursor:grab;touch-action:none}
+.scene .modes3d{position:absolute;left:12px;top:12px;display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(7,8,11,.7);border:1px solid var(--ligne);backdrop-filter:blur(8px)}
+.scene .modes3d button{padding:6px 11px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--sourd)}
+.scene .modes3d button.on{color:#15110A;background:linear-gradient(100deg,var(--laiton),var(--laiton2))}
+.scene .note3d{position:absolute;left:12px;right:12px;bottom:12px;font-size:12px;color:var(--sourd);text-align:center;pointer-events:none}
 .scene.detoure{background:repeating-conic-gradient(#1a1c22 0 25%,#121318 0 50%) 0 0/20px 20px}
 .scene .rep{position:absolute;width:16px;height:16px;border:0 solid rgba(236,209,152,.55)}
 .rep.a{left:8px;top:8px;border-width:1px 0 0 1px}.rep.b{right:8px;top:8px;border-width:1px 1px 0 0}.rep.c{left:8px;bottom:8px;border-width:0 0 1px 1px}.rep.d{right:8px;bottom:8px;border-width:0 1px 1px 0}
@@ -328,6 +334,7 @@ textarea:focus-visible{outline:none}
   <symbol id="i-retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-montre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
 </svg>
 
@@ -973,7 +980,7 @@ textarea:focus-visible{outline:none}
     if (!petit() && innerWidth < 1520 && !app.classList.contains("replie")) { app.classList.add("replie"); app.dataset.replieAuto = "1"; }
     if (!silencieux || !petit()) app.classList.add("panneau");
   }
-  function fermerPanneau() { app.classList.remove("panneau"); if (app.dataset.replieAuto) { app.classList.remove("replie"); delete app.dataset.replieAuto; } }
+  function fermerPanneau() { arreter3D(); apercu = null; app.classList.remove("panneau"); if (app.dataset.replieAuto) { app.classList.remove("replie"); delete app.dataset.replieAuto; } }
   $("#b-fermer-d").onclick = fermerPanneau;
   $("#b-panneau").onclick = () => { if (app.classList.contains("panneau")) return fermerPanneau(); const der = disc && derniereImage(disc); if (der) ouvrirPanneau(selection && disc.messages.some((m) => m.id === selection) ? selection : der.id); };
   function dessinerPanneau() {
@@ -981,8 +988,9 @@ textarea:focus-visible{outline:none}
     const imgs = disc.messages.filter((x) => x.image || x.aImage);
     $("#d-nom").textContent = nomFichier(m);
     $("#d-sous").textContent = `${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""} · ${new Date(m.debut || Date.now()).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
-    $("#d-corps").innerHTML = `<div class="scene${m.detoure ? " detoure" : ""}"><img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}"><i class="rep a"></i><i class="rep b"></i><i class="rep c"></i><i class="rep d"></i></div>
-      <div class="actions"><button class="action principale" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button><button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button><button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le brief</button></div>
+    arreter3D();
+    $("#d-corps").innerHTML = `<div class="scene${m.detoure || apercu ? " detoure" : ""}" id="scene">${apercu ? "" : `<img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}">`}<i class="rep a"></i><i class="rep b"></i><i class="rep c"></i><i class="rep d"></i></div>
+      <div class="actions"><button class="action principale" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger<svg style="width:13px;height:13px"><use href="#i-bas"/></svg></button><button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button><button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button><button class="action" type="button" data-apercu3d="${m.id}"><svg><use href="#i-cube"/></svg>${apercu ? "Voir l'image" : "Aperçu 3D"}</button><button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le brief</button></div>
       <div class="infos">
         <div class="grille-infos"><div><small>Direction</small><b>${esc(STYLES[m.style]?.[0] || "Libre")}</b></div><div><small>Format</small><b>${FORMATS[m.format]?.[0] || ""}</b></div><div><small>Coût</small><b>Gratuit</b></div></div>
         <div><h3>Ton brief</h3><p>${esc(m.prompt)}</p></div>
@@ -990,17 +998,162 @@ textarea:focus-visible{outline:none}
         ${m.avis?.description ? `<div><h3>L'avis de CHRONOS</h3><p>${esc(m.avis.description)}</p></div>` : ""}
         ${imgs.length > 1 ? `<div><h3>Toutes les images de cette création</h3><div class="pellicule">${imgs.map((x) => `<button type="button" class="${x.id === m.id ? "actif" : ""}" data-selection="${x.id}" aria-label="${nomFichier(x)}"><img src="${urlDe(x)}" data-img="${x.id}" alt=""></button>`).join("")}</div></div>` : ""}
       </div>`;
+    if (apercu) montrer3D(m, apercu);
   }
-  $("#d-corps").addEventListener("click", (e) => { const s = e.target.closest("[data-selection]"); if (s) ouvrirPanneau(s.dataset.selection); });
+  $("#d-corps").addEventListener("click", (e) => { const s = e.target.closest("[data-selection]"); if (s) { apercu = null; ouvrirPanneau(s.dataset.selection); } });
 
   // ---------- actions sur une image ----------
   const trouver = (id) => disc?.messages.find((m) => m.id === id);
+
+  // ---------- téléchargement : image, sprite, WebP ou modèle 3D (.glb) ----------
+  const FORMATS_DL = [
+    ["png", "PNG", "L'image telle que CHRONOS l'a créée"],
+    ["sprite", "PNG transparent", "Le sujet détouré, prêt à poser dans un jeu"],
+    ["webp", "WebP léger", "Plus léger, pour que tes pages chargent vite"],
+    ["relief", "3D en relief (.glb)", "Figurine gonflée depuis ses bords, pour tes jeux 3D"],
+    ["voxels", "3D en voxels (.glb)", "Petits cubes façon Minecraft, superbe en pixel art"],
+  ];
+  function menuTelecharger(ancre, m) {
+    ouvrirMenu(ancre, `<div class="titre-menu">Télécharger ${esc(nomFichier(m).replace(/\.\w+$/, ""))}</div>` + FORMATS_DL.map(([k, n, d]) => `<button type="button" data-v="${k}"><svg class="coche ico"><use href="#${k === "relief" || k === "voxels" ? "i-cube" : "i-image"}"/></svg><span class="t">${n}<small>${d}</small></span></button>`).join(""), (v) => { telecharger(m, v); });
+  }
+  const base = (m) => nomFichier(m).replace(/\.\w+$/, "");
+  function enregistrerFichier(blob, nom) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  async function sujetDetoure(m) {
+    await chargerImage(m); if (!m.image) throw new Error("Image pas encore chargée");
+    if (m.detoure) return { blob: m.image, detoure: true };
+    try { return { blob: await detourer(m.image), detoure: true }; } catch { return { blob: m.image, detoure: false }; }
+  }
+  async function telecharger(m, f) {
+    try {
+      await chargerImage(m); if (!m.image) return toast("Image encore en chargement, réessaie", "erreur");
+      if (f === "png") return enregistrerFichier(m.image, nomFichier(m));
+      if (f === "webp") { const bmp = await createImageBitmap(m.image), c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height; c.getContext("2d").drawImage(bmp, 0, 0); const b = await new Promise((ok) => c.toBlob(ok, "image/webp", .9)); return enregistrerFichier(b, base(m) + (b.type === "image/webp" ? ".webp" : ".png")); }
+      if (f === "sprite") { const r = await sujetDetoure(m); if (!r.detoure) return toast("Le fond n'est pas assez uni pour être retiré : demande « fond uni » dans ton brief", "erreur"); return enregistrerFichier(r.blob, base(m) + "-sprite.png"); }
+      toast("CHRONOS sculpte ton modèle 3D…");
+      const { objet, detoure } = await construire3D(m, f);
+      const { GLTFExporter } = await trois();
+      const glb = await new GLTFExporter().parseAsync(objet, { binary: true });
+      enregistrerFichier(new Blob([glb], { type: "model/gltf-binary" }), `${base(m)}-${f}.glb`);
+      if (!detoure) toast("Fond non uni : le modèle garde le fond, comme une carte en relief");
+      liberer(objet);
+    } catch (e) { console.error(e); toast("La création du fichier a échoué : réessaie", "erreur"); }
+  }
+  let T3 = null;
+  async function trois() {
+    if (!T3) { const THREE = await import("three"); const [{ GLTFExporter }, { OrbitControls }] = await Promise.all([import("three/addons/exporters/GLTFExporter.js"), import("three/addons/controls/OrbitControls.js")]); T3 = { THREE, GLTFExporter, OrbitControls }; }
+    return T3;
+  }
+  function liberer(o) { o.traverse((x) => { x.geometry?.dispose(); [].concat(x.material || []).forEach((mt) => { mt.map?.dispose(); mt.dispose(); }); }); }
+  // Grille du masque (sujet / fond) et distance au bord de chaque case
+  function grille(bmp, n, detoure) {
+    const k = n / Math.max(bmp.width, bmp.height), w = Math.max(4, Math.round(bmp.width * k)), h = Math.max(4, Math.round(bmp.height * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(bmp, 0, 0, w, h);
+    const px = x.getImageData(0, 0, w, h).data, dedans = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) dedans[i] = !detoure || px[i * 4 + 3] > 110 ? 1 : 0;
+    const d = new Float32Array(w * h), INF = 1e9;
+    for (let i = 0; i < w * h; i++) d[i] = dedans[i] ? INF : 0;
+    const v = (cx, cy) => (cx < 0 || cy < 0 || cx >= w || cy >= h ? 0 : d[cy * w + cx]);
+    for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) { const i = cy * w + cx; if (d[i]) d[i] = Math.min(d[i], v(cx - 1, cy) + 1, v(cx, cy - 1) + 1, v(cx - 1, cy - 1) + 1.414, v(cx + 1, cy - 1) + 1.414); }
+    for (let cy = h - 1; cy >= 0; cy--) for (let cx = w - 1; cx >= 0; cx--) { const i = cy * w + cx; if (d[i]) d[i] = Math.min(d[i], v(cx + 1, cy) + 1, v(cx, cy + 1) + 1, v(cx + 1, cy + 1) + 1.414, v(cx - 1, cy + 1) + 1.414); }
+    let max = 1; for (let i = 0; i < w * h; i++) if (d[i] > max && d[i] < INF) max = d[i];
+    return { w, h, dedans, d, max, px };
+  }
+  async function construire3D(m, mode) {
+    const { THREE } = await trois();
+    const { blob, detoure } = await sujetDetoure(m), bmp = await createImageBitmap(blob);
+    const objet = new THREE.Group(); objet.name = "CHRONOS " + base(m);
+    if (mode === "voxels") {
+      const g = grille(bmp, 64, detoure), { w, h, dedans, d, max, px } = g, s = 1 / h;
+      const prof = new Int8Array(w * h); for (let i = 0; i < w * h; i++) prof[i] = dedans[i] ? 1 + Math.round(2 * Math.min(1, d[i] / Math.max(2, max * .55))) : 0;
+      const plein = (cx, cy, z) => cx >= 0 && cy >= 0 && cx < w && cy < h && prof[cy * w + cx] > 0 && z >= -prof[cy * w + cx] && z < prof[cy * w + cx];
+      const pos = [], nor = [], col = [], coul = new THREE.Color();
+      const FACES = [[1, 0, 0, [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [-1, 0, 0, [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]], [0, 1, 0, [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]]], [0, -1, 0, [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]], [0, 0, 1, [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [0, 0, -1, [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]]];
+      for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) {
+        const i = cy * w + cx, p = prof[i]; if (!p) continue;
+        coul.setRGB(px[i * 4] / 255, px[i * 4 + 1] / 255, px[i * 4 + 2] / 255, THREE.SRGBColorSpace);
+        for (let z = -p; z < p; z++) for (const [nx, ny, nz, q] of FACES) {
+          // y du monde vers le haut : la ligne d'image cy monte quand ny > 0
+          if (plein(cx + nx, cy - ny, z + nz)) continue;
+          const coin = q.map(([a, b, c]) => [(cx + a - w / 2) * s, (h - cy - 1 + b) * s, (z + c) * s]);
+          for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...coin[k]); nor.push(nx, ny, nz); col.push(coul.r, coul.g, coul.b); }
+        }
+      }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: 0 })); mesh.name = "voxels"; objet.add(mesh);
+      return { objet, detoure };
+    }
+    // relief : surface avant et arrière gonflées depuis le bord, tranche fine, texture d'origine
+    const g = grille(bmp, 180, detoure), { w, h, dedans, d, max } = g, W = w / h;
+    const tex = new THREE.CanvasTexture((() => { const c = document.createElement("canvas"), k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height)); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); return c; })());
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const ep = .012, bombe = detoure ? .085 : .03;
+    const cellule = (cx, cy) => cx >= 0 && cy >= 0 && cx < w && cy < h && dedans[cy * w + cx];
+    const prof = (cx, cy) => { let t = 0, n = 0, bord = false; for (const [a, b] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { if (cellule(cx + a, cy + b)) { t += d[(cy + b) * w + cx + a]; n++; } else bord = true; } if (!n || bord) return ep; return ep + bombe * Math.sqrt(Math.min(1, (t / n) / Math.max(3, max * .6))); };
+    const P = (cx, cy) => [(cx / w - .5) * W, 1 - cy / h], UV = (cx, cy) => [cx / w, 1 - cy / h];
+    const tri = (arr, uvs, pts) => pts.forEach(([x, y, z, u, v]) => { arr.push(x, y, z); uvs.push(u, v); });
+    // profondeur par coin, lissée plusieurs fois pour une surface douce (sans plis)
+    const L = w + 1, pz = new Float32Array(L * (h + 1)), utile = new Uint8Array(L * (h + 1)), bordure = new Uint8Array(L * (h + 1));
+    for (let cy = 0; cy <= h; cy++) for (let cx = 0; cx <= w; cx++) { let n = 0, vide = false; for (const [a, b] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) cellule(cx + a, cy + b) ? n++ : (vide = true); const i = cy * L + cx; utile[i] = n > 0; bordure[i] = n > 0 && vide; pz[i] = prof(cx, cy); }
+    for (let k = 0; k < 24; k++) { const t = pz.slice(); for (let cy = 1; cy < h; cy++) for (let cx = 1; cx < w; cx++) { const i = cy * L + cx; if (!utile[i] || bordure[i]) continue; t[i] = (pz[i] * 4 + pz[i - 1] + pz[i + 1] + pz[i - L] + pz[i + L]) / 8; } pz.set(t); }
+    // surfaces avant et arrière indexées (normales lisses)
+    const idx = new Int32Array(L * (h + 1)).fill(-1), pos = [], uv = [], ind = [];
+    for (let cy = 0; cy <= h; cy++) for (let cx = 0; cx <= w; cx++) { const i = cy * L + cx; if (!utile[i]) continue; const [x, y] = P(cx, cy), [u, v] = UV(cx, cy); idx[i] = pos.length / 3; pos.push(x, y, pz[i]); uv.push(u, v); }
+    const nAvant = pos.length / 3;
+    for (let i = 0; i < nAvant; i++) { pos.push(pos[i * 3], pos[i * 3 + 1], -pos[i * 3 + 2] * .85); uv.push(uv[i * 2], uv[i * 2 + 1]); }
+    const V = (cx, cy, dos) => { const [x, y] = P(cx, cy), [u, v] = UV(cx, cy), z = pz[cy * L + cx]; return [x, y, dos ? -z * .85 : z, u, v]; };
+    const ap = [], au = [];
+    for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) {
+      if (!dedans[cy * w + cx]) continue;
+      const a = idx[cy * L + cx], b = idx[cy * L + cx + 1], c = idx[(cy + 1) * L + cx], e = idx[(cy + 1) * L + cx + 1];
+      ind.push(a, c, b, b, c, e, a + nAvant, b + nAvant, c + nAvant, b + nAvant, e + nAvant, c + nAvant);
+      for (const [nx, ny, p1, p2] of [[0, -1, [cx + 1, cy], [cx, cy]], [0, 1, [cx, cy + 1], [cx + 1, cy + 1]], [-1, 0, [cx, cy], [cx, cy + 1]], [1, 0, [cx + 1, cy + 1], [cx + 1, cy]]]) {
+        if (cellule(cx + nx, cy + ny)) continue;
+        const f1 = V(...p1), f2 = V(...p2), d1 = V(...p1, 1), d2 = V(...p2, 1);
+        tri(ap, au, [f1, d1, f2, f2, d1, d2]);
+      }
+    }
+    const geoF = new THREE.BufferGeometry(); geoF.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geoF.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geoF.setIndex(ind); geoF.computeVertexNormals();
+    const faces = new THREE.Mesh(geoF, new THREE.MeshStandardMaterial({ map: tex, roughness: .62, metalness: 0, alphaTest: detoure ? .5 : 0 })); faces.name = "faces"; objet.add(faces);
+    const faire = (pos, uv, mat, nom) => { const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals(); const me = new THREE.Mesh(geo, mat); me.name = nom; return me; };
+    if (ap.length) objet.add(faire(ap, au, new THREE.MeshStandardMaterial({ map: tex, roughness: .8, metalness: 0 }), "tranche"));
+    return { objet, detoure };
+  }
+  // Aperçu 3D dans le panneau, avant de télécharger
+  let apercu = null, vue3D = null;
+  function arreter3D() { if (vue3D) { cancelAnimationFrame(vue3D.raf); vue3D.ro?.disconnect(); vue3D.controls.dispose(); liberer(vue3D.scene); vue3D.rendu.dispose(); vue3D = null; } }
+  async function montrer3D(m, mode) {
+    const zone = $("#scene"); if (!zone) return;
+    zone.querySelectorAll("canvas,.modes3d,.note3d").forEach((x) => x.remove());
+    const note = document.createElement("div"); note.className = "note3d"; note.textContent = "CHRONOS sculpte ton modèle…"; zone.appendChild(note);
+    try {
+      const { THREE, OrbitControls } = await trois(); arreter3D();
+      const { objet, detoure } = await construire3D(m, mode);
+      if (apercu !== mode || selection !== m.id) return liberer(objet);
+      const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true }); rendu.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rendu.outputColorSpace = THREE.SRGBColorSpace; rendu.toneMapping = THREE.ACESFilmicToneMapping;
+      const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xdde8ff, 0x2a1d14, 1.4));
+      const sol = new THREE.DirectionalLight(0xfff1dc, 2.4); sol.position.set(2, 3, 3); scene.add(sol);
+      const contre = new THREE.DirectionalLight(0x8fd3e0, 1.2); contre.position.set(-3, 1.5, -2); scene.add(contre);
+      scene.add(objet); const boite = new THREE.Box3().setFromObject(objet), centre = boite.getCenter(new THREE.Vector3()), taille = boite.getSize(new THREE.Vector3());
+      const cam = new THREE.PerspectiveCamera(32, 1, .01, 50); cam.position.set(centre.x + taille.x * .7, centre.y + taille.y * .12, centre.z + Math.max(taille.x * 1.4, taille.y) * 2.5);
+      const controls = new OrbitControls(cam, rendu.domElement); controls.target.copy(centre); controls.enableDamping = true; controls.autoRotate = !calme; controls.autoRotateSpeed = 1.6; controls.update();
+      note.textContent = detoure ? "Fais-le tourner avec le doigt ou la souris" : "Fond non uni : le modèle garde le fond"; zone.insertBefore(rendu.domElement, zone.firstChild);
+      const modes = document.createElement("div"); modes.className = "modes3d"; modes.innerHTML = `<button type="button" data-mode3d="relief" class="${mode === "relief" ? "on" : ""}">Relief</button><button type="button" data-mode3d="voxels" class="${mode === "voxels" ? "on" : ""}">Voxels</button>`; zone.appendChild(modes);
+      const dim = () => { const b = rendu.domElement.getBoundingClientRect(); rendu.setSize(b.width, b.height, false); cam.aspect = b.width / Math.max(1, b.height); cam.updateProjectionMatrix(); };
+      vue3D = { rendu, scene, controls, raf: 0, ro: new ResizeObserver(dim) }; vue3D.ro.observe(rendu.domElement); dim();
+      const boucle = () => { if (!vue3D || vue3D.rendu !== rendu) return; controls.update(); rendu.render(scene, cam); vue3D.raf = requestAnimationFrame(boucle); }; boucle();
+    } catch (e) { console.error(e); note.textContent = "Aperçu 3D indisponible sur cet appareil"; }
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-apercu3d]"), md = e.target.closest("[data-mode3d]");
+    if (a) { if (!trouver(a.dataset.apercu3d)) return; apercu = apercu ? null : "relief"; dessinerPanneau(); }
+    else if (md) { if (!trouver(selection)) return; apercu = md.dataset.mode3d; dessinerPanneau(); }
+  });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-voir],[data-dl],[data-retouche],[data-varier],[data-copier],[data-refaire],[data-detour],[data-piste]"); if (!b) return;
     const id = b.dataset.voir || b.dataset.dl || b.dataset.retouche || b.dataset.varier || b.dataset.copier || b.dataset.refaire || b.dataset.detour || b.dataset.piste;
     const m = trouver(id); if (!m) return;
     if (b.dataset.voir) ouvrirPanneau(id);
-    else if (b.dataset.dl) { await chargerImage(m); const a = document.createElement("a"); a.href = urlDe(m); a.download = nomFichier(m); a.click(); }
+    else if (b.dataset.dl) menuTelecharger(b, m);
     else if (b.dataset.retouche || b.dataset.piste) {
       if (pieces.length >= 6) return toast("6 images maximum", "erreur");
       await chargerImage(m); if (!m.image) return toast("Image encore en chargement, réessaie", "erreur");
