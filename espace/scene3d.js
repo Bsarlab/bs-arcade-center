@@ -460,16 +460,19 @@ for (let i = 0; i < NB; i++) {
   const pl = { objet, incl, corps, nuages, atmo, anneau }; habiller(pl, 34 + i * ECART); flotte.push(pl);
 }
 window.__voyage = { flotte, habiller };
+let tempsVoyage = 0;
 function placerVoyage(dt, s, elan) {
   const aspect = camera.aspect, base = 3 + 5.5 * Math.min(1, aspect);
+  // tout est figé tant qu'on ne navigue pas : le temps du voyage n'avance qu'avec le mouvement
+  const pas = Math.abs(elan) * dt; tempsVoyage += pas * .08; s = tempsVoyage;
   for (const pl of flotte) {
-    pl.dist -= (1.6 + elan) * dt;
+    pl.dist -= elan * dt;
     if (pl.dist < -pl.R * 3) habiller(pl, Math.max(...flotte.map((x) => x.dist)) + ECART);
     else if (pl.dist > LOIN + ECART) { pl.dist = Math.min(...flotte.map((x) => x.dist)) - ECART; }
     const x = pl.cote * (base + pl.R * 1.05 + pl.decal * 4 * Math.min(1, aspect));
     pl.objet.position.set(x, pl.yy - scrollY * .0015, camera.position.z - pl.dist);
     const fade = THREE.MathUtils.smoothstep(LOIN - pl.dist, 0, 70);
-    pl.corps.rotation.y += pl.spin * dt; pl.nuages.rotation.y += pl.spin * 1.25 * dt;
+    pl.corps.rotation.y += pl.spin * pas * .12; pl.nuages.rotation.y += pl.spin * 1.25 * pas * .12;
     pl.corps.material.uniforms.uFade.value = fade; pl.corps.material.uniforms.uTime.value = s;
     pl.nuages.material.uniforms.uFade.value = fade; pl.nuages.material.uniforms.uTime.value = s;
     pl.atmo.material.uniforms.uFade.value = fade;
@@ -480,7 +483,10 @@ function placerVoyage(dt, s, elan) {
 
 /* ---------------- Animation ---------------- */
 let t0 = performance.now(), saut = 0, prochaineFilante = 2500, progres = 0, progresVu = 0, vitesseDef = 0, vitesseVue = 0;
-addEventListener("bs-defilement", (e) => { progres = e.detail.progres || 0; vitesseDef = e.detail.vitesse || 0; });
+let yDef = null, avanceDef = 0;
+addEventListener("bs-defilement", (e) => { progres = e.detail.progres || 0; vitesseDef = e.detail.vitesse || 0;
+  const y = e.detail.y || 0; if (yDef !== null && Math.abs(y - yDef) < 4000) avanceDef += (y - yDef) * .022; yDef = y; });
+addEventListener("bs-vue", () => { yDef = null; });
 function taille() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   rendu.setSize(innerWidth, innerHeight, false); composeur.setSize(innerWidth, innerHeight);
@@ -502,8 +508,9 @@ function image(t) {
   camera.lookAt(souris.cx * .5, -souris.cy * .35 - scrollY * .0015, -30);
   couches.forEach((c, i) => { c.rotation.y = s * (.004 + i * .003) + souris.cx * (.02 + i * .03); c.rotation.x = souris.cy * (.01 + i * .02); c.position.z = impulsion * (6 + i * 10) + progresVu * (20 + i * 30); c.rotation.z = progresVu * (.05 + i * .04); });
   nebuleuses.children.forEach((m) => { m.rotation.z += m.userData.v * dt; });
-  // voyage : on avance doucement, et le défilement de la page accélère (ou recule)
-  placerVoyage(calme ? 0 : dt, s, Math.max(-14, Math.min(26, vitesseVue * .55)));
+  // voyage : on avance seulement quand on navigue (défilement, ou changement de page)
+  const glisse = avanceDef * Math.min(1, dt * 5); avanceDef -= glisse;
+  placerVoyage(calme ? 0 : dt, s, (dt > 0 ? glisse / dt : 0) + impulsion * 38);
   // étoiles filantes
   if (!calme && t > prochaineFilante) { prochaineFilante = t + 3500 + Math.random() * 6000; lancerFilante(); }
   for (let i = filantes.length - 1; i >= 0; i--) { const f = filantes[i], u = f.userData; f.position.x += u.vx * dt; f.position.y += u.vy * dt; u.vie -= dt * .9; f.material.opacity = Math.max(0, u.vie); if (u.vie <= 0) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); filantes.splice(i, 1); } }
