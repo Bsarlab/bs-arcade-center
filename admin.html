@@ -130,9 +130,9 @@
   <form class="carte" id="formConnexion">
     <h1>Admin <span>BS</span></h1>
     <p class="aide">Connecte ton dépôt GitHub. Ces infos restent dans ce navigateur, elles ne sont envoyées qu'à GitHub.</p>
-    <div class="champ"><label for="cPseudo">Ton pseudo GitHub</label><input type="text" id="cPseudo" autocomplete="username" required></div>
-    <div class="champ"><label for="cDepot">Nom du dépôt</label><input type="text" id="cDepot" required placeholder="ex. bs-arcade-center"></div>
-    <div class="champ"><label for="cCle">Clé d'accès (token)</label><input type="password" id="cCle" autocomplete="off" required placeholder="github_pat_…">
+    <div class="champ"><label for="cPseudo">Ton pseudo GitHub</label><input type="text" id="cPseudo" autocomplete="username" autocapitalize="off" spellcheck="false" required value="Bsarlab"></div>
+    <div class="champ"><label for="cDepot">Nom du dépôt</label><input type="text" id="cDepot" autocapitalize="off" spellcheck="false" required value="bs-arcade-center"></div>
+    <div class="champ"><label for="cCle">Clé d'accès (token)</label><input type="password" id="cCle" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="github_pat_…">
       <span class="aide">Voir le fichier LISEZ-MOI pour créer ta clé.</span></div>
     <p class="erreur" id="erreurConnexion" role="alert"></p>
     <button class="btn rouge" type="submit" id="btnConnexion">Se connecter</button>
