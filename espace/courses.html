@@ -52,6 +52,8 @@ h1,h2,h3{font-family:"Unbounded",sans-serif;margin:0;letter-spacing:-.01em;line-
 .onglets button svg{width:18px;height:18px;flex:none}
 .onglets button[aria-selected="true"]{color:var(--ink)}
 .onglets .curseur{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 18px)/3);border-radius:14px;background:linear-gradient(100deg,var(--vert),var(--vert2));box-shadow:0 6px 22px rgba(139,225,90,.35);transition:transform .45s cubic-bezier(.3,1.4,.4,1)}
+.onglets button{white-space:nowrap}
+@media (max-width:430px){.onglets button svg{display:none}.onglets button{font-size:14.5px;gap:6px}}
 .onglets .nb{min-width:20px;padding:1px 6px;border-radius:999px;background:var(--tomate);color:#fff;font-size:11px}
 .vue{animation:entre .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes entre{from{opacity:0;transform:translateY(14px) scale(.99)}}
@@ -195,6 +197,37 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--vert)}
 .ajout input{padding:8px 12px}
 
 /* ===== Recettes ===== */
+.intro-plats{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 20px;margin-bottom:14px;background:linear-gradient(120deg,rgba(255,194,58,.12),rgba(139,225,90,.08) 50%,rgba(16,38,31,.72))}
+.intro-plats>div{flex:1;min-width:240px}
+.intro-plats h2{font-size:19px;margin-bottom:6px}
+.sections{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sections button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:700;color:var(--mute);transition:border-color .2s,background .2s,color .2s,transform .2s}
+.sections button[aria-selected="true"]{color:var(--text);border-color:rgba(139,225,90,.55);background:rgba(139,225,90,.12);transform:translateY(-2px)}
+.sections .moment{width:28px;height:28px;border-radius:9px}
+.sections b{min-width:20px;padding:1px 7px;border-radius:999px;background:var(--vert);color:var(--ink);font-size:12px}
+@media (max-width:560px){.sections{grid-template-columns:repeat(2,1fr)}}
+.recette .ouvrir{display:grid;align-content:start;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit}
+.recette.choisie{border-color:rgba(139,225,90,.7);box-shadow:0 0 0 1px rgba(139,225,90,.35),0 16px 40px rgba(139,225,90,.12)}
+.coeur{position:absolute;z-index:2;top:10px;left:10px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);background:rgba(4,12,10,.6);backdrop-filter:blur(6px);cursor:pointer;transition:transform .3s cubic-bezier(.3,1.8,.5,1),background .2s}
+.coeur svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;transition:fill .2s,stroke .2s}
+.coeur[aria-pressed="true"]{background:var(--vert);border-color:var(--vert)}
+.coeur[aria-pressed="true"] svg{fill:var(--ink);stroke:var(--ink)}
+.coeur:active{transform:scale(.85)}
+.coeur.pop{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{40%{transform:scale(1.35)}}
+.scene-plat.a-photo{height:170px;background:#0B1A14}
+.recette .scene-plat img.photo-plat{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.recette:hover .scene-plat img.photo-plat{transform:scale(1.07)}
+.scene-plat.a-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(6,17,14,.55));pointer-events:none}
+.fiche .scene-fiche.a-photo{height:260px;background:#0B1A14}
+.fiche .scene-fiche img.photo-plat{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fiche .scene-fiche.a-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,28,23,.97));pointer-events:none}
+.credit-photo{position:absolute;z-index:1;left:12px;top:12px;font-size:11.5px;color:#fff;background:rgba(4,12,10,.6);padding:3px 9px;border-radius:999px;text-decoration:none}
+.choix-fiche{display:flex;gap:8px;flex-wrap:wrap}
+.mini-photo{width:40px;height:40px;border-radius:12px;overflow:hidden;flex:none;padding:0}
+.mini-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.choix button img.photo-plat{width:52px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.credit{margin-top:14px;font-size:12.5px}
 .generer{padding:18px 20px;display:grid;gap:10px;margin-bottom:16px;border-color:rgba(185,168,255,.32);background:linear-gradient(120deg,rgba(124,92,255,.18),rgba(63,224,176,.07))}
 .generer h2{font-size:16px;display:flex;align-items:center;gap:10px}
 .generer .ligne{display:flex;gap:10px;flex-wrap:wrap}
@@ -288,9 +321,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--vert)}
 
   <nav class="onglets" role="tablist" aria-label="Sections">
     <span class="curseur" id="curseur"></span>
-    <button role="tab" data-onglet="semaine" aria-selected="true"><svg><use href="#i-semaine"/></svg>Semaine</button>
+    <button role="tab" data-onglet="plats" aria-selected="true"><svg><use href="#i-livre"/></svg>Mes plats</button>
+    <button role="tab" data-onglet="semaine" aria-selected="false"><svg><use href="#i-semaine"/></svg>Semaine</button>
     <button role="tab" data-onglet="courses" aria-selected="false"><svg><use href="#i-panier"/></svg>Courses <span class="nb" id="nb-courses" hidden></span></button>
-    <button role="tab" data-onglet="recettes" aria-selected="false"><svg><use href="#i-livre"/></svg>Recettes</button>
   </nav>
 
   <main id="vue"></main>
@@ -333,6 +366,7 @@ const ING = {
   tomconc: ["Tomates concassées (boîte)", "ep", "g"], thon: ["Thon au naturel", "ep", "boîte"], sardines: ["Sardines", "ep", "boîte"],
   cacahuete: ["Beurre de cacahuète", "ep", "c. à s."], noix: ["Noix ou amandes", "ep", "g"], tortilla: ["Galettes de blé (wraps)", "ep", "pièce"], miel: ["Miel", "ep", "c. à c."],
   skyr: ["Skyr nature", "fr", "g"],
+  farine: ["Farine complète", "ep", "g"], champignons: ["Champignons de Paris", "fl", "g"], nouilles: ["Nouilles chinoises", "ep", "g"], raisins: ["Raisins secs", "ep", "g"],
   pain: ["Pain complet", "bo", "tranche"],
   huile: ["Huile d'olive", "pl", "c. à s."], cannelle: ["Cannelle", "pl", "c. à c."], curry: ["Curry", "pl", "c. à c."], cumin: ["Cumin", "pl", "c. à c."],
   soja: ["Sauce soja", "pl", "c. à s."], bouillon: ["Bouillon cube", "pl", "pièce"],
@@ -424,6 +458,50 @@ const BASE = [
     etapes: ["Cuis les pâtes.", "Dore la dinde en lamelles, ajoute les épinards et cuis 5 minutes.", "Ajoute la crème, puis les pâtes."] },
   { id: "c25", nom: "Chili con carne léger", moment: "plat", min: 25, prot: "viande", tags: ["Protéiné"], ing: [["steak", 1], ["haricotsrouges", 100], ["tomconc", 150], ["oignon", .5], ["cumin", 1], ["riz", 60]],
     etapes: ["Fais revenir l'oignon, puis émiette et dore la viande hachée.", "Ajoute les haricots rincés, les tomates et le cumin, mijote 15 minutes.", "Sers avec le riz."] },
+  { id: "p11", nom: "Œufs brouillés et pain complet", moment: "pdj", min: 6, prot: "oeuf", tags: ["Végé", "Rapide", "Protéiné"], ing: [["oeuf", 3], ["lait", 30], ["pain", 2]],
+    etapes: ["Bats les œufs avec le lait, sel et poivre.", "Cuis à feu doux en remuant sans arrêt, retire du feu quand c'est encore crémeux.", "Sers avec le pain grillé."] },
+  { id: "p12", nom: "Pain perdu au four", moment: "pdj", min: 15, prot: "oeuf", tags: ["Végé", "Protéiné"], ing: [["pain", 3], ["oeuf", 2], ["lait", 150], ["cannelle", .5]],
+    etapes: ["Bats les œufs avec le lait et la cannelle.", "Trempe les tranches de pain des deux côtés.", "Fais cuire 12 minutes au four à 200 °C (ou 2 minutes de chaque côté à la poêle)."] },
+  { id: "p13", nom: "Œufs à la coque et mouillettes", moment: "pdj", min: 6, prot: "oeuf", tags: ["Végé", "Rapide"], ing: [["oeuf", 2], ["pain", 2], ["orange", 1]],
+    etapes: ["Plonge les œufs 3 minutes dans l'eau bouillante.", "Coupe le pain grillé en bâtonnets pour tremper dans le jaune.", "Une orange à côté."] },
+  { id: "p14", nom: "Smoothie bowl skyr et fruits rouges", moment: "pdj", min: 5, prot: "laitier", tags: ["Végé", "Rapide"], ing: [["skyr", 150], ["fruitsrouges", 100], ["banane", 1], ["avoine", 20]],
+    etapes: ["Mixe le skyr, les fruits rouges et la moitié de la banane.", "Verse dans un bol et ajoute le reste de banane et les flocons."] },
+  { id: "p15", nom: "Granola maison et yaourts", moment: "pdj", min: 20, prot: "laitier", tags: ["Végé", "À préparer à l'avance"], ing: [["avoine", 40], ["noix", 15], ["miel", 1], ["yaourt", 2]],
+    etapes: ["Mélange les flocons, les noix concassées et le miel.", "Étale sur une plaque et fais dorer 15 minutes au four à 170 °C. Prépare-en pour plusieurs jours, ça se garde en bocal.", "Sers sur les yaourts."] },
+  { id: "p16", nom: "Crêpes complètes au fromage blanc", moment: "pdj", min: 15, prot: "oeuf", tags: ["Végé"], ing: [["farine", 50], ["oeuf", 1], ["lait", 120], ["fblanc", 100]],
+    etapes: ["Fouette la farine, l'œuf et le lait pour une pâte lisse.", "Cuis de fines crêpes dans une poêle chaude à peine huilée.", "Garnis de fromage blanc."] },
+
+  { id: "k6", nom: "Houmous et bâtonnets de carotte", moment: "collation", min: 8, prot: "legumineuse", tags: ["Végé"], ing: [["poischiches", 100], ["citron", .25], ["huile", .5], ["ail", .5], ["carotte", 150]],
+    etapes: ["Mixe les pois chiches rincés avec le citron, l'huile, l'ail et un peu d'eau.", "Coupe les carottes en bâtonnets pour tremper."] },
+  { id: "k7", nom: "Pomme et beurre de cacahuète", moment: "collation", min: 2, prot: "legumineuse", tags: ["Végé", "Rapide"], ing: [["pomme", 1], ["cacahuete", 1.5]],
+    etapes: ["Coupe la pomme en quartiers et trempe-les dans le beurre de cacahuète."] },
+  { id: "k8", nom: "Mélange noix et raisins secs", moment: "collation", min: 1, prot: "autre", tags: ["Végé", "Rapide"], ing: [["noix", 25], ["raisins", 20]],
+    etapes: ["Mélange et emporte dans une petite boîte."] },
+  { id: "k9", nom: "Fromage blanc et fruits rouges", moment: "collation", min: 2, prot: "laitier", tags: ["Végé", "Rapide", "Protéiné"], ing: [["fblanc", 200], ["fruitsrouges", 80], ["miel", 1]],
+    etapes: ["Ajoute les fruits rouges (décongelés au micro-ondes 1 minute) et le miel sur le fromage blanc."] },
+
+  { id: "c26", nom: "Hachis parmentier léger", moment: "plat", min: 40, prot: "viande", tags: ["Protéiné"], ing: [["steak", 1], ["pdt", 250], ["lait", 60], ["emmental", 15], ["oignon", .5]],
+    etapes: ["Cuis les pommes de terre 20 minutes puis écrase-les avec le lait chaud.", "Fais revenir l'oignon et la viande émiettée 5 minutes.", "Mets la viande dans un plat, couvre de purée et d'emmental, gratine 15 minutes à 200 °C."] },
+  { id: "c27", nom: "Fajitas de poulet", moment: "plat", min: 20, prot: "volaille", tags: ["Protéiné"], ing: [["tortilla", 2], ["poulet", 130], ["poivron", 1], ["oignon", .5], ["cumin", .5], ["fblanc", 40]],
+    etapes: ["Coupe le poulet, le poivron et l'oignon en lanières.", "Fais-les sauter 10 minutes à feu vif avec le cumin.", "Garnis les galettes chaudes et ajoute une cuillère de fromage blanc."] },
+  { id: "c28", nom: "Poulet basquaise et riz", moment: "plat", min: 30, prot: "volaille", tags: ["Protéiné"], ing: [["poulet", 140], ["poivron", 1], ["tomconc", 150], ["oignon", .5], ["ail", 1], ["riz", 70], ["huile", .5]],
+    etapes: ["Dore le poulet en morceaux dans l'huile, réserve.", "Fais revenir l'oignon, l'ail et le poivron, ajoute les tomates et le poulet.", "Mijote 20 minutes et sers avec le riz."] },
+  { id: "c29", nom: "Taboulé au poulet", moment: "plat", min: 15, prot: "volaille", tags: ["Rapide", "Protéiné"], ing: [["semoule", 70], ["poulet", 120], ["tomate", 1], ["concombre", .5], ["citron", .5], ["huile", 1]],
+    etapes: ["Verse le même volume d'eau bouillante sur la semoule, couvre 5 minutes.", "Dore le poulet en dés.", "Mélange avec la tomate et le concombre en dés, le citron et l'huile."] },
+  { id: "c30", nom: "Quesadillas haricots rouges et fromage", moment: "plat", min: 15, prot: "legumineuse", tags: ["Végé", "Rapide"], ing: [["tortilla", 2], ["haricotsrouges", 100], ["emmental", 40], ["poivron", .5], ["salade", .25]],
+    etapes: ["Écrase grossièrement les haricots rincés.", "Étale-les sur une galette avec le poivron en dés et l'emmental, couvre de l'autre galette.", "Dore 3 minutes de chaque côté à la poêle, sers avec la salade."] },
+  { id: "c31", nom: "Salade de riz au thon", moment: "plat", min: 20, prot: "poisson", tags: ["Protéiné"], ing: [["riz", 70], ["thon", .5], ["tomate", 1], ["oeuf", 1], ["concombre", .5], ["huile", 1]],
+    etapes: ["Cuis le riz et l'œuf (9 minutes), laisse refroidir.", "Mélange avec le thon, la tomate et le concombre en dés.", "Assaisonne avec l'huile, sel et poivre."] },
+  { id: "c32", nom: "Boulettes sauce tomate et pâtes", moment: "plat", min: 25, prot: "viande", tags: ["Protéiné"], ing: [["steak", 1], ["tomconc", 150], ["pates", 80], ["oignon", .5], ["emmental", 10]],
+    etapes: ["Forme des boulettes avec la viande hachée, sel et poivre.", "Dore-les, ajoute l'oignon et les tomates, mijote 15 minutes.", "Sers sur les pâtes avec un peu d'emmental."] },
+  { id: "c33", nom: "Omelette aux champignons et salade", moment: "plat", min: 15, prot: "oeuf", tags: ["Végé", "Rapide", "Protéiné"], ing: [["oeuf", 3], ["champignons", 150], ["emmental", 15], ["salade", .25], ["pain", 1]],
+    etapes: ["Fais sauter les champignons émincés 5 minutes.", "Verse les œufs battus et l'emmental, cuis 3 minutes.", "Sers avec la salade et le pain."] },
+  { id: "c34", nom: "Curry de pois chiches et épinards", moment: "plat", min: 25, prot: "legumineuse", tags: ["Végé"], ing: [["poischiches", 150], ["tomconc", 120], ["epinards", 120], ["oignon", .5], ["curry", 1], ["riz", 60], ["creme", 30]],
+    etapes: ["Fais revenir l'oignon avec le curry.", "Ajoute les pois chiches rincés, les tomates et les épinards, mijote 15 minutes.", "Ajoute la crème et sers avec le riz."] },
+  { id: "c35", nom: "Nouilles sautées au poulet", moment: "plat", min: 15, prot: "volaille", tags: ["Rapide", "Protéiné"], ing: [["nouilles", 80], ["poulet", 120], ["poelee", 200], ["soja", 1], ["huile", .5]],
+    etapes: ["Cuis les nouilles et égoutte-les.", "Fais sauter le poulet en lamelles puis la poêlée de légumes à feu vif.", "Ajoute les nouilles et la sauce soja, mélange 2 minutes."] },
+  { id: "c36", nom: "Soupe de lentilles corail", moment: "plat", min: 25, prot: "legumineuse", tags: ["Végé"], ing: [["lentilles", 80], ["carotte", 100], ["oignon", .5], ["tomconc", 80], ["cumin", .5], ["pain", 1], ["citron", .25]],
+    etapes: ["Fais revenir l'oignon et la carotte, ajoute les lentilles, les tomates, le cumin et 4 fois leur volume d'eau.", "Cuis 20 minutes puis mixe.", "Un trait de citron, et du pain à côté."] },
 ];
 
 
@@ -433,7 +511,7 @@ const PROT = {
   oeuf: 6.5, yaourt: 5, fblanc: .075, skyr: .1, lait: .033, emmental: .27, feta: .15, creme: .03,
   poulet: .23, dinde: .23, steak: 21, jambon: 7,
   haricots: .02, brocoli: .03, epinards: .03, petitspois: .055, poelee: .02, colin: .17, fruitsrouges: .01,
-  avoine: .13, riz: .07, pates: .13, semoule: .12, lentilles: .24, poischiches: .07, haricotsrouges: .08, tomconc: .012, thon: 26, sardines: 20, cacahuete: 4, noix: .18, tortilla: 3, miel: 0, pain: 3,
+  avoine: .13, riz: .07, pates: .13, semoule: .12, lentilles: .24, poischiches: .07, haricotsrouges: .08, tomconc: .012, thon: 26, sardines: 20, cacahuete: 4, noix: .18, tortilla: 3, miel: 0, pain: 3, farine: .1, champignons: .03, nouilles: .12, raisins: .03,
 };
 /* Ce qu'on dessine dans l'assiette pour chaque ingrédient */
 const DESSIN = {
@@ -442,7 +520,7 @@ const DESSIN = {
   tomate: "tomate", tomconc: "sauce", poivron: "lamelles", fruitsrouges: "baies", carotte: "rondorange", patate: "cubesorange", pdt: "cubesjaunes",
   lentilles: "lentilles", poischiches: "poischiches", haricotsrouges: "haricotsrouges", fblanc: "creme", yaourt: "creme", skyr: "creme", lait: "creme", creme: "filetblanc",
   feta: "cubesblancs", emmental: "rape", avoine: "flocons", pain: "tartine", tortilla: "wrap", banane: "banane", pomme: "pomme", orange: "agrume", citron: "citron",
-  noix: "noix", cacahuete: "filetbrun", miel: "filetmiel", oignon: "oignon",
+  noix: "noix", cacahuete: "filetbrun", miel: "filetmiel", oignon: "oignon", farine: "flocons", champignons: "cubesjaunes", nouilles: "pates", raisins: "baies",
 };
 
 /* ================= État, sauvegarde locale et en ligne ================= */
@@ -450,11 +528,13 @@ const CLE = "bs-courses-v1";
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const MOMENTS = [{ id: "pdj", nom: "Petit-déj", ico: "i-pdj" }, { id: "midi", nom: "Midi", ico: "i-midi" }, { id: "collation", nom: "Collation", ico: "i-collation" }, { id: "soir", nom: "Soir", ico: "i-soir" }];
 const typeMoment = (m) => (m === "pdj" ? "pdj" : m === "collation" ? "collation" : "plat");
-let state = { personnes: 1, objectif: "muscle", poids: null, repas: { pdj: true, midi: true, collation: true, soir: true }, restes: true, semaine: {}, coches: {}, extras: [], mes: [], t: 0 };
+let state = { personnes: 1, objectif: "muscle", poids: null, repas: { pdj: true, midi: true, collation: true, soir: true }, restes: true, semaine: {}, coches: {}, extras: [], mes: [], choix: { pdj: [], midi: [], collation: [], soir: [] }, t: 0 };
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && typeof s === "object") state = Object.assign(state, s); } catch {}
 if (state.repas.collation === undefined) state.repas.collation = true;
 if (!state.objectif) state.objectif = "muscle";
-let onglet = "semaine", filtre = "tout", recherche = "", pretSauver = false;
+const normaliserChoix = () => { state.choix = Object.assign({ pdj: [], midi: [], collation: [], soir: [] }, state.choix || {}); };
+normaliserChoix();
+let onglet = "plats", section = "pdj", filtre = "tout", recherche = "", pretSauver = false;
 
 const CLOUD = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
 let cloudT = null, cloudPret = false, cloudEtatTxt = "", cloudEtatOk = null;
@@ -479,6 +559,7 @@ async function cloudCharger() {
     if (d.valeur && (d.valeur.t || 0) > (state.t || 0)) {
       state = Object.assign(state, d.valeur);
       if (state.repas.collation === undefined) state.repas.collation = true;
+      normaliserChoix();
       try { localStorage.setItem(CLE, JSON.stringify(state)); } catch {}
       dessiner();
     }
@@ -597,48 +678,123 @@ function assiette(r, taille = 200) {
     <g clip-path="url(#${u}c)">${dessin}</g>
     <path d="M${C - 70} ${C - 40}a80 80 0 0 1 60 -48" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
 }
+
+/* ================= Vraies photos des plats (Wikipédia, licences libres) =================
+   Pour chaque plat, plusieurs articles possibles : on garde le premier qui a une photo. */
+const PHOTOS = {
+  p1: ["fr:Porridge", "en:Porridge"], p2: ["fr:Œuf au plat", "en:Fried egg"], p3: ["fr:Fromage blanc", "en:Quark (dairy product)"], p4: ["fr:Omelette", "en:Omelette"],
+  p5: ["en:Overnight oats", "fr:Birchermüesli", "en:Bircher muesli", "fr:Muesli"], p6: ["fr:Beurre de cacahuète", "en:Peanut butter"], p7: ["fr:Pancake", "en:Pancake"],
+  p8: ["fr:Muesli", "en:Muesli"], p9: ["fr:Skyr", "en:Skyr"], p10: ["en:Cheese omelette", "en:Omelette"], p11: ["fr:Œufs brouillés", "en:Scrambled eggs"],
+  p12: ["fr:Pain perdu", "en:French toast"], p13: ["fr:Œuf à la coque", "en:Boiled egg"], p14: ["en:Smoothie bowl", "fr:Smoothie", "en:Smoothie"], p15: ["fr:Granola", "en:Granola"],
+  p16: ["fr:Crêpe", "en:Crêpe"],
+  k1: ["en:Quark (dairy product)", "fr:Fromage blanc"], k2: ["fr:Œuf dur", "en:Boiled egg"], k3: ["en:Mixed nuts", "fr:Noix"], k4: ["en:Tuna salad", "fr:Thon (aliment)"],
+  k5: ["fr:Milk-shake", "en:Milkshake", "en:Smoothie"], k6: ["fr:Houmous", "en:Hummus"], k7: ["fr:Pomme", "en:Apple"], k8: ["fr:Mélange montagnard", "en:Trail mix"], k9: ["en:Berry", "fr:Fruits rouges"],
+  c1: ["en:Chicken and rice", "en:Green bean"], c2: ["fr:Dal (cuisine)", "en:Dal", "fr:Dal"], c3: ["en:Pasta al pomodoro", "fr:Sauce tomate"], c4: ["fr:Tortilla de patatas", "en:Spanish omelette"],
+  c5: ["en:Vegetarian chili", "fr:Chili con carne", "en:Chili con carne"], c6: ["en:Steamed fish", "en:Fish as food"], c7: ["fr:Wrap (cuisine)", "en:Wrap (food)"], c8: ["fr:Couscous", "en:Couscous"],
+  c9: ["fr:Riz cantonais", "en:Yangzhou fried rice", "en:Fried rice"], c10: ["fr:Piperade", "en:Piperade"], c11: ["fr:Purée de pommes de terre", "en:Mashed potato", "fr:Steak haché"],
+  c12: ["en:Chickpea salad", "fr:Salade grecque", "en:Greek salad"], c13: ["fr:Soupe de légumes", "fr:Potage", "en:Vegetable soup"],
+  c14: ["fr:Spaghetti à la bolognaise", "en:Spaghetti alla bolognese", "fr:Sauce bolognaise", "en:Bolognese sauce"], c15: ["en:Chicken curry", "fr:Poulet au curry", "fr:Curry"],
+  c16: ["fr:Patate douce", "en:Sweet potato"], c17: ["fr:Croque-monsieur", "en:Croque monsieur"], c18: ["en:Sardines as food", "fr:Sardine"], c19: ["fr:Chakchouka", "en:Shakshouka"],
+  c20: ["fr:Escalope", "en:Escalope"], c21: ["en:Buddha bowl", "fr:Buddha bowl", "en:Poke (dish)"], c22: ["fr:Salade niçoise", "en:Salade niçoise"],
+  c23: ["en:Masoor dal", "en:Lentil soup", "fr:Lentille corail"], c24: ["en:Pasta primavera", "en:Pasta"], c25: ["fr:Chili con carne", "en:Chili con carne"],
+  c26: ["fr:Hachis parmentier", "en:Hachis parmentier", "en:Cottage pie"], c27: ["fr:Fajita", "en:Fajita"], c28: ["fr:Poulet basquaise", "en:Basque chicken", "fr:Piperade"],
+  c29: ["fr:Taboulé", "en:Tabbouleh"], c30: ["fr:Quesadilla", "en:Quesadilla"], c31: ["fr:Salade de riz", "en:Rice salad"], c32: ["en:Spaghetti and meatballs", "fr:Boulette de viande", "en:Meatball"],
+  c33: ["en:Mushroom omelette", "fr:Omelette"], c34: ["en:Chana masala", "fr:Chana masala"], c35: ["fr:Nouilles sautées", "en:Chow mein", "en:Lo mein"], c36: ["en:Lentil soup", "fr:Soupe de lentilles"],
+};
+const VERSION_PHOTOS = 1, CLE_PHOTOS = "bs-courses-photos";
+let photos = {};
+try { const p = JSON.parse(localStorage.getItem(CLE_PHOTOS)); if (p && p.v === VERSION_PHOTOS && Date.now() - p.t < 30 * 864e5) photos = p.ph || {}; } catch {}
+const titresDe = (r) => (r && (PHOTOS[r.id] || r.photos)) || [];
+const photoDe = (r) => (r && photos[r.id] && photos[r.id].u) || "";
+async function chargerPhotos() {
+  const manquantes = recettes().filter((r) => titresDe(r).length && !(r.id in photos));
+  if (!manquantes.length) return;
+  const parLangue = {};
+  manquantes.forEach((r) => titresDe(r).forEach((t) => { const [l, ...x] = t.split(":"); (parLangue[l] = parLangue[l] || new Set()).add(x.join(":")); }));
+  const trouvees = {}, echecs = new Set();
+  for (const [l, set] of Object.entries(parLangue)) {
+    const liste = [...set];
+    for (let i = 0; i < liste.length; i += 40) {
+      const lot = liste.slice(i, i + 40);
+      try {
+        const rep = await fetch(`https://${l}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles=` + encodeURIComponent(lot.join("|")));
+        const d = await rep.json(), q = d.query || {}, vers = {};
+        (q.normalized || []).forEach((n) => (vers[n.from] = n.to));
+        (q.redirects || []).forEach((n) => (vers[n.from] = n.to));
+        const final = (t) => { let x = t, k = 0; while (vers[x] && k++ < 4) x = vers[x]; return x; };
+        const pages = {}; Object.values(q.pages || {}).forEach((p) => { if (p.thumbnail) pages[p.title] = p.thumbnail.source; });
+        lot.forEach((t) => { const f = final(t); trouvees[l + ":" + t] = pages[f] ? { u: pages[f], t: f, l } : null; });
+      } catch { lot.forEach((t) => echecs.add(l + ":" + t)); }
+    }
+  }
+  let change = false;
+  for (const r of manquantes) {
+    const titres = titresDe(r);
+    let res = null, sur = true;
+    for (const t of titres) { if (echecs.has(t)) { sur = false; break; } if (trouvees[t]) { res = trouvees[t]; break; } }
+    if (res) { photos[r.id] = res; change = true; } else if (sur) { photos[r.id] = { u: "" }; change = true; }
+  }
+  if (change) { try { localStorage.setItem(CLE_PHOTOS, JSON.stringify({ v: VERSION_PHOTOS, t: Date.now(), ph: photos })); } catch {} dessiner(); }
+}
+// Une photo qui ne s'affiche pas : on met l'assiette dessinée à la place
+document.addEventListener("error", (e) => {
+  const img = e.target; if (!(img instanceof HTMLImageElement) || !img.dataset.rid) return;
+  const r = recette(img.dataset.rid); if (photos[img.dataset.rid]) photos[img.dataset.rid].u = "";
+  const tmp = document.createElement("div"); tmp.innerHTML = assiette(r, img.dataset.taille || 136); img.replaceWith(tmp.firstElementChild);
+}, true);
+function visuel(r, taille) {
+  const u = photoDe(r);
+  return u ? `<img class="photo-plat" src="${esc(u)}" alt="${esc(r.nom)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-rid="${esc(r.id)}" data-taille="${taille}">` : assiette(r, taille);
+}
+
 const AMBIANCE = { pdj: "rgba(255,194,58,.24)", collation: "rgba(255,107,90,.22)", volaille: "rgba(139,225,90,.24)", poisson: "rgba(63,224,176,.24)", oeuf: "rgba(255,194,58,.22)", legumineuse: "rgba(255,138,61,.22)", viande: "rgba(255,90,90,.22)", laitier: "rgba(185,168,255,.24)" };
 const ambiance = (r) => (r.moment !== "plat" ? AMBIANCE[r.moment] : AMBIANCE[r.prot]) || "rgba(139,225,90,.22)";
 
 /* ================= Planning automatique ================= */
 // Varie les protéines, évite les répétitions, privilégie les recettes riches en protéines (objectif muscle) et celles qui partagent les ingrédients (moins cher)
+function candidats(m) {
+  const type = typeMoment(m), tous = recettes().filter((r) => r.moment === type);
+  const choisis = (state.choix[m] || []).map(recette).filter((r) => r && r.moment === type);
+  return choisis.length ? choisis : tous;
+}
 function remplirSemaine(garderExistant) {
   const sem = garderExistant ? { ...state.semaine } : {};
   const muscle = state.objectif === "muscle", rnd = graine(Date.now() & 0xffffffff);
-  const choisirParmi = (liste, n) => liste.map((r) => [proteines(r) * (muscle ? 1 : .3) + rnd() * 14, r]).sort((a, b) => b[0] - a[0]).slice(0, n).map((x) => x[1]);
-  const pdjChoisis = choisirParmi(recettes().filter((r) => r.moment === "pdj"), 4);
-  const colChoisies = choisirParmi(recettes().filter((r) => r.moment === "collation"), 3);
-  const plats = recettes().filter((r) => r.moment === "plat");
+  // petit-déj et collation : tes plats choisis à tour de rôle, sinon les plus adaptés à ton objectif
+  const tourner = (m, n) => { const c = candidats(m), choisis = (state.choix[m] || []).length;
+    return c.map((r) => [choisis ? rnd() : proteines(r) * (muscle ? 1 : .3) + rnd() * 14, r]).sort((x, y) => (choisis ? x[0] - y[0] : y[0] - x[0])).slice(0, choisis ? c.length : n).map((x) => x[1]); };
+  const pdjs = tourner("pdj", 4), cols = tourner("collation", 3);
   const derniers = [], panier = new Set();
-  const choisirPlat = () => {
+  const choisirPlat = (m) => {
+    const liste = candidats(m), fenetre = Math.max(0, Math.min(9, liste.length - 2));
     let meilleur = null, note = -1e9;
-    for (const r of plats) {
-      if (derniers.slice(-Math.min(9, plats.length - 3)).includes(r.id)) continue;
+    for (const r of liste) {
+      if (fenetre && derniers.slice(-fenetre).includes(r.id)) continue;
       let n = rnd() * 2.5;
       const prec = derniers.length ? recette(derniers[derniers.length - 1]) : null;
-      if (prec && prec.prot === r.prot) n -= 3;
+      if (prec && prec.prot === r.prot && liste.length > 3) n -= 3;
       const ings = r.ing.map(infoIng).filter((i) => i.rayon !== "pl");
       n += ings.filter((i) => panier.has(i.cle)).length * 1.1 - ings.length * .3;
       if (muscle) n += proteines(r) / 12;
       if (n > note) { note = n; meilleur = r; }
     }
-    meilleur = meilleur || plats[Math.floor(rnd() * plats.length)];
+    meilleur = meilleur || liste[Math.floor(rnd() * liste.length)];
     derniers.push(meilleur.id); meilleur.ing.map(infoIng).forEach((i) => panier.add(i.cle));
     return meilleur.id;
   };
   for (let j = 0; j < 7; j++) {
     const libre = (m) => state.repas[m] && !(garderExistant && sem[j + "-" + m]);
-    if (libre("pdj") && pdjChoisis.length) sem[j + "-pdj"] = { id: pdjChoisis[j % pdjChoisis.length].id };
-    if (libre("midi")) { const hier = sem[(j - 1) + "-soir"]; sem[j + "-midi"] = state.restes && state.repas.soir && hier ? { id: hier.id, reste: true } : { id: choisirPlat() }; }
-    if (libre("collation") && colChoisies.length) sem[j + "-collation"] = { id: colChoisies[j % colChoisies.length].id };
-    if (libre("soir")) sem[j + "-soir"] = { id: choisirPlat() };
+    if (libre("pdj") && pdjs.length) sem[j + "-pdj"] = { id: pdjs[j % pdjs.length].id };
+    if (libre("midi")) { const hier = sem[(j - 1) + "-soir"]; sem[j + "-midi"] = state.restes && state.repas.soir && hier ? { id: hier.id, reste: true } : { id: choisirPlat("midi") }; }
+    if (libre("collation") && cols.length) sem[j + "-collation"] = { id: cols[j % cols.length].id };
+    if (libre("soir")) sem[j + "-soir"] = { id: choisirPlat("soir") };
   }
   state.semaine = sem;
 }
 function changerCreneau(cle) {
   const [j, m] = cle.split("-"), actuel = state.semaine[cle], moment = typeMoment(m);
   const pris = new Set(Object.values(state.semaine).map((c) => c && c.id));
-  const options = recettes().filter((r) => r.moment === moment && (!actuel || r.id !== actuel.id));
+  const options = candidats(m).filter((r) => r.moment === moment && (!actuel || r.id !== actuel.id));
   const libres = options.filter((r) => !pris.has(r.id)), liste = libres.length ? libres : options;
   const r = liste[Math.floor(Math.random() * liste.length)];
   if (r) poser(+j, m, r.id);
@@ -720,7 +876,7 @@ function dessinerSemaine() {
       <div class="barre-prot"><div class="jauge"><i class="${ratio >= .95 ? "plus" : ""}" style="width:${obj ? Math.min(100, ratio * 100) : 0}%"></i></div><span>${g(pj)} g${obj ? " / " + obj : ""} prot.</span></div>
       ${MOMENTS.filter((m) => state.repas[m.id]).map((m) => {
         const c = state.semaine[j + "-" + m.id], r = c && recette(c.id);
-        return `<div class="creneau"><span class="moment m-${m.id}"><svg><use href="#${m.ico}"/></svg></span>
+        return `<div class="creneau">${r && photoDe(r) ? `<span class="mini-photo m-${m.id}"><img src="${esc(photoDe(r))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-rid="${esc(r.id)}" data-taille="44"></span>` : `<span class="moment m-${m.id}"><svg><use href="#${m.ico}"/></svg></span>`}
           ${r ? `<button class="plat" data-voir="${esc(r.id)}"><small>${m.nom}</small><span>${esc(r.nom)}</span><em><b>${g(proteines(r))} g prot.</b> · ${c.reste ? "restes d'hier soir" : r.min + " min"}</em></button>`
               : `<button class="plat" data-choisir="${j}-${m.id}"><small>${m.nom}</small><span class="vide">Choisir un repas</span></button>`}
           <span class="outils"><button class="icone" data-changer="${j}-${m.id}" aria-label="Autre idée pour ${nom} ${m.nom}" title="Autre idée"><svg><use href="#i-change"/></svg></button><button class="icone" data-choisir="${j}-${m.id}" aria-label="Choisir le repas de ${nom} ${m.nom}" title="Choisir"><svg><use href="#i-liste"/></svg></button></span></div>`;
@@ -772,21 +928,33 @@ function blocExtras(items, n = 0) {
     ${items.map((i) => ligneArticle(i, "", i.cle.slice(2))).join("")}
     <form class="ajout" data-ajout><input type="text" id="extra" placeholder="Ajouter un article (café, papier toilette…)" maxlength="60" aria-label="Ajouter un article"><button class="btn petit plein" type="submit"><svg><use href="#i-plus"/></svg>Ajouter</button></form></section>`;
 }
-function dessinerRecettes() {
-  const q = sansAccents(recherche);
-  const liste = recettes().filter((r) => (filtre === "tout" || r.moment === filtre || r.tags.includes(filtre) || (filtre === "mes" && r.ia)) && (!q || sansAccents(r.nom + " " + r.ing.map((i) => infoIng(i).nom).join(" ")).includes(q)))
-    .sort((a, b) => (filtre === "Protéiné" ? proteines(b) - proteines(a) : 0));
+const SECTIONS = [{ id: "pdj", nom: "Petit-déj", ico: "i-pdj" }, { id: "midi", nom: "Midi", ico: "i-midi" }, { id: "collation", nom: "Collation", ico: "i-collation" }, { id: "soir", nom: "Soir", ico: "i-soir" }];
+function dessinerPlats() {
+  const type = typeMoment(section), q = sansAccents(recherche), choisis = new Set(state.choix[section]);
+  const liste = recettes().filter((r) => r.moment === type)
+    .filter((r) => filtre === "tout" || (filtre === "choisis" && choisis.has(r.id)) || r.tags.includes(filtre) || (filtre === "mes" && r.ia))
+    .filter((r) => !q || sansAccents(r.nom + " " + r.ing.map((i) => infoIng(i).nom).join(" ")).includes(q))
+    .sort((a, b) => (choisis.has(b.id) - choisis.has(a.id)) || (filtre === "Protéiné" ? proteines(b) - proteines(a) : 0));
+  const total = SECTIONS.reduce((s2, x) => s2 + state.choix[x.id].length, 0);
   const fb = (id, nom) => `<button class="filtre" data-filtre="${id}" aria-pressed="${filtre === id}">${nom}</button>`;
-  return `<section class="generer carte">
-      <h2><svg width="20" height="20" style="color:#C9BDFF"><use href="#i-etincelle"/></svg>Une nouvelle recette rien que pour toi</h2>
-      <p class="aide">Dis ce que tu as dans le frigo ou ce dont tu as envie. L'assistant de ton API invente une recette simple, riche en protéines, qui s'ajoute ici et dans tes courses.</p>
-      ${CLOUD ? `<form class="ligne" data-generer><input type="text" id="envie" placeholder="Ex. : j'ai des œufs et des courgettes, une collation après le sport…" maxlength="200"><button class="btn plein" type="submit" id="btn-generer"><svg><use href="#i-etincelle"/></svg>Inventer</button></form><p class="aide" id="msg-generer" role="status"></p>`
+  const sec = SECTIONS.find((x) => x.id === section);
+  return `<section class="intro-plats carte"><div><h2>Choisis les plats que tu aimes</h2>
+      <p class="aide">Touche le cœur des plats qui te plaisent, pour chaque repas. Ta semaine et ta liste de courses se feront uniquement avec eux. Si tu n'en choisis aucun pour un repas, je pioche dans tous.</p></div>
+      <button class="btn plein" data-preparer ${total ? "" : "disabled"}><svg><use href="#i-etincelle"/></svg>Faire ma semaine avec mes ${total || ""} plats</button></section>
+    <div class="sections" role="tablist" aria-label="Repas">${SECTIONS.map((x) => `<button role="tab" data-section="${x.id}" aria-selected="${x.id === section}"><span class="moment m-${x.id}"><svg><use href="#${x.ico}"/></svg></span><span>${x.nom}</span>${state.choix[x.id].length ? `<b>${state.choix[x.id].length}</b>` : ""}</button>`).join("")}</div>
+    <div class="filtres">${fb("tout", "Tous")}${fb("choisis", "♥ Mes choix")}${fb("Protéiné", "💪 Protéinés")}${fb("Végé", "Végé")}${fb("Rapide", "Rapides")}${(state.mes || []).some((r) => r.moment === type) ? fb("mes", "Inventés") : ""}</div>
+    <input type="text" id="recherche" placeholder="Chercher un plat ou un ingrédient" value="${esc(recherche)}" style="margin-bottom:14px" aria-label="Chercher un plat">
+    <div class="grille cascade">${liste.map((r, k) => { const ok = choisis.has(r.id); return `<article class="recette carte${ok ? " choisie" : ""}" style="--n:${Math.min(k, 12)}">
+      <button class="coeur" data-choix="${esc(r.id)}" aria-pressed="${ok}" aria-label="${ok ? "Retirer" : "Choisir"} ${esc(r.nom)} pour ${esc(sec.nom.toLowerCase())}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>
+      <button class="ouvrir" data-voir="${esc(r.id)}"><div class="scene-plat${photoDe(r) ? " a-photo" : ""}" style="--c1:${ambiance(r)}">${visuel(r, 136)}<span class="badge-prot">${g(proteines(r))} g prot.</span></div>
+      <div class="corps"><h3>${esc(r.nom)}</h3><div class="etiquettes"><span class="etiquette">${r.min} min</span>${r.tags.filter((t) => t !== "Rapide").map((t) => `<span class="etiquette${t === "Végé" ? " v" : t === "Protéiné" ? " pr" : ""}">${esc(t)}</span>`).join("")}${r.ia ? `<span class="etiquette ia">Inventé</span>` : ""}</div></div></button></article>`; }).join("") || `<p class="aide">Aucun plat ne correspond.</p>`}</div>
+    <section class="generer carte" style="margin-top:18px">
+      <h2><svg width="20" height="20" style="color:#C9BDFF"><use href="#i-etincelle"/></svg>Un plat qui n'est pas dans la liste ?</h2>
+      <p class="aide">Dis ce que tu as envie de manger. L'assistant de ton API invente la recette, riche en protéines, et l'ajoute à tes plats.</p>
+      ${CLOUD ? `<form class="ligne" data-generer><input type="text" id="envie" placeholder="Ex. : des lasagnes protéinées, un petit-déj sans œufs…" maxlength="200"><button class="btn plein" type="submit" id="btn-generer"><svg><use href="#i-etincelle"/></svg>Inventer</button></form><p class="aide" id="msg-generer" role="status"></p>`
               : `<p class="erreur">Ouvre cet outil depuis ton espace pour utiliser l'assistant.</p>`}
     </section>
-    <div class="filtres">${fb("tout", "Toutes")}${fb("Protéiné", "💪 Les plus protéinées")}${fb("pdj", "Petits-déj")}${fb("collation", "Collations")}${fb("plat", "Plats")}${fb("Végé", "Végé")}${fb("Rapide", "Rapides")}${(state.mes || []).length ? fb("mes", "Mes recettes") : ""}</div>
-    <input type="text" id="recherche" placeholder="Chercher une recette ou un ingrédient" value="${esc(recherche)}" style="margin-bottom:14px" aria-label="Chercher une recette">
-    <div class="grille cascade">${liste.map((r, k) => `<button class="recette carte" data-voir="${esc(r.id)}" style="--n:${Math.min(k, 12)}"><div class="scene-plat" style="--c1:${ambiance(r)}">${assiette(r, 136)}<span class="badge-prot">${g(proteines(r))} g prot.</span></div><div class="corps"><h3>${esc(r.nom)}</h3>
-      <div class="etiquettes"><span class="etiquette p">${r.moment === "pdj" ? "Petit-déj" : r.moment === "collation" ? "Collation" : "Plat"}</span><span class="etiquette">${r.min} min</span>${r.tags.map((t) => `<span class="etiquette${t === "Végé" ? " v" : t === "Protéiné" ? " pr" : ""}">${esc(t)}</span>`).join("")}${r.ia ? `<span class="etiquette ia">Inventée</span>` : ""}</div></div></button>`).join("") || `<p class="aide">Aucune recette ne correspond.</p>`}</div>`;
+    <p class="aide credit">Photos : Wikipédia et Wikimedia Commons, sous licences libres. Les plats sans photo gardent leur assiette dessinée.</p>`;
 }
 
 /* ================= Rendu et animations ================= */
@@ -795,7 +963,7 @@ function dessiner() {
   document.querySelectorAll("[data-onglet]").forEach((b, i) => { b.setAttribute("aria-selected", b.dataset.onglet === onglet); if (b.dataset.onglet === onglet) $("#curseur").style.transform = `translateX(calc(${i * 100}% + ${i * 4}px))`; });
   const v = $("#vue"), focus = document.activeElement && document.activeElement.id;
   const car = $("#carrousel"), defil = car ? car.scrollLeft : null;
-  v.innerHTML = onglet === "semaine" ? dessinerSemaine() : onglet === "courses" ? dessinerCourses() : dessinerRecettes();
+  v.innerHTML = onglet === "semaine" ? dessinerSemaine() : onglet === "courses" ? dessinerCourses() : dessinerPlats();
   dessinerResume();
   if (focus === "recherche" || focus === "poids") { const r = document.getElementById(focus); if (r) { r.focus(); try { r.setSelectionRange(r.value.length, r.value.length); } catch {} } }
   // anneau de protéines
@@ -811,7 +979,7 @@ function dessiner() {
   }
   premierRendu = false;
   // inclinaison 3D des cartes de recettes
-  if (!calme) v.querySelectorAll(".recette").forEach((el) => {
+  if (!calme && matchMedia("(hover: hover)").matches) v.querySelectorAll(".recette").forEach((el) => {
     el.addEventListener("pointermove", (e) => { const b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; el.style.setProperty("--ry", (x * 14).toFixed(1) + "deg"); el.style.setProperty("--rx", (-y * 12).toFixed(1) + "deg"); });
     el.addEventListener("pointerleave", () => { el.style.setProperty("--ry", "0deg"); el.style.setProperty("--rx", "0deg"); });
   });
@@ -837,15 +1005,18 @@ function changerOnglet(o) {
 /* ================= Fiche recette et choix ================= */
 let retourFocus = null;
 function ouvrirFiche(html) { retourFocus = document.activeElement; $("#fiche").innerHTML = html; $("#fond").hidden = false; $("#fiche").scrollTop = 0; $("#fiche").querySelector("button, input, select")?.focus({ preventScroll: true }); }
-function fermerFiche() { $("#fond").hidden = true; $("#fiche").innerHTML = ""; retourFocus?.focus?.({ preventScroll: true }); }
+function fermerFiche() { $("#fond").hidden = true; $("#fiche").innerHTML = ""; if (onglet === "plats") dessiner(); retourFocus?.focus?.({ preventScroll: true }); }
+function majIntro() { const b = document.querySelector("[data-preparer]"); if (!b) return; const total = SECTIONS.reduce((s2, x) => s2 + state.choix[x.id].length, 0); b.disabled = !total; b.lastChild.textContent = "Faire ma semaine avec mes " + (total || "") + " plats"; document.querySelectorAll("[data-section]").forEach((x) => { const n = state.choix[x.dataset.section].length; let bdg = x.querySelector("b"); if (n && !bdg) { bdg = document.createElement("b"); x.appendChild(bdg); } if (bdg) { if (n) bdg.textContent = n; else bdg.remove(); } }); }
 function voirRecette(id) {
   const r = recette(id); if (!r) return;
   const p = state.personnes, pr = proteines(r), obj = objectifJour();
-  ouvrirFiche(`<div class="scene-fiche" style="--c1:${ambiance(r)}">${assiette(r, 200)}<button class="icone fermer" data-fermer aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
+  const ph = photos[r.id];
+  ouvrirFiche(`<div class="scene-fiche${photoDe(r) ? " a-photo" : ""}" style="--c1:${ambiance(r)}">${visuel(r, 200)}${photoDe(r) ? `<a class="credit-photo" href="https://${ph.l}.wikipedia.org/wiki/${encodeURIComponent(ph.t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Photo : Wikipédia</a>` : ""}<button class="icone fermer" data-fermer aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
     <div class="contenu"><div><h2>${esc(r.nom)}</h2><div class="etiquettes" style="margin-top:8px"><span class="etiquette p">${r.moment === "pdj" ? "Petit-déj" : r.moment === "collation" ? "Collation" : "Plat"}</span><span class="etiquette">${r.min} min</span>${r.tags.map((t) => `<span class="etiquette${t === "Végé" ? " v" : t === "Protéiné" ? " pr" : ""}">${esc(t)}</span>`).join("")}</div></div>
     <div class="nutri"><b class="gros">≈ ${g(pr)} g</b><p>de protéines par personne${obj ? `, soit environ <b style="color:var(--text)">${Math.round(pr / obj * 100)} %</b> de ton objectif du jour (${obj} g)` : ""}.</p></div>
     <div><h3>Ingrédients pour ${p} personne${p > 1 ? "s" : ""}</h3><ul class="ingr">${r.ing.map(infoIng).map((i) => `<li><span>${esc(i.nom)}</span><b>${esc(qteRecette(i.q * p, i.u))}</b></li>`).join("")}</ul></div>
     <div><h3>Préparation</h3><ol class="etapes">${r.etapes.map((e) => `<li><span>${esc(e)}</span></li>`).join("")}</ol></div>
+    <div class="choix-fiche">${SECTIONS.filter((x) => typeMoment(x.id) === r.moment).map((x) => `<button class="bascule" data-choix-fiche="${x.id}|${esc(r.id)}" aria-pressed="${state.choix[x.id].includes(r.id)}"><i></i>♥ Dans mes plats du ${x.nom.toLowerCase()}</button>`).join("")}</div>
     <div><h3>Mettre dans ma semaine</h3><div class="placer"><select id="pl-jour" aria-label="Jour">${JOURS.map((j, i) => `<option value="${i}"${i === (new Date().getDay() + 6) % 7 ? " selected" : ""}>${j}</option>`).join("")}</select>
       <select id="pl-moment" aria-label="Repas">${MOMENTS.filter((m) => typeMoment(m.id) === r.moment).map((m) => `<option value="${m.id}">${m.nom}</option>`).join("")}</select>
       <button class="btn plein" data-placer="${esc(r.id)}">Ajouter</button></div></div>
@@ -853,10 +1024,11 @@ function voirRecette(id) {
 }
 function choisirPour(cle) {
   const [j, m] = cle.split("-"), moment = typeMoment(m);
-  const liste = recettes().filter((r) => r.moment === moment).sort((a, b) => proteines(b) - proteines(a));
+  const choisis = new Set(state.choix[m] || []);
+  const liste = recettes().filter((r) => r.moment === moment).sort((a, b) => (choisis.has(b.id) - choisis.has(a.id)) || proteines(b) - proteines(a));
   ouvrirFiche(`<div class="contenu" style="padding-top:20px"><div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">${JOURS[j]}, ${MOMENTS.find((x) => x.id === m).nom.toLowerCase()}</h2><button class="icone" data-fermer aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
     <ul class="choix">${state.semaine[cle] ? `<li><button data-retirer="${cle}"><span>Rien de prévu (je mange dehors)</span></button></li>` : ""}
-    ${liste.map((r) => `<li><button data-poser="${cle}|${esc(r.id)}">${assiette(r, 44)}<span>${esc(r.nom)}</span><small>${g(proteines(r))} g prot.</small></button></li>`).join("")}</ul></div>`);
+    ${liste.map((r) => `<li><button data-poser="${cle}|${esc(r.id)}">${visuel(r, 44)}<span>${esc(r.nom)}</span><small>${g(proteines(r))} g prot.</small></button></li>`).join("")}</ul></div>`);
 }
 
 /* ================= Recette inventée par l'assistant ================= */
@@ -865,7 +1037,7 @@ async function inventer(envie) {
   btn.disabled = true; msg.className = "aide"; msg.textContent = "L'assistant cuisine ta recette…";
   const consigne = `Invente UNE recette simple, pas chère, équilibrée et ${state.objectif === "muscle" ? "riche en protéines (au moins 25 g de protéines par portion pour un plat, 15 g pour un petit-déjeuner ou une collation), pour quelqu'un qui veut prendre du muscle" : "rassasiante, pour être en forme"}, avec des ingrédients de supermarché faciles à trouver en France. Demande : ${envie || "une idée de plat pour le soir"}.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour et sans balises, exactement de cette forme :
-{"nom":"…","moment":"plat","minutes":20,"vege":false,"proteines":30,"ingredients":[{"nom":"riz","quantite":70,"unite":"g","rayon":"ep"}],"etapes":["…","…"]}
+{"nom":"…","moment":"plat","minutes":20,"vege":false,"proteines":30,"wikipedia":"titre exact d'un article Wikipédia en français sur ce plat ou un plat très proche","ingredients":[{"nom":"riz","quantite":70,"unite":"g","rayon":"ep"}],"etapes":["…","…"]}
 Règles : quantités pour UNE personne ; "moment" vaut "pdj" pour un petit-déjeuner, "collation" pour un en-cas, sinon "plat" ; "proteines" = grammes de protéines estimés pour la portion ; 4 à 8 ingrédients ; 3 à 6 étapes courtes ; "unite" parmi g, ml, pièce, tranche, boîte, c. à s., c. à c., gousse ; "rayon" parmi fl (fruits et légumes), fr (frais), vp (viande et poisson), su (surgelés), ep (épicerie), bo (boulangerie), pl (épices, huile, sauces).`;
   try {
     const d = await appelApi("POST", "/assistant", JSON.stringify({ messages: [{ role: "user", content: consigne }] }));
@@ -875,13 +1047,15 @@ Règles : quantités pour UNE personne ; "moment" vaut "pdj" pour un petit-déje
     const etapes = (j.etapes || []).map((e) => String(e).slice(0, 300)).filter(Boolean).slice(0, 8);
     if (!j.nom || ing.length < 2 || !etapes.length) throw new Error("recette incomplète");
     const r = { id: "ia" + Date.now().toString(36), nom: String(j.nom).slice(0, 70), moment: ["pdj", "collation"].includes(j.moment) ? j.moment : "plat", min: Math.max(2, Math.min(120, Number(j.minutes) || 20)),
-      prot: "autre", tags: [...(j.vege ? ["Végé"] : [])], ia: true, ing, etapes };
+      prot: "autre", tags: [...(j.vege ? ["Végé"] : [])], ia: true, ing, etapes, photos: j.wikipedia ? ["fr:" + String(j.wikipedia).slice(0, 80)] : [] };
     // si l'estimation de l'assistant dépasse celle des ingrédients connus, on garde l'écart pour les ingrédients qu'on ne connaît pas
     const connues = proteines(r), annoncees = Math.max(0, Math.min(90, Number(j.proteines) || 0));
     if (annoncees > connues) r.protIa = Math.round(annoncees - connues);
     if (proteines(r) >= 25) r.tags.push("Protéiné");
     state.mes = [r, ...(state.mes || [])].slice(0, 60); sauver();
-    filtre = "tout"; recherche = ""; dessiner(); voirRecette(r.id);
+    const cible = r.moment === "pdj" ? "pdj" : r.moment === "collation" ? "collation" : section === "midi" ? "midi" : "soir";
+    state.choix[cible] = [...new Set([...state.choix[cible], r.id])]; sauver();
+    section = cible; filtre = "tout"; recherche = ""; dessiner(); voirRecette(r.id); chargerPhotos();
   } catch (e) {
     msg.className = "erreur";
     msg.textContent = e.statut === 429 ? "Le quota gratuit du jour est atteint : réessaie demain." : e.statut === 503 ? "L'assistant n'est pas encore allumé dans ton API." : "L'assistant n'a pas réussi cette fois. Réessaie, éventuellement avec une demande plus simple.";
@@ -912,6 +1086,10 @@ document.addEventListener("click", (ev) => {
   if (d.supprRecette) { if (!confirm("Supprimer cette recette ?")) return; state.mes = state.mes.filter((r) => r.id !== d.supprRecette); for (const k in state.semaine) if (state.semaine[k]?.id === d.supprRecette) delete state.semaine[k]; fermerFiche(); sauver(); return dessiner(); }
   if ("fermer" in d) return fermerFiche();
   if (d.filtre) { filtre = d.filtre; return dessiner(); }
+  if (d.section) { section = d.section; filtre = "tout"; return dessiner(); }
+  if (d.choix) { const l = state.choix[section], i = l.indexOf(d.choix); if (i >= 0) l.splice(i, 1); else { l.push(d.choix); t.classList.add("pop"); } sauver(); dessinerResume(); t.setAttribute("aria-pressed", i < 0); t.closest(".recette").classList.toggle("choisie", i < 0); majIntro(); return; }
+  if (d.choixFiche) { const [m, id] = d.choixFiche.split("|"), l = state.choix[m], i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); t.setAttribute("aria-pressed", i < 0); sauver(); return; }
+  if ("preparer" in d) { remplirSemaine(false); sauver(); changerOnglet("semaine"); return toast("Ta semaine est faite avec tes plats, et ta liste de courses aussi"); }
   if ("decocher" in d) { state.coches = {}; sauver(); return dessiner(); }
   if (d.supprExtra) { ev.preventDefault(); state.extras = state.extras.filter((x) => String(x.id) !== d.supprExtra); delete state.coches["e:" + d.supprExtra]; sauver(); return dessiner(); }
   if ("copier" in d) {
@@ -940,7 +1118,8 @@ addEventListener("resize", () => requestAnimationFrame(perspectiveJours));
 
 dessiner();
 pretSauver = true;
-cloudCharger();
+cloudCharger().then(chargerPhotos);
+chargerPhotos();
 })();
 </script>
 
