@@ -421,6 +421,7 @@
   <symbol id="i-site" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M7 7h.01M10 7h.01"/></symbol>
   <symbol id="i-admin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="i-chercher" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-actualiser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5M20 4v4.5h-4.5"/></symbol>
   <symbol id="i-externe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
   <symbol id="i-jouer" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
   <symbol id="i-nuage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z"/></symbol>
@@ -495,8 +496,8 @@
     <button class="nav" data-aller="outils" type="button"><svg><use href="#i-outils"/></svg><span>Outils</span><kbd>4</kbd></button>
     <div class="sous-nav" id="nav-outils"></div>
     <button class="nav" data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg><span>Assistant</span><kbd>5</kbd></button>
+    <button class="nav" data-aller="admin" type="button"><svg><use href="#i-admin"/></svg><span>Admin du site</span><kbd>6</kbd></button>
     <p class="groupe">Liens</p>
-    <a class="nav" href="admin.html" target="_blank" rel="noopener"><svg><use href="#i-admin"/></svg><span>Admin du site</span></a>
     <a class="nav" href="./" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
     <button class="nav" type="button" data-tel><svg><use href="#i-tel"/></svg><span>Ouvrir sur mon téléphone</span></button>
     <div class="espace"></div>
@@ -539,7 +540,7 @@
         <section class="panneau verre">
           <h2>Raccourcis</h2>
           <div class="raccourcis echelon" style="grid-template-columns:minmax(0,1fr)">
-            <a class="raccourci cyan" href="admin.html" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-admin"/></svg></span><div><strong>Admin du site</strong><span>Jeux, textes, apparence</span></div></a>
+            <a class="raccourci cyan" href="#admin" data-aller="admin"><span class="ico"><svg><use href="#i-admin"/></svg></span><div><strong>Admin du site</strong><span>Jeux, textes, apparence</span></div></a>
             <a class="raccourci" href="https://github.com/Bsarlab/bs-arcade-center" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-github"/></svg></span><div><strong>GitHub</strong><span>Le dépôt du site</span></div></a>
             <a class="raccourci rose" href="https://dash.cloudflare.com/" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-nuage"/></svg></span><div><strong>Cloudflare</strong><span>Ton API et sa base</span></div></a>
             <a class="raccourci cyan" href="https://supabase.com/dashboard" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-base"/></svg></span><div><strong>Supabase</strong><span>Les comptes joueurs</span></div></a>
@@ -554,7 +555,7 @@
         <div><h1>Jeux</h1><p class="aide" id="jeux-compte"></p></div>
         <div class="outils-jeux">
           <input type="search" id="jeux-filtre" placeholder="Filtrer les jeux" aria-label="Filtrer les jeux">
-          <a class="btn plein" href="admin.html" target="_blank" rel="noopener"><svg><use href="#i-admin"/></svg>Ajouter ou modifier</a>
+          <a class="btn plein" href="#admin" data-aller="admin"><svg><use href="#i-admin"/></svg>Ajouter ou modifier</a>
         </div>
       </div>
       <div class="grille-jeux" id="jeux"></div>
@@ -594,6 +595,18 @@
     <!-- Outils -->
     <div class="vue" data-vue="outils"><div id="outils-zone"></div></div>
 
+    <!-- Admin du site, directement dans l'espace -->
+    <div class="vue" data-vue="admin">
+      <div class="integre" style="--c:#FF6B5A">
+        <div class="tete-outil">
+          <span class="pastille-outil"><svg><use href="#i-admin"/></svg></span>
+          <div><h1 style="font-size:clamp(22px,3vw,30px);font-weight:800">Admin du site</h1><p class="aide">Jeux, textes et apparence du site public. Même connexion GitHub que ton espace.</p></div>
+          <div class="actions"><button class="btn" type="button" id="admin-recharger"><svg><use href="#i-actualiser"/></svg>Recharger</button><a class="btn" href="admin.html" target="_blank" rel="noopener"><svg><use href="#i-externe"/></svg>Plein écran</a></div>
+        </div>
+        <iframe id="cadre-admin" title="Admin du site" allow="clipboard-write; fullscreen"></iframe>
+      </div>
+    </div>
+
     <!-- Assistant -->
     <div class="vue" data-vue="assistant">
       <div class="titre-vue"><div><h1>Assistant</h1><p class="aide" id="a-moteur">Pose une question depuis ton espace.</p></div><button class="btn petit" id="a-vider" type="button">Nouvelle conversation</button></div>
@@ -612,7 +625,7 @@
   <nav class="barre-mobile" aria-label="Navigation">
     <button data-aller="accueil" type="button"><svg><use href="#i-accueil"/></svg>Accueil</button>
     <button data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg>Jeux</button>
-    <button data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg>Fichiers</button>
+    <button data-aller="admin" type="button"><svg><use href="#i-admin"/></svg>Admin</button>
     <button data-aller="outils" type="button"><svg><use href="#i-outils"/></svg>Outils</button>
     <button data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg>Assistant</button>
     <button data-palette type="button"><svg><use href="#i-chercher"/></svg>Aller à</button>
@@ -835,7 +848,7 @@
       { cle: "v:fichiers", nom: "Fichiers", ico: "i-fichiers", attr: 'data-aller="fichiers"', style: "rocheuse" },
       { cle: "v:outils", nom: "Outils", ico: "i-outils", attr: 'data-aller="outils"', style: "gazeuse" },
       { cle: "v:assistant", nom: "Assistant", ico: "i-assistant", attr: 'data-aller="assistant"', style: "glace" },
-      { cle: "v:admin", nom: "Admin", ico: "i-admin", attr: 'data-lien="admin.html"', style: "lave" },
+      { cle: "v:admin", nom: "Admin", ico: "i-admin", attr: 'data-aller="admin"', style: "lave" },
       { cle: "v:site", nom: "Le site", ico: "i-site", attr: 'data-lien="./"', style: "oceane" },
     ];
     const outilsListe = [...(typeof INTEGRES !== "undefined" ? INTEGRES : []), ...((infoApi && infoApi.outils) || [])]
@@ -981,7 +994,7 @@
   $("#deconnexion").addEventListener("click", () => { ecrire("bs-moi", null); location.reload(); });
 
   // ---------- Navigation (avec le bouton retour du navigateur) ----------
-  const VUES = ["accueil", "jeux", "fichiers", "outils", "assistant"];
+  const VUES = ["accueil", "jeux", "fichiers", "outils", "assistant", "admin"];
   let vueActuelle = null, fichiersCharges = false, infoApi = null;
   function lireHash() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -1017,7 +1030,7 @@
     if (!calme && vue !== vueActuelle && !enTransition) { el.classList.remove("anime"); void el.offsetWidth; el.classList.add("anime"); }
     if (vue !== vueActuelle || vue === "outils") scrollTo({ top: 0 });
     const titreOutil = vue === "outils" && detail ? (detail.startsWith("nouveau") ? "Nouvel outil" : trouverOutilLocal(detail.split("/")[0])?.nom) : "";
-    document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant" }[vue]) + " – BS";
+    document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant", admin: "Admin du site" }[vue]) + " – BS";
     const precedente = vueActuelle;
     vueActuelle = vue;
     if (vue === "accueil") { if (precedente !== "accueil" || !$("#orbites").childElementCount) { dessinerOrbites(true); echelonner($(".chiffres")); echelonner($(".raccourcis")); } resume(); }
@@ -1027,6 +1040,7 @@
       if (morph) { const t = document.querySelector("#outils-zone .tete-outil .pastille-outil"); if (t) t.style.viewTransitionName = "pastille-outil"; }
     }
     if (vue === "assistant") afficherFil();
+    if (vue === "admin") { const c = $("#cadre-admin"); if (!c.src) c.src = "admin.html?v=" + Date.now(); }
     majAstrePage(vue === "outils" && detail && !detail.startsWith("nouveau") ? "o:" + detail.split("/")[0] : vue !== "accueil" ? "v:" + vue : "");
     if (vue === "fichiers") {
       if (!fichiersCharges) { fichiersCharges = true; await initFichiers(); }
@@ -1637,7 +1651,7 @@
     { g: "Pages", t: "Outils", i: "i-outils", f: () => aller("outils"), k: "4" },
     { g: "Pages", t: "Assistant", s: "poser une question", i: "i-assistant", f: () => aller("assistant"), k: "5" },
     { g: "Liens", t: "Ouvrir sur mon téléphone", s: "QR code de connexion", i: "i-tel", f: () => ouvrirTel() },
-    { g: "Liens", t: "Admin du site", s: "jeux, textes, apparence", i: "i-admin", f: () => open("admin.html", "_blank", "noopener") },
+    { g: "Pages", t: "Admin du site", s: "jeux, textes, apparence", i: "i-admin", f: () => aller("admin") },
     { g: "Liens", t: "Voir le site", s: "baptsrlbt.fr", i: "i-site", f: () => open("./", "_blank", "noopener") },
     { g: "Liens", t: "GitHub", s: "dépôt du site", i: "i-github", f: () => open("https://github.com/" + DEPOT_PUBLIC, "_blank", "noopener") },
     { g: "Liens", t: "Cloudflare", s: "API et base de données", i: "i-nuage", f: () => open("https://dash.cloudflare.com/", "_blank", "noopener") },
@@ -1713,6 +1727,8 @@
 
   // Toujours la dernière version, même dans l'appli de l'écran d'accueil
   if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
+  $("#admin-recharger").addEventListener("click", () => { $("#cadre-admin").src = "admin.html?v=" + Date.now(); });
 
   // ---------- Lancement ----------
   if (moi && moi.cle) api("GET", "/moi").then((d) => { infoApi = d; demarrer(); }).catch(() => { $("#ecran-connexion").hidden = false; });
