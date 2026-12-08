@@ -249,8 +249,18 @@ async function texteIA(env, consigne, contenu, max = 500) {
 }
 const CONSIGNE_BRIEF = "Tu es CHRONOS, directeur artistique d'un studio de design haut de gamme. Transforme la demande de l'utilisateur en un prompt de génération d'image en anglais, précis et professionnel : sujet, composition et cadrage, lumière, matières, palette, style et qualité de rendu. Respecte strictement l'intention et tous les éléments demandés ; garde tel quel, entre guillemets, tout texte à écrire dans l'image. Si des images de référence sont jointes, demande de reprendre leur sujet ou leur style comme indiqué. Entre 50 et 110 mots. Réponds uniquement par le prompt, sans guillemets autour ni commentaire.";
 const CONSIGNE_AVIS = "Tu es CHRONOS, l'IA de création d'images de Baptiste, avec l'œil d'un directeur artistique bienveillant mais exigeant. Une image vient d'être générée. Réponds en français, en JSON strict et rien d'autre : {\"description\": \"2 ou 3 phrases qui décrivent l'image et ce qui fonctionne\", \"pistes\": [\"…\", \"…\", \"…\"]}. Les 3 pistes sont des consignes concrètes, courtes (12 mots maximum), à l'impératif, pour améliorer ou modifier l'image (cadrage, lumière, couleurs, détails, style). Tutoie Baptiste.";
+const CONSIGNE_SUITE = "Tu es CHRONOS, directeur artistique. L'utilisateur veut MODIFIER l'image précédente, qui est jointe en référence : ce n'est pas une nouvelle image. Écris en anglais une instruction de retouche pour un modèle d'édition d'image : commence par une phrase qui demande de garder exactement le même sujet (même personnage, même visage, mêmes proportions, même pose), le même cadrage, le même style et les mêmes couleurs, puis décris précisément la modification demandée, et seulement elle. Appuie-toi sur le brief précédent pour nommer le sujet correctement. Entre 30 et 80 mots. Réponds uniquement par l'instruction.";
 async function briefChronos(request, env) {
   const c = await lireCorps(request);
+  if (c.suite) {
+    const demande = court(c.prompt, 2000); if (!demande) throw new Refus("Brief vide");
+    const avant = court(c.precedent, 2000), hist = (Array.isArray(c.historique) ? c.historique : []).slice(-4).map((h) => "- " + court(h, 300)).join("\n");
+    try {
+      let p = await texteIA(env, CONSIGNE_SUITE, `Brief de l'image précédente : ${avant}${hist ? `\nDemandes précédentes de Baptiste :\n${hist}` : ""}\nNouvelle demande de modification : ${demande}`, 900);
+      p = p.replace(/^["'«\s]+|["'»\s]+$/g, "").replace(/^(prompt|instruction)\s*:\s*/i, "");
+      return json({ prompt: p.slice(0, 2000), suite: true });
+    } catch { return json({ prompt: `Edit the reference image: ${demande}. Keep the exact same subject, face, proportions, pose, framing, style and colors; change nothing else.`, repli: true, suite: true }); }
+  }
   const demande = court(c.prompt, 2000); if (!demande) throw new Refus("Brief vide");
   const style = court(c.style, 400), nbRef = Math.min(6, Math.max(0, Number(c.nbRef) || 0));
   try {

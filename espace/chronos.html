@@ -194,6 +194,8 @@ button.carte:hover{border-color:rgba(217,178,111,.6);transform:translateY(-2px);
 .piece div{min-width:0;line-height:1.25}
 .piece b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .piece small{color:var(--pale)}
+.piece.memoire{border-color:rgba(217,178,111,.55);background:linear-gradient(180deg,rgba(217,178,111,.12),rgba(14,15,20,.9))}
+.piece.memoire small{color:var(--laiton2)}
 .piece button{position:absolute;top:50%;right:6px;translate:0 -50%;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--sourd);background:rgba(239,233,222,.08);font-size:13px;line-height:1}
 textarea{display:block;width:100%;min-height:56px;max-height:220px;resize:none;border:0;background:none;padding:15px 18px 6px;outline:none;line-height:1.55}
 textarea::placeholder{color:#78726A}
@@ -528,11 +530,20 @@ textarea:focus-visible{outline:none}
     }
     dessinerPieces();
   }
+  // Mémoire de CHRONOS : dans une création, la demande suivante part de la dernière image
+  function memoriser(m) {
+    pieces = pieces.filter((p) => !p.memoire);
+    if (m && (m.image || m.aImage)) pieces.unshift({ nom: nomFichier(m), de: m.id, memoire: true });
+    dessinerPieces(); majPlaceholder();
+  }
+  function majPlaceholder() {
+    champ.placeholder = pieces.some((p) => p.memoire) ? "Que veux-tu changer ? (ex. : ajoute-lui des cheveux)" : "Décris ce que CHRONOS doit créer…";
+  }
   function dessinerPieces() {
     const z = $("#pieces"); z.hidden = !pieces.length;
-    z.innerHTML = pieces.map((p, i) => `<div class="piece"><img src="${p.data}" alt=""><div><b>${esc(p.nom)}</b><small>${p.poids ? taille(p.poids) : "Image de CHRONOS"}</small></div><button type="button" data-retirer="${i}" aria-label="Retirer ${esc(p.nom)}">×</button></div>`).join("");
+    z.innerHTML = pieces.map((p, i) => p.memoire ? `<div class="piece memoire" title="CHRONOS part de cette image pour ta prochaine demande"><img src="${urlDe(trouver(p.de)) || p.data || ""}" data-img="${p.de}" alt=""><div><b>Suite de ${esc(p.nom)}</b><small>Mémoire : même sujet, retouché</small></div><button type="button" data-retirer="${i}" aria-label="Repartir de zéro">×</button></div>` : `<div class="piece"><img src="${p.data}" alt=""><div><b>${esc(p.nom)}</b><small>${p.poids ? taille(p.poids) : "Image de CHRONOS"}</small></div><button type="button" data-retirer="${i}" aria-label="Retirer ${esc(p.nom)}">×</button></div>`).join("");
   }
-  $("#pieces").onclick = (e) => { const b = e.target.closest("[data-retirer]"); if (b) { pieces.splice(+b.dataset.retirer, 1); dessinerPieces(); } };
+  $("#pieces").onclick = (e) => { const b = e.target.closest("[data-retirer]"); if (b) { pieces.splice(+b.dataset.retirer, 1); dessinerPieces(); majPlaceholder(); } };
   $("#b-joindre").onclick = () => $("#fichiers").click();
   $("#fichiers").onchange = (e) => { ajouterPieces(e.target.files); e.target.value = ""; };
   document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); ajouterPieces(f); } });
@@ -638,7 +649,7 @@ textarea:focus-visible{outline:none}
 
   // ---------- discussion ----------
   function nouvelleCreation() {
-    disc = null; selection = null; fermerPanneau(); $("#titre").hidden = true; dessinerFil(); dessinerListes(); champ.focus();
+    disc = null; selection = null; fermerPanneau(); $("#titre").hidden = true; pieces = pieces.filter((p) => !p.memoire); dessinerPieces(); majPlaceholder(); dessinerFil(); dessinerListes(); champ.focus();
   }
   $("#b-nouveau").onclick = () => { nouvelleCreation(); if (petit()) basculerMenu(false); };
   $("#b-accueil").onclick = (e) => { e.preventDefault(); nouvelleCreation(); };
@@ -647,6 +658,7 @@ textarea:focus-visible{outline:none}
     disc = d; $("#titre").hidden = false; $("#titre").value = d.titre || "Sans titre";
     dessinerFil(); dessinerListes();
     const der = derniereImage(d); if (der && !petit()) ouvrirPanneau(der.id); else fermerPanneau();
+    pieces = pieces.filter((p) => !p.memoire); memoriser(der);
   }
   $("#titre").addEventListener("change", async () => { if (!disc) return; disc.titre = $("#titre").value.trim() || "Sans titre"; await enregistrer(disc); dessinerListes(); });
   $("#titre").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
@@ -674,7 +686,7 @@ textarea:focus-visible{outline:none}
       el.className = "moi";
       el.innerHTML = `${m.pieces?.length ? `<div class="jointes">${m.pieces.map((p) => `<div class="jointe"><img src="${p.mini}" alt=""><span>${esc(p.nom)}</span></div>`).join("")}</div>` : ""}
         <div class="bulle">${esc(m.prompt)}</div>
-        <div class="reglages">${m.style && m.style !== "libre" ? `<span class="tag">${esc(STYLES[m.style]?.[0] || "")}</span>` : ""}<span class="tag">${FORMATS[m.format]?.[0] || ""}</span><span class="tag ${m.moteur === "9b" ? "m9b" : m.moteur === "pro" ? "mpro" : ""}">${MOTEURS[m.moteur]?.nom || ""}</span></div>`;
+        <div class="reglages">${m.suite ? `<span class="tag m9b">Retouche</span>` : ""}${m.style && m.style !== "libre" ? `<span class="tag">${esc(STYLES[m.style]?.[0] || "")}</span>` : ""}<span class="tag">${FORMATS[m.format]?.[0] || ""}</span><span class="tag ${m.moteur === "9b" ? "m9b" : m.moteur === "pro" ? "mpro" : ""}">${MOTEURS[m.moteur]?.nom || ""}</span></div>`;
       return el;
     }
     el.className = "lui" + (m.moteur === "pro" ? " pro" : "");
@@ -754,20 +766,32 @@ textarea:focus-visible{outline:none}
     if (!disc) { disc = { id: uid(), titre: prompt.slice(0, 48), cree: Date.now(), maj: Date.now(), dossier: null, messages: [] }; discussions.push(disc); $("#titre").hidden = false; $("#titre").value = disc.titre; }
     const mo = base ? base.moteur : moteur, format = base ? base.format : reglages.format, style = base ? base.style : reglages.style, direction = base ? base.direction : reglages.direction;
     const mesPieces = base ? base.pieces : pieces.slice();
+    for (const p of mesPieces) if (!p.data && p.de) { const src = trouver(p.de); if (src) { await chargerImage(src); if (src.image) p.data = await redim(urlDe(src), 1024, src.detoure ? "image/png" : "image/jpeg"); } }
+    const memoire = mesPieces.find((p) => p.memoire && p.data), avant = memoire ? trouver(memoire.de) : null;
+    if (mesPieces.some((p) => !p.data)) return toast("Une image jointe n'a pas pu être chargée, réessaie", "erreur");
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
-    const moi = { id: uid(), role: "moi", prompt, style, format, moteur: mo, t: Date.now(), pieces: await Promise.all(mesPieces.map(async (p) => ({ nom: p.nom, mini: await redim(p.data, 120) }))) };
-    const rep = { id: uid(), role: "chronos", etat: "encours", prompt, style, format, moteur: mo, direction, debut: Date.now(), refs: mesPieces.map((p) => p.data) };
+    const moi = { id: uid(), role: "moi", prompt, style, format, moteur: mo, t: Date.now(), suite: !!memoire, pieces: await Promise.all(mesPieces.filter((p) => !p.memoire).map(async (p) => ({ nom: p.nom, mini: await redim(p.data, 120) }))) };
+    const rep = { id: uid(), role: "chronos", etat: "encours", prompt, style, format, moteur: mo, direction, debut: Date.now(), refs: mesPieces.map((p) => p.data), suite: memoire ? memoire.de : null, graine: avant?.graine || Math.floor(Math.random() * 2147483647) };
     if (!disc.messages.length) $("#fil-dedans").innerHTML = "";
     disc.messages.push(moi, rep); disc.maj = Date.now();
     $("#fil-dedans").append(noeud(moi), noeud(rep)); $("#fil").scrollTop = $("#fil").scrollHeight;
-    if (!base) { champ.value = ""; pieces = []; dessinerPieces(); ajuster(); majEnvoyer(); if (moteur !== "4b") { moteur = "4b"; majChoix(); } }
+    if (!base) { champ.value = ""; pieces = pieces.filter((p) => p.memoire); dessinerPieces(); ajuster(); majEnvoyer(); if (moteur !== "4b") { moteur = "4b"; majChoix(); } }
     sauver(); dessinerListes();
     const phaseTxt = (t) => { rep.phaseTxt = t; const el = document.querySelector(`#fil-dedans [data-id="${rep.id}"] .phase-txt`); if (el) el.textContent = t; };
     try {
       // 1. direction artistique : CHRONOS réécrit le brief en prompt de pro
       const suffixe = STYLES[style]?.[2] || "";
       let promptDev = suffixe ? `${prompt}. ${suffixe}` : prompt;
-      if (direction) {
+      if (avant) {
+        // mémoire : on retouche l'image précédente au lieu d'en inventer une nouvelle
+        promptDev = `Edit the reference image: ${prompt}. Keep the exact same subject, face, proportions, pose, framing, style and colors; change nothing else.`;
+        phaseTxt("CHRONOS reprend l'image précédente…");
+        if (direction) try {
+          const hist = disc.messages.filter((m) => m.role === "moi" && m !== moi).map((m) => m.prompt);
+          const b = await api("POST", "/atelier/brief", { prompt, suite: true, precedent: avant.promptDev || avant.prompt, historique: hist });
+          if (b.prompt) promptDev = b.prompt;
+        } catch {}
+      } else if (direction) {
         phaseTxt("CHRONOS écrit le brief artistique…");
         try { const b = await api("POST", "/atelier/brief", { prompt, style: suffixe, nbRef: mesPieces.length }); if (b.prompt) promptDev = b.prompt; } catch {}
       }
@@ -777,7 +801,7 @@ textarea:focus-visible{outline:none}
       const avisP = api("POST", "/atelier/avis", { prompt, promptDev, format: FORMATS[format][0], style: STYLES[style]?.[0] || "" }).catch(() => null);
       // 2. génération
       const envoi = mo === "pro" ? rep.refs : await Promise.all(rep.refs.slice(0, 4).map((r) => redim(r, 496)));
-      const r = await api("POST", "/atelier/generer", { prompt: promptDev, modele: mo, format, images: envoi, graine: Math.floor(Math.random() * 2147483647) });
+      const r = await api("POST", "/atelier/generer", { prompt: promptDev, modele: mo, format, images: envoi, graine: rep.graine });
       const blob = await (await fetch(r.image)).blob();
       const dims = await new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([0, 0]); i.src = r.image; });
       phaseTxt("CHRONOS termine et rédige sa description…");
@@ -789,6 +813,7 @@ textarea:focus-visible{outline:none}
       if (r.quota) quota = { ...quota, ...r.quota };
       if (r.pro) { quota = { ...(quota || {}), pro: r.pro }; $("#c-pro").classList.remove("pulse"); void $("#c-pro").offsetWidth; $("#c-pro").classList.add("pulse"); }
       majCompteurs(); remplacer(rep); sauver(); dessinerListes();
+      if (disc && disc.messages.includes(rep)) memoriser(rep);
       if (disc && disc.messages.includes(rep)) { ouvrirPanneau(rep.id, petit()); $("#b-panneau").hidden = false; }
       notifier(rep);
       if (disc?.messages.includes(rep)) $("#fil").scrollTop = $("#fil").scrollHeight;
@@ -869,7 +894,7 @@ textarea:focus-visible{outline:none}
   function ouvrirPanneau(id, silencieux) {
     selection = id; dessinerPanneau();
     // écran moyen : on replie le menu de gauche pour laisser de la place à la discussion
-    if (!petit() && innerWidth < 1320 && !app.classList.contains("replie")) { app.classList.add("replie"); app.dataset.replieAuto = "1"; }
+    if (!petit() && innerWidth < 1520 && !app.classList.contains("replie")) { app.classList.add("replie"); app.dataset.replieAuto = "1"; }
     if (!silencieux || !petit()) app.classList.add("panneau");
   }
   function fermerPanneau() { app.classList.remove("panneau"); if (app.dataset.replieAuto) { app.classList.remove("replie"); delete app.dataset.replieAuto; } }
@@ -903,15 +928,14 @@ textarea:focus-visible{outline:none}
     else if (b.dataset.retouche || b.dataset.piste) {
       if (pieces.length >= 6) return toast("6 images maximum", "erreur");
       await chargerImage(m); if (!m.image) return toast("Image encore en chargement, réessaie", "erreur");
-      if (!pieces.some((p) => p.de === m.id)) pieces.push({ nom: nomFichier(m), data: await redim(urlDe(m), 1024, m.detoure ? "image/png" : "image/jpeg"), de: m.id });
-      dessinerPieces();
+      memoriser(m);
       if (b.dataset.piste) { champ.value = m.avis.pistes[+b.dataset.i]; ajuster(); majEnvoyer(); }
-      else champ.placeholder = "Que veux-tu changer sur cette image ?";
+
       if (petit()) fermerPanneau();
       champ.focus();
     } else if (b.dataset.varier || b.dataset.refaire) {
       const orig = disc.messages[disc.messages.indexOf(m) - 1];
-      envoyer({ prompt: m.prompt, moteur: b.dataset.refaire ? m.moteur : "4b", format: m.format, style: m.style || "libre", direction: m.direction ?? reglages.direction, pieces: (m.refsBase || []).map((d, i) => ({ nom: orig?.pieces?.[i]?.nom || `référence-${i + 1}.jpg`, data: d })) });
+      envoyer({ prompt: m.prompt, sansMemoire: true, moteur: b.dataset.refaire ? m.moteur : "4b", format: m.format, style: m.style || "libre", direction: m.direction ?? reglages.direction, pieces: (m.refsBase || []).map((d, i) => ({ nom: orig?.pieces?.[i]?.nom || `référence-${i + 1}.jpg`, data: d })) });
     } else if (b.dataset.copier) navigator.clipboard?.writeText(m.promptDev || m.prompt).then(() => toast("Brief copié"), () => {});
     else if (b.dataset.detour && !m.detoure) {
       b.disabled = true;
