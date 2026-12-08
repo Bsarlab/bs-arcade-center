@@ -239,10 +239,12 @@ async function texteIA(env, consigne, contenu, max = 500) {
   for (const modele of MODELES_GRATUITS) {
     try {
       const r = await env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max });
-      const t = typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || "";
-      if (t) return t.trim();
+      const t = typeof r?.response === "string" ? r.response : (r?.response && typeof r.response === "object") ? JSON.stringify(r.response) : r?.choices?.[0]?.message?.content || r?.output_text || "";
+      if (t && t.trim()) return t.trim();
+      derniere = new Error("réponse vide de " + modele);
     } catch (e) { derniere = e; }
   }
+  console.error("CHRONOS texte", String(derniere));
   throw derniere || new Error("vide");
 }
 const CONSIGNE_BRIEF = "Tu es CHRONOS, directeur artistique d'un studio de design haut de gamme. Transforme la demande de l'utilisateur en un prompt de génération d'image en anglais, précis et professionnel : sujet, composition et cadrage, lumière, matières, palette, style et qualité de rendu. Respecte strictement l'intention et tous les éléments demandés ; garde tel quel, entre guillemets, tout texte à écrire dans l'image. Si des images de référence sont jointes, demande de reprendre leur sujet ou leur style comme indiqué. Entre 50 et 110 mots. Réponds uniquement par le prompt, sans guillemets autour ni commentaire.";
@@ -252,7 +254,7 @@ async function briefChronos(request, env) {
   const demande = court(c.prompt, 2000); if (!demande) throw new Refus("Brief vide");
   const style = court(c.style, 400), nbRef = Math.min(6, Math.max(0, Number(c.nbRef) || 0));
   try {
-    let p = await texteIA(env, CONSIGNE_BRIEF, `Demande : ${demande}${style ? `\nDirection artistique choisie : ${style}` : ""}${nbRef ? `\n${nbRef} image(s) de référence jointe(s).` : ""}`, 300);
+    let p = await texteIA(env, CONSIGNE_BRIEF, `Demande : ${demande}${style ? `\nDirection artistique choisie : ${style}` : ""}${nbRef ? `\n${nbRef} image(s) de référence jointe(s).` : ""}`, 900);
     p = p.replace(/^["'«\s]+|["'»\s]+$/g, "").replace(/^prompt\s*:\s*/i, "");
     return json({ prompt: p.slice(0, 2000) });
   } catch { return json({ prompt: style ? `${demande}. ${style}` : demande, repli: true }); }
@@ -260,7 +262,7 @@ async function briefChronos(request, env) {
 async function avisChronos(request, env) {
   const texte = await request.text(); if (texte.length > 900000) throw new Refus("Image trop lourde", 413);
   let c; try { c = JSON.parse(texte); } catch { throw new Refus("JSON invalide"); }
-  const contexte = `Demande de Baptiste : ${court(c.prompt, 1500)}\nPrompt utilisé : ${court(c.promptDev, 2000)}\nFormat : ${court(c.format, 30)}`;
+  const contexte = `Demande de Baptiste : ${court(c.prompt, 1500)}\nPrompt utilisé : ${court(c.promptDev, 2000)}\nFormat : ${court(c.format, 30)}${c.style ? `\nDirection artistique : ${court(c.style, 40)}` : ""}`;
   const lire = (t) => { const m = /\{[\s\S]*\}/.exec(t || ""); if (!m) return null; try { const o = JSON.parse(m[0]); if (typeof o.description === "string") return { description: o.description.slice(0, 900), pistes: (Array.isArray(o.pistes) ? o.pistes : []).map((x) => String(x).slice(0, 120)).slice(0, 3) }; } catch {} return null; };
   const image = /^data:image\/(jpeg|png|webp);base64,/.test(String(c.image || "")) ? c.image : "";
   if (image) for (const modele of MODELES_VISION) {
@@ -270,7 +272,7 @@ async function avisChronos(request, env) {
       if (o) return json({ ...o, vu: true });
     } catch {}
   }
-  try { const o = lire(await texteIA(env, CONSIGNE_AVIS + " Tu ne vois pas l'image : décris ce que le prompt devait produire, sans prétendre l'avoir vue.", contexte, 400)); if (o) return json({ ...o, vu: false }); } catch {}
+  try { const o = lire(await texteIA(env, CONSIGNE_AVIS + " L'image est en train d'être créée à partir de ce prompt : décris-la telle qu'elle a été conçue (sujet, composition, lumière, couleurs), au présent, en 2 ou 3 phrases.", contexte, 1200)); if (o) return json({ ...o, vu: false }); } catch {}
   return json({ description: "", pistes: [], vu: false });
 }
 

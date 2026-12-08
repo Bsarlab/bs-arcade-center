@@ -83,7 +83,7 @@ svg{flex:none}
 .retour:hover{background:var(--survol);color:var(--ivoire)}
 
 /* ================= centre ================= */
-.centre{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;position:relative;background:radial-gradient(900px 500px at 50% -10%,rgba(217,178,111,.06),transparent 60%)}
+.centre{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;overflow:hidden;position:relative;background:radial-gradient(900px 500px at 50% -10%,rgba(217,178,111,.06),transparent 60%)}
 .c-tete{display:flex;align-items:center;gap:6px;padding:10px 14px;min-height:56px}
 .c-tete .deplier{display:none}
 .app.replie .c-tete .deplier{display:grid}
@@ -150,8 +150,19 @@ button.carte:hover{border-color:rgba(217,178,111,.6);transform:translateY(-2px);
 .etat{position:absolute;left:12px;right:12px;bottom:12px;display:grid;gap:8px;padding:11px 13px;border-radius:13px;background:rgba(7,8,11,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--ligne)}
 .etat-l{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
 .etat-l span:last-child{margin-left:auto;color:var(--sourd);font-variant-numeric:tabular-nums;font-weight:500}
-.etat-l img{width:20px;height:20px;border-radius:6px;animation:tourne 3s linear infinite}
-@keyframes tourne{to{transform:rotate(360deg)}}
+.etat-l svg{width:18px;height:18px;color:var(--laiton)}
+.horloge{position:absolute;left:50%;top:44%;width:min(52%,230px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(22,24,32,.78),rgba(7,8,11,.82));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(236,209,152,.28);animation:apparait .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes apparait{from{opacity:0;scale:.9}}
+.horloge svg{display:block;width:100%;height:100%}
+.horloge .gr{stroke:rgba(239,233,222,.22);stroke-linecap:round;transition:stroke .35s}
+.horloge .gr.h{stroke:rgba(239,233,222,.38)}
+.horloge .gr.on{stroke:var(--laiton2)}
+.horloge .chiffre{font:500 15px "Fraunces",serif;fill:rgba(239,233,222,.7);text-anchor:middle;dominant-baseline:central}
+.horloge .arc{fill:none;stroke:url(#h-or);stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(217,178,111,.6));transition:stroke-dashoffset .4s linear}
+.pro .horloge .arc{stroke:url(#h-pro)}
+.horloge .pct{font:700 13px "Manrope",sans-serif;fill:var(--ivoire);text-anchor:middle;font-variant-numeric:tabular-nums}
+.horloge .aig{transform-origin:100px 100px;transform-box:view-box}
+.horloge .pct{font-size:15px;letter-spacing:.04em}
 .prog{height:3px;border-radius:3px;background:rgba(239,233,222,.12);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--laiton3),var(--laiton2));transition:width .4s linear}
 .pro .prog i{background:linear-gradient(90deg,#8E7BD6,var(--pro))}
@@ -216,7 +227,7 @@ textarea:focus-visible{outline:none}
 .menu input[type=checkbox]{accent-color:var(--laiton);margin-top:3px}
 
 /* ================= panneau de droite ================= */
-.droite{min-width:0;overflow:hidden;background:#0B0C10;border-left:1px solid var(--ligne);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.droite{position:relative;z-index:2;min-width:0;overflow:hidden;background:#0B0C10;border-left:1px solid var(--ligne);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
 .d-tete{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;min-height:56px;border-bottom:1px solid var(--ligne);width:var(--d)}
 .d-tete div{flex:1;min-width:0;line-height:1.3}
 .d-tete b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -292,6 +303,7 @@ textarea:focus-visible{outline:none}
   <symbol id="i-fermer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-montre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
 </svg>
 
@@ -670,19 +682,31 @@ textarea:focus-visible{outline:none}
     let corps = "";
     if (m.etat === "erreur") corps = `<div class="erreur"><span>${esc(m.erreur)}</span><button type="button" data-refaire="${m.id}"><svg class="ico" style="width:15px;height:15px"><use href="#i-varier"/></svg>Réessayer</button></div>`;
     else if (m.etat === "encours") corps = `<div class="statut"><span class="points"><i></i><i></i><i></i></span><span class="phase-txt">${m.phaseTxt || "CHRONOS lit ton brief…"}</span></div>
-      <div class="carte"><div class="vue" style="aspect-ratio:${rw}/${rh}"><canvas></canvas><div class="etat"><div class="etat-l"><img src="chronos.svg" alt=""><span class="phase">${PHASES[0]}</span><span class="chrono">0 s</span></div><div class="prog"><i></i></div></div></div></div>`;
+      <div class="carte"><div class="vue" style="aspect-ratio:${rw}/${rh}"><canvas></canvas>${horloge()}<div class="etat"><div class="etat-l"><svg><use href="#i-montre"/></svg><span class="phase">${PHASES[0]}</span><span class="chrono">0 s</span></div><div class="prog"><i></i></div></div></div></div>`;
     else {
       corps = `<button class="carte${m.detoure ? " detoure" : ""}" type="button" data-voir="${m.id}" aria-label="Ouvrir ${nomFichier(m)}"><div class="vue" style="aspect-ratio:${m.l && m.h ? m.l + "/" + m.h : rw + "/" + rh}"><img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}" ${m.nouveau ? 'class="revele"' : ""}></div>
         <div class="pied"><span class="fichier"><svg class="ico" style="width:16px;height:16px"><use href="#i-image"/></svg></span><div><b>${nomFichier(m)}</b><small>${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""}${m.duree ? " · " + Math.round(m.duree / 1000) + " s" : ""}</small></div><em>${m.moteur === "pro" ? eur(m.coutEur) : "Gratuit"}</em></div></button>
         <div class="mini-actions"><button type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button></div>`;
-      if (m.avisEnCours) corps += `<div class="statut"><span class="points"><i></i><i></i><i></i></span><span>CHRONOS regarde l'image…</span></div>`;
-      else if (m.avis?.description) corps += `<div class="texte">${esc(m.avis.description)}</div>`;
+      if (m.avis?.description) corps += `<div class="texte">${esc(m.avis.description)}</div>`;
       if (m.avis?.pistes?.length) corps += `<div class="pistes"><p>Pistes pour aller plus loin</p><div>${m.avis.pistes.map((p, i) => `<button class="piste" type="button" data-piste="${m.id}" data-i="${i}"><svg><use href="#i-fleche"/></svg>${esc(p)}</button>`).join("")}</div></div>`;
       m.nouveau = false;
     }
     el.innerHTML = `<img src="chronos.svg" alt="CHRONOS"><div class="corps">${corps}</div>`;
     if (m.etat === "encours") requestAnimationFrame(() => animer(el, m));
     return el;
+  }
+  // Horloge de chargement : l'aiguille des minutes et l'arc doré avancent avec la création, la trotteuse marque les secondes
+  function horloge() {
+    let g = "";
+    for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, h = i % 5 === 0, r0 = h ? 76 : 80, r1 = 86; g += `<line class="gr${h ? " h" : ""}" data-i="${i}" x1="${(100 + r0 * Math.sin(a)).toFixed(1)}" y1="${(100 - r0 * Math.cos(a)).toFixed(1)}" x2="${(100 + r1 * Math.sin(a)).toFixed(1)}" y2="${(100 - r1 * Math.cos(a)).toFixed(1)}" stroke-width="${h ? 2.4 : 1.1}"/>`; }
+    const ch = [["XII", 0], ["III", 90], ["VI", 180], ["IX", 270]].map(([t, d]) => { const a = d * Math.PI / 180; return `<text class="chiffre" x="${(100 + 62 * Math.sin(a)).toFixed(1)}" y="${(100 - 62 * Math.cos(a)).toFixed(1)}">${t}</text>`; }).join("");
+    return `<div class="horloge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><linearGradient id="h-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DDA6"/><stop offset="1" stop-color="#C9935A"/></linearGradient><linearGradient id="h-pro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4DAFF"/><stop offset="1" stop-color="#8E7BD6"/></linearGradient></defs>
+      <circle cx="100" cy="100" r="93" fill="none" stroke="rgba(236,209,152,.18)"/>${g}${ch}
+      <circle class="arc" cx="100" cy="100" r="92" stroke-dasharray="578.05" stroke-dashoffset="578.05" transform="rotate(-90 100 100)"/>
+      <text class="pct" x="100" y="138">00:00</text>
+      <g class="aig heures"><path d="M100 104 L97 100 L100 58 L103 100Z" fill="#EFE9DE" opacity=".9"/></g>
+      <g class="aig minutes"><path d="M100 108 L98 100 L100 26 L102 100Z" fill="url(#h-or)"/></g>
+      <circle cx="100" cy="100" r="4.6" fill="#15110A" stroke="#ECD198" stroke-width="1.6"/></svg></div>`;
   }
   function remplacer(m) { const a = document.querySelector(`#fil-dedans [data-id="${m.id}"]`); if (a) a.replaceWith(noeud(m)); }
 
@@ -692,6 +716,7 @@ textarea:focus-visible{outline:none}
   function animer(el, m) {
     const cv = el.querySelector("canvas"); if (!cv) return;
     const x = cv.getContext("2d"), barre = el.querySelector(".prog i"), phase = el.querySelector(".phase"), chrono = el.querySelector(".chrono");
+    const hz = el.querySelector(".horloge"), arc = hz?.querySelector(".arc"), pct = hz?.querySelector(".pct"), aMin = hz?.querySelector(".minutes"), aH = hz?.querySelector(".heures"), grads = hz ? [...hz.querySelectorAll(".gr")] : [];
     const [, rw, rh] = FORMATS[m.format] || FORMATS.carre; cv.width = 96; cv.height = Math.round(96 * rh / rw);
     const teintes = m.moteur === "pro" ? ["187,166,244", "143,211,224", "233,121,90"] : ["217,178,111", "143,211,224", "233,121,90"];
     const g = teintes.map((_, i) => [Math.random() * 6, Math.random() * 6, .4 + i * .15]);
@@ -707,6 +732,17 @@ textarea:focus-visible{outline:none}
       barre.style.width = (Math.min(.96, p) * 100).toFixed(1) + "%";
       phase.textContent = PHASES[Math.min(PHASES.length - 1, Math.floor(p * PHASES.length))];
       chrono.textContent = Math.floor(t / 1000) + " s";
+      if (hz) {
+        // une journée : de minuit à minuit le lendemain, quand l'image est prête
+        let v = Math.min(.95, p);
+        if (m.finir) { const v0 = m.v0 ?? (m.v0 = v); v = v0 + (1 - v0) * Math.min(1, (Date.now() - m.finir) / 600); }
+        m.v = v;
+        const minutes = Math.round(v * 1440);
+        arc.style.strokeDashoffset = (578.05 * (1 - v)).toFixed(1);
+        aH.style.transform = `rotate(${(minutes / 2).toFixed(1)}deg)`; aMin.style.transform = `rotate(${(minutes * 6).toFixed(1)}deg)`;
+        pct.textContent = minutes >= 1440 ? "24:00" : `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+        const n = Math.floor(v * 60); grads.forEach((g, i) => g.classList.toggle("on", i < n || v >= 1));
+      }
       calme ? setTimeout(pas, 1000) : requestAnimationFrame(pas);
     };
     pas();
@@ -737,21 +773,24 @@ textarea:focus-visible{outline:none}
       }
       rep.promptDev = promptDev;
       phaseTxt(`CHRONOS développe ton image avec ${MOTEURS[mo].nom}…`);
+      // CHRONOS prépare sa description et ses pistes pendant que l'image se crée
+      const avisP = api("POST", "/atelier/avis", { prompt, promptDev, format: FORMATS[format][0], style: STYLES[style]?.[0] || "" }).catch(() => null);
       // 2. génération
       const envoi = mo === "pro" ? rep.refs : await Promise.all(rep.refs.slice(0, 4).map((r) => redim(r, 496)));
       const r = await api("POST", "/atelier/generer", { prompt: promptDev, modele: mo, format, images: envoi, graine: Math.floor(Math.random() * 2147483647) });
       const blob = await (await fetch(r.image)).blob();
       const dims = await new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([0, 0]); i.src = r.image; });
-      Object.assign(rep, { etat: "fini", image: blob, l: dims[0], h: dims[1], duree: Date.now() - rep.debut, coutEur: r.coutEur || 0, nouveau: true, n: numero(disc) + 1, avisEnCours: true });
+      phaseTxt("CHRONOS termine et rédige sa description…");
+      const avis = await Promise.race([avisP, new Promise((ok) => setTimeout(() => ok(null), 9000))]);
+      rep.finir = Date.now(); await new Promise((ok) => setTimeout(ok, 650));
+      Object.assign(rep, { etat: "fini", image: blob, l: dims[0], h: dims[1], duree: Date.now() - rep.debut, coutEur: r.coutEur || 0, nouveau: true, n: numero(disc) + 1, avis: avis && avis.description ? avis : avisDeSecours(prompt, style, format, mo) });
+      delete rep.finir; delete rep.v0; delete rep.v;
       durees[mo] = Math.round((durees[mo] || rep.duree) * .6 + rep.duree * .4); try { localStorage.setItem("bs-chronos-durees", JSON.stringify(durees)); } catch {}
       if (r.quota) quota = { ...quota, ...r.quota };
       if (r.pro) { quota = { ...(quota || {}), pro: r.pro }; $("#c-pro").classList.remove("pulse"); void $("#c-pro").offsetWidth; $("#c-pro").classList.add("pulse"); }
       majCompteurs(); remplacer(rep); sauver(); dessinerListes();
       if (disc && disc.messages.includes(rep)) { ouvrirPanneau(rep.id, petit()); $("#b-panneau").hidden = false; }
       notifier(rep);
-      // 3. CHRONOS commente l'image et propose des pistes
-      try { rep.avis = await api("POST", "/atelier/avis", { prompt, promptDev, format: FORMATS[format][0], image: await redim(r.image, 512) }); } catch { rep.avis = null; }
-      rep.avisEnCours = false; remplacer(rep); if (selection === rep.id) dessinerPanneau();
       if (disc?.messages.includes(rep)) $("#fil").scrollTop = $("#fil").scrollHeight;
     } catch (e) {
       Object.assign(rep, { etat: "erreur", erreur: e.message || "La création a échoué" });
@@ -760,6 +799,17 @@ textarea:focus-visible{outline:none}
     }
     rep.refsBase = rep.refs.length ? rep.refs : undefined; delete rep.refs;
     sauver();
+  }
+  // Si l'IA de texte ne répond pas, CHRONOS donne quand même une description et des pistes
+  function avisDeSecours(prompt, style, format, mo) {
+    const st = STYLES[style]?.[0] || "Libre";
+    const pistes = {
+      perso: ["Montre-le de dos et de profil pour la fiche complète", "Ajoute une arme ou un accessoire signature", "Essaie une palette plus sombre et menaçante"],
+      affiche: ["Agrandis le titre pour qu'il se lise de loin", "Ajoute la date et l'heure en bas", "Passe en format portrait pour l'imprimer"],
+      icone: ["Simplifie la forme pour qu'elle se lise en petit", "Essaie un fond de couleur unie", "Rends les matières plus brillantes"],
+      pixel: ["Réduis la palette à 8 couleurs", "Ajoute une pose d'animation de marche", "Mets un contour plus épais"],
+    }[style] || ["Change l'ambiance lumineuse : aube, néon ou orage", "Rapproche le cadrage sur le sujet principal", mo === "4b" ? "Refais-la en 9B pour plus de détails" : "Essaie une variante dans un autre format"];
+    return { description: `Voici ta création : ${prompt.replace(/[.!\s]+$/, "")}. Je l'ai pensée en ${st === "Libre" ? "style libre" : st.toLowerCase()}, au format ${FORMATS[format][0].toLowerCase()}. Dis-moi ce que tu veux pousser plus loin.`, pistes, secours: true };
   }
   const pourLocal = (d) => ({ ...d, messages: d.messages.map(({ nouveau, avisEnCours, refs, phaseTxt, ...r }) => r) });
   async function enregistrer(d, maj = true) {
@@ -818,9 +868,11 @@ textarea:focus-visible{outline:none}
   // ---------- panneau de droite ----------
   function ouvrirPanneau(id, silencieux) {
     selection = id; dessinerPanneau();
+    // écran moyen : on replie le menu de gauche pour laisser de la place à la discussion
+    if (!petit() && innerWidth < 1320 && !app.classList.contains("replie")) { app.classList.add("replie"); app.dataset.replieAuto = "1"; }
     if (!silencieux || !petit()) app.classList.add("panneau");
   }
-  function fermerPanneau() { app.classList.remove("panneau"); }
+  function fermerPanneau() { app.classList.remove("panneau"); if (app.dataset.replieAuto) { app.classList.remove("replie"); delete app.dataset.replieAuto; } }
   $("#b-fermer-d").onclick = fermerPanneau;
   $("#b-panneau").onclick = () => { if (app.classList.contains("panneau")) return fermerPanneau(); const der = disc && derniereImage(disc); if (der) ouvrirPanneau(selection && disc.messages.some((m) => m.id === selection) ? selection : der.id); };
   function dessinerPanneau() {
