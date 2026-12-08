@@ -412,6 +412,31 @@
     .etapes-tel p { margin: 0; } .etapes-tel b { color: var(--texte); }
     .toast { position: fixed; z-index: 30; left: 50%; bottom: 28px; translate: -50% 0; padding: 11px 18px; border-radius: 999px; background: var(--verre-fort); border: 1px solid var(--bord-fort); backdrop-filter: blur(12px); font-weight: 600; font-size: 14px; animation: pop .2s ease-out; }
     @media (max-width: 860px) { .toast { bottom: 92px; } }
+    .toast { animation: toast-entre .5s cubic-bezier(.2,1.4,.4,1) both; }
+    .toast.ok { border-color: rgba(217,178,111,.55); box-shadow: 0 0 0 1px rgba(217,178,111,.25), 0 14px 40px rgba(0,0,0,.4); }
+    .toast.ok::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 10px; border-radius: 50%; background: #D9B26F; color: #15110A; font-weight: 800; font-size: 12px; animation: coche .5s .15s cubic-bezier(.3,1.8,.5,1) both; }
+    .toast.erreur { border-color: rgba(233,121,90,.6); color: #F4C2B2; animation: toast-entre .5s cubic-bezier(.2,1.4,.4,1) both, secoue .45s .1s; }
+    @keyframes toast-entre { from { opacity: 0; translate: -50% 16px; scale: .92; } }
+    @keyframes coche { from { scale: 0; rotate: -90deg; } }
+    @keyframes secoue { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .secoue { animation: secoue .45s; }
+    /* chargement : squelettes qui scintillent et atome qui s'active */
+    .squelettes { display: grid; gap: 12px; position: relative; }
+    .squelettes i, .squelette-ligne i { display: block; height: 64px; border-radius: 16px; background: linear-gradient(100deg, rgba(239,233,222,.04) 30%, rgba(239,233,222,.1) 50%, rgba(239,233,222,.04) 70%) 0 0 / 300% 100%; animation: scintille 1.4s ease-in-out infinite; }
+    .squelettes i:nth-of-type(2) { animation-delay: .12s; opacity: .8; } .squelettes i:nth-of-type(3) { animation-delay: .24s; opacity: .6; }
+    .squelette-ligne { list-style: none; } .squelette-ligne i { height: 18px; border-radius: 8px; }
+    .squelette-ligne:nth-child(2) i { width: 80%; animation-delay: .1s; } .squelette-ligne:nth-child(3) i { width: 60%; animation-delay: .2s; }
+    @keyframes scintille { from { background-position: 100% 0; } to { background-position: 0 0; } }
+    .atome-charge { position: absolute; z-index: 1; left: 50%; top: 50%; width: 52px; height: 52px; translate: -50% -50%; animation: tourne-charge 1.6s linear infinite; filter: drop-shadow(0 0 16px rgba(217,178,111,.5)); }
+    .atome-charge svg { width: 100%; height: 100%; }
+    @keyframes tourne-charge { to { rotate: 360deg; } }
+    html.api-occupee .marque .logo, html.api-occupee .entete-mobile .logo { animation: travaille 1s ease-in-out infinite; }
+    @keyframes travaille { 50% { filter: drop-shadow(0 0 14px rgba(217,178,111,.8)) brightness(1.25); scale: 1.06; } }
+    /* confirmation : la carte se pose avec un liseré laiton ; suppression : elle se replie */
+    .entree.pose { animation: pose .8s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes pose { 0% { opacity: 0; transform: translateY(-14px) scale(.96); box-shadow: 0 0 0 2px rgba(217,178,111,.9), 0 0 40px rgba(217,178,111,.35); } 60% { box-shadow: 0 0 0 2px rgba(217,178,111,.7), 0 0 30px rgba(217,178,111,.25); } 100% { box-shadow: 0 0 0 0 rgba(217,178,111,0); } }
+    .entree.part { overflow: hidden; transition: height .4s cubic-bezier(.4,0,.2,1), opacity .3s, transform .4s, margin .4s, padding .4s; height: 0 !important; opacity: 0; transform: translateX(40px) scale(.96); margin-block: 0 !important; padding-block: 0 !important; }
+    @media (prefers-reduced-motion: reduce) { .squelettes i, .squelette-ligne i, .atome-charge, html.api-occupee .logo, .entree.pose, .toast { animation: none !important; } }
 
     @media (hover: none) { .clavier, .chercher kbd, .actions > kbd { display: none; } }
     @media (prefers-reduced-motion: reduce) {
@@ -558,7 +583,7 @@
       <div class="deux">
         <section class="panneau verre">
           <div class="section-tete"><h2>Activité récente</h2><a class="aide" href="https://github.com/Bsarlab/bs-arcade-center/commits/main" target="_blank" rel="noopener">Tout l'historique</a></div>
-          <ul class="activite" id="activite"><li><span>Chargement…</span></li></ul>
+          <ul class="activite" id="activite"><li class="squelette-ligne"><i></i></li><li class="squelette-ligne"><i></i></li><li class="squelette-ligne"><i></i></li></ul>
         </section>
         <section class="panneau verre">
           <h2>Raccourcis</h2>
@@ -692,8 +717,8 @@
     const j = Math.round(s / 86400);
     return j === 1 ? "hier" : `il y a ${j} jours`;
   };
-  function toast(texte) {
-    const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = texte;
+  function toast(texte, genre = "") {
+    const t = document.createElement("div"); t.className = "toast" + (genre ? " " + genre : ""); t.setAttribute("role", genre === "erreur" ? "alert" : "status"); t.textContent = texte;
     document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
   }
 
@@ -977,7 +1002,13 @@
     } catch {}
     if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) history.replaceState(null, "", location.pathname + "#accueil");
   }
+  let enCours = 0;
   async function api(methode, chemin, corps) {
+    document.documentElement.classList.add("api-occupee"); enCours++;
+    try { return await appelApi(methode, chemin, corps); }
+    finally { if (--enCours <= 0) { enCours = 0; document.documentElement.classList.remove("api-occupee"); } }
+  }
+  async function appelApi(methode, chemin, corps) {
     const r = await fetch(moi.api.replace(/\/$/, "") + chemin, {
       method: methode,
       headers: { Authorization: "Bearer " + moi.cle, ...(corps ? { "Content-Type": "application/json" } : {}) },
@@ -985,7 +1016,7 @@
       cache: "no-store",
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error(data.error || "Erreur " + r.status); e.statut = r.status; e.data = data; throw e; }
+    if (!r.ok) { const e = new Error((data.erreur && data.erreur.message) || data.error || "Erreur " + r.status); e.statut = r.status; e.code = data.erreur && data.erreur.code; e.data = data; throw e; }
     return data;
   }
 
@@ -1450,7 +1481,7 @@
           </form>
           <section class="section">
             <div class="section-tete"><h2>Historique</h2><input type="search" id="e-filtre" placeholder="Rechercher" style="max-width:220px" aria-label="Rechercher dans l'historique"></div>
-            <div class="entrees" id="e-liste"><p class="aide">Chargement…</p></div>
+            <div class="entrees" id="e-liste"><div class="squelettes" aria-label="Chargement" role="status"><span class="atome-charge"><svg><use href="#logo-bs"/></svg></span><i></i><i></i><i></i></div></div>
           </section>
         </div>
       </div>`;
@@ -1505,12 +1536,14 @@
     if (ef) {
       if (!confirm("Supprimer cette entrée ?")) return;
       const eid = Number(ef.dataset.effacer);
+      const carte = ef.closest(".entree");
       try {
         await api("DELETE", `/outils/${encodeURIComponent(o.id)}/entrees/${eid}`);
+        if (carte && !calme) { carte.style.height = carte.offsetHeight + "px"; void carte.offsetWidth; carte.classList.add("part"); await new Promise((ok) => setTimeout(ok, 420)); }
         entreesCache[o.id] = entreesCache[o.id].filter((x) => x.id !== eid); o.entrees = Math.max(0, (o.entrees || 1) - 1);
         if (enEdition === eid) finirEdition(o); else dessinerEntrees(o);
-        toast("Entrée supprimée");
-      } catch (e) { toast(e.message); }
+        toast("Entrée supprimée", "ok");
+      } catch (e) { carte?.classList.add("secoue"); setTimeout(() => carte?.classList.remove("secoue"), 500); toast(e.message, "erreur"); }
     }
   });
   document.addEventListener("submit", async (ev) => {
@@ -1526,16 +1559,19 @@
       if (enEdition) {
         const e = await api("PUT", `/outils/${encodeURIComponent(o.id)}/entrees/${enEdition}`, { donnees });
         entreesCache[o.id] = entreesCache[o.id].map((x) => (x.id === e.id ? e : x));
-        toast("Entrée modifiée"); finirEdition(o);
+        toast("Entrée modifiée", "ok"); finirEdition(o); poser(e.id);
       } else {
         const e = await api("POST", `/outils/${encodeURIComponent(o.id)}/entrees`, { donnees });
         entreesCache[o.id] = [e, ...(entreesCache[o.id] || [])]; o.entrees = (o.entrees || 0) + 1;
-        toast("Entrée ajoutée"); finirEdition(o);
+        toast("Entrée ajoutée", "ok"); finirEdition(o); poser(e.id);
         $("#e-champs [data-champ]")?.focus();
       }
-    } catch (e2) { err.textContent = e2.message; err.hidden = false; }
+    } catch (e2) { err.textContent = e2.message; err.hidden = false; ev.target.classList.remove("secoue"); void ev.target.offsetWidth; ev.target.classList.add("secoue"); }
     btn.disabled = false;
   });
+  function poser(id) {
+    requestAnimationFrame(() => { const c = document.querySelector(`[data-entree="${id}"]`); if (!c) return; c.classList.remove("pose"); void c.offsetWidth; c.classList.add("pose"); });
+  }
   function exporterCsv(o) {
     const liste = entreesCache[o.id] || [];
     const cellule = (v) => { const t = v === null || v === undefined ? "" : typeof v === "boolean" ? (v ? "oui" : "non") : String(v); return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
@@ -1653,7 +1689,7 @@
       $("#a-inactif").hidden = true;
     } catch (e) {
       fil.pop(); zone.value = texte;
-      if (e.data && e.data.inactif) { $("#a-inactif").hidden = false; msg.textContent = ""; }
+      if (e.data && (e.data.inactif || (e.data.erreur && e.data.erreur.code === "assistant_inactif"))) { $("#a-inactif").hidden = false; msg.textContent = ""; }
       else msg.textContent = e.message;
     }
     fil = fil.slice(-30); ecrire("bs-moi-chat", fil); afficherFil();

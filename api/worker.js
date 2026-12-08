@@ -27,7 +27,7 @@ const MODELE_ASSISTANT = "claude-haiku-5-5";
 const MODELES_GRATUITS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 const CONSIGNE = "Tu es l'assistant personnel de Baptiste dans son espace privé (site baptsrlbt.fr, jeux faits maison, outils perso). Réponds en français, simplement et brièvement.";
 async function assistantGratuit(env, messages) {
-  if (!env.AI) return json({ error: "Assistant pas encore activé", inactif: true }, 503);
+  if (!env.AI) return erreur("Assistant pas encore activé", 503, "assistant_inactif");
   let derniere = null;
   for (const modele of MODELES_GRATUITS) {
     try {
@@ -37,7 +37,8 @@ async function assistantGratuit(env, messages) {
     } catch (e) { derniere = e; }
   }
   const quota = /allocation|neuron|limit|429/i.test(String(derniere));
-  return json({ error: quota ? "Le quota gratuit du jour est atteint. Il se recharge chaque nuit à 1 h." : "L'assistant gratuit ne répond pas, réessaie dans un instant.", detail: String(derniere || "") }, quota ? 429 : 502);
+  if (!quota) console.error("Assistant gratuit", derniere);
+  return erreur(quota ? "Le quota gratuit du jour est atteint. Il se recharge chaque nuit à 1 h." : "L'assistant gratuit ne répond pas, réessaie dans un instant.", quota ? 429 : 502, quota ? "quota_atteint" : "assistant_indisponible");
 }
 async function assistant(request, env) {
   const body = await lireCorps(request);
@@ -59,28 +60,57 @@ async function assistant(request, env) {
     }),
   });
   const data = await r.json().catch(() => null);
-  if (!r.ok || !data) return json({ error: "Claude n'a pas répondu", detail: data?.error?.message || r.status }, 502);
+  if (!r.ok || !data) return erreur("Claude n'a pas répondu, réessaie dans un instant.", 502, "assistant_indisponible");
   return json({ reponse: (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n"), moteur: "claude" });
 }
 
+// Seules ces pages peuvent appeler l'API depuis un navigateur (la clé reste obligatoire de toute façon).
+const ORIGINES = ["https://baptsrlbt.fr", "https://www.baptsrlbt.fr", "https://bsarlab.github.io"];
+const origineOk = (o) => !!o && (ORIGINES.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
+let origineDemande = "";
 function corsHeaders() {
-  // Tout est protégé par la clé secrète : on peut accepter les appels de n'importe quelle page.
-  return {
-    "Access-Control-Allow-Origin": "*",
+  const h = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
   };
+  if (origineOk(origineDemande)) h["Access-Control-Allow-Origin"] = origineDemande;
+  return h;
 }
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders() },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", ...corsHeaders() },
   });
 }
 
+// Toutes les erreurs ont la même forme : { ok: false, erreur: { code, message }, error: message }
+const CODES = { 400: "requete_invalide", 401: "cle_invalide", 403: "interdit", 404: "introuvable", 405: "methode_non_geree", 413: "trop_lourd", 429: "trop_de_demandes", 500: "erreur_serveur", 502: "service_indisponible", 503: "service_indisponible" };
+function erreur(message, status = 400, code = CODES[status] || "erreur") {
+  return json({ ok: false, erreur: { code, message }, error: message }, status);
+}
+
 class Refus extends Error {
-  constructor(message, status = 400) { super(message); this.status = status; }
+  constructor(message, status = 400, code) { super(message); this.status = status; this.code = code; }
+}
+
+// Protection contre les essais de clé à répétition : 10 essais ratés en 15 minutes bloquent l'adresse 15 minutes.
+const ESSAIS_MAX = 10, FENETRE = 15 * 60 * 1000;
+let tableEssais = false;
+async function essaisRates(env, ip) {
+  if (!env.DB || !ip) return 0;
+  if (!tableEssais) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS essais (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, debut INTEGER NOT NULL)").run(); tableEssais = true; }
+  const r = await env.DB.prepare("SELECT n, debut FROM essais WHERE ip = ?").bind(ip).first();
+  return r && Date.now() - r.debut < FENETRE ? r.n : 0;
+}
+async function noterEchec(env, ip) {
+  if (!env.DB || !ip) return;
+  const maintenant = Date.now();
+  await env.DB.prepare(`INSERT INTO essais (ip, n, debut) VALUES (?, 1, ?)
+    ON CONFLICT(ip) DO UPDATE SET n = CASE WHEN ? - debut > ? THEN 1 ELSE n + 1 END, debut = CASE WHEN ? - debut > ? THEN ? ELSE debut END`)
+    .bind(ip, maintenant, maintenant, FENETRE, maintenant, FENETRE, maintenant).run();
 }
 
 // Vérifie la clé secrète envoyée dans l'en-tête : Authorization: Bearer <clé>
@@ -179,9 +209,10 @@ async function trouverOutil(env, id) {
 }
 
 // Sauvegardes d'applis entières (ex. le Kickoff du midi : joueurs, classement, historique)
+let tableSauvegardes = false;
 async function sauvegarde(request, env, cle) {
   if (!/^[a-z0-9-]{1,40}$/.test(cle || "")) throw new Refus("Nom de sauvegarde invalide");
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS sauvegardes (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj INTEGER NOT NULL)").run();
+  if (!tableSauvegardes) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS sauvegardes (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj INTEGER NOT NULL)").run(); tableSauvegardes = true; }
   const m = request.method;
   if (m === "GET") {
     const r = await env.DB.prepare("SELECT valeur, maj FROM sauvegardes WHERE cle = ?").bind(cle).first();
@@ -284,27 +315,32 @@ async function router(request, env, parts) {
 
 export default {
   async fetch(request, env) {
+    origineDemande = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders() });
+      return new Response(null, { status: 204, headers: corsHeaders() });
     }
-
-    const parts = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    let parts;
+    try { parts = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent); }
+    catch { return erreur("Adresse mal formée", 400); }
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "6", cle: env.API_KEY ? "configurée" : "absente" });
-    }
-
-    // Tout le reste demande la clé secrète
-    if (!isAuthorized(request, env)) {
-      return json({ error: "Accès refusé" }, 401);
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "7", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
+      // Tout le reste demande la clé secrète
+      const ip = request.headers.get("CF-Connecting-IP") || "";
+      if (!isAuthorized(request, env)) {
+        if (await essaisRates(env, ip) >= ESSAIS_MAX) return erreur("Trop d'essais de clé ratés : réessaie dans 15 minutes.", 429, "trop_de_tentatives");
+        await noterEchec(env, ip);
+        return erreur(env.API_KEY ? "Accès refusé : clé invalide" : "Accès refusé : aucune clé n'est configurée dans Cloudflare", 401);
+      }
       return await router(request, env, parts);
     } catch (err) {
-      if (err instanceof Refus) return json({ error: err.message }, err.status);
-      return json({ error: "Erreur serveur", detail: String(err) }, 500);
+      if (err instanceof Refus) return erreur(err.message, err.status, err.code);
+      console.error("Erreur API", err && err.stack || err);
+      return erreur("Erreur serveur : réessaie dans un instant.", 500);
     }
   },
 };
