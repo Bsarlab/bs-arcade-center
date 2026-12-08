@@ -198,6 +198,11 @@
     main { position: relative; }
     html.mode-admin main { width: 100%; max-width: none; padding: 0; }
     html.mode-admin .astre-page { display: none !important; }
+    /* Design room : prend tout l'écran, au-dessus du menu */
+    html.mode-design, html.mode-design body { overflow: hidden; }
+    html.mode-design #studio-cadre { position: fixed; inset: 0; z-index: 60; margin: 0; }
+    html.mode-design #studio-cadre iframe { width: 100vw; height: 100vh; height: 100dvh; min-height: 0; border: 0; border-radius: 0; background: #07080B; }
+    html.mode-design #outils-zone { display: none; }
     .cadre-admin { display: block; width: 100%; height: 100vh; border: 0; background: transparent; color-scheme: dark; }
     @media (max-width: 860px) { html.mode-admin .entete-mobile { display: none !important; } .cadre-admin { height: calc(100dvh - 66px - env(safe-area-inset-bottom)); } }
     .vue { position: relative; z-index: 1; }
@@ -457,8 +462,8 @@
     html.api-occupee .marque .logo, html.api-occupee .entete-mobile .logo { animation: travaille 1s ease-in-out infinite; }
     @keyframes travaille { 50% { filter: drop-shadow(0 0 14px rgba(217,178,111,.8)) brightness(1.25); scale: 1.06; } }
     /* confirmation : la carte se pose avec un liseré laiton ; suppression : elle se replie */
-    #nav-outils button.pret::after, .tuile[data-outil="studio"].pret::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #D9B26F; box-shadow: 0 0 0 3px rgba(217,178,111,.25); margin-left: auto; animation: travaille 1.2s ease-in-out infinite; }
-    .tuile[data-outil="studio"].pret::after { position: absolute; top: 16px; left: 16px; }
+    #nav-outils button.pret::after, .tuile[data-outil="chronos"].pret::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #D9B26F; box-shadow: 0 0 0 3px rgba(217,178,111,.25); margin-left: auto; animation: travaille 1.2s ease-in-out infinite; }
+    .tuile[data-outil="chronos"].pret::after { position: absolute; top: 16px; left: 16px; }
     .entree.pose { animation: pose .8s cubic-bezier(.2,1.4,.4,1); }
     @keyframes pose { 0% { opacity: 0; transform: translateY(-14px) scale(.96); box-shadow: 0 0 0 2px rgba(217,178,111,.9), 0 0 40px rgba(217,178,111,.35); } 60% { box-shadow: 0 0 0 2px rgba(217,178,111,.7), 0 0 30px rgba(217,178,111,.25); } 100% { box-shadow: 0 0 0 0 rgba(217,178,111,0); } }
     .entree.part { overflow: hidden; transition: height .4s cubic-bezier(.4,0,.2,1), opacity .3s, transform .4s, margin .4s, padding .4s; height: 0 !important; opacity: 0; transform: translateX(40px) scale(.96); margin-block: 0 !important; padding-block: 0 !important; }
@@ -532,7 +537,7 @@
   <symbol id="t-calendrier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
   <symbol id="t-cible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
   <symbol id="t-outil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14.5 4.5a4.5 4.5 0 0 0-5.8 5.8L4 15v5h5l4.7-4.7a4.5 4.5 0 0 0 5.8-5.8l-2.8 2.8-2.9-.6-.6-2.9z"/></symbol>
-  <symbol id="t-pinceau" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L11 15.8 8.2 13Z"/><path d="M7.5 14.5c-2 0-3.5 1.5-3.5 3.5 0 1.2-.8 2-2 2 1 1.3 2.6 2 4.5 2 2.8 0 4.5-1.8 4.5-4.5"/></symbol>
+  <symbol id="t-chronos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 12c0-1.5 1.6-2.4 2.9-1.6 1.8 1.1 1.5 4-.4 5-2.6 1.4-5.8-.5-6.1-3.4-.4-3.7 3-6.6 6.6-6 4.4.7 6.8 5.4 5.4 9.5"/><path d="M12 12 5.5 6"/><circle cx="5" cy="5.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="t-ballon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.6 2.6-1.4 4.2H9.8L8.4 10.2z"/><path d="M12 3.5v4.1M20.1 9.4l-4.5.8M17.2 19.3l-3-4.9M6.8 19.3l3-4.9M3.9 9.4l4.5.8"/></symbol>
   <symbol id="i-assistant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></symbol>
@@ -1122,6 +1127,7 @@
     }
     if (vue === "assistant") afficherFil();
     document.documentElement.classList.toggle("mode-admin", vue === "admin");
+    if (vue !== "outils") document.documentElement.classList.remove("mode-design");
     if (vue === "admin") { const c = $("#cadre-admin"); if (!c.src) c.src = "admin.html?v=" + Date.now(); }
     majAstrePage(vue === "outils" && detail && !detail.startsWith("nouveau") ? "o:" + detail.split("/")[0] : vue !== "accueil" && vue !== "admin" ? "v:" + vue : "");
     if (vue === "fichiers") {
@@ -1235,10 +1241,10 @@
   // Outils intégrés : des pages complètes rangées dans le dossier espace/ du site
   const INTEGRES = [
     { id: "kickoff", nom: "Kickoff du midi", description: "Équipes équilibrées pour Rocket League, score en direct et stats du midi.", icone: "ballon", couleur: "#4DA3FF", page: "espace/kickoff.html", integre: true },
-    { id: "studio", nom: "Studio d'images", description: "Décris une image ou joins un design : l'IA la crée ou la retravaille. Gratuit en 4B et 9B, Pro pour les finitions.", icone: "pinceau", couleur: "#E9795A", page: "espace/studio.html", integre: true },
+    { id: "chronos", nom: "CHRONOS", description: "Ton IA de création d'images : décris, joins un design, CHRONOS le crée et te propose des pistes. Gratuit en 4B et 9B, Pro pour les finitions.", icone: "chronos", couleur: "#D9B26F", page: "espace/chronos.html", integre: true },
     { id: "courses", nom: "Courses & repas", description: "Recettes simples et équilibrées, ta semaine prévue et la liste de courses qui se fait toute seule.", icone: "repas", couleur: "#8BE15A", page: "espace/courses.html", integre: true },
   ];
-  const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) || nom === "ballon" || nom === "pinceau" ? nom : "etoile"}"/></svg>`;
+  const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) || nom === "ballon" || nom === "chronos" ? nom : "etoile"}"/></svg>`;
   const outils = () => (infoApi && infoApi.outils) || [];
   const trouverOutilLocal = (id) => INTEGRES.find((o) => o.id === id) || outils().find((o) => o.id === id);
   let entreesCache = {}, enEdition = null, brouillon = null;
@@ -1302,7 +1308,7 @@
   function dessinerOutils(detail) {
     const [id, action] = (detail || "").split("/");
     const zone = $("#outils-zone");
-    $("#studio-cadre").hidden = true;
+    $("#studio-cadre").hidden = true; document.documentElement.classList.remove("mode-design");
     if (id === "nouveau") return ouvrirAtelier(null, action);
     if (id) {
       const o = trouverOutilLocal(id);
@@ -1348,16 +1354,17 @@
           <div><div class="fil-ariane" style="margin:0"><button type="button" data-aller="outils">Outils</button><span>/</span><span>${esc(o.nom)}</span></div><h1 style="font-size:clamp(22px,3vw,30px);font-weight:800">${esc(o.nom)}</h1></div>
           <div class="actions"><a class="btn" href="${esc(o.page)}" target="_blank" rel="noopener"><svg><use href="#i-externe"/></svg>Plein écran</a></div>
         </div>
-        ${o.id === "studio" ? "" : `<iframe title="${esc(o.nom)}" src="${esc(o.page)}?v=${Date.now()}" allow="fullscreen; clipboard-write; local-network-access; local-network; loopback-network"></iframe>`}
+        ${o.id === "chronos" ? "" : `<iframe title="${esc(o.nom)}" src="${esc(o.page)}?v=${Date.now()}" allow="fullscreen; clipboard-write; local-network-access; local-network; loopback-network"></iframe>`}
       </div>`;
-    // Le Studio reste ouvert en arrière-plan : une génération continue même si tu changes de page
-    if (o.id === "studio") {
+    // CHRONOS reste ouvert en arrière-plan : une génération continue même si tu changes de page
+    if (o.id === "chronos") {
       const garde = $("#studio-cadre");
-      if (!garde.firstElementChild) garde.innerHTML = `<iframe title="Studio d'images" src="${esc(o.page)}?v=${Date.now()}" allow="clipboard-write; fullscreen"></iframe>`;
+      if (!garde.firstElementChild) garde.innerHTML = `<iframe title="CHRONOS" src="${esc(o.page)}?v=${Date.now()}" allow="clipboard-write; fullscreen"></iframe>`;
       garde.hidden = false; studioPret(false);
+      document.documentElement.classList.add("mode-design");
     }
   }
-  function studioPret(oui) { document.querySelectorAll('[data-outil="studio"]').forEach((b) => b.classList.toggle("pret", oui)); }
+  function studioPret(oui) { document.querySelectorAll('[data-outil="chronos"]').forEach((b) => b.classList.toggle("pret", oui)); }
 
   // ----- Atelier : créer ou modifier un outil -----
   function ouvrirAtelier(outil, modele) {
@@ -1861,7 +1868,8 @@
   addEventListener("message", (e) => {
     if (e.origin === location.origin && e.data && e.data.type === "bs-studio") {
       const visible = vueActuelle === "outils" && !$("#studio-cadre").hidden;
-      if (!visible) { toast(e.data.etat === "fini" ? "Studio : " + e.data.texte.charAt(0).toLowerCase() + e.data.texte.slice(1) : "Studio : " + e.data.texte, e.data.etat === "fini" ? "ok" : "erreur"); if (e.data.etat === "fini") studioPret(true); }
+      if (e.data.action === "quitter") { aller("accueil"); return; }
+      if (!visible) { toast("CHRONOS : " + (e.data.etat === "fini" ? e.data.texte.charAt(0).toLowerCase() + e.data.texte.slice(1) : e.data.texte), e.data.etat === "fini" ? "ok" : "erreur"); if (e.data.etat === "fini") studioPret(true); }
       return;
     }
     if (e.origin === location.origin && e.data && e.data.type === "bs-defil") { window.dispatchEvent(new CustomEvent("bs-defilement", { detail: e.data })); return; }

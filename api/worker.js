@@ -232,6 +232,48 @@ async function sauvegarde(request, env, cle) {
 }
 
 
+// CHRONOS : directeur artistique (réécrit le brief) et commentaire après chaque image, avec l'IA gratuite de Cloudflare.
+const MODELES_VISION = ["@cf/google/gemma-3-12b-it"];
+async function texteIA(env, consigne, contenu, max = 500) {
+  let derniere = null;
+  for (const modele of MODELES_GRATUITS) {
+    try {
+      const r = await env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max });
+      const t = typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || "";
+      if (t) return t.trim();
+    } catch (e) { derniere = e; }
+  }
+  throw derniere || new Error("vide");
+}
+const CONSIGNE_BRIEF = "Tu es CHRONOS, directeur artistique d'un studio de design haut de gamme. Transforme la demande de l'utilisateur en un prompt de génération d'image en anglais, précis et professionnel : sujet, composition et cadrage, lumière, matières, palette, style et qualité de rendu. Respecte strictement l'intention et tous les éléments demandés ; garde tel quel, entre guillemets, tout texte à écrire dans l'image. Si des images de référence sont jointes, demande de reprendre leur sujet ou leur style comme indiqué. Entre 50 et 110 mots. Réponds uniquement par le prompt, sans guillemets autour ni commentaire.";
+const CONSIGNE_AVIS = "Tu es CHRONOS, l'IA de création d'images de Baptiste, avec l'œil d'un directeur artistique bienveillant mais exigeant. Une image vient d'être générée. Réponds en français, en JSON strict et rien d'autre : {\"description\": \"2 ou 3 phrases qui décrivent l'image et ce qui fonctionne\", \"pistes\": [\"…\", \"…\", \"…\"]}. Les 3 pistes sont des consignes concrètes, courtes (12 mots maximum), à l'impératif, pour améliorer ou modifier l'image (cadrage, lumière, couleurs, détails, style). Tutoie Baptiste.";
+async function briefChronos(request, env) {
+  const c = await lireCorps(request);
+  const demande = court(c.prompt, 2000); if (!demande) throw new Refus("Brief vide");
+  const style = court(c.style, 400), nbRef = Math.min(6, Math.max(0, Number(c.nbRef) || 0));
+  try {
+    let p = await texteIA(env, CONSIGNE_BRIEF, `Demande : ${demande}${style ? `\nDirection artistique choisie : ${style}` : ""}${nbRef ? `\n${nbRef} image(s) de référence jointe(s).` : ""}`, 300);
+    p = p.replace(/^["'«\s]+|["'»\s]+$/g, "").replace(/^prompt\s*:\s*/i, "");
+    return json({ prompt: p.slice(0, 2000) });
+  } catch { return json({ prompt: style ? `${demande}. ${style}` : demande, repli: true }); }
+}
+async function avisChronos(request, env) {
+  const texte = await request.text(); if (texte.length > 900000) throw new Refus("Image trop lourde", 413);
+  let c; try { c = JSON.parse(texte); } catch { throw new Refus("JSON invalide"); }
+  const contexte = `Demande de Baptiste : ${court(c.prompt, 1500)}\nPrompt utilisé : ${court(c.promptDev, 2000)}\nFormat : ${court(c.format, 30)}`;
+  const lire = (t) => { const m = /\{[\s\S]*\}/.exec(t || ""); if (!m) return null; try { const o = JSON.parse(m[0]); if (typeof o.description === "string") return { description: o.description.slice(0, 900), pistes: (Array.isArray(o.pistes) ? o.pistes : []).map((x) => String(x).slice(0, 120)).slice(0, 3) }; } catch {} return null; };
+  const image = /^data:image\/(jpeg|png|webp);base64,/.test(String(c.image || "")) ? c.image : "";
+  if (image) for (const modele of MODELES_VISION) {
+    try {
+      const r = await env.AI.run(modele, { messages: [{ role: "system", content: CONSIGNE_AVIS }, { role: "user", content: [{ type: "text", text: contexte + "\nVoici l'image générée." }, { type: "image_url", image_url: { url: image } }] }], max_tokens: 400 });
+      const o = lire(typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content);
+      if (o) return json({ ...o, vu: true });
+    } catch {}
+  }
+  try { const o = lire(await texteIA(env, CONSIGNE_AVIS + " Tu ne vois pas l'image : décris ce que le prompt devait produire, sans prétendre l'avoir vue.", contexte, 400)); if (o) return json({ ...o, vu: false }); } catch {}
+  return json({ description: "", pistes: [], vu: false });
+}
+
 // Atelier d'images : FLUX.2 Klein de Cloudflare (4B par défaut, 9B à la demande), sur la part gratuite de Workers AI.
 // Compteur prudent : on estime les neurones de chaque image et on bloque avant d'atteindre les 10 000 offerts par jour.
 const ATELIER = { "4b": "@cf/black-forest-labs/flux-2-klein-4b", "9b": "@cf/black-forest-labs/flux-2-klein-9b" };
@@ -308,6 +350,8 @@ function etatQuota(c) {
 }
 async function atelier(request, env, action) {
   if (!env.AI) throw new Refus("L'IA de Cloudflare n'est pas branchée sur l'API", 503, "ia_inactive");
+  if (action === "brief" && request.method === "POST") return briefChronos(request, env);
+  if (action === "avis" && request.method === "POST") return avisChronos(request, env);
   if (action === "quota" && request.method === "GET") return json({ ...etatQuota(await consoDuJour(env)), pro: etatPro(env, await depensePro(env)) });
   if (action !== "generer" || request.method !== "POST") throw new Refus("Adresse inconnue", 404);
   const texte = await request.text();
@@ -452,7 +496,7 @@ export default {
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "8", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "9", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

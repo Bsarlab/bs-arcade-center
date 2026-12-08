@@ -27,11 +27,11 @@ self.addEventListener("fetch", (e) => {
   );
 });
 
-// Notification « Ton image est prête » du Studio : un clic rouvre l'espace
+// Notification de CHRONOS quand une image est prête : un clic rouvre l'espace
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((l) => {
-    const c = l.find((x) => /moi\.html|studio\.html/.test(x.url));
-    return c ? c.focus() : self.clients.openWindow("moi.html#outils/studio");
+    const c = l.find((x) => /moi\.html|chronos\.html/.test(x.url));
+    return c ? c.focus() : self.clients.openWindow("moi.html#outils/chronos");
   }));
 });
