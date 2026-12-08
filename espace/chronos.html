@@ -20,12 +20,14 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--encre);color:var(--ivoire);font:15px/1.6 "Manrope",system-ui,sans-serif;overflow:hidden}
+body{background:radial-gradient(1100px 700px at 18% 8%,rgba(143,211,224,.13),transparent 62%),radial-gradient(900px 640px at 88% 92%,rgba(233,121,90,.12),transparent 60%),radial-gradient(1200px 800px at 60% 40%,rgba(217,178,111,.07),transparent 65%),linear-gradient(160deg,#0C1424 0%,#0A0F1C 45%,#0B0C14 100%);color:var(--ivoire);font:15px/1.6 "Manrope",system-ui,sans-serif;overflow:hidden}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.045;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--laiton);outline-offset:2px;border-radius:8px}
 [hidden]{display:none!important}
+#ciel{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1}
 svg{flex:none}
 .ico{width:18px;height:18px}
 .serif{font-family:"Fraunces",Georgia,serif}
@@ -36,11 +38,11 @@ svg{flex:none}
 .app.panneau{grid-template-columns:var(--g) minmax(0,1fr) var(--d)}
 
 /* ================= menu de gauche ================= */
-.gauche{overflow:hidden;background:linear-gradient(180deg,#0E0F15,#0A0B0F);border-right:1px solid var(--ligne);display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;min-width:0;min-height:0}
+.gauche{overflow:hidden;background:linear-gradient(180deg,rgba(13,16,26,.78),rgba(9,11,17,.82));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid var(--ligne);display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;min-width:0;min-height:0}
 .app.replie .gauche{border-right-color:transparent}
 .g-tete{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px;width:var(--g0,280px)}
 .marque{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;margin-right:auto;min-width:0}
-.marque img{width:32px;height:32px;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.marque img{width:40px;height:40px;margin:-4px -4px -4px -6px}
 .marque b{font:400 19px "Cardo",serif;letter-spacing:.24em}
 .icone{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--sourd);transition:background .2s,color .2s}
 .icone:hover{background:var(--survol);color:var(--ivoire)}
@@ -76,14 +78,11 @@ svg{flex:none}
 .compteur b{color:var(--ivoire);font-weight:700}
 .barrette{height:4px;border-radius:4px;background:rgba(239,233,222,.08);overflow:hidden}
 .barrette i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--laiton3),var(--laiton2));transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.compteur.pro .barrette i{background:linear-gradient(90deg,#8E7BD6,var(--pro))}
-.compteur.pro.pulse{animation:pulse 1s}
-@keyframes pulse{40%{color:var(--pro)}}
 .retour{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:600;color:var(--sourd)}
 .retour:hover{background:var(--survol);color:var(--ivoire)}
 
 /* ================= centre ================= */
-.centre{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;overflow:hidden;position:relative;background:radial-gradient(900px 500px at 50% -10%,rgba(217,178,111,.06),transparent 60%)}
+.centre{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;overflow:hidden;position:relative}
 .c-tete{display:flex;align-items:center;gap:6px;padding:10px 14px;min-height:56px}
 .c-tete .deplier{display:none}
 .app.replie .c-tete .deplier{display:grid}
@@ -96,16 +95,45 @@ svg{flex:none}
 
 /* accueil */
 .accueil{min-height:min(70vh,620px);display:grid;align-content:center;justify-items:center;text-align:center;gap:16px;padding:20px 0}
-.accueil img{width:88px;height:88px;border-radius:24px;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 60px rgba(143,211,224,.12);animation:flotte 6s ease-in-out infinite}
+.accueil .astre{position:relative;width:min(230px,52vw);aspect-ratio:1;margin-bottom:-18px;animation:flotte 7s ease-in-out infinite}
+.accueil .astre::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(143,211,224,.16),rgba(217,178,111,.08) 40%,transparent 70%);filter:blur(10px)}
+.accueil .astre img{position:relative;width:100%;height:100%;animation:respire 9s ease-in-out infinite}
+@keyframes respire{50%{transform:rotate(-6deg) scale(1.03)}}
 @keyframes flotte{50%{transform:translateY(-6px)}}
 .accueil h1{font:400 clamp(30px,4.4vw,46px)/1.1 "Fraunces",serif;margin:6px 0 0;letter-spacing:-.015em}
 .accueil p{margin:0;color:var(--sourd);max-width:46ch}
 .idees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(640px,100%);margin-top:12px}
-.idee{text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--ligne);background:rgba(17,18,25,.7);transition:border-color .25s,transform .25s}
-.idee:hover{border-color:rgba(217,178,111,.45);transform:translateY(-2px)}
-.idee b{display:block;font-size:14px;margin-bottom:2px}
-.idee span{font-size:13px;color:var(--sourd)}
-@media (max-width:620px){.idees{grid-template-columns:1fr}}
+.idee{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--ligne);background:linear-gradient(160deg,rgba(24,28,40,.72),rgba(13,15,22,.72));backdrop-filter:blur(10px);transition:border-color .25s,transform .25s,box-shadow .25s}
+.idee:hover{border-color:rgba(217,178,111,.5);transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.35),0 0 0 4px rgba(217,178,111,.06)}
+.idee>svg{width:38px;height:38px;padding:8px;border-radius:12px;color:var(--laiton2);background:rgba(217,178,111,.1);border:1px solid rgba(217,178,111,.28);flex:none}
+.idee b{display:block;font-size:14.5px;margin-bottom:2px}
+.idee span span{font-size:13px;color:var(--sourd)}
+.guide{width:min(680px,100%);margin-top:12px}
+.accueil.avec-guide{align-content:start;gap:10px}
+.accueil.avec-guide .astre{width:110px;margin-bottom:-10px}
+.accueil.avec-guide h1{font-size:clamp(24px,3vw,32px)}
+.accueil.avec-guide>p{display:none}
+@media (max-width:620px){.g-haut b{font-size:16px}.g-lien{padding:6px 6px}.accueil.avec-guide .astre{width:86px}}
+.g-panneau{display:grid;gap:16px;text-align:left;padding:20px;border-radius:22px;border:1px solid rgba(217,178,111,.3);background:linear-gradient(160deg,rgba(24,28,40,.8),rgba(12,14,21,.82));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 70px rgba(0,0,0,.4);animation:monte .35s cubic-bezier(.2,.8,.2,1)}
+.g-haut{display:flex;align-items:center;gap:10px}
+.g-haut b{flex:1;text-align:center;font:500 18px "Fraunces",serif}
+.g-lien{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:600;color:var(--sourd)}
+.g-lien:hover{background:var(--survol);color:var(--ivoire)}
+.g-pas{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.g-pas button{flex:none;padding:5px 11px;border-radius:999px;border:1px solid var(--ligne);font-size:12px;font-weight:700;color:var(--pale)}
+.g-pas button.fait{color:var(--laiton2);border-color:rgba(217,178,111,.4);background:rgba(217,178,111,.08)}
+.g-pas button.en-cours{color:#15110A;background:linear-gradient(100deg,var(--laiton),var(--laiton2));border-color:transparent}
+.g-panneau h2{margin:0;font:400 26px/1.15 "Fraunces",serif}
+.g-panneau h2 span{display:block;font:700 12px "Manrope",sans-serif;color:var(--laiton);margin-bottom:6px}
+.g-aide{margin:0;color:var(--sourd);font-size:14px}
+.g-options{display:flex;flex-wrap:wrap;gap:8px}
+.g-opt{padding:10px 14px;border-radius:14px;border:1px solid var(--ligne2);background:rgba(10,12,19,.6);font-size:14px;font-weight:600;color:#E4DDD0;transition:border-color .2s,background .2s,transform .2s}
+.g-opt:hover{border-color:rgba(217,178,111,.6);transform:translateY(-1px)}
+.g-opt.choisi{color:#15110A;background:linear-gradient(100deg,var(--laiton),var(--laiton2));border-color:transparent}
+.g-bas{display:flex;align-items:center;gap:8px}
+.g-creer{padding:11px 18px;border-radius:14px;font-weight:800;font-size:14px;color:#15110A;background:linear-gradient(135deg,var(--laiton2),var(--laiton3));box-shadow:0 10px 26px rgba(217,178,111,.28)}
+.g-creer:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+@media (max-width:620px){.idees{grid-template-columns:1fr}.g-panneau{padding:16px}.g-panneau h2{font-size:22px}}
 
 /* messages */
 .moi{justify-self:end;max-width:min(600px,88%);display:grid;justify-items:end;gap:8px;animation:monte .35s cubic-bezier(.2,.8,.2,1)}
@@ -117,11 +145,10 @@ svg{flex:none}
 .reglages{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--ligne);color:var(--sourd)}
 .tag.m9b{color:var(--laiton2);border-color:rgba(217,178,111,.45)}
-.tag.mpro{color:var(--pro);border-color:rgba(187,166,244,.5)}
 @keyframes monte{from{opacity:0;transform:translateY(10px)}}
 
 .lui{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;animation:monte .4s cubic-bezier(.2,.8,.2,1)}
-.lui>img{width:30px;height:30px;border-radius:9px;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.lui>img{width:36px;height:36px;margin:-3px}
 .lui .corps{display:grid;gap:12px;min-width:0}
 .statut{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sourd)}
 .statut .points{display:inline-flex;gap:4px}
@@ -159,13 +186,11 @@ button.carte:hover{border-color:rgba(217,178,111,.6);transform:translateY(-2px);
 .horloge .gr.on{stroke:var(--laiton2)}
 .horloge .chiffre{font:500 15px "Fraunces",serif;fill:rgba(239,233,222,.7);text-anchor:middle;dominant-baseline:central}
 .horloge .arc{fill:none;stroke:url(#h-or);stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(217,178,111,.6));transition:stroke-dashoffset .4s linear}
-.pro .horloge .arc{stroke:url(#h-pro)}
 .horloge .pct{font:700 13px "Manrope",sans-serif;fill:var(--ivoire);text-anchor:middle;font-variant-numeric:tabular-nums}
 .horloge .aig{transform-origin:100px 100px;transform-box:view-box}
 .horloge .pct{font-size:15px;letter-spacing:.04em}
 .prog{height:3px;border-radius:3px;background:rgba(239,233,222,.12);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--laiton3),var(--laiton2));transition:width .4s linear}
-.pro .prog i{background:linear-gradient(90deg,#8E7BD6,var(--pro))}
 .pistes{display:grid;gap:8px}
 .pistes p{margin:0;font-size:12.5px;font-weight:700;color:var(--laiton)}
 .pistes div{display:flex;flex-wrap:wrap;gap:8px}
@@ -183,10 +208,9 @@ button.carte:hover{border-color:rgba(217,178,111,.6);transform:translateY(-2px);
 /* ================= zone de saisie ================= */
 .composer{padding:4px 20px calc(12px + env(safe-area-inset-bottom))}
 .composer>*{max-width:780px;margin-inline:auto}
-.boite{position:relative;border-radius:22px;border:1px solid var(--ligne2);background:linear-gradient(180deg,#171920,#111218);box-shadow:0 -6px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03);transition:border-color .25s,box-shadow .25s}
+.boite{position:relative;border-radius:22px;border:1px solid var(--ligne2);background:linear-gradient(180deg,rgba(23,26,36,.9),rgba(15,17,25,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03);transition:border-color .25s,box-shadow .25s}
 .boite:focus-within{border-color:rgba(217,178,111,.5)}
 .boite.m9b{border-color:rgba(217,178,111,.75);box-shadow:0 0 0 4px rgba(217,178,111,.1),0 -6px 40px rgba(0,0,0,.35)}
-.boite.mpro{border-color:rgba(187,166,244,.8);box-shadow:0 0 0 4px rgba(187,166,244,.12),0 -6px 40px rgba(0,0,0,.35)}
 .boite.survol{border-style:dashed;border-color:var(--glacier)}
 .pieces{display:flex;gap:8px;flex-wrap:wrap;padding:12px 12px 0}
 .piece{position:relative;display:flex;align-items:center;gap:8px;padding:5px 30px 5px 5px;border-radius:12px;border:1px solid var(--ligne2);background:#0E0F14;font-size:12.5px;max-width:210px;animation:monte .3s}
@@ -207,11 +231,9 @@ textarea:focus-visible{outline:none}
 .choix:hover{background:var(--survol);color:var(--ivoire)}
 .choix .ico{width:16px;height:16px}
 .choix.moteur.m9b{color:var(--laiton2)}
-.choix.moteur.mpro{color:var(--pro)}
 .envoyer{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--laiton2),var(--laiton3));color:#15110A;box-shadow:0 6px 18px rgba(217,178,111,.3);transition:transform .2s,opacity .2s}
 .envoyer:hover{transform:translateY(-1px) scale(1.04)}
 .envoyer:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
-.boite.mpro .envoyer{background:linear-gradient(135deg,#D7CBFA,#8E7BD6);color:#120E1F}
 .mention{font-size:11.5px;color:var(--pale);text-align:center;margin:8px 0 0}
 @media (max-width:620px){.choix .lib{display:none}.choix{padding:0 9px}.mention{display:none}.composer{padding-inline:10px}.fil{padding-inline:12px}}
 
@@ -229,7 +251,7 @@ textarea:focus-visible{outline:none}
 .menu input[type=checkbox]{accent-color:var(--laiton);margin-top:3px}
 
 /* ================= panneau de droite ================= */
-.droite{position:relative;z-index:2;min-width:0;overflow:hidden;background:#0B0C10;border-left:1px solid var(--ligne);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.droite{position:relative;z-index:2;min-width:0;overflow:hidden;background:rgba(10,12,19,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-left:1px solid var(--ligne);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
 .d-tete{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;min-height:56px;border-bottom:1px solid var(--ligne);width:var(--d)}
 .d-tete div{flex:1;min-width:0;line-height:1.3}
 .d-tete b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -309,10 +331,11 @@ textarea:focus-visible{outline:none}
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
 </svg>
 
+<canvas id="ciel" aria-hidden="true"></canvas>
 <div class="app" id="app">
   <aside class="gauche" aria-label="Historique et dossiers">
     <div class="g-tete">
-      <a class="marque" href="#" id="b-accueil"><img src="chronos.svg" alt=""><b>CHRONOS</b></a>
+      <a class="marque" href="#" id="b-accueil"><img src="chronos-mark.svg" alt=""><b>CHRONOS</b></a>
       <button class="icone" type="button" id="b-replier" title="Replier le menu" aria-label="Replier le menu"><svg class="ico"><use href="#i-volet"/></svg></button>
     </div>
     <button class="nouveau" type="button" id="b-nouveau"><i><svg class="ico" style="width:14px;height:14px"><use href="#i-plus"/></svg></i>Nouvelle création</button>
@@ -325,7 +348,6 @@ textarea:focus-visible{outline:none}
     </div>
     <div class="g-pied">
       <div class="compteur" id="c-gratuit" title="Part gratuite Cloudflare : 10 000 neurones par jour, rechargée chaque nuit à 1 h"><div><span>Gratuit aujourd'hui</span><b id="c-gratuit-val">…</b></div><div class="barrette"><i></i></div></div>
-      <div class="compteur pro" id="c-pro"><div><span>Pro ce mois-ci</span><b id="c-pro-val">…</b></div><div class="barrette"><i></i></div></div>
       <button class="retour" type="button" id="b-espace" hidden><svg class="ico" style="width:16px;height:16px"><use href="#i-retour"/></svg>Retour à mon espace</button>
     </div>
   </aside>
@@ -373,7 +395,7 @@ textarea:focus-visible{outline:none}
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const petit = () => matchMedia("(max-width: 900px)").matches;
   const MOI = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
-  if (!MOI) { $("#app").innerHTML = `<div class="connexion"><div><img src="chronos.svg" width="72" height="72" alt="" style="border-radius:20px"><h2 class="serif" style="color:var(--ivoire);font-weight:400">CHRONOS</h2><p>Ouvre CHRONOS depuis ton espace pour être connecté à ton API.</p></div></div>`; return; }
+  if (!MOI) { $("#app").innerHTML = `<div class="connexion"><div><img src="chronos-mark.svg" width="120" height="120" alt=""><h2 class="serif" style="color:var(--ivoire);font-weight:400">CHRONOS</h2><p>Ouvre CHRONOS depuis ton espace pour être connecté à ton API.</p></div></div>`; return; }
   const DANS_ESPACE = parent !== window;
 
   // ---------- réglages ----------
@@ -381,7 +403,6 @@ textarea:focus-visible{outline:none}
   const MOTEURS = {
     "4b": { nom: "Klein 4B", desc: "Gratuit · rapide, idéal pour chercher" },
     "9b": { nom: "Klein 9B", desc: "Gratuit · plus soigné · pour la prochaine image" },
-    pro: { nom: "Nano Banana Pro", desc: "≈ 0,12 € · le meilleur rendu · pour la prochaine image" },
   };
   const STYLES = {
     libre: ["Libre", "Aucune direction imposée", ""],
@@ -395,12 +416,43 @@ textarea:focus-visible{outline:none}
     photo: ["Photo réaliste", "Lumière naturelle, rendu argentique", "photorealistic photograph, natural light, true-to-life textures, 35mm film look, subtle grain, sharp focus"],
   };
   const PHASES = ["CHRONOS lit ton brief", "Composition", "Formes et volumes", "Lumière et matières", "Détails", "Finitions"];
+  // Idées guidées : chaque clic ajoute une caractéristique, étape par étape
   const IDEES = [
-    ["Personnage de jeu", "Un chevalier robot pour mon jeu, armure cuivre et bleu glacier", "perso"],
-    ["Affiche du midi", "Une affiche pour le tournoi Rocket League du midi, voitures en plein saut, texte « KICKOFF »", "affiche"],
-    ["Décor de jeu", "Une cité flottante au coucher du soleil, vue de loin, ambiance mystérieuse", "concept"],
-    ["Icône d'appli", "Une icône pour une appli de musique : un vinyle qui se transforme en planète", "icone"],
+    { id: "perso", titre: "Personnage de jeu", resume: "Construis un perso trait par trait", style: "perso", debut: "Un personnage de jeu", fin: "vue de face, en pied, pose neutre, fond uni gris clair", ico: "M12 3a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 3zM6 21v-3.5a6 6 0 0 1 12 0V21",
+      etapes: [
+        ["Corps", ["Humain", "Elfe", "Nain", "Orc", "Robot", "Androïde", "Squelette", "Démon", "Esprit de lumière", "Golem de pierre", "Renard humanoïde", "Loup humanoïde", "Chat", "Dragonnet", "Slime", "Champignon vivant"]],
+        ["Morphologie", ["Petit et trapu", "Élancé", "Athlétique", "Massif et costaud", "Fluet", "Enfant", "Âgé", "Chibi, grosse tête"]],
+        ["Tenue", ["Armure de chevalier", "Cuir d'aventurier", "Robe de mage", "Combinaison spatiale", "Tenue de ninja", "Streetwear", "Costume de pirate", "Combinaison de pilote", "Haillons de vagabond", "Armure high-tech"]],
+        ["Tête et cheveux", ["Longs cheveux blancs", "Crête punk", "Tresses", "Crâne rasé", "Queue de cheval", "Capuche", "Casque intégral", "Chapeau de sorcier", "Cornes", "Couronne"]],
+        ["Attitude", ["Héroïque", "Menaçant", "Malicieux", "Timide", "Joyeux", "Concentré", "En garde", "Mystérieux"]],
+        ["Accessoire", ["Épée", "Arc", "Bâton magique", "Bouclier", "Pistolet laser", "Lanterne", "Grimoire", "Familier volant", "Sac d'aventurier", "Mains libres"]],
+        ["Couleurs", ["Cuivre et bleu glacier", "Noir et or", "Pastel", "Vert forêt", "Rouge et noir", "Néon cyberpunk", "Tons terreux", "Blanc et argent"]],
+        ["Rendu", ["3D stylisé", "Pixel art", "Dessin animé", "Réaliste", "Aquarelle", "Low poly", "Figurine en argile"]],
+      ] },
+    { id: "affiche", titre: "Affiche", resume: "Pour un tournoi, une soirée, un lancement", style: "affiche", debut: "Une affiche", fin: "composition forte, typographie lisible", ico: "M5 3h14v18H5zM8 7h8M8 11h8M8 15h5",
+      etapes: [
+        ["Sujet", ["Tournoi Rocket League du midi", "Soirée jeux entre amis", "Lancement de mon jeu", "Festival", "Concert", "Anniversaire"]],
+        ["Ambiance", ["Néon de nuit", "Rétro années 80", "Minimaliste suisse", "Épique de cinéma", "Manga", "Vintage", "Sport extrême"]],
+        ["Visuel", ["Voitures en plein saut", "Personnage au centre", "Typographie géante", "Explosion de couleurs", "Silhouette à contre-jour", "Ballon en feu"]],
+        ["Texte", ["texte « KICKOFF »", "texte « GAME NIGHT »", "texte « BS ARCADE »", "sans texte"]],
+      ] },
+    { id: "decor", titre: "Décor de jeu", resume: "Un monde, une ambiance, une lumière", style: "concept", debut: "Un décor de jeu vidéo", fin: "", ico: "M3 19l6-8 4 5 3-3 5 6zM16 6.5a2 2 0 1 1 0 .1",
+      etapes: [
+        ["Lieu", ["Cité flottante", "Forêt enchantée", "Désert de cristal", "Station spatiale", "Village médiéval", "Ruines englouties", "Ville cyberpunk", "Volcan actif", "Île tropicale"]],
+        ["Moment", ["Aube", "Coucher de soleil", "Nuit étoilée", "Orage", "Brume matinale", "Aurore boréale"]],
+        ["Point de vue", ["Vue de très loin", "Vue aérienne", "Au ras du sol", "Depuis une fenêtre", "Vue de côté façon jeu de plateforme"]],
+        ["Ambiance", ["Mystérieuse", "Paisible", "Épique", "Inquiétante", "Féerique"]],
+        ["Détails", ["Cascades", "Lanternes flottantes", "Créatures volantes", "Ponts suspendus", "Cristaux lumineux", "Ruines anciennes"]],
+      ] },
+    { id: "icone", titre: "Icône d'appli", resume: "Un symbole net pour tes outils", style: "icone", debut: "Une icône d'application", fin: "symbole unique et centré", ico: "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM12 8l1.4 2.8 3 .4-2.2 2.1.5 3L12 14.9 9.3 16.3l.5-3-2.2-2.1 3-.4z",
+      etapes: [
+        ["Objet", ["Vinyle qui devient planète", "Manette de jeu", "Atome", "Fusée", "Cœur", "Éclair", "Couronne", "Dé", "Ballon", "Panier de courses"]],
+        ["Matière", ["Verre", "Métal brossé", "Céramique", "Néon", "Bois", "Holographique", "Or"]],
+        ["Couleurs", ["Bleu nuit et or", "Dégradé corail", "Vert menthe", "Noir mat", "Arc-en-ciel doux"]],
+        ["Fond", ["Fond rond", "Carré arrondi", "Sans fond"]],
+      ] },
   ];
+  let guide = null; // { idee, choix: [], etape }
   const reglages = (() => { try { return { style: "libre", format: "carre", direction: true, ...JSON.parse(localStorage.getItem("bs-chronos-reglages")) }; } catch { return { style: "libre", format: "carre", direction: true }; } })();
   const garderReglages = () => { try { localStorage.setItem("bs-chronos-reglages", JSON.stringify(reglages)); } catch {} };
   let moteur = "4b";
@@ -456,12 +508,6 @@ textarea:focus-visible{outline:none}
     $("#c-gratuit-val").textContent = `≈ ${Math.floor(quota.reste / c4)} images`;
     $("#c-gratuit").title = `${quota.reste} neurones restants sur ${quota.quota} : ≈ ${Math.floor(quota.reste / c4)} images en 4B ou ${Math.floor(quota.reste / c9)} en 9B. Recharge chaque nuit à 1 h.`;
     $("#c-gratuit .barrette i").style.width = (100 * quota.reste / quota.quota).toFixed(1) + "%";
-    const p = quota.pro;
-    if (p) {
-      $("#c-pro-val").textContent = p.actif ? `${eur(p.depenseEur)} / ${p.plafondEur} €` : "à brancher";
-      $("#c-pro").title = p.actif ? `${p.images} image${p.images > 1 ? "s" : ""} Pro ce mois-ci, ≈ ${eur(p.prixImageEur)} l'image. Plafond : ${p.plafondEur} €.` : "Ajoute la clé GEMINI_API_KEY dans Cloudflare pour activer le mode Pro.";
-      $("#c-pro .barrette i").style.width = (100 * Math.min(1, p.depenseEur / p.plafondEur)).toFixed(1) + "%";
-    }
     majMention();
   }
   const chargerQuota = () => api("GET", "/atelier/quota").then((q) => { quota = q; majCompteurs(); }).catch(() => {});
@@ -489,8 +535,7 @@ textarea:focus-visible{outline:none}
   $("#b-format").onclick = (e) => { e.stopPropagation(); ouvrirMenu(e.currentTarget, `<div class="titre-menu">Format</div>` + Object.entries(FORMATS).map(([k, [n, w, h]]) => `<button type="button" data-v="${k}">${coche(reglages.format === k)}<span class="t">${n}<small>${w}:${h}</small></span></button>`).join(""), (v) => { reglages.format = v; garderReglages(); majChoix(); }); };
   $("#b-moteur").onclick = (e) => {
     e.stopPropagation();
-    const proInactif = quota?.pro && !quota.pro.actif;
-    ouvrirMenu(e.currentTarget, `<div class="titre-menu">Moteur</div>` + Object.entries(MOTEURS).map(([k, m]) => `<button type="button" data-v="${k}">${coche(moteur === k)}<span class="t">${m.nom}<small>${k === "pro" && proInactif ? "À brancher : clé Gemini manquante dans Cloudflare" : m.desc}</small></span></button>`).join("")
+    ouvrirMenu(e.currentTarget, `<div class="titre-menu">Moteur</div>` + Object.entries(MOTEURS).map(([k, m]) => `<button type="button" data-v="${k}">${coche(moteur === k)}<span class="t">${m.nom}<small>${m.desc}</small></span></button>`).join("")
       + `<hr><label data-v="direction"><input type="checkbox" ${reglages.direction ? "checked" : ""} tabindex="-1"><span class="t">Direction artistique par CHRONOS<small>CHRONOS réécrit ton brief comme un pro avant de créer</small></span></label>`,
       (v, el) => { if (v === "direction") { reglages.direction = !reglages.direction; el.querySelector("input").checked = reglages.direction; garderReglages(); majMention(); return false; } moteur = v; majChoix(); });
   };
@@ -498,12 +543,12 @@ textarea:focus-visible{outline:none}
     $("#l-style").textContent = STYLES[reglages.style][0];
     $("#l-format").textContent = FORMATS[reglages.format][0];
     $("#l-moteur").textContent = MOTEURS[moteur].nom;
-    $("#b-moteur").className = "choix moteur" + (moteur === "9b" ? " m9b" : moteur === "pro" ? " mpro" : "");
-    $("#boite").classList.toggle("m9b", moteur === "9b"); $("#boite").classList.toggle("mpro", moteur === "pro");
+    $("#b-moteur").className = "choix moteur" + (moteur === "9b" ? " m9b" : "");
+    $("#boite").classList.toggle("m9b", moteur === "9b");
     majMention();
   }
   function majMention() {
-    const cout = moteur === "pro" ? `≈ ${quota?.pro ? eur(quota.pro.prixImageEur) : "0,12 €"} l'image` : moteur === "9b" ? "Gratuit · 9B pour cette image puis retour au 4B" : "Gratuit";
+    const cout = moteur === "9b" ? "Gratuit · 9B pour cette image puis retour au 4B" : "Gratuit";
     $("#mention").textContent = `${cout} · ${reglages.direction ? "Direction artistique par CHRONOS activée" : "Ton brief est envoyé tel quel"} · Entrée pour créer`;
   }
 
@@ -649,6 +694,7 @@ textarea:focus-visible{outline:none}
 
   // ---------- discussion ----------
   function nouvelleCreation() {
+    guide = null;
     disc = null; selection = null; fermerPanneau(); $("#titre").hidden = true; pieces = pieces.filter((p) => !p.memoire); dessinerPieces(); majPlaceholder(); dessinerFil(); dessinerListes(); champ.focus();
   }
   $("#b-nouveau").onclick = () => { nouvelleCreation(); if (petit()) basculerMenu(false); };
@@ -667,8 +713,8 @@ textarea:focus-visible{outline:none}
     const z = $("#fil-dedans");
     if (!disc || !disc.messages.length) {
       const h = new Date().getHours(), salut = h < 6 ? "Bonne nuit" : h < 18 ? "Bonjour" : "Bonsoir";
-      z.innerHTML = `<div class="accueil"><img src="chronos.svg" alt=""><h1>${salut} Baptiste.<br>Qu'est-ce qu'on crée ?</h1><p>Décris ton idée, choisis une direction artistique, ou joins un design à retravailler. CHRONOS s'occupe du reste.</p>
-        <div class="idees">${IDEES.map(([t, p, s]) => `<button class="idee" type="button" data-idee="${esc(p)}" data-style="${s}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}</div></div>`;
+      z.innerHTML = `<div class="accueil${guide ? " avec-guide" : ""}"><div class="astre"><img src="chronos-mark.svg" alt=""></div><h1>${salut} Baptiste.<br>Qu'est-ce qu'on crée ?</h1><p>Décris ton idée, choisis une direction artistique, ou joins un design à retravailler. CHRONOS s'occupe du reste.</p>
+        <div class="guide" id="guide">${guide ? htmlGuide() : `<div class="idees">${IDEES.map((d) => `<button class="idee" type="button" data-guide="${d.id}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d.ico}"/></svg><span><b>${esc(d.titre)}</b><span>${esc(d.resume)} · ${d.etapes.length} étapes</span></span></button>`).join("")}</div>`}</div></div>`;
       $("#b-panneau").hidden = true;
       return;
     }
@@ -676,7 +722,37 @@ textarea:focus-visible{outline:none}
     $("#b-panneau").hidden = !disc.messages.some((m) => m.image || m.aImage);
     requestAnimationFrame(() => { $("#fil").scrollTop = $("#fil").scrollHeight; });
   }
-  $("#fil-dedans").addEventListener("click", (e) => { const b = e.target.closest("[data-idee]"); if (b) { champ.value = b.dataset.idee; reglages.style = b.dataset.style; garderReglages(); majChoix(); ajuster(); majEnvoyer(); champ.focus(); } });
+  function htmlGuide() {
+    const d = guide.idee, n = d.etapes.length, fini = guide.etape >= n;
+    const [nom, opts] = fini ? ["", []] : d.etapes[guide.etape];
+    return `<div class="g-panneau">
+      <div class="g-haut"><button type="button" class="g-lien" data-g="retour"><svg class="ico" style="width:15px;height:15px"><use href="#i-retour"/></svg>Idées</button><b>${esc(d.titre)}</b><button type="button" class="g-lien" data-g="hasard">Au hasard</button></div>
+      <div class="g-pas">${d.etapes.map(([e], i) => `<button type="button" class="${i === guide.etape ? "en-cours" : guide.choix[i] ? "fait" : ""}" data-g="aller" data-i="${i}" title="${esc(guide.choix[i] || "")}">${esc(e)}</button>`).join("")}</div>
+      ${fini ? `<h2>Ton ${d.id === "perso" ? "personnage" : "visuel"} est prêt</h2><p class="g-aide">Relis le brief en bas, modifie-le si tu veux, puis crée-le. Tu peux aussi revenir sur une étape.</p>`
+        : `<h2><span>Étape ${guide.etape + 1} sur ${n}</span>${esc(nom)}</h2><div class="g-options">${opts.map((o) => `<button type="button" class="g-opt ${guide.choix[guide.etape] === o ? "choisi" : ""}" data-g="choix" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+      <div class="g-bas">${fini ? "" : `<button type="button" class="g-lien" data-g="passer">Passer cette étape</button>`}<span class="esp"></span><button type="button" class="g-creer" data-g="creer"${guide.choix.some(Boolean) ? "" : " disabled"}>Créer maintenant</button></div>
+    </div>`;
+  }
+  function majBriefGuide() {
+    const d = guide.idee, traits = guide.choix.filter(Boolean).map((c) => c.charAt(0).toLowerCase() + c.slice(1));
+    champ.value = traits.length ? `${d.debut} : ${traits.join(", ")}${d.fin ? ", " + d.fin : ""}` : "";
+    reglages.style = d.style; garderReglages(); majChoix(); ajuster(); majEnvoyer();
+  }
+  function dessinerGuide() { const z = $("#guide"); if (z) { z.innerHTML = guide ? htmlGuide() : ""; $(".accueil")?.classList.toggle("avec-guide", !!guide); if (!guide) dessinerFil(); } }
+  $("#fil-dedans").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-guide]"); if (c) { guide = { idee: IDEES.find((d) => d.id === c.dataset.guide), choix: [], etape: 0 }; dessinerGuide(); majBriefGuide(); return; }
+    const b = e.target.closest("[data-g]"); if (!b || !guide) return;
+    const d = guide.idee, n = d.etapes.length;
+    switch (b.dataset.g) {
+      case "retour": guide = null; champ.value = ""; ajuster(); majEnvoyer(); dessinerFil(); return;
+      case "choix": guide.choix[guide.etape] = guide.choix[guide.etape] === b.dataset.v ? undefined : b.dataset.v; if (guide.choix[guide.etape]) guide.etape = Math.min(n, guide.etape + 1); break;
+      case "passer": guide.choix[guide.etape] = undefined; guide.etape = Math.min(n, guide.etape + 1); break;
+      case "aller": guide.etape = +b.dataset.i; break;
+      case "hasard": guide.choix = d.etapes.map(([, o]) => o[Math.floor(Math.random() * o.length)]); guide.etape = n; break;
+      case "creer": guide = null; envoyer(); return;
+    }
+    majBriefGuide(); dessinerGuide();
+  });
 
   let numero = (d) => d.messages.filter((m) => m.role === "chronos" && m.image).length;
   function nomFichier(m) { return `chronos-${String(m.n || 1).padStart(2, "0")}.${m.detoure ? "png" : (m.image?.type?.split("/")[1] || "png").replace("jpeg", "jpg")}`; }
@@ -686,10 +762,10 @@ textarea:focus-visible{outline:none}
       el.className = "moi";
       el.innerHTML = `${m.pieces?.length ? `<div class="jointes">${m.pieces.map((p) => `<div class="jointe"><img src="${p.mini}" alt=""><span>${esc(p.nom)}</span></div>`).join("")}</div>` : ""}
         <div class="bulle">${esc(m.prompt)}</div>
-        <div class="reglages">${m.suite ? `<span class="tag m9b">Retouche</span>` : ""}${m.style && m.style !== "libre" ? `<span class="tag">${esc(STYLES[m.style]?.[0] || "")}</span>` : ""}<span class="tag">${FORMATS[m.format]?.[0] || ""}</span><span class="tag ${m.moteur === "9b" ? "m9b" : m.moteur === "pro" ? "mpro" : ""}">${MOTEURS[m.moteur]?.nom || ""}</span></div>`;
+        <div class="reglages">${m.suite ? `<span class="tag m9b">Retouche</span>` : ""}${m.style && m.style !== "libre" ? `<span class="tag">${esc(STYLES[m.style]?.[0] || "")}</span>` : ""}<span class="tag">${FORMATS[m.format]?.[0] || ""}</span><span class="tag ${m.moteur === "9b" ? "m9b" : ""}">${MOTEURS[m.moteur]?.nom || ""}</span></div>`;
       return el;
     }
-    el.className = "lui" + (m.moteur === "pro" ? " pro" : "");
+    el.className = "lui";
     const [, rw, rh] = FORMATS[m.format] || FORMATS.carre;
     let corps = "";
     if (m.etat === "erreur") corps = `<div class="erreur"><span>${esc(m.erreur)}</span><button type="button" data-refaire="${m.id}"><svg class="ico" style="width:15px;height:15px"><use href="#i-varier"/></svg>Réessayer</button></div>`;
@@ -697,13 +773,13 @@ textarea:focus-visible{outline:none}
       <div class="carte"><div class="vue" style="aspect-ratio:${rw}/${rh}"><canvas></canvas>${horloge()}<div class="etat"><div class="etat-l"><svg><use href="#i-montre"/></svg><span class="phase">${PHASES[0]}</span><span class="chrono">0 s</span></div><div class="prog"><i></i></div></div></div></div>`;
     else {
       corps = `<button class="carte${m.detoure ? " detoure" : ""}" type="button" data-voir="${m.id}" aria-label="Ouvrir ${nomFichier(m)}"><div class="vue" style="aspect-ratio:${m.l && m.h ? m.l + "/" + m.h : rw + "/" + rh}"><img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}" ${m.nouveau ? 'class="revele"' : ""}></div>
-        <div class="pied"><span class="fichier"><svg class="ico" style="width:16px;height:16px"><use href="#i-image"/></svg></span><div><b>${nomFichier(m)}</b><small>${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""}${m.duree ? " · " + Math.round(m.duree / 1000) + " s" : ""}</small></div><em>${m.moteur === "pro" ? eur(m.coutEur) : "Gratuit"}</em></div></button>
+        <div class="pied"><span class="fichier"><svg class="ico" style="width:16px;height:16px"><use href="#i-image"/></svg></span><div><b>${nomFichier(m)}</b><small>${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""}${m.duree ? " · " + Math.round(m.duree / 1000) + " s" : ""}</small></div><em>Gratuit</em></div></button>
         <div class="mini-actions"><button type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button></div>`;
       if (m.avis?.description) corps += `<div class="texte">${esc(m.avis.description)}</div>`;
       if (m.avis?.pistes?.length) corps += `<div class="pistes"><p>Pistes pour aller plus loin</p><div>${m.avis.pistes.map((p, i) => `<button class="piste" type="button" data-piste="${m.id}" data-i="${i}"><svg><use href="#i-fleche"/></svg>${esc(p)}</button>`).join("")}</div></div>`;
       m.nouveau = false;
     }
-    el.innerHTML = `<img src="chronos.svg" alt="CHRONOS"><div class="corps">${corps}</div>`;
+    el.innerHTML = `<img src="chronos-mark.svg" alt="CHRONOS"><div class="corps">${corps}</div>`;
     if (m.etat === "encours") requestAnimationFrame(() => animer(el, m));
     return el;
   }
@@ -712,7 +788,7 @@ textarea:focus-visible{outline:none}
     let g = "";
     for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, h = i % 5 === 0, r0 = h ? 76 : 80, r1 = 86; g += `<line class="gr${h ? " h" : ""}" data-i="${i}" x1="${(100 + r0 * Math.sin(a)).toFixed(1)}" y1="${(100 - r0 * Math.cos(a)).toFixed(1)}" x2="${(100 + r1 * Math.sin(a)).toFixed(1)}" y2="${(100 - r1 * Math.cos(a)).toFixed(1)}" stroke-width="${h ? 2.4 : 1.1}"/>`; }
     const ch = [["XII", 0], ["III", 90], ["VI", 180], ["IX", 270]].map(([t, d]) => { const a = d * Math.PI / 180; return `<text class="chiffre" x="${(100 + 62 * Math.sin(a)).toFixed(1)}" y="${(100 - 62 * Math.cos(a)).toFixed(1)}">${t}</text>`; }).join("");
-    return `<div class="horloge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><linearGradient id="h-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DDA6"/><stop offset="1" stop-color="#C9935A"/></linearGradient><linearGradient id="h-pro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4DAFF"/><stop offset="1" stop-color="#8E7BD6"/></linearGradient></defs>
+    return `<div class="horloge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><linearGradient id="h-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DDA6"/><stop offset="1" stop-color="#C9935A"/></linearGradient></defs>
       <circle cx="100" cy="100" r="93" fill="none" stroke="rgba(236,209,152,.18)"/>${g}${ch}
       <circle class="arc" cx="100" cy="100" r="92" stroke-dasharray="578.05" stroke-dashoffset="578.05" transform="rotate(-90 100 100)"/>
       <text class="pct" x="100" y="138">00:00</text>
@@ -724,13 +800,13 @@ textarea:focus-visible{outline:none}
 
   // Animation de développement : un nuage de couleurs qui se révèle comme une photo
   const durees = (() => { try { return JSON.parse(localStorage.getItem("bs-chronos-durees")) || {}; } catch { return {}; } })();
-  const attendu = (mo) => (durees[mo] || { "4b": 7000, "9b": 15000, pro: 30000 }[mo]) + (reglages.direction ? 2500 : 0);
+  const attendu = (mo) => (durees[mo] || { "4b": 7000, "9b": 15000 }[mo]) + (reglages.direction ? 2500 : 0);
   function animer(el, m) {
     const cv = el.querySelector("canvas"); if (!cv) return;
     const x = cv.getContext("2d"), barre = el.querySelector(".prog i"), phase = el.querySelector(".phase"), chrono = el.querySelector(".chrono");
     const hz = el.querySelector(".horloge"), arc = hz?.querySelector(".arc"), pct = hz?.querySelector(".pct"), aMin = hz?.querySelector(".minutes"), aH = hz?.querySelector(".heures"), grads = hz ? [...hz.querySelectorAll(".gr")] : [];
     const [, rw, rh] = FORMATS[m.format] || FORMATS.carre; cv.width = 96; cv.height = Math.round(96 * rh / rw);
-    const teintes = m.moteur === "pro" ? ["187,166,244", "143,211,224", "233,121,90"] : ["217,178,111", "143,211,224", "233,121,90"];
+    const teintes = ["217,178,111", "143,211,224", "233,121,90"];
     const g = teintes.map((_, i) => [Math.random() * 6, Math.random() * 6, .4 + i * .15]);
     const debut = m.debut || Date.now(), att = attendu(m.moteur);
     const pas = () => {
@@ -763,6 +839,7 @@ textarea:focus-visible{outline:none}
   // ---------- créer ----------
   async function envoyer(base) {
     const prompt = base ? base.prompt : champ.value.trim(); if (!prompt) return;
+    guide = null;
     if (!disc) { disc = { id: uid(), titre: prompt.slice(0, 48), cree: Date.now(), maj: Date.now(), dossier: null, messages: [] }; discussions.push(disc); $("#titre").hidden = false; $("#titre").value = disc.titre; }
     const mo = base ? base.moteur : moteur, format = base ? base.format : reglages.format, style = base ? base.style : reglages.style, direction = base ? base.direction : reglages.direction;
     const mesPieces = base ? base.pieces : pieces.slice();
@@ -800,7 +877,7 @@ textarea:focus-visible{outline:none}
       // CHRONOS prépare sa description et ses pistes pendant que l'image se crée
       const avisP = api("POST", "/atelier/avis", { prompt, promptDev, format: FORMATS[format][0], style: STYLES[style]?.[0] || "" }).catch(() => null);
       // 2. génération
-      const envoi = mo === "pro" ? rep.refs : await Promise.all(rep.refs.slice(0, 4).map((r) => redim(r, 496)));
+      const envoi = await Promise.all(rep.refs.slice(0, 4).map((r) => redim(r, 496)));
       const r = await api("POST", "/atelier/generer", { prompt: promptDev, modele: mo, format, images: envoi, graine: rep.graine });
       const blob = await (await fetch(r.image)).blob();
       const dims = await new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([0, 0]); i.src = r.image; });
@@ -811,7 +888,6 @@ textarea:focus-visible{outline:none}
       delete rep.finir; delete rep.v0; delete rep.v;
       durees[mo] = Math.round((durees[mo] || rep.duree) * .6 + rep.duree * .4); try { localStorage.setItem("bs-chronos-durees", JSON.stringify(durees)); } catch {}
       if (r.quota) quota = { ...quota, ...r.quota };
-      if (r.pro) { quota = { ...(quota || {}), pro: r.pro }; $("#c-pro").classList.remove("pulse"); void $("#c-pro").offsetWidth; $("#c-pro").classList.add("pulse"); }
       majCompteurs(); remplacer(rep); sauver(); dessinerListes();
       if (disc && disc.messages.includes(rep)) memoriser(rep);
       if (disc && disc.messages.includes(rep)) { ouvrirPanneau(rep.id, petit()); $("#b-panneau").hidden = false; }
@@ -908,7 +984,7 @@ textarea:focus-visible{outline:none}
     $("#d-corps").innerHTML = `<div class="scene${m.detoure ? " detoure" : ""}"><img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}"><i class="rep a"></i><i class="rep b"></i><i class="rep c"></i><i class="rep d"></i></div>
       <div class="actions"><button class="action principale" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button><button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button><button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le brief</button></div>
       <div class="infos">
-        <div class="grille-infos"><div><small>Direction</small><b>${esc(STYLES[m.style]?.[0] || "Libre")}</b></div><div><small>Format</small><b>${FORMATS[m.format]?.[0] || ""}</b></div><div><small>Coût</small><b>${m.moteur === "pro" ? eur(m.coutEur) : "Gratuit"}</b></div></div>
+        <div class="grille-infos"><div><small>Direction</small><b>${esc(STYLES[m.style]?.[0] || "Libre")}</b></div><div><small>Format</small><b>${FORMATS[m.format]?.[0] || ""}</b></div><div><small>Coût</small><b>Gratuit</b></div></div>
         <div><h3>Ton brief</h3><p>${esc(m.prompt)}</p></div>
         ${m.promptDev && m.promptDev !== m.prompt ? `<div><h3>Brief développé par CHRONOS</h3><p class="dev">${esc(m.promptDev)}</p></div>` : ""}
         ${m.avis?.description ? `<div><h3>L'avis de CHRONOS</h3><p>${esc(m.avis.description)}</p></div>` : ""}
@@ -981,6 +1057,17 @@ textarea:focus-visible{outline:none}
   function prevenir(info) { try { if (DANS_ESPACE) parent.postMessage({ type: "bs-studio", ...info }, location.origin); } catch {} }
   function toast(texte, genre = "") { const t = document.createElement("div"); t.className = "toast " + genre; t.setAttribute("role", genre ? "alert" : "status"); t.textContent = texte; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
   if (DANS_ESPACE) { $("#b-espace").hidden = false; $("#b-espace").onclick = () => parent.postMessage({ type: "bs-studio", action: "quitter" }, location.origin); }
+
+  // ---------- ciel étoilé dans le style du logo ----------
+  (() => {
+    const c = $("#ciel"), x = c.getContext("2d"); let et = [], w, h;
+    const teintes = ["239,233,222", "143,211,224", "236,209,152", "233,121,90"];
+    const taille = () => { const r = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; c.width = w * r; c.height = h * r; x.setTransform(r, 0, 0, r, 0, 0);
+      et = Array.from({ length: Math.round(w * h / 5200) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() ** 3 * 1.5 + .25, t: teintes[Math.random() < .7 ? 0 : 1 + Math.floor(Math.random() * 3)], p: Math.random() * 6, v: .3 + Math.random() * .9, d: Math.random() * .04 })); };
+    const dessin = (t) => { x.clearRect(0, 0, w, h); for (const e of et) { const a = .25 + .55 * (.5 + .5 * Math.sin(t / 1000 * e.v + e.p)); e.x -= e.d; if (e.x < -2) e.x = w + 2; x.fillStyle = `rgba(${e.t},${a.toFixed(2)})`; x.beginPath(); x.arc(e.x, e.y, e.r, 0, 6.283); x.fill(); } if (!calme && !document.hidden) requestAnimationFrame(dessin); };
+    taille(); addEventListener("resize", taille); requestAnimationFrame(dessin);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !calme) requestAnimationFrame(dessin); });
+  })();
 
   // ---------- démarrage ----------
   ouvrir("bs-chronos", 1, (d) => { d.createObjectStore("discussions", { keyPath: "id" }); d.createObjectStore("dossiers", { keyPath: "id" }); }).then(async (b) => {

@@ -296,57 +296,6 @@ function coutNeurones(modele, l, h, nbRef) {
   return Math.round(Math.ceil(l / 512) * Math.ceil(h / 512) * 26.1 + nbRef * 5.4);
 }
 
-// Mode Pro : Nano Banana Pro de Google (payant, ~0,134 $ l'image), plafonné à 10 € par mois.
-// La clé GEMINI_API_KEY se met en secret dans Cloudflare, jamais dans le code.
-const PRO_MODELES = ["gemini-3-pro-image", "gemini-3-pro-image-preview"];
-const EUR_PAR_USD = 0.87, PLAFOND_PRO_EUR = 10, PRIX_PRO_USD = 0.134;
-const RATIOS = { carre: "1:1", portrait: "3:4", paysage: "4:3", story: "9:16", banniere: "21:9" };
-const arrondi = (n) => Math.round(n * 100) / 100;
-let tablePro = false;
-async function depensePro(env) {
-  if (!tablePro) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS atelier_pro (mois TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, images INTEGER NOT NULL DEFAULT 0)").run(); tablePro = true; }
-  const mois = new Date().toISOString().slice(0, 7);
-  const r = await env.DB.prepare("SELECT usd, images FROM atelier_pro WHERE mois = ?").bind(mois).first();
-  return { mois, usd: r?.usd || 0, images: r?.images || 0 };
-}
-const etatPro = (env, d) => ({ actif: !!env.GEMINI_API_KEY, mois: d.mois, depenseEur: arrondi(d.usd * EUR_PAR_USD), plafondEur: PLAFOND_PRO_EUR, images: d.images, prixImageEur: arrondi(PRIX_PRO_USD * EUR_PAR_USD) });
-async function genererPro(env, prompt, format, refs) {
-  if (!env.GEMINI_API_KEY) throw new Refus("Le mode Pro n'est pas encore branché : il manque la clé GEMINI_API_KEY dans Cloudflare.", 503, "pro_inactif");
-  const d = await depensePro(env);
-  if ((d.usd + PRIX_PRO_USD) * EUR_PAR_USD > PLAFOND_PRO_EUR) throw new Refus(`Plafond de ${PLAFOND_PRO_EUR} € atteint ce mois-ci : le mode Pro revient le 1er du mois.`, 429, "plafond_atteint");
-  const parts = [{ text: prompt }];
-  refs.forEach((u) => { const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(u)); if (!m) throw new Refus("Image de référence illisible"); parts.push({ inlineData: { mimeType: m[1], data: m[2] } }); });
-  const corps = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: RATIOS[format] || "1:1", imageSize: "2K" } } });
-  let rep, data, statut = 0;
-  for (const id of PRO_MODELES) {
-    rep = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${id}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, body: corps });
-    statut = rep.status; data = await rep.json().catch(() => ({}));
-    if (statut !== 404) break;
-  }
-  if (!rep.ok) {
-    const msg = String(data?.error?.message || ""); console.error("Pro", statut, msg);
-    if (/api key|API_KEY/i.test(msg) || statut === 401) throw new Refus("La clé Gemini est refusée par Google : vérifie GEMINI_API_KEY dans Cloudflare.", 502, "pro_cle");
-    if (/billing|free tier|limit: 0/i.test(msg)) throw new Refus("Google demande d'activer la facturation sur ta clé Gemini pour le mode Pro.", 402, "pro_facturation");
-    if (statut === 429) throw new Refus("Google limite les demandes : réessaie dans une minute.", 429, "trop_de_demandes");
-    if (/safety|blocked/i.test(msg)) throw new Refus("Google a refusé ce prompt : reformule-le.", 400, "contenu_refuse");
-    throw new Refus("Le mode Pro ne répond pas, réessaie dans un instant.", 502, "atelier_indisponible");
-  }
-  const sortie = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought);
-  const img = [...sortie].reverse().find((p) => p.inlineData || p.inline_data);
-  if (!img) {
-    const raison = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
-    if (/SAFETY|PROHIBITED|BLOCK|IMAGE_OTHER/i.test(raison)) throw new Refus("Google a refusé ce prompt : reformule-le.", 400, "contenu_refuse");
-    throw new Refus("Le mode Pro n'a pas renvoyé d'image, réessaie.", 502, "atelier_indisponible");
-  }
-  const u = data.usageMetadata || {};
-  const imgTok = (u.candidatesTokensDetails || []).filter((x) => /IMAGE/i.test(x.modality)).reduce((a, x) => a + (x.tokenCount || 0), 0);
-  let usd = imgTok ? (u.promptTokenCount || 0) * 2e-6 + imgTok * 120e-6 + Math.max(0, (u.candidatesTokenCount || 0) - imgTok + (u.thoughtsTokenCount || 0)) * 12e-6 : PRIX_PRO_USD + refs.length * .0011;
-  usd = Math.max(usd, .05);
-  await env.DB.prepare("INSERT INTO atelier_pro (mois, usd, images) VALUES (?, ?, 1) ON CONFLICT(mois) DO UPDATE SET usd = usd + excluded.usd, images = images + 1").bind(d.mois, usd).run();
-  const p = img.inlineData || img.inline_data;
-  return { image: `data:${p.mimeType || p.mime_type || "image/png"};base64,${p.data}`, modele: "pro", coutEur: arrondi(usd * EUR_PAR_USD), pro: etatPro(env, await depensePro(env)) };
-}
-
 let tableAtelier = false;
 async function consoDuJour(env) {
   if (!tableAtelier) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS atelier_conso (jour TEXT PRIMARY KEY, neurones INTEGER NOT NULL DEFAULT 0, images INTEGER NOT NULL DEFAULT 0, plein INTEGER NOT NULL DEFAULT 0)").run(); tableAtelier = true; }
@@ -364,15 +313,14 @@ async function atelier(request, env, action) {
   if (!env.AI) throw new Refus("L'IA de Cloudflare n'est pas branchée sur l'API", 503, "ia_inactive");
   if (action === "brief" && request.method === "POST") return briefChronos(request, env);
   if (action === "avis" && request.method === "POST") return avisChronos(request, env);
-  if (action === "quota" && request.method === "GET") return json({ ...etatQuota(await consoDuJour(env)), pro: etatPro(env, await depensePro(env)) });
+  if (action === "quota" && request.method === "GET") return json(etatQuota(await consoDuJour(env)));
   if (action !== "generer" || request.method !== "POST") throw new Refus("Adresse inconnue", 404);
   const texte = await request.text();
-  if (texte.length > 4500000) throw new Refus("Images de référence trop lourdes", 413);
+  if (texte.length > 2600000) throw new Refus("Images de référence trop lourdes", 413);
   let corps; try { corps = JSON.parse(texte); } catch { throw new Refus("JSON invalide"); }
   const prompt = court(corps.prompt, 2048);
   if (!prompt) throw new Refus("Décris l'image que tu veux");
   const refsTout = Array.isArray(corps.images) ? corps.images : [];
-  if (corps.modele === "pro") return json(await genererPro(env, prompt, corps.format, refsTout.slice(0, 6)));
   const modele = corps.modele === "9b" ? "9b" : "4b";
   const [l, h] = FORMATS[corps.format] || FORMATS.carre;
   const refs = refsTout.slice(0, 4);
@@ -553,7 +501,7 @@ export default {
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "10", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "11", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
