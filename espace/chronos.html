@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07080B">
+<title>CHRONOS</title>
+<link rel="icon" href="chronos.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="chronos-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --encre:#07080B; --nuit:#0C0D12; --panneau:#111219; --panneau2:#161821; --survol:rgba(239,233,222,.06);
+  --ligne:rgba(239,233,222,.10); --ligne2:rgba(239,233,222,.22);
+  --ivoire:#EFE9DE; --sourd:#A9A293; --pale:#7D776B; --laiton:#D9B26F; --laiton2:#ECD198; --laiton3:#C9935A; --glacier:#8FD3E0; --braise:#E9795A; --pro:#BBA6F4;
+  --g:280px; --d:min(46vw,620px); --r:18px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--encre);color:var(--ivoire);font:15px/1.6 "Manrope",system-ui,sans-serif;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.045;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--laiton);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+svg{flex:none}
+.ico{width:18px;height:18px}
+.serif{font-family:"Fraunces",Georgia,serif}
+
+/* ================= structure ================= */
+.app{display:grid;grid-template-columns:var(--g) minmax(0,1fr) 0;grid-template-rows:minmax(0,100%);height:100%;overflow:hidden;transition:grid-template-columns .38s cubic-bezier(.2,.8,.2,1)}
+.app.replie{--g:0px}
+.app.panneau{grid-template-columns:var(--g) minmax(0,1fr) var(--d)}
+
+/* ================= menu de gauche ================= */
+.gauche{overflow:hidden;background:linear-gradient(180deg,#0E0F15,#0A0B0F);border-right:1px solid var(--ligne);display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;min-width:0;min-height:0}
+.app.replie .gauche{border-right-color:transparent}
+.g-tete{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px;width:var(--g0,280px)}
+.marque{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;margin-right:auto;min-width:0}
+.marque img{width:32px;height:32px;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.marque b{font:400 19px "Cardo",serif;letter-spacing:.24em}
+.icone{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--sourd);transition:background .2s,color .2s}
+.icone:hover{background:var(--survol);color:var(--ivoire)}
+.nouveau{display:flex;align-items:center;gap:10px;margin:4px 12px 8px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:14px;width:calc(280px - 24px);color:var(--ivoire);background:linear-gradient(180deg,rgba(217,178,111,.16),rgba(217,178,111,.07));border:1px solid rgba(217,178,111,.32);transition:border-color .2s,transform .2s}
+.nouveau:hover{border-color:rgba(217,178,111,.6);transform:translateY(-1px)}
+.nouveau i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--laiton);color:#15110A}
+.recherche{display:flex;align-items:center;gap:8px;margin:0 12px 6px;padding:0 10px;height:36px;border-radius:10px;border:1px solid var(--ligne);color:var(--pale);width:calc(280px - 24px)}
+.recherche input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:13.5px;color:var(--ivoire)}
+.g-defile{overflow-y:auto;padding:4px 8px 12px;width:280px;scrollbar-width:thin;scrollbar-color:#2a2b33 transparent}
+.s-tete{display:flex;align-items:center;justify-content:space-between;padding:14px 8px 6px;font-size:12px;font-weight:700;color:var(--pale)}
+.s-tete button{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;color:var(--sourd)}
+.s-tete button:hover{background:var(--survol);color:var(--ivoire)}
+.ligne{position:relative;display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border-radius:10px;text-align:left;font-size:13.5px;color:#D7D0C3;transition:background .15s}
+.ligne:hover,.ligne.actif{background:var(--survol)}
+.ligne.actif{color:var(--ivoire);box-shadow:inset 2px 0 0 var(--laiton)}
+.ligne .nom{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ligne .vign{width:24px;height:24px;border-radius:6px;object-fit:cover;background:#1a1b22;flex:none}
+.ligne .plus{opacity:0;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:var(--sourd)}
+.ligne:hover .plus,.ligne:focus-within .plus,.ligne.actif .plus{opacity:1}
+.ligne .plus:hover{background:rgba(239,233,222,.08);color:var(--ivoire)}
+.dossier>.ligne .ico{color:var(--laiton)}
+.dossier .chev{transition:transform .2s;color:var(--pale)}
+.dossier.ouvert .chev{transform:rotate(90deg)}
+.dossier .contenu{padding-left:14px;display:none}
+.dossier.ouvert .contenu{display:block}
+.dossier .vide{font-size:12.5px;color:var(--pale);padding:4px 10px 8px}
+.dossier.cible>.ligne{background:rgba(217,178,111,.14);box-shadow:inset 0 0 0 1px rgba(217,178,111,.5)}
+.renommer{flex:1;min-width:0;border:1px solid var(--laiton);border-radius:7px;background:#0B0C10;padding:2px 6px;font-size:13.5px;outline:none}
+.aucun{font-size:12.5px;color:var(--pale);padding:6px 10px}
+.g-pied{border-top:1px solid var(--ligne);padding:12px 12px 14px;display:grid;gap:10px;width:280px}
+.compteur{display:grid;gap:5px;font-size:12px;color:var(--sourd)}
+.compteur div{display:flex;justify-content:space-between;gap:8px}
+.compteur b{color:var(--ivoire);font-weight:700}
+.barrette{height:4px;border-radius:4px;background:rgba(239,233,222,.08);overflow:hidden}
+.barrette i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--laiton3),var(--laiton2));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.compteur.pro .barrette i{background:linear-gradient(90deg,#8E7BD6,var(--pro))}
+.compteur.pro.pulse{animation:pulse 1s}
+@keyframes pulse{40%{color:var(--pro)}}
+.retour{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:600;color:var(--sourd)}
+.retour:hover{background:var(--survol);color:var(--ivoire)}
+
+/* ================= centre ================= */
+.centre{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;position:relative;background:radial-gradient(900px 500px at 50% -10%,rgba(217,178,111,.06),transparent 60%)}
+.c-tete{display:flex;align-items:center;gap:6px;padding:10px 14px;min-height:56px}
+.c-tete .deplier{display:none}
+.app.replie .c-tete .deplier{display:grid}
+.titre{min-width:0;max-width:min(520px,60%);padding:6px 10px;border-radius:10px;border:1px solid transparent;background:none;font-weight:600;font-size:14.5px;color:#E2DBCE;outline:none;text-overflow:ellipsis}
+.titre:hover{border-color:var(--ligne)}
+.titre:focus{border-color:var(--laiton);background:#0B0C10}
+.esp{flex:1}
+.fil{overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain;padding:8px 20px 24px}
+.fil-dedans{max-width:780px;margin:0 auto;display:grid;gap:28px}
+
+/* accueil */
+.accueil{min-height:min(70vh,620px);display:grid;align-content:center;justify-items:center;text-align:center;gap:16px;padding:20px 0}
+.accueil img{width:88px;height:88px;border-radius:24px;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 60px rgba(143,211,224,.12);animation:flotte 6s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-6px)}}
+.accueil h1{font:400 clamp(30px,4.4vw,46px)/1.1 "Fraunces",serif;margin:6px 0 0;letter-spacing:-.015em}
+.accueil p{margin:0;color:var(--sourd);max-width:46ch}
+.idees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(640px,100%);margin-top:12px}
+.idee{text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--ligne);background:rgba(17,18,25,.7);transition:border-color .25s,transform .25s}
+.idee:hover{border-color:rgba(217,178,111,.45);transform:translateY(-2px)}
+.idee b{display:block;font-size:14px;margin-bottom:2px}
+.idee span{font-size:13px;color:var(--sourd)}
+@media (max-width:620px){.idees{grid-template-columns:1fr}}
+
+/* messages */
+.moi{justify-self:end;max-width:min(600px,88%);display:grid;justify-items:end;gap:8px;animation:monte .35s cubic-bezier(.2,.8,.2,1)}
+.bulle{padding:12px 16px;border-radius:20px 20px 6px 20px;background:#1A1C24;border:1px solid var(--ligne);white-space:pre-wrap;overflow-wrap:anywhere}
+.jointes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.jointe{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:12px;border:1px solid var(--ligne);background:var(--panneau);font-size:12.5px;max-width:220px}
+.jointe img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.jointe span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#D7D0C3}
+.reglages{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--ligne);color:var(--sourd)}
+.tag.m9b{color:var(--laiton2);border-color:rgba(217,178,111,.45)}
+.tag.mpro{color:var(--pro);border-color:rgba(187,166,244,.5)}
+@keyframes monte{from{opacity:0;transform:translateY(10px)}}
+
+.lui{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;animation:monte .4s cubic-bezier(.2,.8,.2,1)}
+.lui>img{width:30px;height:30px;border-radius:9px;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.lui .corps{display:grid;gap:12px;min-width:0}
+.statut{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sourd)}
+.statut .points{display:inline-flex;gap:4px}
+.statut .points i{width:5px;height:5px;border-radius:50%;background:var(--laiton);animation:point 1.2s infinite}
+.statut .points i:nth-child(2){animation-delay:.15s}.statut .points i:nth-child(3){animation-delay:.3s}
+@keyframes point{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.texte{color:#E4DDD0;white-space:pre-wrap}
+.texte b{color:var(--ivoire)}
+
+/* carte image (fichier envoyé par CHRONOS) */
+.carte{position:relative;display:block;width:min(100%,520px);border-radius:16px;overflow:hidden;border:1px solid var(--ligne2);background:#0B0C10;box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:left;transition:border-color .25s,transform .25s,box-shadow .25s}
+button.carte:hover{border-color:rgba(217,178,111,.6);transform:translateY(-2px);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.carte .vue{position:relative;width:100%;overflow:hidden}
+.carte .vue img,.carte .vue canvas{display:block;width:100%;height:100%;object-fit:cover}
+.carte .vue canvas{position:absolute;inset:0}
+.carte.detoure .vue{background:repeating-conic-gradient(#1a1c22 0 25%,#121318 0 50%) 0 0/20px 20px}
+.carte.detoure .vue img{object-fit:contain}
+.revele{animation:revele 1.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes revele{0%{filter:blur(26px) saturate(0) brightness(1.4);transform:scale(1.04);clip-path:circle(0% at 50% 50%)}35%{clip-path:circle(75% at 50% 50%)}100%{filter:none;transform:none;clip-path:circle(100% at 50% 50%)}}
+.carte .pied{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--ligne);background:var(--panneau)}
+.carte .pied .fichier{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(217,178,111,.12);color:var(--laiton2)}
+.carte .pied div{flex:1;min-width:0;line-height:1.3}
+.carte .pied b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carte .pied small{font-size:12px;color:var(--pale)}
+.carte .pied em{font-style:normal;font-size:12px;font-weight:700;color:var(--laiton2)}
+.etat{position:absolute;left:12px;right:12px;bottom:12px;display:grid;gap:8px;padding:11px 13px;border-radius:13px;background:rgba(7,8,11,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--ligne)}
+.etat-l{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.etat-l span:last-child{margin-left:auto;color:var(--sourd);font-variant-numeric:tabular-nums;font-weight:500}
+.etat-l img{width:20px;height:20px;border-radius:6px;animation:tourne 3s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.prog{height:3px;border-radius:3px;background:rgba(239,233,222,.12);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--laiton3),var(--laiton2));transition:width .4s linear}
+.pro .prog i{background:linear-gradient(90deg,#8E7BD6,var(--pro))}
+.pistes{display:grid;gap:8px}
+.pistes p{margin:0;font-size:12.5px;font-weight:700;color:var(--laiton)}
+.pistes div{display:flex;flex-wrap:wrap;gap:8px}
+.piste{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;border:1px solid var(--ligne2);background:rgba(17,18,25,.7);font-size:13.5px;color:#E4DDD0;text-align:left;transition:border-color .2s,background .2s,transform .2s}
+.piste:hover{border-color:rgba(217,178,111,.6);background:rgba(217,178,111,.08);transform:translateY(-1px)}
+.piste svg{width:14px;height:14px;color:var(--laiton)}
+.mini-actions{display:flex;gap:2px;flex-wrap:wrap}
+.mini-actions button{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--sourd)}
+.mini-actions button:hover{background:var(--survol);color:var(--ivoire)}
+.mini-actions svg{width:15px;height:15px}
+.erreur{padding:14px 16px;border-radius:16px;border:1px solid rgba(233,121,90,.5);background:rgba(233,121,90,.08);color:#F4C2B2;display:grid;gap:10px;justify-items:start;animation:secoue .45s}
+.erreur button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid rgba(233,121,90,.5);font-size:13px;font-weight:600}
+@keyframes secoue{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* ================= zone de saisie ================= */
+.composer{padding:4px 20px calc(12px + env(safe-area-inset-bottom))}
+.composer>*{max-width:780px;margin-inline:auto}
+.boite{position:relative;border-radius:22px;border:1px solid var(--ligne2);background:linear-gradient(180deg,#171920,#111218);box-shadow:0 -6px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03);transition:border-color .25s,box-shadow .25s}
+.boite:focus-within{border-color:rgba(217,178,111,.5)}
+.boite.m9b{border-color:rgba(217,178,111,.75);box-shadow:0 0 0 4px rgba(217,178,111,.1),0 -6px 40px rgba(0,0,0,.35)}
+.boite.mpro{border-color:rgba(187,166,244,.8);box-shadow:0 0 0 4px rgba(187,166,244,.12),0 -6px 40px rgba(0,0,0,.35)}
+.boite.survol{border-style:dashed;border-color:var(--glacier)}
+.pieces{display:flex;gap:8px;flex-wrap:wrap;padding:12px 12px 0}
+.piece{position:relative;display:flex;align-items:center;gap:8px;padding:5px 30px 5px 5px;border-radius:12px;border:1px solid var(--ligne2);background:#0E0F14;font-size:12.5px;max-width:210px;animation:monte .3s}
+.piece img{width:40px;height:40px;border-radius:8px;object-fit:cover}
+.piece div{min-width:0;line-height:1.25}
+.piece b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.piece small{color:var(--pale)}
+.piece button{position:absolute;top:50%;right:6px;translate:0 -50%;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--sourd);background:rgba(239,233,222,.08);font-size:13px;line-height:1}
+textarea{display:block;width:100%;min-height:56px;max-height:220px;resize:none;border:0;background:none;padding:15px 18px 6px;outline:none;line-height:1.55}
+textarea::placeholder{color:#78726A}
+textarea:focus-visible{outline:none}
+.b-bas{display:flex;align-items:center;gap:6px;padding:6px 10px 10px}
+.rond{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--ligne);color:var(--sourd);transition:color .2s,border-color .2s}
+.rond:hover{color:var(--ivoire);border-color:var(--ligne2)}
+.choix{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:11px;font-size:13px;font-weight:700;color:var(--sourd);transition:background .2s,color .2s;white-space:nowrap}
+.choix:hover{background:var(--survol);color:var(--ivoire)}
+.choix .ico{width:16px;height:16px}
+.choix.moteur.m9b{color:var(--laiton2)}
+.choix.moteur.mpro{color:var(--pro)}
+.envoyer{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--laiton2),var(--laiton3));color:#15110A;box-shadow:0 6px 18px rgba(217,178,111,.3);transition:transform .2s,opacity .2s}
+.envoyer:hover{transform:translateY(-1px) scale(1.04)}
+.envoyer:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
+.boite.mpro .envoyer{background:linear-gradient(135deg,#D7CBFA,#8E7BD6);color:#120E1F}
+.mention{font-size:11.5px;color:var(--pale);text-align:center;margin:8px 0 0}
+@media (max-width:620px){.choix .lib{display:none}.choix{padding:0 9px}.mention{display:none}.composer{padding-inline:10px}.fil{padding-inline:12px}}
+
+/* menus déroulants */
+.menu{position:fixed;z-index:60;min-width:230px;max-width:320px;padding:6px;border-radius:14px;background:#15161D;border:1px solid var(--ligne2);box-shadow:0 24px 60px rgba(0,0,0,.6);animation:menu .16s ease-out}
+@keyframes menu{from{opacity:0;transform:translateY(4px) scale(.98)}}
+.menu button,.menu label{display:flex;align-items:flex-start;gap:10px;width:100%;padding:8px 10px;border-radius:9px;text-align:left;font-size:13.5px;cursor:pointer}
+.menu button:hover,.menu label:hover{background:var(--survol)}
+.menu .t{display:grid;line-height:1.3}
+.menu .t small{color:var(--pale);font-size:12px}
+.menu .coche{width:16px;margin-top:2px;color:var(--laiton);flex:none}
+.menu hr{border:0;border-top:1px solid var(--ligne);margin:5px 4px}
+.menu .titre-menu{padding:6px 10px 4px;font-size:11.5px;font-weight:700;color:var(--pale)}
+.menu .danger{color:#F0A58C}
+.menu input[type=checkbox]{accent-color:var(--laiton);margin-top:3px}
+
+/* ================= panneau de droite ================= */
+.droite{min-width:0;overflow:hidden;background:#0B0C10;border-left:1px solid var(--ligne);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.d-tete{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;min-height:56px;border-bottom:1px solid var(--ligne);width:var(--d)}
+.d-tete div{flex:1;min-width:0;line-height:1.3}
+.d-tete b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-tete small{font-size:12px;color:var(--pale)}
+.d-corps{overflow-y:auto;padding:18px;display:grid;gap:18px;align-content:start;width:var(--d)}
+.scene{position:relative;border-radius:14px;overflow:hidden;background:#07080B;border:1px solid var(--ligne);display:grid;place-items:center;min-height:240px}
+.scene img{display:block;max-width:100%;max-height:64vh;object-fit:contain}
+.scene.detoure{background:repeating-conic-gradient(#1a1c22 0 25%,#121318 0 50%) 0 0/20px 20px}
+.scene .rep{position:absolute;width:16px;height:16px;border:0 solid rgba(236,209,152,.55)}
+.rep.a{left:8px;top:8px;border-width:1px 0 0 1px}.rep.b{right:8px;top:8px;border-width:1px 1px 0 0}.rep.c{left:8px;bottom:8px;border-width:0 0 1px 1px}.rep.d{right:8px;bottom:8px;border-width:0 1px 1px 0}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.action{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:11px;border:1px solid var(--ligne);background:var(--panneau);font-size:13px;font-weight:600;transition:border-color .2s,transform .2s}
+.action:hover{border-color:rgba(217,178,111,.5);transform:translateY(-1px)}
+.action.principale{background:linear-gradient(135deg,var(--laiton2),var(--laiton3));color:#15110A;border-color:transparent}
+.action svg{width:15px;height:15px}
+.infos{display:grid;gap:14px;font-size:13.5px}
+.infos h3{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--laiton)}
+.infos p{margin:0;color:#D7D0C3;white-space:pre-wrap;overflow-wrap:anywhere}
+.infos .dev{font-size:12.5px;color:var(--sourd);line-height:1.6}
+.grille-infos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grille-infos div{padding:10px 12px;border-radius:12px;border:1px solid var(--ligne);background:var(--panneau)}
+.grille-infos small{display:block;font-size:11.5px;color:var(--pale)}
+.grille-infos b{font-size:13.5px}
+.pellicule{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pellicule button{position:relative;flex:none;width:76px;height:56px;border-radius:9px;overflow:hidden;border:1px solid var(--ligne)}
+.pellicule button.actif{outline:2px solid var(--laiton);outline-offset:2px}
+.pellicule img{width:100%;height:100%;object-fit:cover}
+
+/* ================= téléphone ================= */
+.voile{display:none}
+@media (max-width:900px){
+  .app,.app.panneau{grid-template-columns:minmax(0,1fr)}
+  .gauche{position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(86vw,300px);transform:translateX(-102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:30px 0 60px rgba(0,0,0,.5)}
+  .app.menu-ouvert .gauche{transform:none}
+  .app.menu-ouvert .voile{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.5)}
+  .g-tete,.g-defile,.g-pied{width:auto}.nouveau,.recherche{width:auto}
+  .c-tete .deplier{display:grid!important}
+  .droite{position:fixed;z-index:45;inset:0;transform:translateY(102%);transition:transform .38s cubic-bezier(.2,.8,.2,1);border:0}
+  .app.panneau .droite{transform:none}
+  .d-tete,.d-corps{width:auto}
+  .titre{max-width:52vw}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.toast{position:fixed;left:50%;bottom:120px;translate:-50% 0;z-index:80;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:rgba(17,18,25,.96);border:1px solid rgba(217,178,111,.5);box-shadow:0 14px 40px rgba(0,0,0,.45);font-weight:600;font-size:14px;animation:toast .5s cubic-bezier(.2,1.4,.4,1)}
+.toast.erreur{border-color:rgba(233,121,90,.6);color:#F4C2B2}
+@keyframes toast{from{opacity:0;translate:-50% 14px;scale:.94}}
+.connexion{display:grid;place-items:center;height:100%;text-align:center;padding:30px;color:var(--sourd)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-volet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-volet-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-dossier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-dossier-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></symbol>
+  <symbol id="i-trombone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.6a3.3 3.3 0 0 1 4.7 4.7L10 17.3a1.7 1.7 0 0 1-2.4-2.4l8-7.9"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-format" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/></symbol>
+  <symbol id="i-moteur" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4-5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-envoyer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-retouche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-varier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></symbol>
+  <symbol id="i-copier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-detour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.4 2.7-4 5-4s4.2 1.6 5 4"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-fermer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <aside class="gauche" aria-label="Historique et dossiers">
+    <div class="g-tete">
+      <a class="marque" href="#" id="b-accueil"><img src="chronos.svg" alt=""><b>CHRONOS</b></a>
+      <button class="icone" type="button" id="b-replier" title="Replier le menu" aria-label="Replier le menu"><svg class="ico"><use href="#i-volet"/></svg></button>
+    </div>
+    <button class="nouveau" type="button" id="b-nouveau"><i><svg class="ico" style="width:14px;height:14px"><use href="#i-plus"/></svg></i>Nouvelle création</button>
+    <label class="recherche"><svg class="ico" style="width:15px;height:15px"><use href="#i-loupe"/></svg><input id="recherche" type="search" placeholder="Rechercher une création" aria-label="Rechercher"></label>
+    <div class="g-defile">
+      <div class="s-tete"><span>Dossiers</span><button type="button" id="b-dossier" title="Nouveau dossier" aria-label="Nouveau dossier"><svg class="ico" style="width:16px;height:16px"><use href="#i-dossier-plus"/></svg></button></div>
+      <div id="dossiers"></div>
+      <div class="s-tete"><span>Récents</span></div>
+      <div id="recents"></div>
+    </div>
+    <div class="g-pied">
+      <div class="compteur" id="c-gratuit" title="Part gratuite Cloudflare : 10 000 neurones par jour, rechargée chaque nuit à 1 h"><div><span>Gratuit aujourd'hui</span><b id="c-gratuit-val">…</b></div><div class="barrette"><i></i></div></div>
+      <div class="compteur pro" id="c-pro"><div><span>Pro ce mois-ci</span><b id="c-pro-val">…</b></div><div class="barrette"><i></i></div></div>
+      <button class="retour" type="button" id="b-espace" hidden><svg class="ico" style="width:16px;height:16px"><use href="#i-retour"/></svg>Retour à mon espace</button>
+    </div>
+  </aside>
+  <div class="voile" id="voile"></div>
+
+  <main class="centre">
+    <header class="c-tete">
+      <button class="icone deplier" type="button" id="b-deplier" title="Ouvrir le menu" aria-label="Ouvrir le menu"><svg class="ico"><use href="#i-volet"/></svg></button>
+      <input class="titre" id="titre" value="Nouvelle création" aria-label="Nom de la création" hidden>
+      <span class="esp"></span>
+      <button class="icone" type="button" id="b-panneau" title="Afficher le panneau de l'image" aria-label="Afficher le panneau de l'image" hidden><svg class="ico"><use href="#i-volet-d"/></svg></button>
+    </header>
+    <div class="fil" id="fil"><div class="fil-dedans" id="fil-dedans" aria-live="polite"></div></div>
+    <footer class="composer">
+      <div class="boite" id="boite">
+        <div class="pieces" id="pieces" hidden></div>
+        <label for="prompt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ton brief</label>
+        <textarea id="prompt" rows="1" maxlength="2000" placeholder="Décris ce que CHRONOS doit créer…"></textarea>
+        <div class="b-bas">
+          <button class="rond" type="button" id="b-joindre" title="Joindre des images" aria-label="Joindre des images"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <input type="file" id="fichiers" accept="image/*" multiple hidden>
+          <button class="choix" type="button" id="b-style" aria-haspopup="menu"><svg class="ico"><use href="#i-palette"/></svg><span class="lib" id="l-style">Libre</span><svg class="ico" style="width:14px;height:14px"><use href="#i-bas"/></svg></button>
+          <button class="choix" type="button" id="b-format" aria-haspopup="menu"><svg class="ico"><use href="#i-format"/></svg><span class="lib" id="l-format">Carré</span><svg class="ico" style="width:14px;height:14px"><use href="#i-bas"/></svg></button>
+          <span class="esp"></span>
+          <button class="choix moteur" type="button" id="b-moteur" aria-haspopup="menu"><span id="l-moteur">Klein 4B</span><svg class="ico" style="width:14px;height:14px"><use href="#i-bas"/></svg></button>
+          <button class="envoyer" type="button" id="b-envoyer" aria-label="Créer" disabled><svg class="ico"><use href="#i-envoyer"/></svg></button>
+        </div>
+      </div>
+      <p class="mention" id="mention">Entrée pour créer · Maj + Entrée pour aller à la ligne · colle ou glisse une image pour la retravailler</p>
+    </footer>
+  </main>
+
+  <aside class="droite" id="droite" aria-label="Image">
+    <div class="d-tete"><div><b id="d-nom">Image</b><small id="d-sous"></small></div>
+      <button class="icone" type="button" id="b-fermer-d" title="Fermer le panneau" aria-label="Fermer le panneau"><svg class="ico"><use href="#i-fermer"/></svg></button></div>
+    <div class="d-corps" id="d-corps"></div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const petit = () => matchMedia("(max-width: 900px)").matches;
+  const MOI = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
+  if (!MOI) { $("#app").innerHTML = `<div class="connexion"><div><img src="chronos.svg" width="72" height="72" alt="" style="border-radius:20px"><h2 class="serif" style="color:var(--ivoire);font-weight:400">CHRONOS</h2><p>Ouvre CHRONOS depuis ton espace pour être connecté à ton API.</p></div></div>`; return; }
+  const DANS_ESPACE = parent !== window;
+
+  // ---------- réglages ----------
+  const FORMATS = { carre: ["Carré", 1, 1], portrait: ["Portrait", 3, 4], paysage: ["Paysage", 4, 3], story: ["Story", 9, 16], banniere: ["Bannière", 21, 9] };
+  const MOTEURS = {
+    "4b": { nom: "Klein 4B", desc: "Gratuit · rapide, idéal pour chercher" },
+    "9b": { nom: "Klein 9B", desc: "Gratuit · plus soigné · pour la prochaine image" },
+    pro: { nom: "Nano Banana Pro", desc: "≈ 0,12 € · le meilleur rendu · pour la prochaine image" },
+  };
+  const STYLES = {
+    libre: ["Libre", "Aucune direction imposée", ""],
+    perso: ["Personnage de jeu", "Feuille de personnage, fond uni à détourer", "character design for a video game, full body, front view, neutral pose, clean readable silhouette, consistent proportions, stylized 3D concept art, soft studio lighting, plain light grey seamless background, highly detailed"],
+    concept: ["Concept art", "Décors et ambiances cinématographiques", "cinematic concept art, dramatic composition, volumetric light, atmospheric depth, matte painting quality, rich color grading, highly detailed"],
+    affiche: ["Affiche", "Composition graphique forte, typographie", "graphic poster design, bold composition with a strong focal point, deliberate typographic layout, limited refined palette, subtle print grain, print-ready"],
+    icone: ["Icône d'app", "Symbole centré, rendu 3D brillant", "app icon, single centered symbol, soft 3D render, glossy premium materials, simple bold shapes, high contrast, plain background, no text"],
+    produit: ["Photo produit", "Studio, softbox, reflets nets", "studio product photography, softbox lighting, seamless backdrop, crisp controlled reflections, 85mm lens, shallow depth of field, commercial quality"],
+    pixel: ["Pixel art", "Sprite rétro, palette limitée", "pixel art sprite, 32-bit era style, crisp pixels, limited palette, clean outline, plain flat background"],
+    illu: ["Illustration", "Illustration éditoriale, textures", "editorial illustration, hand-crafted textures, refined linework, harmonious palette, elegant composition"],
+    photo: ["Photo réaliste", "Lumière naturelle, rendu argentique", "photorealistic photograph, natural light, true-to-life textures, 35mm film look, subtle grain, sharp focus"],
+  };
+  const PHASES = ["CHRONOS lit ton brief", "Composition", "Formes et volumes", "Lumière et matières", "Détails", "Finitions"];
+  const IDEES = [
+    ["Personnage de jeu", "Un chevalier robot pour mon jeu, armure cuivre et bleu glacier", "perso"],
+    ["Affiche du midi", "Une affiche pour le tournoi Rocket League du midi, voitures en plein saut, texte « KICKOFF »", "affiche"],
+    ["Décor de jeu", "Une cité flottante au coucher du soleil, vue de loin, ambiance mystérieuse", "concept"],
+    ["Icône d'appli", "Une icône pour une appli de musique : un vinyle qui se transforme en planète", "icone"],
+  ];
+  const reglages = (() => { try { return { style: "libre", format: "carre", direction: true, ...JSON.parse(localStorage.getItem("bs-chronos-reglages")) }; } catch { return { style: "libre", format: "carre", direction: true }; } })();
+  const garderReglages = () => { try { localStorage.setItem("bs-chronos-reglages", JSON.stringify(reglages)); } catch {} };
+  let moteur = "4b";
+
+  // ---------- base locale (IndexedDB) ----------
+  let db;
+  const ouvrir = (nom, v, up) => new Promise((ok, ko) => { const r = indexedDB.open(nom, v); if (up) r.onupgradeneeded = () => up(r.result); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  const tx = (store, mode, f) => new Promise((ok, ko) => { const t = db.transaction(store, mode); const r = f(t.objectStore(store)); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); });
+  const tout = (s) => tx(s, "readonly", (o) => o.getAll());
+  const poser = (s, v) => tx(s, "readwrite", (o) => o.put(v));
+  const oter = (s, id) => tx(s, "readwrite", (o) => o.delete(id));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  async function migrerStudio() {
+    if (localStorage.getItem("bs-chronos-migre")) return;
+    try {
+      const ancienne = await ouvrir("bs-studio", 1, (d) => { if (!d.objectStoreNames.contains("discussions")) d.createObjectStore("discussions", { keyPath: "id" }); });
+      const liste = await new Promise((ok) => { const r = ancienne.transaction("discussions").objectStore("discussions").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => ok([]); });
+      for (const d of liste) await poser("discussions", { ...d, dossier: null });
+      ancienne.close();
+    } catch {}
+    localStorage.setItem("bs-chronos-migre", "1");
+  }
+
+  let discussions = [], dossiers = [], disc = null, quota = null, pieces = [], selection = null;
+  const urls = new Map();
+  const urlDe = (m) => { if (!m || !m.image) return ""; if (!urls.has(m.id)) urls.set(m.id, URL.createObjectURL(m.image)); return urls.get(m.id); };
+
+  // ---------- API ----------
+  async function api(methode, chemin, corps) {
+    const r = await fetch(MOI.api.replace(/\/$/, "") + chemin, { method: methode, cache: "no-store", headers: { Authorization: "Bearer " + MOI.cle, ...(corps ? { "Content-Type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error((data.erreur && data.erreur.message) || data.error || "Erreur " + r.status); e.code = data.erreur && data.erreur.code; throw e; }
+    return data;
+  }
+
+  // ---------- compteurs ----------
+  const eur = (n) => Number(n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+  function majCompteurs() {
+    if (!quota) return;
+    const c4 = quota.couts?.["4b"] || 105, c9 = quota.couts?.["9b"] || 1364;
+    $("#c-gratuit-val").textContent = `≈ ${Math.floor(quota.reste / c4)} images`;
+    $("#c-gratuit").title = `${quota.reste} neurones restants sur ${quota.quota} : ≈ ${Math.floor(quota.reste / c4)} images en 4B ou ${Math.floor(quota.reste / c9)} en 9B. Recharge chaque nuit à 1 h.`;
+    $("#c-gratuit .barrette i").style.width = (100 * quota.reste / quota.quota).toFixed(1) + "%";
+    const p = quota.pro;
+    if (p) {
+      $("#c-pro-val").textContent = p.actif ? `${eur(p.depenseEur)} / ${p.plafondEur} €` : "à brancher";
+      $("#c-pro").title = p.actif ? `${p.images} image${p.images > 1 ? "s" : ""} Pro ce mois-ci, ≈ ${eur(p.prixImageEur)} l'image. Plafond : ${p.plafondEur} €.` : "Ajoute la clé GEMINI_API_KEY dans Cloudflare pour activer le mode Pro.";
+      $("#c-pro .barrette i").style.width = (100 * Math.min(1, p.depenseEur / p.plafondEur)).toFixed(1) + "%";
+    }
+    majMention();
+  }
+  const chargerQuota = () => api("GET", "/atelier/quota").then((q) => { quota = q; majCompteurs(); }).catch(() => {});
+
+  // ---------- menus déroulants ----------
+  let menuOuvert = null;
+  function fermerMenu() { if (menuOuvert) { menuOuvert.remove(); menuOuvert = null; } }
+  function ouvrirMenu(ancre, html, auClic, haut = true) {
+    fermerMenu();
+    const m = document.createElement("div"); m.className = "menu"; m.setAttribute("role", "menu"); m.innerHTML = html;
+    document.body.appendChild(m); menuOuvert = m;
+    const b = ancre.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    let x = Math.min(innerWidth - mw - 8, Math.max(8, b.left)), y = haut && b.top - mh - 6 > 8 ? b.top - mh - 6 : b.bottom + 6;
+    if (y + mh > innerHeight - 8) y = Math.max(8, innerHeight - mh - 8);
+    m.style.left = x + "px"; m.style.top = y + "px";
+    m.addEventListener("click", (e) => { const el = e.target.closest("[data-v]"); if (el) { e.stopPropagation(); if (auClic(el.dataset.v, el) !== false) fermerMenu(); } });
+    m.querySelector("button,input")?.focus();
+    return m;
+  }
+  document.addEventListener("click", (e) => { if (menuOuvert && !menuOuvert.contains(e.target)) fermerMenu(); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (menuOuvert) fermerMenu(); else if ($("#app").classList.contains("panneau") && petit()) fermerPanneau(); } });
+  const coche = (oui) => `<svg class="coche ico">${oui ? '<use href="#i-check"/>' : ""}</svg>`;
+
+  $("#b-style").onclick = (e) => { e.stopPropagation(); ouvrirMenu(e.currentTarget, `<div class="titre-menu">Direction artistique</div>` + Object.entries(STYLES).map(([k, [n, d]]) => `<button type="button" data-v="${k}">${coche(reglages.style === k)}<span class="t">${esc(n)}<small>${esc(d)}</small></span></button>`).join(""), (v) => { reglages.style = v; garderReglages(); majChoix(); }); };
+  $("#b-format").onclick = (e) => { e.stopPropagation(); ouvrirMenu(e.currentTarget, `<div class="titre-menu">Format</div>` + Object.entries(FORMATS).map(([k, [n, w, h]]) => `<button type="button" data-v="${k}">${coche(reglages.format === k)}<span class="t">${n}<small>${w}:${h}</small></span></button>`).join(""), (v) => { reglages.format = v; garderReglages(); majChoix(); }); };
+  $("#b-moteur").onclick = (e) => {
+    e.stopPropagation();
+    const proInactif = quota?.pro && !quota.pro.actif;
+    ouvrirMenu(e.currentTarget, `<div class="titre-menu">Moteur</div>` + Object.entries(MOTEURS).map(([k, m]) => `<button type="button" data-v="${k}">${coche(moteur === k)}<span class="t">${m.nom}<small>${k === "pro" && proInactif ? "À brancher : clé Gemini manquante dans Cloudflare" : m.desc}</small></span></button>`).join("")
+      + `<hr><label data-v="direction"><input type="checkbox" ${reglages.direction ? "checked" : ""} tabindex="-1"><span class="t">Direction artistique par CHRONOS<small>CHRONOS réécrit ton brief comme un pro avant de créer</small></span></label>`,
+      (v, el) => { if (v === "direction") { reglages.direction = !reglages.direction; el.querySelector("input").checked = reglages.direction; garderReglages(); majMention(); return false; } moteur = v; majChoix(); });
+  };
+  function majChoix() {
+    $("#l-style").textContent = STYLES[reglages.style][0];
+    $("#l-format").textContent = FORMATS[reglages.format][0];
+    $("#l-moteur").textContent = MOTEURS[moteur].nom;
+    $("#b-moteur").className = "choix moteur" + (moteur === "9b" ? " m9b" : moteur === "pro" ? " mpro" : "");
+    $("#boite").classList.toggle("m9b", moteur === "9b"); $("#boite").classList.toggle("mpro", moteur === "pro");
+    majMention();
+  }
+  function majMention() {
+    const cout = moteur === "pro" ? `≈ ${quota?.pro ? eur(quota.pro.prixImageEur) : "0,12 €"} l'image` : moteur === "9b" ? "Gratuit · 9B pour cette image puis retour au 4B" : "Gratuit";
+    $("#mention").textContent = `${cout} · ${reglages.direction ? "Direction artistique par CHRONOS activée" : "Ton brief est envoyé tel quel"} · Entrée pour créer`;
+  }
+
+  // ---------- pièces jointes ----------
+  function redim(source, max, type = "image/jpeg") {
+    return new Promise((ok, ko) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const x = c.getContext("2d"); if (type === "image/jpeg") { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL(type, .9));
+      };
+      img.onerror = () => ko(new Error("Image illisible")); img.src = source;
+    });
+  }
+  const lire = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+  const taille = (o) => o > 1048576 ? (o / 1048576).toFixed(1) + " Mo" : Math.max(1, Math.round(o / 1024)) + " Ko";
+  async function ajouterPieces(fichiers) {
+    for (const f of [...fichiers]) {
+      if (!/^image\//.test(f.type)) { toast(`${f.name} : seules les images peuvent être jointes`, "erreur"); continue; }
+      if (pieces.length >= 6) { toast("6 images maximum", "erreur"); break; }
+      try { pieces.push({ nom: f.name || "image.png", poids: f.size, data: await redim(await lire(f), 1024, f.type === "image/png" ? "image/png" : "image/jpeg") }); } catch { toast(`${f.name} est illisible`, "erreur"); }
+    }
+    dessinerPieces();
+  }
+  function dessinerPieces() {
+    const z = $("#pieces"); z.hidden = !pieces.length;
+    z.innerHTML = pieces.map((p, i) => `<div class="piece"><img src="${p.data}" alt=""><div><b>${esc(p.nom)}</b><small>${p.poids ? taille(p.poids) : "Image de CHRONOS"}</small></div><button type="button" data-retirer="${i}" aria-label="Retirer ${esc(p.nom)}">×</button></div>`).join("");
+  }
+  $("#pieces").onclick = (e) => { const b = e.target.closest("[data-retirer]"); if (b) { pieces.splice(+b.dataset.retirer, 1); dessinerPieces(); } };
+  $("#b-joindre").onclick = () => $("#fichiers").click();
+  $("#fichiers").onchange = (e) => { ajouterPieces(e.target.files); e.target.value = ""; };
+  document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); ajouterPieces(f); } });
+  ["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); $("#boite").classList.add("survol"); } }));
+  ["dragleave", "drop"].forEach((t) => document.addEventListener(t, (e) => { if (!e.dataTransfer?.types?.includes("Files")) return; if (t === "drop") { e.preventDefault(); ajouterPieces(e.dataTransfer.files); } if (t === "drop" || !e.relatedTarget) $("#boite").classList.remove("survol"); }));
+
+  // ---------- saisie ----------
+  const champ = $("#prompt");
+  const ajuster = () => { champ.style.height = "auto"; champ.style.height = Math.min(220, champ.scrollHeight) + "px"; };
+  const majEnvoyer = () => { $("#b-envoyer").disabled = !champ.value.trim(); };
+  champ.addEventListener("input", () => { ajuster(); majEnvoyer(); });
+  champ.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches) { e.preventDefault(); envoyer(); } });
+  $("#b-envoyer").onclick = () => envoyer();
+
+  // ---------- menu de gauche : historique et dossiers ----------
+  const app = $("#app");
+  function basculerMenu(ouvrirIl) {
+    if (petit()) app.classList.toggle("menu-ouvert", ouvrirIl ?? !app.classList.contains("menu-ouvert"));
+    else { app.classList.toggle("replie", !(ouvrirIl ?? app.classList.contains("replie"))); try { localStorage.setItem("bs-chronos-replie", app.classList.contains("replie") ? "1" : ""); } catch {} }
+  }
+  $("#b-replier").onclick = () => basculerMenu(false);
+  $("#b-deplier").onclick = () => basculerMenu(true);
+  $("#voile").onclick = () => basculerMenu(false);
+  if (localStorage.getItem("bs-chronos-replie")) app.classList.add("replie");
+
+  const derniereImage = (d) => [...d.messages].reverse().find((m) => m.image);
+  const vignettes = new Map();
+  const vignette = (d) => { const m = derniereImage(d); if (!m) return ""; if (!vignettes.has(m.id)) vignettes.set(m.id, URL.createObjectURL(m.image)); return vignettes.get(m.id); };
+  function ligneDisc(d) {
+    const v = vignette(d);
+    return `<div class="ligne ${disc && disc.id === d.id ? "actif" : ""}" role="button" tabindex="0" draggable="true" data-ouvrir="${d.id}">${v ? `<img class="vign" src="${v}" alt="">` : `<span class="vign"></span>`}<span class="nom">${esc(d.titre || "Sans titre")}</span><button class="plus" type="button" data-menu-disc="${d.id}" aria-label="Options de ${esc(d.titre || "la création")}"><svg class="ico" style="width:16px;height:16px"><use href="#i-points"/></svg></button></div>`;
+  }
+  const dossiersOuverts = new Set(JSON.parse(localStorage.getItem("bs-chronos-ouverts") || "[]"));
+  function dessinerListes() {
+    const q = $("#recherche").value.trim().toLowerCase();
+    const filtre = (d) => !q || (d.titre || "").toLowerCase().includes(q) || d.messages.some((m) => (m.prompt || "").toLowerCase().includes(q));
+    const tri = [...discussions].sort((a, b) => b.maj - a.maj).filter(filtre);
+    $("#dossiers").innerHTML = dossiers.length ? [...dossiers].sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map((f) => {
+      const dedans = tri.filter((d) => d.dossier === f.id), ouvert = dossiersOuverts.has(f.id) || (q && dedans.length);
+      return `<div class="dossier ${ouvert ? "ouvert" : ""}" data-dossier="${f.id}"><div class="ligne" role="button" tabindex="0" data-plier="${f.id}"><svg class="ico chev" style="width:14px;height:14px"><use href="#i-chev"/></svg><svg class="ico" style="width:17px;height:17px"><use href="#i-dossier"/></svg><span class="nom">${esc(f.nom)}</span><button class="plus" type="button" data-menu-dossier="${f.id}" aria-label="Options du dossier ${esc(f.nom)}"><svg class="ico" style="width:16px;height:16px"><use href="#i-points"/></svg></button></div>
+        <div class="contenu">${dedans.length ? dedans.map(ligneDisc).join("") : `<div class="vide">Glisse une création ici, ou utilise « Déplacer ».</div>`}</div></div>`;
+    }).join("") : `<div class="aucun">Crée des dossiers pour ranger tes créations par jeu ou par projet.</div>`;
+    const libres = tri.filter((d) => !d.dossier || !dossiers.some((f) => f.id === d.dossier));
+    $("#recents").innerHTML = libres.length ? libres.map(ligneDisc).join("") : `<div class="aucun">${q ? "Aucun résultat" : "Tes créations apparaîtront ici."}</div>`;
+  }
+  $("#recherche").addEventListener("input", dessinerListes);
+  $(".g-defile").addEventListener("click", (e) => {
+    const md = e.target.closest("[data-menu-disc]"), mf = e.target.closest("[data-menu-dossier]");
+    if (md) { e.stopPropagation(); return menuDisc(md, md.dataset.menuDisc); }
+    if (mf) { e.stopPropagation(); return menuDossier(mf, mf.dataset.menuDossier); }
+    const pl = e.target.closest("[data-plier]"); if (pl) { const id = pl.dataset.plier; dossiersOuverts.has(id) ? dossiersOuverts.delete(id) : dossiersOuverts.add(id); localStorage.setItem("bs-chronos-ouverts", JSON.stringify([...dossiersOuverts])); dessinerListes(); return; }
+    const o = e.target.closest("[data-ouvrir]"); if (o && !e.target.closest(".renommer")) { ouvrirDisc(o.dataset.ouvrir); if (petit()) basculerMenu(false); }
+  });
+  $(".g-defile").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".ligne")) { e.preventDefault(); e.target.click(); } });
+  // glisser-déposer une création dans un dossier
+  $(".g-defile").addEventListener("dragstart", (e) => { const l = e.target.closest("[data-ouvrir]"); if (l) e.dataTransfer.setData("text/chronos", l.dataset.ouvrir); });
+  $(".g-defile").addEventListener("dragover", (e) => { const f = e.target.closest("[data-dossier]") || e.target.closest("#recents"); if (f && e.dataTransfer.types.includes("text/chronos")) { e.preventDefault(); document.querySelectorAll(".cible").forEach((x) => x.classList.remove("cible")); f.classList.add("cible"); } });
+  $(".g-defile").addEventListener("dragleave", (e) => { if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) document.querySelectorAll(".cible").forEach((x) => x.classList.remove("cible")); });
+  $(".g-defile").addEventListener("drop", (e) => {
+    const id = e.dataTransfer.getData("text/chronos"); document.querySelectorAll(".cible").forEach((x) => x.classList.remove("cible"));
+    if (!id) return; e.preventDefault();
+    const f = e.target.closest("[data-dossier]"); deplacer(id, f ? f.dataset.dossier : null);
+  });
+  async function deplacer(id, dossier) {
+    const d = discussions.find((x) => x.id === id); if (!d) return;
+    d.dossier = dossier; await poser("discussions", d); if (dossier) dossiersOuverts.add(dossier);
+    dessinerListes(); toast(dossier ? `Rangée dans « ${dossiers.find((f) => f.id === dossier)?.nom} »` : "Retirée du dossier");
+  }
+  function renommerEnLigne(ligne, valeur, fin) {
+    const nom = ligne.querySelector(".nom"); const inp = document.createElement("input"); inp.className = "renommer"; inp.value = valeur; nom.replaceWith(inp); inp.focus(); inp.select();
+    let fait = false; const valider = (ok) => { if (fait) return; fait = true; fin(ok ? inp.value.trim() : null); };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") valider(true); if (e.key === "Escape") valider(false); e.stopPropagation(); });
+    inp.addEventListener("blur", () => valider(true)); inp.addEventListener("click", (e) => e.stopPropagation());
+  }
+  function menuDisc(ancre, id) {
+    const d = discussions.find((x) => x.id === id); if (!d) return;
+    ouvrirMenu(ancre, `<button type="button" data-v="renommer"><span class="coche"></span><span class="t">Renommer</span></button>
+      <div class="titre-menu">Déplacer vers</div>${dossiers.map((f) => `<button type="button" data-v="d:${f.id}">${coche(d.dossier === f.id)}<span class="t">${esc(f.nom)}</span></button>`).join("")}
+      <button type="button" data-v="d:">${coche(!d.dossier)}<span class="t">Aucun dossier</span></button><button type="button" data-v="nouveau-d"><span class="coche"></span><span class="t">Nouveau dossier…</span></button><hr>
+      <button type="button" class="danger" data-v="suppr"><span class="coche"></span><span class="t">Supprimer</span></button>`, async (v) => {
+      if (v === "renommer") renommerEnLigne(ancre.closest(".ligne"), d.titre || "", async (n) => { if (n) { d.titre = n; await poser("discussions", d); if (disc?.id === d.id) $("#titre").value = n; } dessinerListes(); });
+      else if (v.startsWith("d:")) deplacer(id, v.slice(2) || null);
+      else if (v === "nouveau-d") { const f = await creerDossier(); if (f) deplacer(id, f.id); }
+      else if (v === "suppr" && confirm(`Supprimer « ${d.titre || "Sans titre"} » et ses images ?`)) { await oter("discussions", id); discussions = discussions.filter((x) => x.id !== id); if (disc?.id === id) nouvelleCreation(); dessinerListes(); }
+    }, false);
+  }
+  function menuDossier(ancre, id) {
+    const f = dossiers.find((x) => x.id === id); if (!f) return;
+    ouvrirMenu(ancre, `<button type="button" data-v="renommer"><span class="coche"></span><span class="t">Renommer</span></button><button type="button" class="danger" data-v="suppr"><span class="coche"></span><span class="t">Supprimer le dossier<small>Les créations retournent dans Récents</small></span></button>`, async (v) => {
+      if (v === "renommer") renommerEnLigne(ancre.closest(".ligne"), f.nom, async (n) => { if (n) { f.nom = n; await poser("dossiers", f); } dessinerListes(); });
+      else if (v === "suppr" && confirm(`Supprimer le dossier « ${f.nom} » ? Ses créations sont gardées.`)) {
+        for (const d of discussions.filter((x) => x.dossier === id)) { d.dossier = null; await poser("discussions", d); }
+        await oter("dossiers", id); dossiers = dossiers.filter((x) => x.id !== id); dessinerListes();
+      }
+    }, false);
+  }
+  async function creerDossier() {
+    const nom = (prompt("Nom du dossier", "Mon jeu") || "").trim(); if (!nom) return null;
+    const f = { id: uid(), nom, cree: Date.now() }; await poser("dossiers", f); dossiers.push(f); dossiersOuverts.add(f.id); dessinerListes(); return f;
+  }
+  $("#b-dossier").onclick = () => creerDossier();
+
+  // ---------- discussion ----------
+  function nouvelleCreation() {
+    disc = null; selection = null; fermerPanneau(); $("#titre").hidden = true; dessinerFil(); dessinerListes(); champ.focus();
+  }
+  $("#b-nouveau").onclick = () => { nouvelleCreation(); if (petit()) basculerMenu(false); };
+  $("#b-accueil").onclick = (e) => { e.preventDefault(); nouvelleCreation(); };
+  function ouvrirDisc(id) {
+    const d = discussions.find((x) => x.id === id); if (!d) return;
+    disc = d; $("#titre").hidden = false; $("#titre").value = d.titre || "Sans titre";
+    dessinerFil(); dessinerListes();
+    const der = derniereImage(d); if (der && !petit()) ouvrirPanneau(der.id); else fermerPanneau();
+  }
+  $("#titre").addEventListener("change", async () => { if (!disc) return; disc.titre = $("#titre").value.trim() || "Sans titre"; await sauver(); dessinerListes(); });
+  $("#titre").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+
+  function dessinerFil() {
+    const z = $("#fil-dedans");
+    if (!disc || !disc.messages.length) {
+      const h = new Date().getHours(), salut = h < 6 ? "Bonne nuit" : h < 18 ? "Bonjour" : "Bonsoir";
+      z.innerHTML = `<div class="accueil"><img src="chronos.svg" alt=""><h1>${salut} Baptiste.<br>Qu'est-ce qu'on crée ?</h1><p>Décris ton idée, choisis une direction artistique, ou joins un design à retravailler. CHRONOS s'occupe du reste.</p>
+        <div class="idees">${IDEES.map(([t, p, s]) => `<button class="idee" type="button" data-idee="${esc(p)}" data-style="${s}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}</div></div>`;
+      $("#b-panneau").hidden = true;
+      return;
+    }
+    z.innerHTML = ""; disc.messages.forEach((m) => z.appendChild(noeud(m)));
+    $("#b-panneau").hidden = !disc.messages.some((m) => m.image);
+    requestAnimationFrame(() => { $("#fil").scrollTop = $("#fil").scrollHeight; });
+  }
+  $("#fil-dedans").addEventListener("click", (e) => { const b = e.target.closest("[data-idee]"); if (b) { champ.value = b.dataset.idee; reglages.style = b.dataset.style; garderReglages(); majChoix(); ajuster(); majEnvoyer(); champ.focus(); } });
+
+  let numero = (d) => d.messages.filter((m) => m.role === "chronos" && m.image).length;
+  function nomFichier(m) { return `chronos-${String(m.n || 1).padStart(2, "0")}.${m.detoure ? "png" : (m.image?.type?.split("/")[1] || "png").replace("jpeg", "jpg")}`; }
+  function noeud(m) {
+    const el = document.createElement("div"); el.dataset.id = m.id;
+    if (m.role === "moi") {
+      el.className = "moi";
+      el.innerHTML = `${m.pieces?.length ? `<div class="jointes">${m.pieces.map((p) => `<div class="jointe"><img src="${p.mini}" alt=""><span>${esc(p.nom)}</span></div>`).join("")}</div>` : ""}
+        <div class="bulle">${esc(m.prompt)}</div>
+        <div class="reglages">${m.style && m.style !== "libre" ? `<span class="tag">${esc(STYLES[m.style]?.[0] || "")}</span>` : ""}<span class="tag">${FORMATS[m.format]?.[0] || ""}</span><span class="tag ${m.moteur === "9b" ? "m9b" : m.moteur === "pro" ? "mpro" : ""}">${MOTEURS[m.moteur]?.nom || ""}</span></div>`;
+      return el;
+    }
+    el.className = "lui" + (m.moteur === "pro" ? " pro" : "");
+    const [, rw, rh] = FORMATS[m.format] || FORMATS.carre;
+    let corps = "";
+    if (m.etat === "erreur") corps = `<div class="erreur"><span>${esc(m.erreur)}</span><button type="button" data-refaire="${m.id}"><svg class="ico" style="width:15px;height:15px"><use href="#i-varier"/></svg>Réessayer</button></div>`;
+    else if (m.etat === "encours") corps = `<div class="statut"><span class="points"><i></i><i></i><i></i></span><span class="phase-txt">${m.phaseTxt || "CHRONOS lit ton brief…"}</span></div>
+      <div class="carte"><div class="vue" style="aspect-ratio:${rw}/${rh}"><canvas></canvas><div class="etat"><div class="etat-l"><img src="chronos.svg" alt=""><span class="phase">${PHASES[0]}</span><span class="chrono">0 s</span></div><div class="prog"><i></i></div></div></div></div>`;
+    else {
+      corps = `<button class="carte${m.detoure ? " detoure" : ""}" type="button" data-voir="${m.id}" aria-label="Ouvrir ${nomFichier(m)}"><div class="vue" style="aspect-ratio:${m.l && m.h ? m.l + "/" + m.h : rw + "/" + rh}"><img src="${urlDe(m)}" alt="${esc(m.prompt)}" ${m.nouveau ? 'class="revele"' : ""}></div>
+        <div class="pied"><span class="fichier"><svg class="ico" style="width:16px;height:16px"><use href="#i-image"/></svg></span><div><b>${nomFichier(m)}</b><small>${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""}${m.duree ? " · " + Math.round(m.duree / 1000) + " s" : ""}</small></div><em>${m.moteur === "pro" ? eur(m.coutEur) : "Gratuit"}</em></div></button>
+        <div class="mini-actions"><button type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button></div>`;
+      if (m.avisEnCours) corps += `<div class="statut"><span class="points"><i></i><i></i><i></i></span><span>CHRONOS regarde l'image…</span></div>`;
+      else if (m.avis?.description) corps += `<div class="texte">${esc(m.avis.description)}</div>`;
+      if (m.avis?.pistes?.length) corps += `<div class="pistes"><p>Pistes pour aller plus loin</p><div>${m.avis.pistes.map((p, i) => `<button class="piste" type="button" data-piste="${m.id}" data-i="${i}"><svg><use href="#i-fleche"/></svg>${esc(p)}</button>`).join("")}</div></div>`;
+      m.nouveau = false;
+    }
+    el.innerHTML = `<img src="chronos.svg" alt="CHRONOS"><div class="corps">${corps}</div>`;
+    if (m.etat === "encours") requestAnimationFrame(() => animer(el, m));
+    return el;
+  }
+  function remplacer(m) { const a = document.querySelector(`#fil-dedans [data-id="${m.id}"]`); if (a) a.replaceWith(noeud(m)); }
+
+  // Animation de développement : un nuage de couleurs qui se révèle comme une photo
+  const durees = (() => { try { return JSON.parse(localStorage.getItem("bs-chronos-durees")) || {}; } catch { return {}; } })();
+  const attendu = (mo) => (durees[mo] || { "4b": 7000, "9b": 15000, pro: 30000 }[mo]) + (reglages.direction ? 2500 : 0);
+  function animer(el, m) {
+    const cv = el.querySelector("canvas"); if (!cv) return;
+    const x = cv.getContext("2d"), barre = el.querySelector(".prog i"), phase = el.querySelector(".phase"), chrono = el.querySelector(".chrono");
+    const [, rw, rh] = FORMATS[m.format] || FORMATS.carre; cv.width = 96; cv.height = Math.round(96 * rh / rw);
+    const teintes = m.moteur === "pro" ? ["187,166,244", "143,211,224", "233,121,90"] : ["217,178,111", "143,211,224", "233,121,90"];
+    const g = teintes.map((_, i) => [Math.random() * 6, Math.random() * 6, .4 + i * .15]);
+    const debut = m.debut || Date.now(), att = attendu(m.moteur);
+    const pas = () => {
+      if (!el.isConnected || m.etat !== "encours") return;
+      const t = Date.now() - debut, p = 1 - Math.exp(-t / att * 2.1);
+      x.fillStyle = "#0A0B0F"; x.fillRect(0, 0, cv.width, cv.height); x.globalCompositeOperation = "lighter";
+      g.forEach(([a, b, v], i) => { const s = t / 1000 * v, px = cv.width * (.5 + .32 * Math.sin(s + a)), py = cv.height * (.5 + .3 * Math.cos(s * .8 + b)); const gr = x.createRadialGradient(px, py, 0, px, py, cv.width * (.45 + .15 * p)); gr.addColorStop(0, `rgba(${teintes[i]},${.55 + .2 * p})`); gr.addColorStop(1, `rgba(${teintes[i]},0)`); x.fillStyle = gr; x.fillRect(0, 0, cv.width, cv.height); });
+      x.globalCompositeOperation = "source-over";
+      const im = x.getImageData(0, 0, cv.width, cv.height), d = im.data; for (let k = 0; k < d.length; k += 4) { const n = (Math.random() - .5) * 60 * (1 - p * .7); d[k] += n; d[k + 1] += n; d[k + 2] += n; } x.putImageData(im, 0, 0);
+      cv.style.filter = `blur(${(10 - p * 7).toFixed(1)}px) saturate(${(.6 + p * .6).toFixed(2)})`;
+      barre.style.width = (Math.min(.96, p) * 100).toFixed(1) + "%";
+      phase.textContent = PHASES[Math.min(PHASES.length - 1, Math.floor(p * PHASES.length))];
+      chrono.textContent = Math.floor(t / 1000) + " s";
+      calme ? setTimeout(pas, 1000) : requestAnimationFrame(pas);
+    };
+    pas();
+  }
+
+  // ---------- créer ----------
+  async function envoyer(base) {
+    const prompt = base ? base.prompt : champ.value.trim(); if (!prompt) return;
+    if (!disc) { disc = { id: uid(), titre: prompt.slice(0, 48), cree: Date.now(), maj: Date.now(), dossier: null, messages: [] }; discussions.push(disc); $("#titre").hidden = false; $("#titre").value = disc.titre; }
+    const mo = base ? base.moteur : moteur, format = base ? base.format : reglages.format, style = base ? base.style : reglages.style, direction = base ? base.direction : reglages.direction;
+    const mesPieces = base ? base.pieces : pieces.slice();
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    const moi = { id: uid(), role: "moi", prompt, style, format, moteur: mo, t: Date.now(), pieces: await Promise.all(mesPieces.map(async (p) => ({ nom: p.nom, mini: await redim(p.data, 120) }))) };
+    const rep = { id: uid(), role: "chronos", etat: "encours", prompt, style, format, moteur: mo, direction, debut: Date.now(), refs: mesPieces.map((p) => p.data) };
+    if (!disc.messages.length) $("#fil-dedans").innerHTML = "";
+    disc.messages.push(moi, rep); disc.maj = Date.now();
+    $("#fil-dedans").append(noeud(moi), noeud(rep)); $("#fil").scrollTop = $("#fil").scrollHeight;
+    if (!base) { champ.value = ""; pieces = []; dessinerPieces(); ajuster(); majEnvoyer(); if (moteur !== "4b") { moteur = "4b"; majChoix(); } }
+    sauver(); dessinerListes();
+    const phaseTxt = (t) => { rep.phaseTxt = t; const el = document.querySelector(`#fil-dedans [data-id="${rep.id}"] .phase-txt`); if (el) el.textContent = t; };
+    try {
+      // 1. direction artistique : CHRONOS réécrit le brief en prompt de pro
+      const suffixe = STYLES[style]?.[2] || "";
+      let promptDev = suffixe ? `${prompt}. ${suffixe}` : prompt;
+      if (direction) {
+        phaseTxt("CHRONOS écrit le brief artistique…");
+        try { const b = await api("POST", "/atelier/brief", { prompt, style: suffixe, nbRef: mesPieces.length }); if (b.prompt) promptDev = b.prompt; } catch {}
+      }
+      rep.promptDev = promptDev;
+      phaseTxt(`CHRONOS développe ton image avec ${MOTEURS[mo].nom}…`);
+      // 2. génération
+      const envoi = mo === "pro" ? rep.refs : await Promise.all(rep.refs.slice(0, 4).map((r) => redim(r, 496)));
+      const r = await api("POST", "/atelier/generer", { prompt: promptDev, modele: mo, format, images: envoi, graine: Math.floor(Math.random() * 2147483647) });
+      const blob = await (await fetch(r.image)).blob();
+      const dims = await new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([0, 0]); i.src = r.image; });
+      Object.assign(rep, { etat: "fini", image: blob, l: dims[0], h: dims[1], duree: Date.now() - rep.debut, coutEur: r.coutEur || 0, nouveau: true, n: numero(disc) + 1, avisEnCours: true });
+      durees[mo] = Math.round((durees[mo] || rep.duree) * .6 + rep.duree * .4); try { localStorage.setItem("bs-chronos-durees", JSON.stringify(durees)); } catch {}
+      if (r.quota) quota = { ...quota, ...r.quota };
+      if (r.pro) { quota = { ...(quota || {}), pro: r.pro }; $("#c-pro").classList.remove("pulse"); void $("#c-pro").offsetWidth; $("#c-pro").classList.add("pulse"); }
+      majCompteurs(); remplacer(rep); sauver(); dessinerListes();
+      if (disc && disc.messages.includes(rep)) { ouvrirPanneau(rep.id, petit()); $("#b-panneau").hidden = false; }
+      notifier(rep);
+      // 3. CHRONOS commente l'image et propose des pistes
+      try { rep.avis = await api("POST", "/atelier/avis", { prompt, promptDev, format: FORMATS[format][0], image: await redim(r.image, 512) }); } catch { rep.avis = null; }
+      rep.avisEnCours = false; remplacer(rep); if (selection === rep.id) dessinerPanneau();
+      if (disc?.messages.includes(rep)) $("#fil").scrollTop = $("#fil").scrollHeight;
+    } catch (e) {
+      Object.assign(rep, { etat: "erreur", erreur: e.message || "La création a échoué" });
+      if (e.code === "quota_atteint" || e.code === "plafond_atteint") chargerQuota();
+      prevenir({ etat: "erreur", texte: e.message }); remplacer(rep);
+    }
+    rep.refsBase = rep.refs.length ? rep.refs : undefined; delete rep.refs;
+    sauver();
+  }
+  async function sauver() {
+    if (!disc || !disc.messages.length) return;
+    const copie = { ...disc, messages: disc.messages.map(({ nouveau, avisEnCours, refs, phaseTxt, ...r }) => r) };
+    try { await poser("discussions", copie); } catch { toast("Stockage plein : supprime d'anciennes créations", "erreur"); }
+  }
+
+  // ---------- panneau de droite ----------
+  function ouvrirPanneau(id, silencieux) {
+    selection = id; dessinerPanneau();
+    if (!silencieux || !petit()) app.classList.add("panneau");
+  }
+  function fermerPanneau() { app.classList.remove("panneau"); }
+  $("#b-fermer-d").onclick = fermerPanneau;
+  $("#b-panneau").onclick = () => { if (app.classList.contains("panneau")) return fermerPanneau(); const der = disc && derniereImage(disc); if (der) ouvrirPanneau(selection && disc.messages.some((m) => m.id === selection) ? selection : der.id); };
+  function dessinerPanneau() {
+    const m = disc?.messages.find((x) => x.id === selection); if (!m || !m.image) return;
+    const imgs = disc.messages.filter((x) => x.image);
+    $("#d-nom").textContent = nomFichier(m);
+    $("#d-sous").textContent = `${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""} · ${new Date(m.debut || Date.now()).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+    $("#d-corps").innerHTML = `<div class="scene${m.detoure ? " detoure" : ""}"><img src="${urlDe(m)}" alt="${esc(m.prompt)}"><i class="rep a"></i><i class="rep b"></i><i class="rep c"></i><i class="rep d"></i></div>
+      <div class="actions"><button class="action principale" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button><button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button><button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le brief</button></div>
+      <div class="infos">
+        <div class="grille-infos"><div><small>Direction</small><b>${esc(STYLES[m.style]?.[0] || "Libre")}</b></div><div><small>Format</small><b>${FORMATS[m.format]?.[0] || ""}</b></div><div><small>Coût</small><b>${m.moteur === "pro" ? eur(m.coutEur) : "Gratuit"}</b></div></div>
+        <div><h3>Ton brief</h3><p>${esc(m.prompt)}</p></div>
+        ${m.promptDev && m.promptDev !== m.prompt ? `<div><h3>Brief développé par CHRONOS</h3><p class="dev">${esc(m.promptDev)}</p></div>` : ""}
+        ${m.avis?.description ? `<div><h3>L'avis de CHRONOS</h3><p>${esc(m.avis.description)}</p></div>` : ""}
+        ${imgs.length > 1 ? `<div><h3>Toutes les images de cette création</h3><div class="pellicule">${imgs.map((x) => `<button type="button" class="${x.id === m.id ? "actif" : ""}" data-selection="${x.id}" aria-label="${nomFichier(x)}"><img src="${urlDe(x)}" alt=""></button>`).join("")}</div></div>` : ""}
+      </div>`;
+  }
+  $("#d-corps").addEventListener("click", (e) => { const s = e.target.closest("[data-selection]"); if (s) ouvrirPanneau(s.dataset.selection); });
+
+  // ---------- actions sur une image ----------
+  const trouver = (id) => disc?.messages.find((m) => m.id === id);
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-voir],[data-dl],[data-retouche],[data-varier],[data-copier],[data-refaire],[data-detour],[data-piste]"); if (!b) return;
+    const id = b.dataset.voir || b.dataset.dl || b.dataset.retouche || b.dataset.varier || b.dataset.copier || b.dataset.refaire || b.dataset.detour || b.dataset.piste;
+    const m = trouver(id); if (!m) return;
+    if (b.dataset.voir) ouvrirPanneau(id);
+    else if (b.dataset.dl) { const a = document.createElement("a"); a.href = urlDe(m); a.download = nomFichier(m); a.click(); }
+    else if (b.dataset.retouche || b.dataset.piste) {
+      if (pieces.length >= 6) return toast("6 images maximum", "erreur");
+      if (!pieces.some((p) => p.de === m.id)) pieces.push({ nom: nomFichier(m), data: await redim(urlDe(m), 1024, m.detoure ? "image/png" : "image/jpeg"), de: m.id });
+      dessinerPieces();
+      if (b.dataset.piste) { champ.value = m.avis.pistes[+b.dataset.i]; ajuster(); majEnvoyer(); }
+      else champ.placeholder = "Que veux-tu changer sur cette image ?";
+      if (petit()) fermerPanneau();
+      champ.focus();
+    } else if (b.dataset.varier || b.dataset.refaire) {
+      const orig = disc.messages[disc.messages.indexOf(m) - 1];
+      envoyer({ prompt: m.prompt, moteur: b.dataset.refaire ? m.moteur : "4b", format: m.format, style: m.style || "libre", direction: m.direction ?? reglages.direction, pieces: (m.refsBase || []).map((d, i) => ({ nom: orig?.pieces?.[i]?.nom || `référence-${i + 1}.jpg`, data: d })) });
+    } else if (b.dataset.copier) navigator.clipboard?.writeText(m.promptDev || m.prompt).then(() => toast("Brief copié"), () => {});
+    else if (b.dataset.detour && !m.detoure) {
+      b.disabled = true;
+      try { m.image = await detourer(m.image); m.detoure = true; URL.revokeObjectURL(urls.get(m.id)); urls.delete(m.id); remplacer(m); dessinerPanneau(); sauver(); toast("Fond retiré : l'image est en PNG transparent"); }
+      catch { b.disabled = false; toast("Le fond n'est pas assez uni : demande « fond uni » dans ton brief", "erreur"); }
+    }
+  });
+  async function detourer(blob) {
+    const bmp = await createImageBitmap(blob), w = bmp.width, h = bmp.height;
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(bmp, 0, 0);
+    const img = x.getImageData(0, 0, w, h), d = img.data, bord = [];
+    for (let i = 0; i < w; i += 4) bord.push(i, (h - 1) * w + i); for (let j = 0; j < h; j += 4) bord.push(j * w, j * w + w - 1);
+    let r = 0, g = 0, b2 = 0; bord.forEach((p) => { r += d[p * 4]; g += d[p * 4 + 1]; b2 += d[p * 4 + 2]; }); r /= bord.length; g /= bord.length; b2 /= bord.length;
+    const ecart = (p) => Math.hypot(d[p * 4] - r, d[p * 4 + 1] - g, d[p * 4 + 2] - b2);
+    if (bord.reduce((a, p) => a + (ecart(p) > 40 ? 1 : 0), 0) / bord.length > .35) throw new Error("fond varié");
+    const vu = new Uint8Array(w * h), pile = bord.filter((p) => ecart(p) < 48); pile.forEach((p) => (vu[p] = 1));
+    while (pile.length) {
+      const p = pile.pop(), px = p % w, py = (p / w) | 0, e = ecart(p); d[p * 4 + 3] = e < 26 ? 0 : Math.round(255 * Math.min(1, (e - 26) / 22));
+      for (const q of [px > 0 ? p - 1 : -1, px < w - 1 ? p + 1 : -1, py > 0 ? p - w : -1, py < h - 1 ? p + w : -1]) if (q >= 0 && !vu[q] && ecart(q) < 48) { vu[q] = 1; pile.push(q); }
+    }
+    x.putImageData(img, 0, 0); return await new Promise((ok) => c.toBlob(ok, "image/png"));
+  }
+
+  // ---------- fin de création : notification ----------
+  let nonVues = 0; const titreDoc = document.title;
+  function notifier(m) {
+    const texte = "CHRONOS a terminé ton image";
+    prevenir({ etat: "fini", texte });
+    if (document.hidden) {
+      nonVues++; document.title = `(${nonVues}) Image prête – CHRONOS`;
+      if ("Notification" in window && Notification.permission === "granted") {
+        const o = { body: m.prompt.slice(0, 120), icon: "chronos-192.png", tag: "bs-chronos", renotify: true };
+        navigator.serviceWorker?.getRegistration?.().then((reg) => reg ? reg.showNotification(texte, o) : new Notification(texte, o)).catch(() => { try { new Notification(texte, o); } catch {} });
+      }
+    }
+    if (!calme) try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      [[880, 0], [1320, .12]].forEach(([f, dl]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, ac.currentTime + dl); g.gain.linearRampToValueAtTime(.05, ac.currentTime + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + dl + .6); o.connect(g).connect(ac.destination); o.start(ac.currentTime + dl); o.stop(ac.currentTime + dl + .65); });
+      setTimeout(() => ac.close(), 1200);
+    } catch {}
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { nonVues = 0; document.title = titreDoc; } });
+  function prevenir(info) { try { if (DANS_ESPACE) parent.postMessage({ type: "bs-studio", ...info }, location.origin); } catch {} }
+  function toast(texte, genre = "") { const t = document.createElement("div"); t.className = "toast " + genre; t.setAttribute("role", genre ? "alert" : "status"); t.textContent = texte; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+  if (DANS_ESPACE) { $("#b-espace").hidden = false; $("#b-espace").onclick = () => parent.postMessage({ type: "bs-studio", action: "quitter" }, location.origin); }
+
+  // ---------- démarrage ----------
+  ouvrir("bs-chronos", 1, (d) => { d.createObjectStore("discussions", { keyPath: "id" }); d.createObjectStore("dossiers", { keyPath: "id" }); }).then(async (b) => {
+    db = b; await migrerStudio();
+    [discussions, dossiers] = await Promise.all([tout("discussions"), tout("dossiers")]);
+    for (const d of discussions) { let modif = false; d.messages.forEach((m) => { if (m.role === "studio") { m.role = "chronos"; m.moteur = m.modele; modif = true; } if (m.role === "moi" && m.modele && !m.moteur) { m.moteur = m.modele; m.pieces = (m.refs || []).map((r, i) => ({ nom: `image-${i + 1}.jpg`, mini: r })); modif = true; } if (m.etat === "encours") { m.etat = "erreur"; m.erreur = "Création interrompue (page fermée avant la fin)."; modif = true; } }); if (modif) await poser("discussions", d); }
+    dessinerListes(); dessinerFil();
+  }).catch(() => { dessinerFil(); toast("Historique indisponible sur ce navigateur", "erreur"); });
+  chargerQuota(); majChoix(); majEnvoyer();
+})();
+</script>
+</body>
+</html>
