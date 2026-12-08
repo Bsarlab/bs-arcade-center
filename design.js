@@ -11,7 +11,7 @@
   const html = document.documentElement;
   html.classList.add("design-neo");
   // Réglages du visiteur (couleurs, souris, survol, fond, animations) : voir plus bas « Réglages »
-  const REG_DEFAUT = { accent: "neon", perso: "#ff2e88", curseur: "halo", survol: "lueur", fond: "complet", anim: "normales", theme: "" };
+  const REG_DEFAUT = { accent: "neon", perso: "#d2a65b", curseur: "halo", survol: "lueur", fond: "complet", anim: "normales", theme: "" };
   const cleReg = () => "bs-reglages:" + (window.BS_PROFIL?.id || "invite");
   let REG = { ...REG_DEFAUT };
   try { REG = { ...REG_DEFAUT, ...JSON.parse(localStorage.getItem(cleReg()) || localStorage.getItem("bs-reglages:invite") || "{}") }; } catch {}
@@ -77,7 +77,7 @@
       const q = s > 0 ? [c(-1, -1), c(1, -1), c(1, 1), c(-1, -1), c(1, 1), c(-1, 1)] : [c(-1, -1), c(1, 1), c(1, -1), c(-1, -1), c(-1, 1), c(1, 1)];
       q.forEach((p) => o.push(...p, ...n)); } return plein(o); })();
   // ---------- La scène ----------
-  const PAL = { rose: "#ff2e88", cyan: "#19e3ff", or: "#ffc93c", vert: "#b4ff39", violet: "#9b5cff", chrome: "#e9e6ff", orange: "#ff7a2e" };
+  const PAL = { rose: "#d2a65b", cyan: "#4db2cb", or: "#edc14e", vert: "#8dba7e", violet: "#dcba7f", chrome: "#e9e6ff", orange: "#ec7f41" };
   const RECETTE = [
     ["jeton", "or", .9, .9], ["jeton", "rose", .8, .8], ["jeton", "cyan", .7, .8], ["jeton", "or", .55, .9],
     ["de", "chrome", .75, .5], ["de", "rose", .6, .55], ["de", "violet", .55, .5],
@@ -376,8 +376,8 @@
   // Gardés sur l'appareil, et sur le compte quand on est connecté (chaque profil a les siens).
   // =========================================================
   const ACCENTS = {
-    neon: ["Néon", "#ff2e88", "#19e3ff", "#9b5cff"], lagon: ["Lagon", "#00d4b8", "#3d8bff", "#7a5cff"], soleil: ["Coucher de soleil", "#ff7a1a", "#ffcc33", "#ff3d6e"],
-    acide: ["Acide", "#9cff2e", "#19e3ff", "#00c27a"], royal: ["Royal", "#9b5cff", "#4f8cff", "#e04bff"], rubis: ["Rubis", "#ff2e4d", "#ff9e3d", "#b3135f"], glace: ["Glace", "#7fd4ff", "#c9b8ff", "#4f8cff"],
+    neon: ["Observatoire", "#d2a65b", "#4db2cb", "#dcba7f"], lagon: ["Lagon", "#39aac6", "#72a5ca", "#dcba7f"], soleil: ["Coucher de soleil", "#ea7d2f", "#edc345", "#d5ad67"],
+    acide: ["Acide", "#87b677", "#4db2cb", "#527e44"], royal: ["Royal", "#dcba7f", "#7faecf", "#d8b372"], rubis: ["Rubis", "#de714f", "#ee9e4e", "#a87b2e"], glace: ["Glace", "#9cd4e2", "#e7cfa7", "#7faecf"],
   };
   const teinteDecalee = (h, d) => { const n = parseInt(h.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s2 = mx === mn ? 0 : l > .5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn);
     let t = mx === mn ? 0 : mx === r ? (g - b) / (mx - mn) + (g < b ? 6 : 0) : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; t = (t * 60 + d + 360) % 360; return `hsl(${t.toFixed(0)} ${Math.round(s2 * 100)}% ${Math.round(l * 100)}%)`; };
@@ -387,7 +387,7 @@
     if (REG.accent === "neon") ["--rose", "--cyan", "--violet", "--principal"].forEach((k) => r.removeProperty(k));
     else { r.setProperty("--rose", a, "important"); r.setProperty("--cyan", b, "important"); r.setProperty("--violet", c, "important"); r.setProperty("--principal", a, "important"); }
     const enHex = (x) => { if (x.startsWith("#")) return x; const t = document.createElement("i"); t.style.color = x; document.body.appendChild(t); const m = getComputedStyle(t).color.match(/\d+/g); t.remove(); return "#" + m.slice(0, 3).map((v) => (+v).toString(16).padStart(2, "0")).join(""); };
-    try { window.BS_SALLE?.palette?.(REG.accent === "neon" ? null : [enHex(a), enHex(b), "#ffc93c"]); } catch {}
+    try { window.BS_SALLE?.palette?.(REG.accent === "neon" ? null : [enHex(a), enHex(b), "#edc14e"]); } catch {}
   }
   // Souris : normale, halo, anneau, traînée, pixel
   const anneau = document.createElement("div"); anneau.className = "souris-anneau"; anneau.setAttribute("aria-hidden", "true");
@@ -527,4 +527,4 @@
   new MutationObserver(() => { clearTimeout(majTitres.t); majTitres.t = setTimeout(majTitres, 60); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 // La barre du navigateur (mobile) suit le thème jour / nuit
-new MutationObserver(() => { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.classList.contains("theme-sombre") ? "#07051a" : "#f9f1ff"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+new MutationObserver(() => { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.classList.contains("theme-sombre") ? "#0b0e14" : "#f9f1ff"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
