@@ -275,6 +275,9 @@
     for (const el of document.querySelectorAll(".cote, .vue")) { const b = el.getBoundingClientRect(); el.style.setProperty("--mx", (e.clientX - b.left) + "px"); el.style.setProperty("--my", (e.clientY - b.top) + "px"); }
   }, { passive: true });
 </script>
+<script>window.BS_DEFILEMENT = { racine: ".corps", sections: ".corps > *", reveler: ".corps .ligne, .corps .ajout, .corps .teinte, .corps .image, .corps .fichier" };
+  addEventListener("bs-defilement", (e) => { if (window !== window.top) parent.postMessage(Object.assign({ type: "bs-defil" }, e.detail), location.origin); });</script>
+<script src="espace/defilement.js?v=1" defer></script>
 <script src="textes.js?v=38"></script>
 <script>
 (() => {

@@ -257,7 +257,8 @@ addEventListener("bs-vue", (e) => { const ancienne = vue; vue = e.detail; if (an
 chargerListe();
 
 /* ---------------- Animation ---------------- */
-let t0 = performance.now(), saut = 0, prochaineFilante = 2500;
+let t0 = performance.now(), saut = 0, prochaineFilante = 2500, progres = 0, progresVu = 0, vitesseDef = 0, vitesseVue = 0;
+addEventListener("bs-defilement", (e) => { progres = e.detail.progres || 0; vitesseDef = e.detail.vitesse || 0; });
 function taille() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   rendu.setSize(innerWidth, innerHeight, false); composeur.setSize(innerWidth, innerHeight);
@@ -271,12 +272,13 @@ function image(t) {
   // caméra : suit la souris comme un travelling de cinéma, et « saute » à chaque changement de page
   souris.cx += (souris.x - souris.cx) * .04; souris.cy += (souris.y - souris.cy) * .04;
   saut = Math.max(0, saut - dt * 1.4);
+  progresVu += (progres - progresVu) * .06; vitesseVue += (vitesseDef - vitesseVue) * .08; vitesseDef *= .9;
   const impulsion = Math.sin(saut * Math.PI);
   camera.position.x = souris.cx * 1.3; camera.position.y = -souris.cy * .9 - scrollY * .0015;
-  camera.position.z = 12 - impulsion * 2.2;
-  camera.fov = 50 + impulsion * 9; camera.updateProjectionMatrix();
+  camera.position.z = 12 - impulsion * 2.2 - progresVu * 9;
+  camera.fov = 50 + impulsion * 9 + Math.min(10, Math.abs(vitesseVue) * .35); camera.updateProjectionMatrix();
   camera.lookAt(souris.cx * .5, -souris.cy * .35 - scrollY * .0015, -30);
-  couches.forEach((c, i) => { c.rotation.y = s * (.004 + i * .003) + souris.cx * (.02 + i * .03); c.rotation.x = souris.cy * (.01 + i * .02); c.position.z = impulsion * (6 + i * 10); });
+  couches.forEach((c, i) => { c.rotation.y = s * (.004 + i * .003) + souris.cx * (.02 + i * .03); c.rotation.x = souris.cy * (.01 + i * .02); c.position.z = impulsion * (6 + i * 10) + progresVu * (20 + i * 30); c.rotation.z = progresVu * (.05 + i * .04); });
   nebuleuses.children.forEach((m) => { m.rotation.z += m.userData.v * dt; });
   // étoiles filantes
   if (!calme && t > prochaineFilante) { prochaineFilante = t + 3500 + Math.random() * 6000; lancerFilante(); }

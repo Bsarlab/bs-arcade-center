@@ -8,7 +8,9 @@
   <title>Mon espace – BS</title>
   <link rel="manifest" href="moi.webmanifest">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-  <script type="module" src="espace/scene3d.js?v=3"></script>
+  <script type="module" src="espace/scene3d.js?v=4"></script>
+  <script>window.BS_DEFILEMENT = { sections: ".vue > section, .vue > .chiffres, .vue > .deux, .vue > .titre-vue, .vue > .grille-jeux, .vue > #outils-zone", parallaxe: ".salut, .chiffre .mini, .vue > .titre-vue h1", grilles: ".grille-jeux, .grille-outils", reveler: ".deux > *, .activite li" };</script>
+  <script src="espace/defilement.js?v=1" defer></script>
   <link rel="apple-touch-icon" href="espace/icone-moi-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -1746,6 +1748,7 @@
   if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
   addEventListener("message", (e) => {
+    if (e.origin === location.origin && e.data && e.data.type === "bs-defil") { window.dispatchEvent(new CustomEvent("bs-defilement", { detail: e.data })); return; }
     if (e.origin !== location.origin || !e.data || e.data.type !== "bs-souris") return;
     const b = $("#cadre-admin").getBoundingClientRect();
     window.dispatchEvent(new CustomEvent("bs-souris", { detail: { x: e.data.x + b.left, y: e.data.y + b.top } }));

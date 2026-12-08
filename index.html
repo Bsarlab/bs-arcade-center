@@ -9,7 +9,7 @@
   <!-- Installer le site comme une appli (écran d'accueil) -->
   <link rel="manifest" href="manifest.webmanifest">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-  <script type="module" src="espace/scene3d.js?v=3"></script>
+  <script type="module" src="espace/scene3d.js?v=4"></script>
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -190,6 +190,8 @@
   <script src="script.js?v=58"></script>
   <script src="comptes.js?v=67"></script>
   <script src="design.js?v=8"></script>
+  <script>window.BS_DEFILEMENT = { sections: "main .vue > section, main .vue > .defilant", parallaxe: "main .dessin, main .section-tete, main .vitrine-poster, main .defi-jour-fond, main .jeu-ambiance img, main .tuile-images", grilles: "main .grille-jeux, main .grille-genres" };</script>
+  <script src="espace/defilement.js?v=1" defer></script>
   <script src="gta6.js?v=4"></script>
 </body>
 </html>
