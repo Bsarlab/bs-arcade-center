@@ -180,6 +180,10 @@
     .chiffre:hover .mini { translate: -8px -50%; rotate: -8deg; }
     .chiffre .mini .astre { width: 100%; height: 100%; }
     main { position: relative; }
+    html.mode-admin main { width: 100%; max-width: none; padding: 0; }
+    html.mode-admin .astre-page { display: none !important; }
+    .cadre-admin { display: block; width: 100%; height: 100vh; border: 0; background: transparent; color-scheme: dark; }
+    @media (max-width: 860px) { html.mode-admin .entete-mobile { display: none !important; } .cadre-admin { height: calc(100dvh - 66px - env(safe-area-inset-bottom)); } }
     .vue { position: relative; z-index: 1; }
     .astre-page { position: absolute; z-index: 0; top: -84px; right: -96px; width: 280px; aspect-ratio: 1; pointer-events: none; animation: flotte 9s ease-in-out infinite alternate; }
     .astre-page .astre { width: 100%; height: 100%; overflow: visible; }
@@ -595,17 +599,8 @@
     <!-- Outils -->
     <div class="vue" data-vue="outils"><div id="outils-zone"></div></div>
 
-    <!-- Admin du site, directement dans l'espace -->
-    <div class="vue" data-vue="admin">
-      <div class="integre" style="--c:#FF6B5A">
-        <div class="tete-outil">
-          <span class="pastille-outil"><svg><use href="#i-admin"/></svg></span>
-          <div><h1 style="font-size:clamp(22px,3vw,30px);font-weight:800">Admin du site</h1><p class="aide">Jeux, textes et apparence du site public. Même connexion GitHub que ton espace.</p></div>
-          <div class="actions"><button class="btn" type="button" id="admin-recharger"><svg><use href="#i-actualiser"/></svg>Recharger</button><a class="btn" href="admin.html" target="_blank" rel="noopener"><svg><use href="#i-externe"/></svg>Plein écran</a></div>
-        </div>
-        <iframe id="cadre-admin" title="Admin du site" allow="clipboard-write; fullscreen"></iframe>
-      </div>
-    </div>
+    <!-- Admin du site, en plein écran dans l'espace -->
+    <div class="vue" data-vue="admin"><iframe id="cadre-admin" class="cadre-admin" title="Admin du site" allow="clipboard-write; fullscreen"></iframe></div>
 
     <!-- Assistant -->
     <div class="vue" data-vue="assistant">
@@ -1040,8 +1035,9 @@
       if (morph) { const t = document.querySelector("#outils-zone .tete-outil .pastille-outil"); if (t) t.style.viewTransitionName = "pastille-outil"; }
     }
     if (vue === "assistant") afficherFil();
+    document.documentElement.classList.toggle("mode-admin", vue === "admin");
     if (vue === "admin") { const c = $("#cadre-admin"); if (!c.src) c.src = "admin.html?v=" + Date.now(); }
-    majAstrePage(vue === "outils" && detail && !detail.startsWith("nouveau") ? "o:" + detail.split("/")[0] : vue !== "accueil" ? "v:" + vue : "");
+    majAstrePage(vue === "outils" && detail && !detail.startsWith("nouveau") ? "o:" + detail.split("/")[0] : vue !== "accueil" && vue !== "admin" ? "v:" + vue : "");
     if (vue === "fichiers") {
       if (!fichiersCharges) { fichiersCharges = true; await initFichiers(); }
       if (detail && (!ouvert || ouvert.path !== detail)) ouvrirFichier(detail);
@@ -1727,8 +1723,6 @@
 
   // Toujours la dernière version, même dans l'appli de l'écran d'accueil
   if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-
-  $("#admin-recharger").addEventListener("click", () => { $("#cadre-admin").src = "admin.html?v=" + Date.now(); });
 
   // ---------- Lancement ----------
   if (moi && moi.cle) api("GET", "/moi").then((d) => { infoApi = d; demarrer(); }).catch(() => { $("#ecran-connexion").hidden = false; });

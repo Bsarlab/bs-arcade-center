@@ -7,7 +7,12 @@
   <title>Admin · BS arcade center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <script>
+    // L'admin vit dans Mon espace : ouverte seule, elle y renvoie (admin.html?seul=1 pour l'ouvrir quand même seule)
+    if (window !== window.top) document.documentElement.classList.add("dans-espace");
+    else if (!/[?&]seul=1/.test(location.search)) location.replace("moi.html#admin");
+  </script>
   <style>
     :root { --fond:#0B0B0C; --panneau:#141416; --champ:#1C1C1F; --trait:#2A2A2E; --texte:#F3F3F4; --doux:#9A9AA2; --rouge:#E3121B; --vert:#3BC47A; color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -121,6 +126,57 @@
     .vg img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
     .vg .ico { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; background: rgba(0,0,0,.75); }
     .modifie { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #E0A21F; margin-right: 6px; }
+    /* ===== Style de Mon espace : couleurs, verre, typo ===== */
+    :root { --fond:#060818; --panneau:rgba(16,20,54,.72); --champ:rgba(6,8,24,.6); --trait:rgba(150,160,255,.16); --texte:#E9ECFF; --doux:#9BA3D6; --rouge:#7C5CFF; --vert:#22E6D0; --signal:#22E6D0; --plasma:#7C5CFF; --rose:#FF3D6E; }
+    body { font: 15px/1.55 "Instrument Sans", system-ui, sans-serif;
+      background: radial-gradient(1000px 600px at 85% -10%, rgba(124,92,255,.22), transparent 60%), radial-gradient(900px 600px at -10% 30%, rgba(34,230,208,.12), transparent 60%), var(--fond); }
+    html.dans-espace, html.dans-espace body { background: transparent; }
+    h1, h2 { font-family: "Unbounded", sans-serif; font-weight: 800; text-transform: none; letter-spacing: -.01em; }
+    :focus-visible { outline-color: var(--signal); }
+    .btn { border-radius: 999px; border-color: rgba(150,160,255,.3); background: rgba(255,255,255,.04); transition: border-color .2s, background .2s, transform .15s, box-shadow .2s; }
+    .btn:hover { border-color: var(--signal); background: rgba(34,230,208,.08); }
+    .btn:active { transform: scale(.97); }
+    .btn.rouge { border: 0; color: #fff; background: linear-gradient(100deg, var(--plasma), #B04CFF 55%, var(--rose)); box-shadow: 0 8px 26px rgba(124,92,255,.4); }
+    .btn.rouge:hover { filter: none; box-shadow: 0 10px 34px rgba(124,92,255,.6); }
+    input[type=text], input[type=password], textarea, select { border-radius: 12px; background: var(--champ); border-color: var(--trait); transition: border-color .2s; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--signal); }
+    .carte { background: rgba(16,20,54,.78); border-color: rgba(150,160,255,.28); border-radius: 24px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+    .carte h1 span, .tete h1 span { background: linear-gradient(100deg, var(--signal), var(--plasma)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .app { gap: 14px; padding: 14px; height: 100vh; }
+    .cote { border: 1px solid var(--trait); border-radius: 22px; overflow: clip; background: var(--panneau); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .tete { border-bottom-color: var(--trait); }
+    html.dans-espace .tete { display: none; }
+    html.dans-espace .cote { grid-template-rows: auto 1fr auto; }
+    .onglets { gap: 6px; padding: 12px 12px 10px; border-bottom: 1px solid var(--trait); scrollbar-width: none; }
+    .onglets::-webkit-scrollbar { display: none; }
+    .onglet { padding: 7px 13px; border: 1px solid var(--trait); border-radius: 999px; background: rgba(6,8,24,.45); font-weight: 600; font-size: 13.5px; transition: background .25s, color .25s, border-color .25s; }
+    .onglet:hover { color: var(--texte); border-color: rgba(150,160,255,.35); }
+    .onglet[aria-selected="true"] { color: #fff; border-color: transparent; background: linear-gradient(100deg, rgba(124,92,255,.9), rgba(34,230,208,.75)); box-shadow: 0 6px 20px rgba(124,92,255,.35); }
+    .corps { padding: 18px 16px 28px; }
+    .corps > * { animation: monte-a .5s cubic-bezier(.2,.8,.2,1) both; }
+    .corps > :nth-child(2) { animation-delay: 60ms; } .corps > :nth-child(3) { animation-delay: 120ms; } .corps > :nth-child(4) { animation-delay: 180ms; } .corps > :nth-child(n+5) { animation-delay: 240ms; }
+    @keyframes monte-a { from { opacity: 0; transform: translateY(12px); } }
+    .bloc > h2, .bloc-tete h2 { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .02em; color: var(--signal); text-transform: none; }
+    .pied { border-top-color: var(--trait); background: rgba(6,8,24,.35); }
+    .vue { border: 1px solid var(--trait); border-radius: 22px; overflow: hidden; background: rgba(6,8,24,.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .vue-barre { background: rgba(16,20,54,.72); border-bottom-color: var(--trait); }
+    .vue-point { background: var(--signal); box-shadow: 0 0 0 4px rgba(34,230,208,.2); animation: pouls 2s ease-in-out infinite; }
+    @keyframes pouls { 50% { box-shadow: 0 0 0 7px rgba(34,230,208,.05); } }
+    .vue-pages { background: rgba(6,8,24,.6); }
+    .vue-pages button[aria-pressed="true"] { background: linear-gradient(100deg, var(--plasma), var(--signal)); color: #fff; }
+    .vue-panne { background: transparent; }
+    .ligne, .couleur, .teinte, .palette, .image, .fichier, .ajout, .ico { border-color: var(--trait); border-radius: 14px; }
+    .ligne { background: rgba(6,8,24,.45); transition: border-color .2s; }
+    .ligne:hover { border-color: rgba(150,160,255,.32); }
+    .ico { border-radius: 9px; background: rgba(6,8,24,.55); }
+    .ajout { background: rgba(6,8,24,.45); transition: border-color .2s, transform .2s; }
+    .ajout:hover { border-color: var(--signal); transform: translateY(-2px); }
+    .teinte.choisie { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
+    .statut.ok { color: var(--signal); }
+    .modifie { background: #FFB547; }
+    @media (max-width: 900px) { .pied { position: sticky; bottom: 0; z-index: 3; background: rgba(16,20,54,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); } .onglets { position: sticky; top: 0; z-index: 3; background: rgba(16,20,54,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); } }
+    @media (max-width: 900px) { .app { height: auto; padding: 10px; } .vue { height: 70vh; border-left: 1px solid var(--trait); border-top: 1px solid var(--trait); } }
+    @media (prefers-reduced-motion: reduce) { .corps > *, .vue-point { animation: none !important; } }
   </style>
 </head>
 <body>
