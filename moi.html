@@ -4,50 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#060818">
+  <meta name="theme-color" content="#07080B">
   <title>Mon espace – BS</title>
   <link rel="manifest" href="moi.webmanifest">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  <script type="module" src="espace/scene3d.js?v=3"></script>
   <link rel="apple-touch-icon" href="espace/icone-moi-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mon espace">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E %3CradialGradient id='at-fond' cx='.3' cy='.2' r='1.1'%3E%3Cstop offset='0' stop-color='%23262E80'/%3E%3Cstop offset='1' stop-color='%23060818'/%3E%3C/radialGradient%3E %3ClinearGradient id='at-bord' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322E6D0'/%3E%3Cstop offset='1' stop-color='%237C5CFF'/%3E%3C/linearGradient%3E %3CradialGradient id='at-noyau' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFE0A0'/%3E%3Cstop offset='.45' stop-color='%23FFB547'/%3E%3Cstop offset='1' stop-color='%23FF5A4E'/%3E%3C/radialGradient%3E %3CradialGradient id='at-halo'%3E%3Cstop offset='0' stop-color='%23FFB547' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23FFB547' stop-opacity='0'/%3E%3C/radialGradient%3E %3C/defs%3E %3Crect x='5' y='5' width='90' height='90' rx='27' fill='url%28%23at-fond%29'/%3E%3Crect x='5.6' y='5.6' width='88.8' height='88.8' rx='26.4' fill='none' stroke='url%28%23at-bord%29' stroke-opacity='.6' stroke-width='1.2'/%3E %3Ccircle cx='50' cy='50' r='22' fill='url%28%23at-halo%29'/%3E %3Cg fill='none' stroke-width='3.4' stroke-linecap='round'%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%2322E6D0'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%237C5CFF' transform='rotate%2860 50 50%29'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23FF3D6E' transform='rotate%28-60 50 50%29'/%3E %3C/g%3E %3Cg transform='rotate%280 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%2860 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%28-60 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E %3Ccircle cx='50' cy='50' r='8.6' fill='url%28%23at-noyau%29'/%3E %3Ccircle cx='47.4' cy='47.2' r='2.6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E %3CradialGradient id='at-fond' cx='.3' cy='.2' r='1.1'%3E%3Cstop offset='0' stop-color='%231A1D26'/%3E%3Cstop offset='1' stop-color='%2307080B'/%3E%3C/radialGradient%3E %3ClinearGradient id='at-bord' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238FD3E0'/%3E%3Cstop offset='1' stop-color='%23D9B26F'/%3E%3C/linearGradient%3E %3CradialGradient id='at-noyau' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFE0A0'/%3E%3Cstop offset='.45' stop-color='%23FFB547'/%3E%3Cstop offset='1' stop-color='%23FF5A4E'/%3E%3C/radialGradient%3E %3CradialGradient id='at-halo'%3E%3Cstop offset='0' stop-color='%23FFB547' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23FFB547' stop-opacity='0'/%3E%3C/radialGradient%3E %3C/defs%3E %3Crect x='5' y='5' width='90' height='90' rx='27' fill='url%28%23at-fond%29'/%3E%3Crect x='5.6' y='5.6' width='88.8' height='88.8' rx='26.4' fill='none' stroke='url%28%23at-bord%29' stroke-opacity='.6' stroke-width='1.2'/%3E %3Ccircle cx='50' cy='50' r='22' fill='url%28%23at-halo%29'/%3E %3Cg fill='none' stroke-width='3.4' stroke-linecap='round'%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%238FD3E0'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23D9B26F' transform='rotate%2860 50 50%29'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23E9795A' transform='rotate%28-60 50 50%29'/%3E %3C/g%3E %3Cg transform='rotate%280 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%2860 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%28-60 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E %3Ccircle cx='50' cy='50' r='8.6' fill='url%28%23at-noyau%29'/%3E %3Ccircle cx='47.4' cy='47.2' r='2.6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap">
   <style>
     :root {
-      --abysse: #060818;
-      --verre: rgba(28, 33, 82, .42);
-      --verre-fort: rgba(36, 42, 100, .72);
-      --bord: rgba(150, 160, 255, .16);
-      --bord-fort: rgba(150, 160, 255, .34);
-      --plasma: #7C5CFF;
-      --signal: #22E6D0;
-      --braise: #FF3D6E;
-      --texte: #E9ECFF;
-      --doux: #9BA3D6;
+      --abysse: #07080B;
+      --verre: rgba(22, 24, 30, .42);
+      --verre-fort: rgba(30, 32, 40, .72);
+      --bord: rgba(239, 233, 222, .16);
+      --bord-fort: rgba(239, 233, 222, .34);
+      --plasma: #D9B26F;
+      --signal: #8FD3E0;
+      --braise: #E9795A;
+      --texte: #EFE9DE;
+      --doux: #A9A293;
       --rayon: 20px;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; min-height: 100%; }
-    body { background: var(--abysse); color: var(--texte); font: 16px/1.55 "Instrument Sans", system-ui, sans-serif; overflow-x: hidden; }
+    body { background: var(--abysse); color: var(--texte); font: 16px/1.55 "Manrope", system-ui, sans-serif; overflow-x: hidden; }
     button, input, textarea, select { font: inherit; color: inherit; }
     :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
     [hidden] { display: none !important; }
     a { color: inherit; }
-    h1, h2, h3 { font-family: "Unbounded", sans-serif; margin: 0; letter-spacing: -.01em; line-height: 1.1; }
+    h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; margin: 0; letter-spacing: -.015em; line-height: 1.08; font-variation-settings: "opsz" 96; }
     h2 { font-size: 21px; font-weight: 600; }
     h3 { font-size: 15px; font-weight: 600; }
-    kbd { font: 600 12px/1 "Instrument Sans", sans-serif; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--bord-fort); background: rgba(255,255,255,.05); color: var(--doux); }
+    kbd { font: 600 12px/1 "Manrope", sans-serif; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--bord-fort); background: rgba(255,255,255,.05); color: var(--doux); }
 
     /* ---------- Fond vivant ---------- */
-    #ciel { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    #ciel { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; transition: opacity 1.2s; }
+    body::after { content: ""; position: fixed; inset: -50%; z-index: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grain 1.2s steps(6) infinite; }
+    @keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-3%,2%); } 40% { transform: translate(2%,-3%); } 60% { transform: translate(-2%,-1%); } 80% { transform: translate(3%,3%); } }
+    @media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+    #scene3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+    html.has-3d #scene3d { opacity: 1; }
+    html.has-3d #ciel, html.has-3d .aurore { opacity: 0 !important; }
+    html.has-3d .orbites > * { opacity: 0 !important; pointer-events: none !important; }
+    html.has-3d .orbites.survol { cursor: pointer; }
+    .etiquette-3d { position: fixed; z-index: 30; left: 0; top: 0; pointer-events: none; padding: 7px 14px; border-radius: 999px; background: rgba(8,9,13,.78); border: 1px solid rgba(239,233,222,.38); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font: 600 13.5px "Manrope", sans-serif; color: #EFE9DE; white-space: nowrap; translate: -50% -100%; opacity: 0; scale: .9; transition: opacity .2s, scale .25s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    .etiquette-3d.on { opacity: 1; scale: 1; }
     .aurore { position: fixed; z-index: 0; border-radius: 50%; filter: blur(90px); opacity: .55; pointer-events: none; }
-    .aurore.a { width: 52vmax; height: 52vmax; left: -18vmax; top: -22vmax; background: radial-gradient(circle, #4B2FD6, transparent 65%); animation: derive 26s ease-in-out infinite alternate; }
-    .aurore.b { width: 44vmax; height: 44vmax; right: -16vmax; bottom: -20vmax; background: radial-gradient(circle, #0E8F86, transparent 65%); animation: derive 32s ease-in-out infinite alternate-reverse; }
+    .aurore.a { width: 52vmax; height: 52vmax; left: -18vmax; top: -22vmax; background: radial-gradient(circle, #3A2E12, transparent 65%); animation: derive 26s ease-in-out infinite alternate; }
+    .aurore.b { width: 44vmax; height: 44vmax; right: -16vmax; bottom: -20vmax; background: radial-gradient(circle, #0F3A42, transparent 65%); animation: derive 32s ease-in-out infinite alternate-reverse; }
     @keyframes derive { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
     @keyframes tour { to { transform: rotate(360deg); } }
 
@@ -58,15 +72,15 @@
     /* ---------- Briques ---------- */
     .verre { background: var(--verre); border: 1px solid var(--bord); border-radius: var(--rayon); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 17px; border-radius: 999px; border: 1px solid var(--bord-fort); background: rgba(255,255,255,.04); cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; transition: border-color .2s, background .2s, transform .15s; }
-    .btn:hover { border-color: var(--signal); background: rgba(34,230,208,.08); }
+    .btn:hover { border-color: var(--signal); background: rgba(143,211,224,.08); }
     .btn:active { transform: scale(.97); }
-    .btn.plein { border: 0; color: #060818; background: linear-gradient(100deg, var(--signal), #8BF7E9); }
+    .btn.plein { border: 0; color: #15110A; background: linear-gradient(180deg, #ECD198, #D9B26F); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 24px rgba(217,178,111,.22); }
     .btn.plein:hover { filter: brightness(1.08); }
     .btn.petit { padding: 6px 12px; font-size: 13px; }
     .btn[disabled] { opacity: .45; cursor: not-allowed; }
     .btn svg { width: 16px; height: 16px; }
     input[type=text], input[type=password], input[type=url], input[type=search], textarea {
-      width: 100%; padding: 12px 14px; background: rgba(6,8,24,.55); border: 1px solid var(--bord); border-radius: 12px; transition: border-color .2s;
+      width: 100%; padding: 12px 14px; background: rgba(8,9,13,.55); border: 1px solid var(--bord); border-radius: 12px; transition: border-color .2s;
     }
     input:focus, textarea:focus { border-color: var(--signal); outline: none; }
     .champ { display: grid; gap: 6px; }
@@ -84,11 +98,11 @@
 
     /* ---------- Structure ---------- */
     .app { position: relative; z-index: 1; display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
-    .rail { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 22px 14px; border-right: 1px solid var(--bord); background: rgba(6,8,24,.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .rail { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 22px 14px; border-right: 1px solid var(--bord); background: rgba(8,9,13,.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     .marque { display: flex; align-items: center; gap: 12px; padding: 0 8px 20px; text-decoration: none; }
     .marque .logo { width: 46px; height: 46px; flex: none; }
-    .marque strong { font-family: "Unbounded", sans-serif; font-size: 15px; font-weight: 600; line-height: 1.15; }
-    .marque small { display: block; color: var(--doux); font: 500 12px "Instrument Sans", sans-serif; }
+    .marque strong { font-family: "Fraunces", sans-serif; font-size: 15px; font-weight: 600; line-height: 1.15; }
+    .marque small { display: block; color: var(--doux); font: 500 12px "Manrope", sans-serif; }
     .chercher { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--bord); background: rgba(255,255,255,.03); color: var(--doux); cursor: pointer; text-align: left; transition: border-color .2s; }
     .chercher:hover { border-color: var(--bord-fort); color: var(--texte); }
     .chercher svg { width: 17px; height: 17px; flex: none; }
@@ -99,7 +113,7 @@
     .nav kbd { opacity: 0; transition: opacity .2s; }
     .nav:hover { color: var(--texte); background: rgba(255,255,255,.05); }
     .nav:hover kbd { opacity: 1; }
-    .nav[aria-current="page"] { color: var(--texte); background: linear-gradient(90deg, rgba(34,230,208,.16), rgba(124,92,255,.06)); }
+    .nav[aria-current="page"] { color: var(--texte); background: linear-gradient(90deg, rgba(143,211,224,.16), rgba(217,178,111,.06)); }
     .nav[aria-current="page"]::before { content: ""; position: absolute; left: -14px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--signal); box-shadow: 0 0 12px var(--signal); }
     .rail .groupe { margin: 18px 12px 6px; font-size: 12px; font-weight: 600; color: var(--doux); opacity: .7; }
     .rail .espace { flex: 1; }
@@ -116,7 +130,7 @@
     @media (max-width: 860px) {
       .app { grid-template-columns: minmax(0, 1fr); }
       .rail { display: none; }
-      .barre-mobile { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bord); background: rgba(6,8,24,.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+      .barre-mobile { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bord); background: rgba(8,9,13,.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
       .barre-mobile button { display: grid; justify-items: center; gap: 3px; padding: 7px 2px; border: 0; border-radius: 12px; background: none; color: var(--doux); font-size: 11px; font-weight: 600; cursor: pointer; }
       .barre-mobile svg { width: 22px; height: 22px; }
       .barre-mobile button[aria-current="page"] { color: var(--signal); }
@@ -130,19 +144,19 @@
     .poste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 540px); align-items: center; gap: 24px; min-height: 400px; }
     @media (max-width: 980px) { .poste { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
     .salut { display: grid; gap: 16px; }
-    .salut h1 { font-size: clamp(36px, 6vw, 62px); font-weight: 800; line-height: 1; background: linear-gradient(95deg, var(--texte) 10%, var(--signal) 55%, var(--plasma) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 200% 100%; animation: reflet 8s ease-in-out infinite alternate; }
+    .salut h1 { font-size: clamp(40px, 6.4vw, 72px); font-weight: 500; line-height: .98; letter-spacing: -.025em; font-variation-settings: "opsz" 144; color: var(--texte); }
     @keyframes reflet { to { background-position: 100% 0; } }
-    .horloge { font-family: "Unbounded", sans-serif; font-size: 14px; color: var(--doux); font-variant-numeric: tabular-nums; }
+    .horloge { font-family: "Fraunces", sans-serif; font-size: 14px; color: var(--doux); font-variant-numeric: tabular-nums; }
     .etats { display: flex; gap: 10px; flex-wrap: wrap; }
-    .etat { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 11px; border-radius: 999px; border: 1px solid var(--bord); background: rgba(6,8,24,.4); font-size: 14px; }
+    .etat { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 11px; border-radius: 999px; border: 1px solid var(--bord); background: rgba(8,9,13,.4); font-size: 14px; }
     .etat i { width: 9px; height: 9px; border-radius: 50%; background: var(--doux); }
     .etat.ok i { background: var(--signal); animation: pouls 2.2s infinite; }
     .etat.ko i { background: var(--braise); }
-    @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgba(34,230,208,.6); } 70%, 100% { box-shadow: 0 0 0 10px rgba(34,230,208,0); } }
+    @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgba(143,211,224,.6); } 70%, 100% { box-shadow: 0 0 0 10px rgba(143,211,224,0); } }
 
     .orbites { position: relative; width: min(530px, 92vw); aspect-ratio: 1; margin: 0 auto; }
-    .orbite { position: absolute; inset: var(--i); border-radius: 50%; border: 1px dashed rgba(150,160,255,.2); box-shadow: inset 0 0 0 1px rgba(150,160,255,.04), 0 0 40px rgba(124,92,255,.05) inset; animation: tour var(--d) linear infinite var(--sens, normal), anneau-entre .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: 0s, var(--retard-anneau, 0ms); }
-    .orbite::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, rgba(124,92,255,.35) 85%, rgba(34,230,208,.6) 100%); -webkit-mask: radial-gradient(circle, transparent calc(70.71% - 1.5px), #000 calc(70.71% - 1px), #000 70.71%, transparent calc(70.71% + .5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); opacity: .8; }
+    .orbite { position: absolute; inset: var(--i); border-radius: 50%; border: 1px dashed rgba(239,233,222,.2); box-shadow: inset 0 0 0 1px rgba(239,233,222,.04), 0 0 40px rgba(217,178,111,.05) inset; animation: tour var(--d) linear infinite var(--sens, normal), anneau-entre .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: 0s, var(--retard-anneau, 0ms); }
+    .orbite::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, rgba(217,178,111,.35) 85%, rgba(143,211,224,.6) 100%); -webkit-mask: radial-gradient(circle, transparent calc(70.71% - 1.5px), #000 calc(70.71% - 1px), #000 70.71%, transparent calc(70.71% + .5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); opacity: .8; }
     @keyframes anneau-entre { from { opacity: 0; scale: .6; } }
     .planete { position: absolute; left: 50%; top: 0; translate: -50% -50%; rotate: var(--a); transform-origin: 50% calc(50% + var(--r)); }
     .planete > button { position: relative; display: block; width: var(--taille, 58px); height: var(--taille, 58px); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; color: #fff;
@@ -150,7 +164,7 @@
       animation: tour var(--d) linear infinite var(--contre, reverse); transition: scale .4s cubic-bezier(.2,.9,.3,1.4), filter .3s; }
     .planete > button > span { position: absolute; inset: 0; display: block; rotate: calc(var(--a) * -1); animation: astre-entre .9s cubic-bezier(.2,.9,.3,1.35) both; animation-delay: var(--retard, 0ms); }
     .planete .astre { position: absolute; inset: -37.5%; width: 175%; height: 175%; overflow: visible; pointer-events: none; }
-    .insigne { position: absolute; right: -8%; bottom: -8%; width: 42%; height: 42%; display: grid; place-items: center; border-radius: 50%; background: rgba(6,8,24,.85); border: 1.5px solid var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); }
+    .insigne { position: absolute; right: -8%; bottom: -8%; width: 42%; height: 42%; display: grid; place-items: center; border-radius: 50%; background: rgba(8,9,13,.85); border: 1.5px solid var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); }
     .insigne svg { width: 58%; height: 58%; }
     .sillage { position: absolute; inset: -1px; border-radius: 50%; rotate: var(--a); background: var(--trace); pointer-events: none;
       -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px), #000 calc(100% - .5px), transparent 100%);
@@ -161,13 +175,13 @@
     .planete > button::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; pointer-events: none; animation: onde .9s ease-out both; animation-delay: calc(var(--retard, 0ms) + 150ms); }
     @keyframes onde { 0% { opacity: .9; scale: .6; } 100% { opacity: 0; scale: 1.9; } }
     .planete > button:hover, .planete > button:focus-visible { scale: 1.16; filter: drop-shadow(0 0 22px var(--c)); }
-    .planete small { position: absolute; top: calc(var(--taille, 58px) + 8px); left: 50%; translate: -50% 4px; padding: 3px 10px; border-radius: 999px; background: rgba(6,8,24,.85); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .2s, translate .2s; pointer-events: none; }
+    .planete small { position: absolute; top: calc(var(--taille, 58px) + 8px); left: 50%; translate: -50% 4px; padding: 3px 10px; border-radius: 999px; background: rgba(8,9,13,.85); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .2s, translate .2s; pointer-events: none; }
     .planete > button:hover small, .planete > button:focus-visible small { opacity: 1; translate: -50% 0; }
     @media (hover: none) { .planete small { opacity: 1; translate: -50% 0; background: none; border: 0; color: var(--doux); } }
     .noyau { position: absolute; inset: 37%; display: grid; place-items: center; animation: noyau-entre 1s cubic-bezier(.2,.9,.3,1.3) both; }
     @keyframes noyau-entre { from { opacity: 0; scale: .3; rotate: -40deg; } }
-    .noyau::before { content: ""; position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, rgba(255,181,71,.28), rgba(124,92,255,.35) 40%, transparent 70%); filter: blur(12px); animation: respire 5s ease-in-out infinite; }
-    .noyau .logo { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(124,92,255,.6)); }
+    .noyau::before { content: ""; position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, rgba(255,181,71,.28), rgba(217,178,111,.35) 40%, transparent 70%); filter: blur(12px); animation: respire 5s ease-in-out infinite; }
+    .noyau .logo { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(217,178,111,.6)); }
     .couronne { position: absolute; inset: -32%; width: 164%; height: 164%; overflow: visible; animation: tour 90s linear infinite; pointer-events: none; }
     .couronne.b { animation-duration: 140s; animation-direction: reverse; opacity: .6; }
     @keyframes respire { 50% { transform: scale(1.12); opacity: .7; } }
@@ -189,7 +203,7 @@
     .astre-page .astre { width: 100%; height: 100%; overflow: visible; }
     @keyframes flotte { to { translate: -6px 16px; rotate: 5deg; } }
     @media (max-width: 860px) { .astre-page { width: 180px; top: 30px; right: -50px; opacity: .6; } }
-    .chiffre .valeur { font-family: "Unbounded", sans-serif; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .chiffre .valeur { font-family: "Fraunces", sans-serif; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .chiffre .valeur small { font-size: 14px; font-weight: 400; color: var(--doux); margin-left: 4px; }
 
     .deux { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -207,11 +221,11 @@
     .activite span { color: var(--doux); font-size: 13px; }
 
     .raccourcis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-    .raccourci { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; text-decoration: none; cursor: pointer; text-align: left; border: 1px solid var(--bord); background: rgba(6,8,24,.4); transition: border-color .2s, transform .2s; }
+    .raccourci { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; text-decoration: none; cursor: pointer; text-align: left; border: 1px solid var(--bord); background: rgba(8,9,13,.4); transition: border-color .2s, transform .2s; }
     .raccourci:hover { border-color: var(--bord-fort); transform: translateY(-2px); }
-    .raccourci .ico { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(124,92,255,.18); color: #B9A8FF; }
-    .raccourci.cyan .ico { background: rgba(34,230,208,.14); color: var(--signal); }
-    .raccourci.rose .ico { background: rgba(255,61,110,.14); color: #FF8AA6; }
+    .raccourci .ico { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(217,178,111,.18); color: #B9A8FF; }
+    .raccourci.cyan .ico { background: rgba(143,211,224,.14); color: var(--signal); }
+    .raccourci.rose .ico { background: rgba(233,121,90,.14); color: #FF8AA6; }
     .raccourci .ico svg { width: 19px; height: 19px; }
     .raccourci strong { display: block; font-size: 15px; }
     .raccourci span { color: var(--doux); font-size: 13px; }
@@ -222,7 +236,7 @@
     .grille-jeux { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
     .jeu { position: relative; display: grid; grid-template-rows: auto 1fr; border-radius: 18px; overflow: hidden; border: 1px solid var(--bord); background: var(--verre); transition: border-color .2s, transform .25s; }
     .jeu:hover { border-color: var(--bord-fort); transform: translateY(-3px); }
-    .jeu .jaquette { aspect-ratio: 3 / 4; overflow: hidden; background: rgba(6,8,24,.6); }
+    .jeu .jaquette { aspect-ratio: 3 / 4; overflow: hidden; background: rgba(8,9,13,.6); }
     .jeu img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
     .jeu:hover img { transform: scale(1.05); }
     .jeu .infos { padding: 12px 14px 14px; display: grid; gap: 10px; align-content: space-between; }
@@ -237,11 +251,11 @@
     .arbre .dossier { margin: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--doux); opacity: .75; }
     .arbre button { background: none; border: 0; text-align: left; padding: 7px 10px; border-radius: 10px; cursor: pointer; color: var(--doux); font-size: 14px; word-break: break-all; }
     .arbre button:hover { background: rgba(255,255,255,.05); color: var(--texte); }
-    .arbre button.actif { background: rgba(34,230,208,.12); color: var(--signal); }
+    .arbre button.actif { background: rgba(143,211,224,.12); color: var(--signal); }
     .editeur { font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; min-height: 58vh; white-space: pre; tab-size: 2; }
     .chemin { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .chemin code { font: 600 14px ui-monospace, "SF Mono", Menlo, monospace; color: var(--texte); }
-    .pastille-modif { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(255,61,110,.16); color: #FF8AA6; }
+    .pastille-modif { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(233,121,90,.16); color: #FF8AA6; }
 
     .vide { color: var(--doux); padding: 26px 20px; text-align: center; border: 1px dashed var(--bord-fort); border-radius: 16px; margin: 0; display: grid; gap: 12px; justify-items: center; }
 
@@ -261,26 +275,26 @@
     .pastille-outil svg { width: 23px; height: 23px; }
     .pastille-outil.grande { width: 60px; height: 60px; border-radius: 19px; }
     .pastille-outil.grande svg { width: 30px; height: 30px; }
-    .carte-outil.creer { border: 1px dashed var(--bord-fort); border-radius: var(--rayon); background: transparent; place-content: center; justify-items: center; text-align: center; --c: #22E6D0; }
+    .carte-outil.creer { border: 1px dashed var(--bord-fort); border-radius: var(--rayon); background: transparent; place-content: center; justify-items: center; text-align: center; --c: #8FD3E0; }
     .modeles { display: flex; gap: 8px; flex-wrap: wrap; }
     .tete-outil { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .tete-outil > div:nth-child(2) { flex: 1; min-width: 200px; }
     .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-    .stat { padding: 14px 16px; border-radius: 14px; background: rgba(6,8,24,.45); border: 1px solid var(--bord); }
-    .stat b { display: block; font-family: "Unbounded", sans-serif; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat { padding: 14px 16px; border-radius: 14px; background: rgba(8,9,13,.45); border: 1px solid var(--bord); }
+    .stat b { display: block; font-family: "Fraunces", sans-serif; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .stat span { font-size: 13px; color: var(--doux); }
     .outil-corps { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
     @media (max-width: 980px) { .outil-corps { grid-template-columns: minmax(0, 1fr); } }
     .outil-corps form { position: sticky; top: 20px; }
     .entrees { display: grid; gap: 10px; }
-    .entree { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(6,8,24,.45); border: 1px solid var(--bord); animation: vue .3s ease-out; }
+    .entree { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(8,9,13,.45); border: 1px solid var(--bord); animation: vue .3s ease-out; }
     .entree.edition { border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
     .entree-tete { display: flex; align-items: start; gap: 10px; }
     .entree-tete strong { flex: 1; font-size: 16px; overflow-wrap: anywhere; }
     .entree-tete .actions { gap: 4px; flex-wrap: nowrap; }
     .icone-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid transparent; background: none; color: var(--doux); cursor: pointer; }
     .icone-btn:hover { color: var(--texte); border-color: var(--bord-fort); }
-    .icone-btn.danger:hover { color: #FF8AA6; border-color: rgba(255,61,110,.4); }
+    .icone-btn.danger:hover { color: #FF8AA6; border-color: rgba(233,121,90,.4); }
     .icone-btn svg { width: 16px; height: 16px; }
     .valeurs { display: flex; gap: 6px; flex-wrap: wrap; }
     .valeur-champ { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--bord); color: var(--doux); overflow-wrap: anywhere; }
@@ -289,34 +303,34 @@
     .entree small { color: var(--doux); font-size: 12px; }
     .etoiles { display: inline-flex; gap: 2px; color: #FFB547; letter-spacing: 1px; }
     .notes { display: flex; gap: 4px; }
-    .notes button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--bord); background: rgba(6,8,24,.5); color: var(--doux); font-size: 18px; cursor: pointer; }
+    .notes button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--bord); background: rgba(8,9,13,.5); color: var(--doux); font-size: 18px; cursor: pointer; }
     .notes button[aria-pressed="true"] { color: #FFB547; border-color: rgba(255,181,71,.5); background: rgba(255,181,71,.1); }
     .case { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--texte); }
     .case input { width: 20px; height: 20px; accent-color: var(--signal); }
-    select { width: 100%; padding: 12px 14px; background: rgba(6,8,24,.55); border: 1px solid var(--bord); border-radius: 12px; }
+    select { width: 100%; padding: 12px 14px; background: rgba(8,9,13,.55); border: 1px solid var(--bord); border-radius: 12px; }
     select:focus { border-color: var(--signal); outline: none; }
-    input[type=number], input[type=date] { width: 100%; padding: 12px 14px; background: rgba(6,8,24,.55); border: 1px solid var(--bord); border-radius: 12px; }
+    input[type=number], input[type=date] { width: 100%; padding: 12px 14px; background: rgba(8,9,13,.55); border: 1px solid var(--bord); border-radius: 12px; }
     input[type=number]:focus, input[type=date]:focus { border-color: var(--signal); outline: none; }
 
     .atelier { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
     @media (max-width: 980px) { .atelier { grid-template-columns: minmax(0, 1fr); } }
     .atelier .apercu { position: sticky; top: 20px; }
     .icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
-    .icones button { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--bord); background: rgba(6,8,24,.5); color: var(--doux); cursor: pointer; }
+    .icones button { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--bord); background: rgba(8,9,13,.5); color: var(--doux); cursor: pointer; }
     .icones button svg { width: 21px; height: 21px; }
     .icones button[aria-pressed="true"] { color: var(--c); border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
     .couleurs { display: flex; gap: 10px; flex-wrap: wrap; }
     .couleurs button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; background: var(--sw); cursor: pointer; box-shadow: inset 0 0 0 3px var(--abysse); }
     .couleurs button[aria-pressed="true"] { border-color: var(--sw); }
     .champs-liste { display: grid; gap: 10px; }
-    .ligne-champ { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(120px, 1fr) auto; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(6,8,24,.4); border: 1px solid var(--bord); }
+    .ligne-champ { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(120px, 1fr) auto; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(8,9,13,.4); border: 1px solid var(--bord); }
     .ligne-champ .options { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .ligne-champ .options input[type=text] { flex: 1; min-width: 180px; }
     .ligne-champ .boutons { display: flex; gap: 2px; }
     @media (max-width: 640px) { .ligne-champ { grid-template-columns: minmax(0, 1fr); } }
-    .zone-danger { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px; border: 1px solid rgba(255,61,110,.3); }
-    .btn.danger { color: #FF8AA6; border-color: rgba(255,61,110,.35); }
-    .btn.danger:hover { background: rgba(255,61,110,.1); border-color: #FF3D6E; }
+    .zone-danger { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px; border: 1px solid rgba(233,121,90,.3); }
+    .btn.danger { color: #FF8AA6; border-color: rgba(233,121,90,.35); }
+    .btn.danger:hover { background: rgba(233,121,90,.1); border-color: #E9795A; }
 
     .integre { display: grid; gap: 14px; }
     .integre iframe { width: 100%; height: calc(100vh - 170px); min-height: 560px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--abysse); }
@@ -326,7 +340,7 @@
     /* ---------- Assistant ---------- */
     .fil { display: grid; gap: 12px; max-height: 58vh; min-height: 200px; overflow-y: auto; padding: 4px; align-content: start; }
     .message { padding: 12px 15px; border-radius: 18px; white-space: pre-wrap; max-width: 85%; animation: vue .3s ease-out; overflow-wrap: anywhere; }
-    .message.moi { justify-self: end; color: #060818; background: linear-gradient(100deg, var(--signal), #8BF7E9); border-bottom-right-radius: 6px; }
+    .message.moi { justify-self: end; color: #15110A; background: linear-gradient(180deg, #ECD198, #D9B26F); border-bottom-right-radius: 6px; }
     .message.claude { justify-self: start; background: var(--verre-fort); border: 1px solid var(--bord); border-bottom-left-radius: 6px; }
     .ecrire { display: flex; gap: 10px; align-items: end; }
     .ecrire textarea { min-height: 52px; resize: vertical; }
@@ -355,7 +369,7 @@
     .verre { background-image: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(160,170,255,.09), transparent 45%); }
     .verre { position: relative; }
     .verre:not(.carte-outil)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
-      background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgba(34,230,208,.55), transparent 60%);
+      background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgba(143,211,224,.55), transparent 60%);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
     .chiffre, .panneau, .carte-outil, .raccourci, .jeu, .stat { position: relative; }
     .raccourci, .stat { background-image: radial-gradient(300px circle at var(--mx, -999px) var(--my, -999px), rgba(160,170,255,.08), transparent 45%); }
@@ -368,11 +382,11 @@
     .jeu:hover::after { opacity: 1; }
 
     /* Barre de menu : la pastille active brille */
-    .nav[aria-current="page"] svg { color: var(--signal); filter: drop-shadow(0 0 6px rgba(34,230,208,.6)); }
+    .nav[aria-current="page"] svg { color: var(--signal); filter: drop-shadow(0 0 6px rgba(143,211,224,.6)); }
 
     /* ---------- Palette de commandes ---------- */
     .palette-fond { position: fixed; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; padding: 12vh 16px 16px; background: rgba(3,4,14,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-    .palette { width: min(620px, 100%); max-height: 70vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: rgba(16,19,52,.94); border: 1px solid var(--bord-fort); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(34,230,208,.08); animation: pop .18s ease-out; }
+    .palette { width: min(620px, 100%); max-height: 70vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: rgba(16,19,52,.94); border: 1px solid var(--bord-fort); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(143,211,224,.08); animation: pop .18s ease-out; }
     @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
     .palette-entree { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--bord); }
     .palette-entree svg { width: 20px; height: 20px; color: var(--doux); flex: none; }
@@ -384,15 +398,15 @@
     .resultat svg { width: 18px; height: 18px; color: var(--doux); flex: none; }
     .resultat span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .resultat small { color: var(--doux); font-size: 12px; }
-    .resultat[aria-selected="true"] { background: rgba(34,230,208,.13); }
+    .resultat[aria-selected="true"] { background: rgba(143,211,224,.13); }
     .resultat[aria-selected="true"] svg { color: var(--signal); }
     .palette-pied { display: flex; gap: 16px; padding: 10px 18px; border-top: 1px solid var(--bord); color: var(--doux); font-size: 12px; }
 
     .palette.tel { width: min(460px, 100%); max-height: none; display: block; overflow: auto; }
     .tel-corps { padding: 26px 26px 22px; display: grid; gap: 14px; justify-items: center; text-align: center; }
-    .qr { padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--bord-fort), 0 0 40px rgba(34,230,208,.25); }
+    .qr { padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--bord-fort), 0 0 40px rgba(143,211,224,.25); }
     .qr img, .qr canvas { display: block; width: 232px; height: 232px; }
-    .etapes-tel { display: grid; gap: 4px; font-size: 14px; color: var(--doux); text-align: left; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(6,8,24,.5); border: 1px solid var(--bord); }
+    .etapes-tel { display: grid; gap: 4px; font-size: 14px; color: var(--doux); text-align: left; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(8,9,13,.5); border: 1px solid var(--bord); }
     .etapes-tel p { margin: 0; } .etapes-tel b { color: var(--texte); }
     .toast { position: fixed; z-index: 30; left: 50%; bottom: 28px; translate: -50% 0; padding: 11px 18px; border-radius: 999px; background: var(--verre-fort); border: 1px solid var(--bord-fort); backdrop-filter: blur(12px); font-weight: 600; font-size: 14px; animation: pop .2s ease-out; }
     @media (max-width: 860px) { .toast { bottom: 92px; } }
@@ -412,10 +426,10 @@
 <!-- Icônes et logo -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="bs-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22E6D0"/><stop offset=".5" stop-color="#7C5CFF"/><stop offset="1" stop-color="#FF3D6E"/></linearGradient>
+    <linearGradient id="bs-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FD3E0"/><stop offset=".5" stop-color="#D9B26F"/><stop offset="1" stop-color="#E9795A"/></linearGradient>
     <linearGradient id="bs-lettres" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C2FF"/></linearGradient>
     <linearGradient id="bs-fond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#171C4F"/><stop offset="1" stop-color="#070A1F"/></linearGradient>
-    <radialGradient id="bs-halo" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".45"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bs-halo" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#D9B26F" stop-opacity=".45"/><stop offset="1" stop-color="#D9B26F" stop-opacity="0"/></radialGradient>
     <clipPath id="bs-avant"><rect x="0" y="50" width="100" height="50"/></clipPath>
   </defs>
   <symbol id="i-accueil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 3"/></symbol>
@@ -435,19 +449,19 @@
   <symbol id="i-fichier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
   <symbol id="logo-bs" viewBox="0 0 100 100">
     <defs>
-      <radialGradient id="at-fond" cx=".3" cy=".2" r="1.1"><stop offset="0" stop-color="#262E80"/><stop offset="1" stop-color="#060818"/></radialGradient>
-      <linearGradient id="at-bord" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22E6D0"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient>
+      <radialGradient id="at-fond" cx=".3" cy=".2" r="1.1"><stop offset="0" stop-color="#1A1D26"/><stop offset="1" stop-color="#07080B"/></radialGradient>
+      <linearGradient id="at-bord" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FD3E0"/><stop offset="1" stop-color="#D9B26F"/></linearGradient>
       <radialGradient id="at-noyau" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFE0A0"/><stop offset=".45" stop-color="#FFB547"/><stop offset="1" stop-color="#FF5A4E"/></radialGradient>
       <radialGradient id="at-halo"><stop offset="0" stop-color="#FFB547" stop-opacity=".55"/><stop offset="1" stop-color="#FFB547" stop-opacity="0"/></radialGradient>
     </defs>
     <rect x="5" y="5" width="90" height="90" rx="27" fill="url(#at-fond)"/><rect x="5.6" y="5.6" width="88.8" height="88.8" rx="26.4" fill="none" stroke="url(#at-bord)" stroke-opacity=".6" stroke-width="1.2"/>
     <circle cx="50" cy="50" r="22" fill="url(#at-halo)"/>
     <g fill="none" stroke-width="3.4" stroke-linecap="round">
-      <ellipse cx="50" cy="50" rx="34" ry="12.5" stroke="#22E6D0"/>
-      <ellipse cx="50" cy="50" rx="34" ry="12.5" stroke="#7C5CFF" transform="rotate(60 50 50)"/>
-      <ellipse cx="50" cy="50" rx="34" ry="12.5" stroke="#FF3D6E" transform="rotate(-60 50 50)"/>
+      <ellipse cx="50" cy="50" rx="34" ry="12.5" stroke="#8FD3E0"/>
+      <ellipse cx="50" cy="50" rx="34" ry="12.5" stroke="#D9B26F" transform="rotate(60 50 50)"/>
+      <ellipse cx="50" cy="50" rx="34" ry="12.5" stroke="#E9795A" transform="rotate(-60 50 50)"/>
     </g>
-    <g transform="rotate(0 50 50)"><circle r="3.1" fill="#E9ECFF"><animateMotion dur="3.2s" begin="0s" repeatCount="indefinite" path="M84 50a34 12.5 0 1 1 -68 0a34 12.5 0 1 1 68 0"/></circle></g><g transform="rotate(60 50 50)"><circle r="3.1" fill="#E9ECFF"><animateMotion dur="4.1s" begin="-1.3s" repeatCount="indefinite" path="M84 50a34 12.5 0 1 1 -68 0a34 12.5 0 1 1 68 0"/></circle></g><g transform="rotate(-60 50 50)"><circle r="3.1" fill="#E9ECFF"><animateMotion dur="3.7s" begin="-2.2s" repeatCount="indefinite" path="M84 50a34 12.5 0 1 1 -68 0a34 12.5 0 1 1 68 0"/></circle></g>
+    <g transform="rotate(0 50 50)"><circle r="3.1" fill="#EFE9DE"><animateMotion dur="3.2s" begin="0s" repeatCount="indefinite" path="M84 50a34 12.5 0 1 1 -68 0a34 12.5 0 1 1 68 0"/></circle></g><g transform="rotate(60 50 50)"><circle r="3.1" fill="#EFE9DE"><animateMotion dur="4.1s" begin="-1.3s" repeatCount="indefinite" path="M84 50a34 12.5 0 1 1 -68 0a34 12.5 0 1 1 68 0"/></circle></g><g transform="rotate(-60 50 50)"><circle r="3.1" fill="#EFE9DE"><animateMotion dur="3.7s" begin="-2.2s" repeatCount="indefinite" path="M84 50a34 12.5 0 1 1 -68 0a34 12.5 0 1 1 68 0"/></circle></g>
     <circle cx="50" cy="50" r="8.6" fill="url(#at-noyau)"/>
     <circle cx="47.4" cy="47.2" r="2.6" fill="#fff" opacity=".75"/>
   </symbol>
@@ -686,13 +700,13 @@
     const c = $("#ciel"), x = c.getContext("2d");
     let L, H, couches = [], neb, noeuds = [], filantes = [], prochaine = 1800;
     const vise = { x: .5, y: .5 }, souris = { x: .5, y: .5 }, pointeur = { x: -999, y: -999 };
-    const TEINTES = ["255,255,255", "255,255,255", "205,212,255", "34,230,208", "190,170,255", "255,175,205", "255,215,160"];
+    const TEINTES = ["255,255,255", "255,255,255", "205,212,255", "143,211,224", "190,170,255", "255,175,205", "255,215,160"];
     const etoiles = (n, a, b) => Array.from({ length: Math.round(n) }, () => ({ x: Math.random() * L, y: Math.random() * H, r: a + Math.random() * (b - a), ph: Math.random() * 6.3, v: .0005 + Math.random() * .0022, t: TEINTES[Math.random() * TEINTES.length | 0] }));
     function peindreNebuleuse() {
       const o = document.createElement("canvas"), W = L * 1.15, Hh = H * 1.15, k = .5;
       o.width = Math.ceil(W * k); o.height = Math.ceil(Hh * k);
       const g = o.getContext("2d"); g.scale(k, k); g.globalCompositeOperation = "lighter";
-      const cols = ["124,92,255", "34,230,208", "255,61,110", "77,163,255", "150,90,255", "255,181,71"];
+      const cols = ["217,178,111", "143,211,224", "233,121,90", "77,163,255", "150,90,255", "255,181,71"];
       for (let i = 0; i < 18; i++) {
         const cx = Math.random() * W, cy = Math.random() * Hh, rr = Math.max(W, Hh) * (.1 + Math.random() * .28), col = cols[i % cols.length];
         g.save(); g.translate(cx, cy); g.rotate(Math.random() * 3.2); g.scale(1, .35 + Math.random() * .55);
@@ -741,7 +755,7 @@
         const a = noeuds[i], b = noeuds[j], d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < 170) { x.strokeStyle = `rgba(140,150,255,${((1 - d / 170) * .2).toFixed(3)})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
       }
-      for (const p of noeuds) { x.fillStyle = "rgba(34,230,208,.85)"; x.beginPath(); x.arc(p.x, p.y, 1.7, 0, 7); x.fill(); }
+      for (const p of noeuds) { x.fillStyle = "rgba(143,211,224,.85)"; x.beginPath(); x.arc(p.x, p.y, 1.7, 0, 7); x.fill(); }
       // étoiles filantes
       if (!calme && t > prochaine) {
         prochaine = t + 3000 + Math.random() * 6000;
@@ -751,16 +765,16 @@
       for (const f of filantes) {
         f.x += f.vx; f.y += f.vy; f.vie -= .016;
         const qx = f.x - f.vx * 16, qy = f.y - f.vy * 16, g = x.createLinearGradient(f.x, f.y, qx, qy);
-        g.addColorStop(0, `rgba(255,255,255,${f.vie.toFixed(2)})`); g.addColorStop(.3, `rgba(34,230,208,${(f.vie * .5).toFixed(2)})`); g.addColorStop(1, "rgba(124,92,255,0)");
+        g.addColorStop(0, `rgba(255,255,255,${f.vie.toFixed(2)})`); g.addColorStop(.3, `rgba(143,211,224,${(f.vie * .5).toFixed(2)})`); g.addColorStop(1, "rgba(217,178,111,0)");
         x.strokeStyle = g; x.lineWidth = 1.8; x.lineCap = "round"; x.beginPath(); x.moveTo(f.x, f.y); x.lineTo(qx, qy); x.stroke();
         x.fillStyle = `rgba(255,255,255,${f.vie.toFixed(2)})`; x.beginPath(); x.arc(f.x, f.y, 1.8, 0, 7); x.fill();
       }
       filantes = filantes.filter((f) => f.vie > 0);
-      if (!calme && !document.hidden) requestAnimationFrame(dessin);
+      if (!calme && !document.hidden && !document.documentElement.classList.contains("has-3d")) requestAnimationFrame(dessin);
     };
     addEventListener("resize", () => { taille(); if (calme) dessin(); });
     addEventListener("pointermove", (e) => { vise.x = e.clientX / L; vise.y = e.clientY / H; pointeur.x = e.clientX; pointeur.y = e.clientY; }, { passive: true });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && !calme) requestAnimationFrame(dessin); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !calme && !document.documentElement.classList.contains("has-3d")) requestAnimationFrame(dessin); });
     taille(); dessin();
   })();
 
@@ -771,7 +785,7 @@
   let uidAstre = 0;
   function svgAstre(teinte, style, cle) {
     const u = "as" + (uidAstre++), r = graine(hachage(cle)), f = (n) => (+n).toFixed(1);
-    const c = (l, s = 78, dh = 0) => `hsl(${Math.round(((teinte + dh) % 360 + 360) % 360)} ${Math.round(s)}% ${Math.round(l)}%)`;
+    const c = (l, s = 56, dh = 0) => `hsl(${Math.round(((teinte + dh) % 360 + 360) % 360)} ${Math.round(s)}% ${Math.round(l)}%)`;
     const corps = style === "lave" ? [c(34, 70, 10), c(16, 60), c(5, 40)] : style === "glace" ? [c(97, 70), c(80, 55), c(42, 45)] : [c(82), c(57), c(20, 70)];
     const blob = (x0, y0, s, fill, op) => {
       const n = 7, p = [];
@@ -829,13 +843,13 @@
     ${lune}</svg>`;
   }
   function couronne(cls, n, graineN) {
-    const r = graine(graineN), cols = ["#22E6D0", "#7C5CFF", "#FF3D6E", "#FFB547"];
+    const r = graine(graineN), cols = ["#8FD3E0", "#D9B26F", "#E9795A", "#FFB547"];
     let s = `<svg class="couronne ${cls}" viewBox="-100 -100 200 200" aria-hidden="true">`;
     for (let i = 0; i < n; i++) {
       const l = 8 + r() * (i % 3 ? 16 : 34);
       s += `<line x1="0" y1="-52" x2="0" y2="${-(52 + l).toFixed(1)}" stroke="${cols[i % 4]}" stroke-width="${(1 + r() * 1.8).toFixed(1)}" stroke-linecap="round" opacity="${(.3 + r() * .55).toFixed(2)}" transform="rotate(${(i / n * 360).toFixed(1)})"/>`;
     }
-    return s + `<circle r="58" fill="none" stroke="#7C5CFF" stroke-opacity=".25" stroke-dasharray="1 5"/></svg>`;
+    return s + `<circle r="58" fill="none" stroke="#D9B26F" stroke-opacity=".25" stroke-dasharray="1 5"/></svg>`;
   }
 
   // ---------- Orbites : chaque destination et chaque outil est une planète dessinée, de sa couleur ----------
@@ -890,7 +904,7 @@
       const depart = a * 37, inverse = a % 2 === 1;
       let planetesHtml = "", sillages = "";
       for (let j = 0; j < n; j++, idx++) {
-        const p = liste[idx], ang = depart + j * 360 / n, h = teinteAstre(idx, total), coul = `hsl(${h} 85% 64%)`;
+        const p = liste[idx], ang = depart + j * 360 / n, h = teinteAstre(idx, total), coul = `hsl(${h} 52% 66%)`;
         const trace = inverse ? `conic-gradient(from 0deg, ${coul}, transparent 46deg)` : `conic-gradient(from -46deg, transparent, ${coul} 46deg, transparent 46deg)`;
         const retard = 400 + idx * 170, t = p.cle.startsWith("v:") ? Math.round(taille * 1.1) : taille;
         sillages += `<div class="sillage" style="--a:${ang}deg;--trace:${trace};--retard:${retard}ms"></div>`;
@@ -900,11 +914,14 @@
       html += `<div class="orbite" style="--i:${insets[a]}%;--d:${46 + a * 20}s;--sens:${inverse ? "reverse" : "normal"};--contre:${inverse ? "normal" : "reverse"};--retard-anneau:${a * 160}ms">${sillages}${planetesHtml}</div>`;
     });
     zone.innerHTML = html + `<div class="noyau">${couronne("a", 48, 7)}${couronne("b", 30, 19)}<svg class="logo" role="img" aria-label="BS"><use href="#logo-bs"/></svg></div>`;
+    const boutons = zone.querySelectorAll(".planete > button");
+    window.__planetes3d = liste.map((p, i) => ({ cle: p.cle, nom: p.nom, style: p.style, teinte: teinteAstre(i, total), bouton: boutons[i] }));
+    window.dispatchEvent(new Event("bs-planetes"));
     ajusterOrbites();
     dessinerMinis();
   }
   $("#orbites").addEventListener("click", (ev) => {
-    const b = ev.target.closest(".planete > button"); if (!b || calme || b.dataset.lien) return;
+    const b = ev.target.closest(".planete > button"); if (!b || calme || b.dataset.lien || document.documentElement.classList.contains("has-3d")) return;
     const s = b.querySelector(".astre"); if (s) { s.style.viewTransitionName = "astre"; morphAstre = s; }
   }, true);
   function ajusterOrbites() {
@@ -1027,6 +1044,7 @@
     const el = document.querySelector(`[data-vue="${vue}"]`);
     if (!calme && vue !== vueActuelle && !enTransition) { el.classList.remove("anime"); void el.offsetWidth; el.classList.add("anime"); }
     if (vue !== vueActuelle || vue === "outils") scrollTo({ top: 0 });
+    window.__vue3d = vue; window.dispatchEvent(new CustomEvent("bs-vue", { detail: vue }));
     const titreOutil = vue === "outils" && detail ? (detail.startsWith("nouveau") ? "Nouvel outil" : trouverOutilLocal(detail.split("/")[0])?.nom) : "";
     document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant", admin: "Admin du site" }[vue]) + " – BS";
     const precedente = vueActuelle;
@@ -1133,18 +1151,18 @@
 
   // ---------- Outils (créés depuis cette page, sans code) ----------
   const ICONES = ["etoile", "coeur", "check", "livre", "note", "argent", "sport", "repas", "film", "musique", "idee", "calendrier", "cible", "outil"];
-  const COULEURS = ["#22E6D0", "#7C5CFF", "#FF3D6E", "#FFB547", "#4DA3FF", "#8BE15A"];
+  const COULEURS = ["#8FD3E0", "#D9B26F", "#E9795A", "#FFB547", "#4DA3FF", "#8BE15A"];
   const TYPES = [
     { id: "texte", nom: "Texte court" }, { id: "long", nom: "Texte long" }, { id: "nombre", nom: "Nombre" },
     { id: "date", nom: "Date" }, { id: "case", nom: "Case à cocher" }, { id: "choix", nom: "Liste de choix" },
     { id: "note", nom: "Note sur 5" }, { id: "lien", nom: "Lien" },
   ];
   const MODELES = {
-    films: { nom: "Films et séries", description: "Ce que j'ai vu et ce que j'en ai pensé.", icone: "film", couleur: "#FF3D6E", champs: [
+    films: { nom: "Films et séries", description: "Ce que j'ai vu et ce que j'en ai pensé.", icone: "film", couleur: "#E9795A", champs: [
       { label: "Titre", type: "texte", requis: true }, { label: "Type", type: "choix", options: ["Film", "Série"] }, { label: "Note", type: "note" }, { label: "Vu le", type: "date" }, { label: "Avis", type: "long" }] },
     depenses: { nom: "Dépenses", description: "Où part mon argent.", icone: "argent", couleur: "#FFB547", champs: [
       { label: "Quoi", type: "texte", requis: true }, { label: "Montant", type: "nombre", unite: "€", requis: true }, { label: "Catégorie", type: "choix", options: ["Courses", "Sorties", "Transport", "Abonnements", "Autre"] }, { label: "Date", type: "date" }] },
-    idees: { nom: "Idées", description: "Projets, jeux, vidéos à faire un jour.", icone: "idee", couleur: "#7C5CFF", champs: [
+    idees: { nom: "Idées", description: "Projets, jeux, vidéos à faire un jour.", icone: "idee", couleur: "#D9B26F", champs: [
       { label: "Idée", type: "texte", requis: true }, { label: "Détails", type: "long" }, { label: "Priorité", type: "choix", options: ["Basse", "Moyenne", "Haute"] }, { label: "Faite", type: "case" }] },
     habitudes: { nom: "Habitudes", description: "Mes bonnes résolutions, jour après jour.", icone: "check", couleur: "#8BE15A", champs: [
       { label: "Jour", type: "date", requis: true }, { label: "Sport", type: "case" }, { label: "Lecture", type: "case" }, { label: "Forme du jour", type: "note" }] },
@@ -1235,7 +1253,7 @@
 
   // ----- Atelier : créer ou modifier un outil -----
   function ouvrirAtelier(outil, modele) {
-    const base = outil ? JSON.parse(JSON.stringify(outil)) : JSON.parse(JSON.stringify(MODELES[modele] || { nom: "", description: "", icone: "etoile", couleur: "#22E6D0", champs: [{ label: "Titre", type: "texte", requis: true }] }));
+    const base = outil ? JSON.parse(JSON.stringify(outil)) : JSON.parse(JSON.stringify(MODELES[modele] || { nom: "", description: "", icone: "etoile", couleur: "#8FD3E0", champs: [{ label: "Titre", type: "texte", requis: true }] }));
     brouillon = { id: outil?.id || null, nom: base.nom, description: base.description || "", icone: base.icone, couleur: base.couleur, champs: base.champs.map((c) => ({ ...c, options: c.options || [], unite: c.unite || "" })) };
     $("#outils-zone").innerHTML = `
       <div class="vue" style="gap:22px">
@@ -1715,7 +1733,7 @@
     const zone = $("#tel-qr"); zone.textContent = "";
     const cle = btoa(unescape(encodeURIComponent(moi.cle))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     const lien = location.origin + location.pathname + "#connexion=" + cle + (moi.api.replace(/\/$/, "") !== API_DEFAUT ? "&api=" + encodeURIComponent(moi.api) : "");
-    try { await chargerQr(); new QRCode(zone, { text: lien, width: 464, height: 464, colorDark: "#060818", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); }
+    try { await chargerQr(); new QRCode(zone, { text: lien, width: 464, height: 464, colorDark: "#07080B", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); }
     catch { zone.innerHTML = `<p class="erreur" style="width:232px">Le QR code n'a pas pu s'afficher. Recharge la page et réessaie.</p>`; }
   }
   function fermerTel() { $("#tel").hidden = true; $("#tel-qr").textContent = ""; if (retourFocus && retourFocus !== document.body) retourFocus.focus?.(); }
@@ -1726,6 +1744,12 @@
 
   // Toujours la dernière version, même dans l'appli de l'écran d'accueil
   if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "bs-souris") return;
+    const b = $("#cadre-admin").getBoundingClientRect();
+    window.dispatchEvent(new CustomEvent("bs-souris", { detail: { x: e.data.x + b.left, y: e.data.y + b.top } }));
+  });
 
   // ---------- Lancement ----------
   if (moi && moi.cle) api("GET", "/moi").then((d) => { infoApi = d; demarrer(); }).catch(() => { $("#ecran-connexion").hidden = false; });
