@@ -115,7 +115,8 @@
   const canvas = document.createElement("canvas");
   canvas.id = "salle3d"; canvas.setAttribute("aria-hidden", "true");
   document.body.prepend(canvas);
-  const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" });
+  // Observatoire : le ciel 3D vient de espace/scene3d.js (le même que Mon espace), l'ancienne salle d'arcade ne se dessine plus
+  const gl = html.classList.contains("observatoire") ? null : canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" });
   const etat = { fouet: null, mx: 0, my: 0, cx: 0, cy: 0, px: -1e4, py: -1e4, scroll: scrollY, vitScroll: 0, teinte: null, teinteCible: null, actif: true, t0: performance.now(), sombre: true, ondes: [] };
   window.BS_SALLE = { teinter(c) { etat.teinteCible = c ? hex(c) : null; }, fouet(dir) { etat.fouet = { t: performance.now(), dir: dir || 1 }; } };
   if (!gl) { canvas.remove(); html.classList.add("sans-3d"); }
