@@ -9,7 +9,7 @@
   <link rel="manifest" href="moi.webmanifest">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script type="module" src="espace/scene3d.js?v=4"></script>
-  <script>window.BS_DEFILEMENT = { sections: ".vue > section, .vue > .chiffres, .vue > .deux, .vue > .titre-vue, .vue > .grille-jeux, .vue > #outils-zone", parallaxe: ".salut, .chiffre .mini, .vue > .titre-vue h1", grilles: ".grille-jeux, .grille-outils", reveler: ".deux > *, .activite li" };</script>
+  <script>window.BS_DEFILEMENT = { sections: ".vue > section, .vue > .hub, .vue > .chiffres, .vue > .deux, .vue > .titre-vue, .vue > .grille-jeux, .vue > #outils-zone", parallaxe: ".salut, .chiffre .mini, .vue > .titre-vue h1", grilles: ".grille-jeux, .grille-outils", reveler: ".deux > *, .activite li" };</script>
   <script src="espace/defilement.js?v=1" defer></script>
   <link rel="apple-touch-icon" href="espace/icone-moi-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -223,6 +223,30 @@
     .activite span { color: var(--doux); font-size: 13px; }
 
     .raccourcis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .hub { margin-top: 24px; }
+    .hub-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .hub-tete h2 { font-size: clamp(24px, 3vw, 32px); }
+    .hub-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; perspective: 1200px; grid-auto-flow: dense; }
+    .tuile { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; gap: 4px; min-height: 168px; padding: 20px; border-radius: 22px; text-decoration: none; color: var(--texte);
+      background: linear-gradient(160deg, rgba(30,32,40,.82), rgba(12,13,17,.78)); border: 1px solid var(--bord); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .4s; }
+    .tuile.grande { grid-column: span 2; min-height: 200px; }
+    @media (max-width: 620px) { .tuile.grande { grid-column: auto; } .hub-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .tuile { min-height: 150px; padding: 16px; } }
+    .tuile::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c) 22%, transparent), transparent 65%); }
+    .tuile:hover, .tuile:focus-visible { border-color: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent); }
+    .tuile:hover::before, .tuile:focus-visible::before { opacity: 1; }
+    .tuile-astre { position: absolute; z-index: -1; right: -26px; top: -26px; width: 128px; height: 128px; opacity: .9; transition: transform .8s cubic-bezier(.2,.8,.2,1); transform: translateZ(30px); }
+    .tuile.grande .tuile-astre { width: 168px; height: 168px; right: -20px; top: -40px; }
+    .tuile-astre .astre { width: 100%; height: 100%; overflow: visible; }
+    .tuile:hover .tuile-astre { transform: translateZ(40px) rotate(-14deg) scale(1.08); }
+    .tuile-ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; margin-bottom: auto; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); transform: translateZ(20px); }
+    .tuile-ico svg { width: 20px; height: 20px; }
+    .tuile strong { font: 500 21px/1.15 "Fraunces", Georgia, serif; letter-spacing: -.01em; margin-top: 18px; transform: translateZ(24px); }
+    .tuile .aide { font-size: 13.5px; max-width: 32ch; transform: translateZ(16px); }
+    .tuile em { justify-self: start; margin-top: 6px; font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
+    .tuile-fleche { position: absolute; right: 18px; bottom: 16px; font-style: normal; color: var(--c); opacity: 0; translate: -8px 0; transition: opacity .3s, translate .35s cubic-bezier(.2,.8,.2,1); }
+    .tuile:hover .tuile-fleche { opacity: 1; translate: 0 0; }
+    @media (prefers-reduced-motion: reduce) { .tuile, .tuile-astre { transform: none !important; } }
     .raccourci { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; text-decoration: none; cursor: pointer; text-align: left; border: 1px solid var(--bord); background: rgba(8,9,13,.4); transition: border-color .2s, transform .2s; }
     .raccourci:hover { border-color: var(--bord-fort); transform: translateY(-2px); }
     .raccourci .ico { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(217,178,111,.18); color: #B9A8FF; }
@@ -579,6 +603,11 @@
         <div class="chiffre verre"><span class="mini" data-astre="v:site"></span><span class="aide">Dernière mise à jour du site</span><div class="valeur" id="v-maj" style="font-size:22px">–</div></div>
         <div class="chiffre verre"><span class="mini" data-astre="v:outils"></span><span class="aide">Outils privés</span><div class="valeur"><span id="v-outils">0</span><small>outils</small></div></div>
       </div>
+
+      <section class="hub" aria-labelledby="hub-titre">
+        <div class="hub-tete"><h2 id="hub-titre">Tout ton espace</h2><p class="aide">Chaque page et chaque outil, en un clic.</p></div>
+        <div class="hub-grille" id="hub"></div>
+      </section>
 
       <div class="deux">
         <section class="panneau verre">
@@ -1082,7 +1111,7 @@
     document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant", admin: "Admin du site" }[vue]) + " – BS";
     const precedente = vueActuelle;
     vueActuelle = vue;
-    if (vue === "accueil") { if (precedente !== "accueil" || !$("#orbites").childElementCount) { dessinerOrbites(true); echelonner($(".chiffres")); echelonner($(".raccourcis")); } resume(); }
+    if (vue === "accueil") { if (precedente !== "accueil" || !$("#orbites").childElementCount) { dessinerOrbites(true); echelonner($(".chiffres")); echelonner($(".raccourcis")); $("#hub").dataset.sig = ""; } dessinerHub(); resume(); }
     if (vue === "jeux") dessinerJeux();
     if (vue === "outils") {
       dessinerNavOutils(); dessinerOutils(detail);
@@ -1139,7 +1168,7 @@
     try {
       infoApi = infoApi || await api("GET", "/moi");
       etatApi.className = "etat ok"; etatApi.lastElementChild.textContent = "API en ligne";
-      dessinerNavOutils(); dessinerOrbites();
+      dessinerNavOutils(); dessinerOrbites(); dessinerHub();
       if (vueActuelle !== "accueil") { const { vue, detail } = lireHash(); majAstrePage(vue === "outils" && detail && !detail.startsWith("nouveau") ? "o:" + detail.split("/")[0] : "v:" + vue); }
     } catch { etatApi.className = "etat ko"; etatApi.lastElementChild.textContent = "API injoignable"; }
     chargerActivite();
@@ -1215,9 +1244,43 @@
 
   async function rafraichirOutils() {
     infoApi = await api("GET", "/moi");
-    dessinerNavOutils(); dessinerOrbites();
+    dessinerNavOutils(); dessinerOrbites(); dessinerHub();
     return outils();
   }
+  // Accueil : toutes les entrées du menu en grandes tuiles
+  function dessinerHub() {
+    const zone = $("#hub"); if (!zone) return;
+    const nbJeux = $("#v-jeux")?.textContent || "", outilsApi = (infoApi && infoApi.outils) || [];
+    const tous = [...(typeof INTEGRES !== "undefined" ? INTEGRES : []), ...outilsApi];
+    const moteur = infoApi ? (infoApi.assistant === "claude" ? "Claude" : infoApi.assistant === "gratuit" ? "Gratuit" : "À activer") : "";
+    const t = (o) => `<a class="tuile${o.grande ? " grande" : ""}" ${o.attr} style="--c:${o.c}"><span class="tuile-astre" data-astre="${o.cle}"></span>
+      <span class="tuile-ico"><svg><use href="#${o.ico}"/></svg></span><strong>${esc(o.nom)}</strong><span class="aide">${esc(o.desc)}</span>${o.info ? `<em>${esc(o.info)}</em>` : ""}<i class="tuile-fleche" aria-hidden="true">→</i></a>`;
+    const tuiles = [
+      { cle: "v:jeux", nom: "Jeux", desc: "Tes jeux en ligne sur le site", info: nbJeux && nbJeux !== "0" ? nbJeux + " jeux" : "", ico: "i-jeux", attr: 'href="#jeux" data-aller="jeux"', c: "#D9B26F", grande: true },
+      { cle: "v:outils", nom: "Outils", desc: "Tes outils perso, et en créer un", info: tous.length + " outil" + (tous.length > 1 ? "s" : ""), ico: "i-outils", attr: 'href="#outils" data-aller="outils"', c: "#8FD3E0" },
+      ...tous.map((o) => ({ cle: "o:" + o.id, nom: o.nom, desc: o.description || "Ton outil", info: o.integre ? "" : (o.entrees || 0) + " entrée" + ((o.entrees || 0) > 1 ? "s" : ""), ico: "t-" + (o.icone || "etoile"), attr: `href="#outils/${esc(o.id)}" data-outil="${esc(o.id)}"`, c: o.couleur || "#D9B26F" })),
+      { cle: "v:assistant", nom: "Assistant", desc: "Pose une question, demande une idée", info: moteur, ico: "i-assistant", attr: 'href="#assistant" data-aller="assistant"', c: "#C9D3EA" },
+      { cle: "v:admin", nom: "Admin du site", desc: "Jeux, textes et apparence du site", ico: "i-admin", attr: 'href="#admin" data-aller="admin"', c: "#E9795A", grande: true },
+      { cle: "v:fichiers", nom: "Fichiers", desc: "Le code du site, modifiable ici", ico: "i-fichiers", attr: 'href="#fichiers" data-aller="fichiers"', c: "#A9A293" },
+      { cle: "v:site", nom: "Voir le site", desc: "baptsrlbt.fr, comme tes amis le voient", ico: "i-site", attr: 'href="./" target="_blank" rel="noopener"', c: "#8FD3E0" },
+      { cle: "", nom: "Ouvrir sur mon téléphone", desc: "Un QR code pour te connecter sans clé", ico: "i-tel", attr: 'href="#" data-tel', c: "#D9B26F", grande: true },
+    ];
+    const sig = JSON.stringify(tuiles.map((x) => [x.nom, x.info]));
+    if (zone.dataset.sig === sig) return;
+    zone.dataset.sig = sig;
+    zone.innerHTML = tuiles.map(t).join("");
+    zone.querySelectorAll("[data-astre]").forEach((el) => { const a = el.dataset.astre && astreDe(el.dataset.astre); if (a) el.innerHTML = svgAstre(a.teinte, a.style, el.dataset.astre); });
+    echelonner(zone);
+  }
+  document.addEventListener("click", (e) => { const a = e.target.closest("#hub [data-tel]"); if (a) e.preventDefault(); });
+  if (!calme && matchMedia("(hover: hover)").matches) document.addEventListener("pointermove", (e) => {
+    const tu = e.target.closest(".tuile"); if (!tu) return;
+    const b = tu.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+    tu.style.setProperty("--rx", (-y * 9).toFixed(1) + "deg"); tu.style.setProperty("--ry", (x * 11).toFixed(1) + "deg");
+    tu.style.setProperty("--mx", (e.clientX - b.left) + "px"); tu.style.setProperty("--my", (e.clientY - b.top) + "px");
+  }, { passive: true });
+  document.addEventListener("pointerout", (e) => { const tu = e.target.closest?.(".tuile"); if (tu && !tu.contains(e.relatedTarget)) { tu.style.setProperty("--rx", "0deg"); tu.style.setProperty("--ry", "0deg"); } });
+
   function dessinerNavOutils() {
     const { vue, detail } = lireHash();
     const actif = vue === "outils" ? detail.split("/")[0] : "";
