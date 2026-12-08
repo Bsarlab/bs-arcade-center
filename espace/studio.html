@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07080B">
+<title>Studio d'images – BS</title>
+<link rel="icon" href="icone-moi-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --encre:#07080B; --nuit:#0E1016; --panneau:rgba(20,22,29,.78); --panneau2:rgba(12,13,18,.82);
+  --ligne:rgba(239,233,222,.12); --ligne2:rgba(239,233,222,.26);
+  --ivoire:#EFE9DE; --sourd:#A9A293; --laiton:#D9B26F; --laiton2:#ECD198; --laiton3:#C9935A; --glacier:#8FD3E0; --braise:#E9795A; --pro:#B9A4F2;
+  --r:20px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(217,178,111,.10),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(143,211,224,.08),transparent 60%),var(--encre);
+  color:var(--ivoire);font:15.5px/1.55 "Manrope",system-ui,sans-serif;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--laiton);outline-offset:3px;border-radius:10px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:500;margin:0;letter-spacing:-.015em;line-height:1.1}
+svg{flex:none}
+
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:980px;margin:0 auto}
+
+/* ---------- barre du haut ---------- */
+.barre{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--ligne)}
+.barre h1{font-size:22px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.barre h1 i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(233,121,90,.14);border:1px solid rgba(233,121,90,.4);color:var(--braise)}
+.barre h1 i svg{width:16px;height:16px}
+.icone-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--ligne);background:var(--panneau2);font-weight:600;font-size:13.5px;transition:border-color .2s,background .2s}
+.icone-btn:hover{border-color:var(--ligne2);background:rgba(30,32,40,.9)}
+.icone-btn svg{width:16px;height:16px}
+@media (max-width:560px){.icone-btn span{display:none}.icone-btn{padding:0 10px}}
+.jauges{display:flex;gap:8px}
+.jauge{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 8px;border-radius:12px;border:1px solid var(--ligne);background:var(--panneau2);font-size:12.5px;line-height:1.15;white-space:nowrap}
+.jauge b{display:block;font-size:13.5px}
+.jauge small{color:var(--sourd)}
+.anneau{width:24px;height:24px;transform:rotate(-90deg)}
+.anneau circle{fill:none;stroke-width:3.2}
+.anneau .fond{stroke:rgba(239,233,222,.12)}
+.anneau .val{stroke:var(--laiton);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.jauge.pro .val{stroke:var(--pro)}
+.jauge.pro.pulse{animation:pulse 1s}
+@keyframes pulse{40%{border-color:var(--pro);box-shadow:0 0 0 4px rgba(185,164,242,.15)}}
+@media (max-width:720px){.jauge small{display:none}}
+@media (max-width:480px){.barre{gap:6px;padding:10px 10px 8px}.barre h1{display:none}.jauges{margin-right:auto}.jauge{padding:0 9px 0 6px;font-size:12px}.jauge b{font-size:12.5px}.saisie{padding-inline:10px}.outils{flex-wrap:nowrap;gap:5px}.puce-btn{padding:0 9px}.puce-btn.format svg{display:none}}
+
+/* ---------- fil de discussion ---------- */
+.fil{overflow-y:auto;padding:22px 16px 30px;scroll-behavior:smooth;overscroll-behavior:contain}
+.fil-dedans{display:grid;gap:22px}
+.accueil{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;padding:30px 4px}
+.accueil h2{font-size:clamp(30px,5vw,44px);font-variation-settings:"opsz" 144}
+.accueil p{margin:0;color:var(--sourd);max-width:44ch}
+.idees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(640px,100%);margin-top:14px}
+@media (max-width:560px){.idees{grid-template-columns:1fr}}
+.idee{text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--ligne);background:var(--panneau);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s}
+.idee:hover{transform:translateY(-2px);border-color:rgba(217,178,111,.45)}
+.idee b{display:block;font-size:14px}
+.idee span{font-size:13px;color:var(--sourd)}
+
+.msg-moi{justify-self:end;max-width:min(560px,88%);display:grid;justify-items:end;gap:6px;animation:monte .35s cubic-bezier(.2,.8,.2,1)}
+.bulle{padding:11px 15px;border-radius:18px 18px 6px 18px;background:#1B1D24;border:1px solid var(--ligne);white-space:pre-wrap;overflow-wrap:anywhere}
+.refs-msg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.refs-msg img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--ligne2)}
+.puces{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.puce{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--ligne);color:var(--sourd);background:var(--panneau2)}
+.puce.m9b{color:var(--laiton2);border-color:rgba(217,178,111,.45)}
+.puce.mpro{color:var(--pro);border-color:rgba(185,164,242,.5)}
+@keyframes monte{from{opacity:0;transform:translateY(10px)}}
+
+.msg-studio{max-width:min(620px,100%);display:grid;gap:10px;animation:monte .4s cubic-bezier(.2,.8,.2,1)}
+.cadre{position:relative;width:100%;border-radius:18px;overflow:hidden;background:#0B0C10;border:1px solid var(--ligne);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.cadre canvas,.cadre img{display:block;width:100%;height:100%;object-fit:cover}
+.cadre canvas{position:absolute;inset:0;transition:filter .3s}
+.cadre img{position:relative}
+.cadre img.revele{animation:revele 1.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes revele{0%{filter:blur(26px) saturate(0) brightness(1.4);transform:scale(1.04);clip-path:circle(0% at 50% 50%)}35%{clip-path:circle(75% at 50% 50%)}100%{filter:none;transform:none;clip-path:circle(100% at 50% 50%)}}
+.cadre.detoure{background:repeating-conic-gradient(#1a1c22 0 25%,#121318 0 50%) 0 0/22px 22px}
+.etat{position:absolute;left:14px;right:14px;bottom:14px;display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(7,8,11,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--ligne)}
+.etat-ligne{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600}
+.etat-ligne span:last-child{margin-left:auto;color:var(--sourd);font-variant-numeric:tabular-nums;font-weight:500}
+.etat-ligne svg{width:20px;height:20px;animation:tourne 1.8s linear infinite;color:var(--laiton)}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.barre-prog{height:3px;border-radius:3px;background:rgba(239,233,222,.12);overflow:hidden}
+.barre-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--laiton3),var(--laiton2));transition:width .4s linear}
+.msg-studio.pro .barre-prog i{background:linear-gradient(90deg,#8E7BD6,var(--pro))}
+.legende{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--sourd)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.action{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;border:1px solid var(--ligne);background:var(--panneau2);font-size:13px;font-weight:600;transition:border-color .2s,transform .2s}
+.action:hover{border-color:rgba(217,178,111,.5);transform:translateY(-1px)}
+.action svg{width:15px;height:15px}
+.erreur-carte{padding:14px 16px;border-radius:16px;border:1px solid rgba(233,121,90,.5);background:rgba(233,121,90,.08);color:#F4C2B2;display:grid;gap:10px;justify-items:start;animation:secoue .45s}
+@keyframes secoue{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* ---------- zone de saisie ---------- */
+.saisie{padding:8px 16px calc(14px + env(safe-area-inset-bottom))}
+.boite{position:relative;border-radius:22px;border:1px solid var(--ligne2);background:linear-gradient(180deg,rgba(26,28,36,.92),rgba(14,15,20,.95));box-shadow:0 -10px 40px rgba(0,0,0,.35);transition:border-color .3s,box-shadow .3s}
+.boite:focus-within{border-color:rgba(217,178,111,.55)}
+.boite.m9b{border-color:rgba(217,178,111,.8);box-shadow:0 0 0 4px rgba(217,178,111,.12),0 -10px 40px rgba(0,0,0,.35)}
+.boite.mpro{border-color:rgba(185,164,242,.85);box-shadow:0 0 0 4px rgba(185,164,242,.14),0 -10px 40px rgba(0,0,0,.35)}
+.boite.survol{border-style:dashed;border-color:var(--glacier)}
+.refs{display:flex;gap:8px;padding:12px 12px 0;flex-wrap:wrap}
+.ref{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--ligne2);animation:monte .3s}
+.ref img{width:100%;height:100%;object-fit:cover}
+.ref button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(7,8,11,.8);display:grid;place-items:center;font-size:13px;line-height:1}
+textarea{display:block;width:100%;min-height:52px;max-height:200px;resize:none;border:0;background:none;padding:14px 16px 6px;outline:none;line-height:1.5}
+textarea::placeholder{color:#7D776B}
+.outils{display:flex;align-items:center;gap:6px;padding:6px 8px 8px;flex-wrap:wrap}
+.puce-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:11px;border:1px solid var(--ligne);background:rgba(7,8,11,.4);font-size:13px;font-weight:700;color:var(--sourd);transition:color .2s,border-color .2s,background .2s}
+.puce-btn:hover{color:var(--ivoire);border-color:var(--ligne2)}
+.puce-btn svg{width:16px;height:16px}
+.puce-btn select{appearance:none;border:0;background:none;font-weight:700;padding-right:2px;outline:none;cursor:pointer}
+.puce-btn select option{background:#15161c;color:var(--ivoire)}
+.puce-btn[aria-pressed="true"].b9b{color:#15110A;background:linear-gradient(100deg,var(--laiton),var(--laiton2));border-color:transparent}
+.puce-btn[aria-pressed="true"].bpro{color:#120E1F;background:linear-gradient(100deg,#A792EA,#D3C6FA);border-color:transparent}
+.puce-btn.bpro:not([aria-pressed="true"]){color:#C9BCF5}
+.espace{flex:1}
+.cout{font-size:12px;color:var(--sourd);white-space:nowrap;margin-right:4px}
+@media (max-width:520px){.cout{display:none}}
+.envoyer{width:40px;height:40px;border-radius:13px;border:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--laiton2),var(--laiton3));color:#15110A;box-shadow:0 6px 18px rgba(217,178,111,.3);transition:transform .2s,opacity .2s,filter .2s}
+.envoyer:hover{transform:translateY(-1px) scale(1.04)}
+.envoyer:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.envoyer svg{width:18px;height:18px}
+.boite.mpro .envoyer{background:linear-gradient(135deg,#D3C6FA,#8E7BD6);color:#120E1F;box-shadow:0 6px 18px rgba(185,164,242,.3)}
+.aide{font-size:11.5px;color:#7D776B;text-align:center;margin-top:7px}
+@media (hover:none){.aide{display:none}}
+
+/* ---------- historique ---------- */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;animation:fondu .25s}
+@keyframes fondu{from{opacity:0}}
+.tiroir{position:fixed;z-index:21;top:0;bottom:0;left:0;width:min(340px,88vw);padding:16px;background:#0D0E13;border-right:1px solid var(--ligne);display:grid;grid-template-rows:auto 1fr;gap:12px;animation:glisse .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes glisse{from{transform:translateX(-100%)}}
+.tiroir h2{font-size:20px}
+.liste{overflow-y:auto;display:grid;gap:6px;align-content:start}
+.disc{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid transparent;text-align:left;background:none;width:100%}
+.disc:hover,.disc.actif{background:var(--panneau);border-color:var(--ligne)}
+.disc img,.disc .vignette{width:44px;height:44px;border-radius:9px;object-fit:cover;background:#16171d;flex:none}
+.disc div{min-width:0;flex:1}
+.disc b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.disc small{color:var(--sourd);font-size:12px}
+.disc .suppr{opacity:.5;background:none;border:0;padding:6px}
+.disc .suppr:hover{opacity:1;color:var(--braise)}
+
+.toast{position:fixed;left:50%;bottom:110px;translate:-50% 0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:rgba(14,15,20,.94);border:1px solid rgba(217,178,111,.5);box-shadow:0 14px 40px rgba(0,0,0,.45);font-weight:600;font-size:14px;animation:toast .5s cubic-bezier(.2,1.4,.4,1)}
+.toast.erreur{border-color:rgba(233,121,90,.6);color:#F4C2B2}
+@keyframes toast{from{opacity:0;translate:-50% 14px;scale:.94}}
+.connexion{display:grid;place-items:center;height:100%;text-align:center;padding:30px;color:var(--sourd)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pinceau" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L11 15.8 8.2 13Z"/><path d="M7.5 14.5c-2 0-3.5 1.5-3.5 3.5 0 1.2-.8 2-2 2 1 1.3 2.6 2 4.5 2 2.8 0 4.5-1.8 4.5-4.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-trombone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.6a3.3 3.3 0 0 1 4.7 4.7L10 17.3a1.7 1.7 0 0 1-2.4-2.4l8-7.9"/></symbol>
+  <symbol id="i-format" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/></symbol>
+  <symbol id="i-etincelle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-couronne" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></symbol>
+  <symbol id="i-envoyer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-retouche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-varier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></symbol>
+  <symbol id="i-copier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-detour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.4 2.7-4 5-4s4.2 1.6 5 4"/></symbol>
+  <symbol id="i-atome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></symbol>
+  <symbol id="i-poubelle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="barre">
+    <h1><i><svg><use href="#i-pinceau"/></svg></i><span>Studio</span></h1>
+    <div class="jauges">
+      <div class="jauge gratuit" id="j-gratuit" title="Part gratuite Cloudflare : 10 000 neurones par jour, rechargée chaque nuit à 1 h">
+        <svg class="anneau" viewBox="0 0 24 24"><circle class="fond" cx="12" cy="12" r="9.5"/><circle class="val" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg>
+        <div><b id="j-gratuit-val">…</b><small>gratuites aujourd'hui</small></div>
+      </div>
+      <div class="jauge pro" id="j-pro" title="Mode Pro (Nano Banana Pro) : dépense de ce mois, plafonnée">
+        <svg class="anneau" viewBox="0 0 24 24"><circle class="fond" cx="12" cy="12" r="9.5"/><circle class="val" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg>
+        <div><b id="j-pro-val">…</b><small id="j-pro-sous">ce mois-ci</small></div>
+      </div>
+    </div>
+    <button class="icone-btn" type="button" id="b-hist" aria-label="Historique"><svg><use href="#i-hist"/></svg><span>Historique</span></button>
+    <button class="icone-btn" type="button" id="b-nouveau" aria-label="Nouvelle discussion"><svg><use href="#i-plus"/></svg><span>Nouvelle</span></button>
+  </header>
+
+  <main class="fil" id="fil" aria-live="polite"><div class="fil-dedans" id="fil-dedans"></div></main>
+
+  <footer class="saisie">
+    <div class="boite" id="boite">
+      <div class="refs" id="refs" hidden></div>
+      <label for="prompt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ton prompt</label>
+      <textarea id="prompt" rows="1" maxlength="2000" placeholder="Décris l'image… ou joins un design à retravailler"></textarea>
+      <div class="outils">
+        <button class="puce-btn" type="button" id="b-joindre" aria-label="Joindre des images"><svg><use href="#i-trombone"/></svg></button>
+        <input type="file" id="fichiers" accept="image/*" multiple hidden>
+        <label class="puce-btn format" title="Format de l'image"><svg><use href="#i-format"/></svg>
+          <select id="format" aria-label="Format">
+            <option value="carre">Carré</option><option value="portrait">Portrait</option><option value="paysage">Paysage</option><option value="story">Story</option><option value="banniere">Bannière</option>
+          </select>
+        </label>
+        <button class="puce-btn b9b" type="button" id="b-9b" aria-pressed="false" title="La prochaine image sera faite avec Klein 9B (gratuit, plus soigné), puis retour au 4B"><svg><use href="#i-etincelle"/></svg>9B</button>
+        <button class="puce-btn bpro" type="button" id="b-pro" aria-pressed="false" title="La prochaine image sera faite avec Nano Banana Pro (payant, meilleur rendu), puis retour au 4B"><svg><use href="#i-couronne"/></svg>Pro</button>
+        <span class="espace"></span>
+        <span class="cout" id="cout"></span>
+        <button class="envoyer" type="button" id="b-envoyer" aria-label="Générer" disabled><svg><use href="#i-envoyer"/></svg></button>
+      </div>
+    </div>
+    <p class="aide">Entrée pour générer · Maj + Entrée pour aller à la ligne · colle ou glisse une image pour la retravailler</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MOI = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
+  if (!MOI) { $("#app").innerHTML = `<div class="connexion"><div><h2 style="color:var(--ivoire);margin-bottom:8px">Studio d'images</h2><p>Ouvre le Studio depuis ton espace pour être connecté à ton API.</p></div></div>`; return; }
+
+  const FORMATS = { carre: [1, 1], portrait: [3, 4], paysage: [4, 3], story: [9, 16], banniere: [21, 9] };
+  const NOMS = { "4b": "Klein 4B", "9b": "Klein 9B", pro: "Nano Banana Pro" };
+  const PHASES = ["Lecture du prompt", "Composition", "Formes et volumes", "Lumière et matières", "Détails", "Finitions"];
+  const IDEES = [
+    ["Personnage de jeu", "Un héros de jeu d'aventure en armure légère, vue de face, style illustration 3D stylisée, fond uni gris clair"],
+    ["Affiche du midi", "Une affiche néon pour le tournoi Rocket League du midi, voitures en plein saut, ambiance nuit, texte « KICKOFF »"],
+    ["Décor réaliste", "Une planète de lave vue depuis l'orbite, photo réaliste, étoiles et nébuleuse en arrière-plan"],
+    ["Icône d'appli", "Une icône d'application ronde : un atome doré sur fond nuit, rendu 3D brillant, minimaliste"],
+  ];
+
+  // ---------- stockage local (IndexedDB) : discussions et images ----------
+  let db;
+  const ouvrirBase = () => new Promise((ok, ko) => { const r = indexedDB.open("bs-studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("discussions", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  const tx = (mode, f) => new Promise((ok, ko) => { const t = db.transaction("discussions", mode); const s = t.objectStore("discussions"); const r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); });
+  const lireTout = () => tx("readonly", (s) => s.getAll());
+  const ecrire = (d) => tx("readwrite", (s) => s.put(d));
+  const effacer = (id) => tx("readwrite", (s) => s.delete(id));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  let disc = null, quota = null, mode = "4b", refs = [];
+  const urls = new Map();
+  const urlDe = (m) => { if (!m.image) return ""; if (!urls.has(m.id)) urls.set(m.id, URL.createObjectURL(m.image)); return urls.get(m.id); };
+
+  // ---------- API ----------
+  async function api(methode, chemin, corps) {
+    const r = await fetch(MOI.api.replace(/\/$/, "") + chemin, { method: methode, cache: "no-store", headers: { Authorization: "Bearer " + MOI.cle, ...(corps ? { "Content-Type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error((data.erreur && data.erreur.message) || data.error || "Erreur " + r.status); e.code = data.erreur && data.erreur.code; throw e; }
+    return data;
+  }
+
+  // ---------- jauges ----------
+  function majJauges() {
+    if (!quota) return;
+    const anneau = (el, frac) => { el.querySelector(".val").style.strokeDashoffset = String(59.7 * (1 - Math.max(0, Math.min(1, frac)))); };
+    const c4 = quota.couts?.["4b"] || 105, c9 = quota.couts?.["9b"] || 1364;
+    $("#j-gratuit-val").textContent = `≈ ${Math.floor(quota.reste / c4)} images`;
+    $("#j-gratuit").title = `Part gratuite Cloudflare : ${quota.reste} neurones restants sur ${quota.quota} (≈ ${Math.floor(quota.reste / c4)} en 4B ou ${Math.floor(quota.reste / c9)} en 9B). Recharge chaque nuit à 1 h.`;
+    anneau($("#j-gratuit"), quota.reste / quota.quota);
+    const p = quota.pro;
+    if (p) {
+      const eur = (n) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+      $("#j-pro-val").textContent = p.actif ? `${eur(p.depenseEur)} / ${p.plafondEur} €` : "Pro à brancher";
+      $("#j-pro-sous").textContent = p.actif ? `${p.images} image${p.images > 1 ? "s" : ""} Pro ce mois-ci` : "clé Gemini manquante";
+      $("#j-pro").title = p.actif ? `Mode Pro : ${eur(p.depenseEur)} dépensés ce mois-ci sur un plafond de ${p.plafondEur} € (≈ ${eur(p.prixImageEur)} l'image).` : "Ajoute la clé GEMINI_API_KEY dans Cloudflare pour activer le mode Pro.";
+      anneau($("#j-pro"), p.depenseEur / p.plafondEur);
+    }
+    majCout();
+  }
+  function majCout() {
+    const c = $("#cout");
+    if (mode === "pro") c.textContent = quota?.pro ? `≈ ${quota.pro.prixImageEur.toLocaleString("fr-FR")} € l'image` : "";
+    else if (mode === "9b") c.textContent = "Gratuit · ≈ 1 365 neurones";
+    else c.textContent = "Gratuit";
+  }
+  const chargerQuota = () => api("GET", "/atelier/quota").then((q) => { quota = q; majJauges(); }).catch(() => {});
+
+  // ---------- modes 9B / Pro (valables pour la prochaine image) ----------
+  function choisirMode(m) {
+    mode = m;
+    $("#b-9b").setAttribute("aria-pressed", String(m === "9b"));
+    $("#b-pro").setAttribute("aria-pressed", String(m === "pro"));
+    $("#boite").classList.toggle("m9b", m === "9b"); $("#boite").classList.toggle("mpro", m === "pro");
+    $("#b-envoyer").setAttribute("aria-label", "Générer avec " + NOMS[m]);
+    majCout();
+  }
+  $("#b-9b").onclick = () => choisirMode(mode === "9b" ? "4b" : "9b");
+  $("#b-pro").onclick = () => {
+    if (mode !== "pro" && quota?.pro && !quota.pro.actif) { toast("Le mode Pro attend la clé Gemini dans Cloudflare", "erreur"); }
+    choisirMode(mode === "pro" ? "4b" : "pro");
+  };
+
+  // ---------- images jointes ----------
+  function redimensionner(source, max, type = "image/jpeg") {
+    return new Promise((ok, ko) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const x = c.getContext("2d"); if (type === "image/jpeg") { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL(type, .9));
+      };
+      img.onerror = () => ko(new Error("Image illisible")); img.src = source;
+    });
+  }
+  const lireFichier = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+  async function ajouterRefs(fichiers) {
+    for (const f of [...fichiers].filter((f) => /^image\//.test(f.type))) {
+      if (refs.length >= 6) { toast("6 images maximum", "erreur"); break; }
+      try { refs.push(await redimensionner(await lireFichier(f), 1024, f.type === "image/png" ? "image/png" : "image/jpeg")); } catch { toast("Cette image est illisible", "erreur"); }
+    }
+    dessinerRefs();
+  }
+  function dessinerRefs() {
+    const z = $("#refs"); z.hidden = !refs.length;
+    z.innerHTML = refs.map((r, i) => `<div class="ref"><img src="${r}" alt="Image jointe ${i + 1}"><button type="button" data-retirer="${i}" aria-label="Retirer">×</button></div>`).join("");
+    majEnvoyer();
+  }
+  $("#refs").onclick = (e) => { const b = e.target.closest("[data-retirer]"); if (b) { refs.splice(+b.dataset.retirer, 1); dessinerRefs(); } };
+  $("#b-joindre").onclick = () => $("#fichiers").click();
+  $("#fichiers").onchange = (e) => { ajouterRefs(e.target.files); e.target.value = ""; };
+  document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); ajouterRefs(f); } });
+  ["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); $("#boite").classList.add("survol"); } }));
+  ["dragleave", "drop"].forEach((t) => document.addEventListener(t, (e) => { if (t === "drop") { e.preventDefault(); ajouterRefs(e.dataTransfer.files); } if (t === "drop" || !e.relatedTarget) $("#boite").classList.remove("survol"); }));
+
+  // ---------- saisie ----------
+  const champ = $("#prompt");
+  const ajuster = () => { champ.style.height = "auto"; champ.style.height = Math.min(200, champ.scrollHeight) + "px"; };
+  const majEnvoyer = () => { $("#b-envoyer").disabled = !champ.value.trim(); };
+  champ.addEventListener("input", () => { ajuster(); majEnvoyer(); });
+  champ.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches) { e.preventDefault(); envoyer(); } });
+  $("#b-envoyer").onclick = () => envoyer();
+
+  // ---------- affichage du fil ----------
+  function dessinerFil() {
+    const z = $("#fil-dedans");
+    if (!disc || !disc.messages.length) {
+      z.innerHTML = `<div class="accueil"><h2>Qu'est-ce qu'on crée ?</h2><p>Décris une image, ou joins un design pour le retravailler. Le 4B est gratuit ; garde le 9B et le Pro pour les versions finales.</p>
+        <div class="idees">${IDEES.map(([t, p]) => `<button class="idee" type="button" data-idee="${esc(p)}"><b>${esc(t)}</b><span>${esc(p.length > 70 ? p.slice(0, 68) + "…" : p)}</span></button>`).join("")}</div></div>`;
+      return;
+    }
+    z.innerHTML = "";
+    disc.messages.forEach((m) => z.appendChild(noeud(m)));
+    $("#fil").scrollTop = $("#fil").scrollHeight;
+  }
+  $("#fil-dedans").addEventListener("click", (e) => { const b = e.target.closest("[data-idee]"); if (b) { champ.value = b.dataset.idee; ajuster(); majEnvoyer(); champ.focus(); } });
+
+  function noeud(m) {
+    const el = document.createElement("div");
+    el.dataset.id = m.id;
+    if (m.role === "moi") {
+      el.className = "msg-moi";
+      el.innerHTML = `${m.refs?.length ? `<div class="refs-msg">${m.refs.map((r) => `<img src="${r}" alt="">`).join("")}</div>` : ""}
+        <div class="bulle">${esc(m.prompt)}</div>
+        <div class="puces"><span class="puce">${esc($("#format").querySelector(`[value="${m.format}"]`)?.textContent || "")}</span><span class="puce ${m.modele === "9b" ? "m9b" : m.modele === "pro" ? "mpro" : ""}">${NOMS[m.modele]}</span></div>`;
+      return el;
+    }
+    el.className = "msg-studio" + (m.modele === "pro" ? " pro" : "");
+    const [rw, rh] = FORMATS[m.format] || [1, 1];
+    if (m.etat === "erreur") {
+      el.innerHTML = `<div class="erreur-carte"><span>${esc(m.erreur)}</span><button class="action" type="button" data-refaire="${m.id}"><svg><use href="#i-varier"/></svg>Réessayer</button></div>`;
+      return el;
+    }
+    if (m.etat === "encours") {
+      el.innerHTML = `<div class="cadre" style="aspect-ratio:${rw}/${rh}"><canvas></canvas>
+        <div class="etat"><div class="etat-ligne"><svg><use href="#i-atome"/></svg><span class="phase">${PHASES[0]}</span><span class="chrono">0 s</span></div><div class="barre-prog"><i></i></div></div></div>
+        <div class="legende">${NOMS[m.modele]} est en train de créer ton image…</div>`;
+      requestAnimationFrame(() => animer(el, m));
+      return el;
+    }
+    el.innerHTML = `<div class="cadre${m.detoure ? " detoure" : ""}" style="aspect-ratio:${m.l && m.h ? m.l + "/" + m.h : rw + "/" + rh}"><img src="${urlDe(m)}" alt="${esc(m.prompt)}" ${m.nouveau ? 'class="revele"' : ""}></div>
+      <div class="actions">
+        <button class="action" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button>
+        <button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button>
+        <button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button>
+        <button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button>
+        <button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le prompt</button>
+      </div>
+      <div class="legende"><span class="puce ${m.modele === "9b" ? "m9b" : m.modele === "pro" ? "mpro" : ""}">${NOMS[m.modele]}</span>${m.duree ? `<span>${Math.round(m.duree / 1000)} s</span>` : ""}${m.modele === "pro" && m.coutEur ? `<span>· ${m.coutEur.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}</span>` : `<span>· gratuit</span>`}</div>`;
+    m.nouveau = false;
+    return el;
+  }
+
+  // Animation pendant la génération : un nuage de couleurs qui se « développe » comme une photo
+  const durees = (() => { try { return JSON.parse(localStorage.getItem("bs-studio-durees")) || {}; } catch { return {}; } })();
+  const dureeAttendue = (m) => durees[m] || { "4b": 7000, "9b": 15000, pro: 30000 }[m];
+  function animer(el, m) {
+    const cv = el.querySelector("canvas"), x = cv.getContext("2d"), barre = el.querySelector(".barre-prog i"), phase = el.querySelector(".phase"), chrono = el.querySelector(".chrono");
+    cv.width = 96; cv.height = Math.round(96 * (FORMATS[m.format] || [1, 1])[1] / (FORMATS[m.format] || [1, 1])[0]);
+    const teintes = m.modele === "pro" ? ["185,164,242", "143,211,224", "233,121,90"] : ["217,178,111", "143,211,224", "233,121,90"];
+    const graines = teintes.map((_, i) => [Math.random() * 6, Math.random() * 6, .4 + i * .15]);
+    const debut = m.debut || Date.now(), attendu = dureeAttendue(m.modele);
+    const pas = () => {
+      if (!el.isConnected || m.etat !== "encours") return;
+      const t = Date.now() - debut, p = 1 - Math.exp(-t / attendu * 2.1);
+      x.fillStyle = "#0A0B0F"; x.fillRect(0, 0, cv.width, cv.height);
+      x.globalCompositeOperation = "lighter";
+      graines.forEach(([a, b, v], i) => {
+        const s = t / 1000 * v, px = cv.width * (.5 + .32 * Math.sin(s + a)), py = cv.height * (.5 + .3 * Math.cos(s * .8 + b));
+        const g = x.createRadialGradient(px, py, 0, px, py, cv.width * (.45 + .15 * p));
+        g.addColorStop(0, `rgba(${teintes[i]},${.55 + .2 * p})`); g.addColorStop(1, `rgba(${teintes[i]},0)`);
+        x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
+      });
+      x.globalCompositeOperation = "source-over";
+      const grain = x.getImageData(0, 0, cv.width, cv.height), d = grain.data;
+      for (let k = 0; k < d.length; k += 4) { const n = (Math.random() - .5) * 60 * (1 - p * .7); d[k] += n; d[k + 1] += n; d[k + 2] += n; }
+      x.putImageData(grain, 0, 0);
+      cv.style.filter = `blur(${(10 - p * 7).toFixed(1)}px) saturate(${(.6 + p * .6).toFixed(2)})`;
+      barre.style.width = (Math.min(.96, p) * 100).toFixed(1) + "%";
+      phase.textContent = PHASES[Math.min(PHASES.length - 1, Math.floor(p * PHASES.length))];
+      chrono.textContent = Math.floor(t / 1000) + " s";
+      if (calme) setTimeout(pas, 1000); else requestAnimationFrame(pas);
+    };
+    pas();
+  }
+
+  function remplacer(m) {
+    const ancien = document.querySelector(`[data-id="${m.id}"]`);
+    if (ancien) ancien.replaceWith(noeud(m));
+  }
+
+  // ---------- générer ----------
+  async function envoyer(base) {
+    const prompt = base ? base.prompt : champ.value.trim();
+    if (!prompt) return;
+    if (!disc) disc = nouvelleDisc();
+    const modele = base ? base.modele : mode, format = base ? base.format : $("#format").value, mesRefs = base ? base.refs : refs.slice();
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    const moi = { id: uid(), role: "moi", prompt, refs: await Promise.all(mesRefs.map((r) => redimensionner(r, 160))), format, modele, t: Date.now() };
+    const rep = { id: uid(), role: "studio", etat: "encours", prompt, format, modele, refsEnvoi: mesRefs, debut: Date.now() };
+    if (!disc.messages.length) $("#fil-dedans").innerHTML = "";
+    disc.messages.push(moi, rep); disc.titre = disc.titre || prompt.slice(0, 60); disc.maj = Date.now();
+    $("#fil-dedans").append(noeud(moi), noeud(rep)); $("#fil").scrollTop = $("#fil").scrollHeight;
+    if (!base) { champ.value = ""; refs = []; dessinerRefs(); ajuster(); majEnvoyer(); if (mode !== "4b") choisirMode("4b"); }
+    sauver();
+    try {
+      // Klein n'accepte que des références de moins de 512 px ; le Pro les veut en grand
+      const envoi = modele === "pro" ? mesRefs : await Promise.all(mesRefs.slice(0, 4).map((r) => redimensionner(r, 496)));
+      const r = await api("POST", "/atelier/generer", { prompt, modele, format, images: envoi, graine: Math.floor(Math.random() * 2147483647) });
+      const blob = await (await fetch(r.image)).blob();
+      const dims = await new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([0, 0]); i.src = r.image; });
+      Object.assign(rep, { etat: "fini", image: blob, l: dims[0], h: dims[1], duree: Date.now() - rep.debut, coutEur: r.coutEur || 0, nouveau: true });
+      durees[modele] = Math.round((durees[modele] || rep.duree) * .6 + rep.duree * .4); try { localStorage.setItem("bs-studio-durees", JSON.stringify(durees)); } catch {}
+      if (r.quota) { quota = { ...quota, ...r.quota }; }
+      if (r.pro) { quota = { ...(quota || {}), pro: r.pro }; $("#j-pro").classList.remove("pulse"); void $("#j-pro").offsetWidth; $("#j-pro").classList.add("pulse"); }
+      majJauges();
+      notifier(rep);
+    } catch (e) {
+      Object.assign(rep, { etat: "erreur", erreur: e.message || "La génération a échoué" });
+      if (e.code === "quota_atteint" || e.code === "plafond_atteint") chargerQuota();
+      prevenir({ etat: "erreur", texte: e.message });
+    }
+    delete rep.refsEnvoi; rep.refsBase = mesRefs.length ? mesRefs : undefined;
+    remplacer(rep); disc.maj = Date.now(); sauver();
+  }
+  function nouvelleDisc() { return { id: uid(), titre: "", cree: Date.now(), maj: Date.now(), messages: [] }; }
+  async function sauver() {
+    if (!disc || !disc.messages.length) return;
+    const copie = { ...disc, messages: disc.messages.map((m) => { const { refsEnvoi, nouveau, ...reste } = m; return reste; }) };
+    try { await ecrire(copie); } catch (e) { toast("Stockage plein : supprime d'anciennes discussions", "erreur"); }
+  }
+
+  // ---------- fin de génération : notification ----------
+  let nonVues = 0; const titre = document.title;
+  function notifier(m) {
+    const texte = `Ton image est prête (${NOMS[m.modele]})`;
+    prevenir({ etat: "fini", texte });
+    if (document.hidden) {
+      nonVues++; document.title = `(${nonVues}) Image prête – Studio`;
+      if ("Notification" in window && Notification.permission === "granted") {
+        const options = { body: m.prompt.slice(0, 120), icon: "icone-moi-192.png", tag: "bs-studio", renotify: true, data: { url: location.href } };
+        navigator.serviceWorker?.getRegistration?.().then((reg) => reg ? reg.showNotification(texte, options) : new Notification(texte, options)).catch(() => { try { new Notification(texte, options); } catch {} });
+      }
+    } else toast(texte);
+    tinter();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { nonVues = 0; document.title = titre; } });
+  // prévient aussi l'espace (si tu es parti sur une autre page de ton espace)
+  function prevenir(info) { try { if (parent !== window) parent.postMessage({ type: "bs-studio", ...info }, location.origin); } catch {} }
+  function tinter() {
+    if (calme) return;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      [[880, 0], [1320, .12]].forEach(([f, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, ac.currentTime + d); g.gain.linearRampToValueAtTime(.06, ac.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d + .6); o.connect(g).connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .65); });
+      setTimeout(() => ac.close(), 1200);
+    } catch {}
+  }
+  function toast(texte, genre = "") {
+    const t = document.createElement("div"); t.className = "toast " + genre; t.setAttribute("role", genre ? "alert" : "status"); t.textContent = texte;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+
+  // ---------- actions sur une image ----------
+  const trouver = (id) => disc?.messages.find((m) => m.id === id);
+  $("#fil-dedans").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-dl],[data-retouche],[data-varier],[data-copier],[data-refaire],[data-detour]"); if (!b) return;
+    const m = trouver(b.dataset.dl || b.dataset.retouche || b.dataset.varier || b.dataset.copier || b.dataset.refaire || b.dataset.detour); if (!m) return;
+    if (b.dataset.dl) {
+      const a = document.createElement("a"), d = new Date(m.debut || Date.now());
+      a.href = urlDe(m); a.download = `studio-${d.toISOString().slice(0, 16).replace(/[-:T]/g, "")}.${m.detoure ? "png" : (m.image.type.split("/")[1] || "png")}`; a.click();
+    } else if (b.dataset.retouche) {
+      if (refs.length >= 6) return toast("6 images maximum", "erreur");
+      refs.push(await redimensionner(urlDe(m), 1024, m.detoure ? "image/png" : "image/jpeg")); dessinerRefs();
+      champ.focus(); champ.placeholder = "Que veux-tu changer sur cette image ?"; toast("Image ajoutée : dis ce qu'il faut changer");
+    } else if (b.dataset.varier || b.dataset.refaire) {
+      envoyer({ prompt: m.prompt, modele: b.dataset.refaire ? m.modele : "4b", format: m.format, refs: m.refsBase || [] });
+    } else if (b.dataset.copier) {
+      navigator.clipboard?.writeText(m.prompt).then(() => toast("Prompt copié"), () => {});
+    } else if (b.dataset.detour && !m.detoure) {
+      b.disabled = true;
+      try { m.image = await detourer(m.image); m.detoure = true; urls.delete(m.id); remplacer(m); sauver(); toast("Fond retiré"); }
+      catch { b.disabled = false; toast("Le fond n'est pas assez uni pour être retiré", "erreur"); }
+    }
+  });
+
+  // Détourage : retire le fond uni qui touche les bords (idéal avec « fond uni » dans le prompt)
+  async function detourer(blob) {
+    const bmp = await createImageBitmap(blob), w = bmp.width, h = bmp.height;
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(bmp, 0, 0);
+    const img = x.getImageData(0, 0, w, h), d = img.data;
+    const bord = []; for (let i = 0; i < w; i += 4) bord.push(i, (h - 1) * w + i); for (let j = 0; j < h; j += 4) bord.push(j * w, j * w + w - 1);
+    let r = 0, g = 0, b2 = 0; bord.forEach((p) => { r += d[p * 4]; g += d[p * 4 + 1]; b2 += d[p * 4 + 2]; }); r /= bord.length; g /= bord.length; b2 /= bord.length;
+    const ecart = (p) => Math.hypot(d[p * 4] - r, d[p * 4 + 1] - g, d[p * 4 + 2] - b2);
+    const variete = bord.reduce((a, p) => a + (ecart(p) > 40 ? 1 : 0), 0) / bord.length;
+    if (variete > .35) throw new Error("fond varié");
+    const vu = new Uint8Array(w * h), pile = bord.filter((p) => ecart(p) < 48);
+    pile.forEach((p) => (vu[p] = 1));
+    while (pile.length) {
+      const p = pile.pop(), px = p % w, py = (p / w) | 0;
+      const e = ecart(p); d[p * 4 + 3] = e < 26 ? 0 : Math.round(255 * Math.min(1, (e - 26) / 22));
+      for (const q of [px > 0 ? p - 1 : -1, px < w - 1 ? p + 1 : -1, py > 0 ? p - w : -1, py < h - 1 ? p + w : -1]) if (q >= 0 && !vu[q] && ecart(q) < 48) { vu[q] = 1; pile.push(q); }
+    }
+    x.putImageData(img, 0, 0);
+    return await new Promise((ok) => c.toBlob(ok, "image/png"));
+  }
+
+  // ---------- historique ----------
+  async function ouvrirHistorique() {
+    const liste = (await lireTout()).sort((a, b) => b.maj - a.maj);
+    const voile = document.createElement("div"); voile.className = "voile";
+    const t = document.createElement("aside"); t.className = "tiroir"; t.setAttribute("aria-label", "Historique");
+    t.innerHTML = `<h2>Historique</h2><div class="liste">${liste.length ? liste.map((dd) => {
+      const der = [...dd.messages].reverse().find((m) => m.image);
+      const vign = der ? `<img src="${URL.createObjectURL(der.image)}" alt="">` : `<span class="vignette"></span>`;
+      const n = dd.messages.filter((m) => m.image).length;
+      return `<div class="disc ${disc && disc.id === dd.id ? "actif" : ""}" role="button" tabindex="0" data-ouvrir="${dd.id}">${vign}<div><b>${esc(dd.titre || "Sans titre")}</b><small>${n} image${n > 1 ? "s" : ""} · ${new Date(dd.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></div><button class="suppr" type="button" data-suppr="${dd.id}" aria-label="Supprimer"><svg width="16" height="16"><use href="#i-poubelle"/></svg></button></div>`;
+    }).join("") : `<p style="color:var(--sourd)">Tes créations apparaîtront ici. Elles sont gardées sur cet appareil.</p>`}</div>`;
+    const fermer = () => { voile.remove(); t.remove(); };
+    voile.onclick = fermer;
+    t.onclick = async (e) => {
+      const s = e.target.closest("[data-suppr]");
+      if (s) { e.stopPropagation(); if (!confirm("Supprimer cette discussion et ses images ?")) return; await effacer(s.dataset.suppr); if (disc && disc.id === s.dataset.suppr) { disc = null; dessinerFil(); } s.closest(".disc").remove(); return; }
+      const o = e.target.closest("[data-ouvrir]"); if (o) { disc = liste.find((x) => x.id === o.dataset.ouvrir); urls.clear(); dessinerFil(); fermer(); }
+    };
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { fermer(); document.removeEventListener("keydown", k); } });
+    document.body.append(voile, t);
+  }
+  $("#b-hist").onclick = ouvrirHistorique;
+  $("#b-nouveau").onclick = () => { disc = null; urls.clear(); dessinerFil(); champ.focus(); };
+
+  // ---------- démarrage ----------
+  ouvrirBase().then(async (b) => {
+    db = b;
+    const liste = (await lireTout()).sort((a, b) => b.maj - a.maj);
+    // une génération coupée par un rechargement ne reviendra pas : on le dit clairement
+    for (const dd of liste) { let modif = false; dd.messages.forEach((m) => { if (m.etat === "encours") { m.etat = "erreur"; m.erreur = "Génération interrompue (page fermée avant la fin)."; modif = true; } }); if (modif) await ecrire(dd); }
+    disc = liste[0] && Date.now() - liste[0].maj < 6 * 3600e3 ? liste[0] : null;
+    dessinerFil();
+  }).catch(() => { dessinerFil(); toast("Historique indisponible sur ce navigateur", "erreur"); });
+  chargerQuota(); choisirMode("4b"); majEnvoyer();
+})();
+</script>
+</body>
+</html>
