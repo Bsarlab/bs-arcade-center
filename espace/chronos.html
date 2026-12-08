@@ -412,7 +412,19 @@ textarea:focus-visible{outline:none}
 
   let discussions = [], dossiers = [], disc = null, quota = null, pieces = [], selection = null;
   const urls = new Map();
-  const urlDe = (m) => { if (!m || !m.image) return ""; if (!urls.has(m.id)) urls.set(m.id, URL.createObjectURL(m.image)); return urls.get(m.id); };
+  const urlDe = (m) => { if (!m || !m.image) { if (m && m.aImage) chargerImage(m); return ""; } if (!urls.has(m.id)) urls.set(m.id, URL.createObjectURL(m.image)); return urls.get(m.id); };
+  const chargements = new Map();
+  function chargerImage(m) {
+    if (m.image || !m.aImage) return Promise.resolve();
+    if (!chargements.has(m.id)) chargements.set(m.id, api("GET", `/chronos/img/${m.id}`).then(async (r) => {
+      m.image = await (await fetch(`data:${r.type};base64,${r.data}`)).blob(); m.imgSynchro = true;
+      const d = discussions.find((x) => x.messages.includes(m)); if (d) await poser("discussions", pourLocal(d));
+      document.querySelectorAll(`img[data-img="${m.id}"]`).forEach((i) => { i.src = urlDe(m); });
+      if (selection === m.id) dessinerPanneau();
+      clearTimeout(chargerImage.t); chargerImage.t = setTimeout(dessinerListes, 300);
+    }).catch(() => { chargements.delete(m.id); }));
+    return chargements.get(m.id);
+  }
 
   // ---------- API ----------
   async function api(methode, chemin, corps) {
@@ -482,14 +494,14 @@ textarea:focus-visible{outline:none}
   }
 
   // ---------- pièces jointes ----------
-  function redim(source, max, type = "image/jpeg") {
+  function redim(source, max, type = "image/jpeg", q = .9) {
     return new Promise((ok, ko) => {
       const img = new Image();
       img.onload = () => {
         const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
         const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
         const x = c.getContext("2d"); if (type === "image/jpeg") { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
-        x.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL(type, .9));
+        x.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL(type, q));
       };
       img.onerror = () => ko(new Error("Image illisible")); img.src = source;
     });
@@ -534,9 +546,9 @@ textarea:focus-visible{outline:none}
   $("#voile").onclick = () => basculerMenu(false);
   if (localStorage.getItem("bs-chronos-replie")) app.classList.add("replie");
 
-  const derniereImage = (d) => [...d.messages].reverse().find((m) => m.image);
+  const derniereImage = (d) => [...d.messages].reverse().find((m) => m.image || m.aImage);
   const vignettes = new Map();
-  const vignette = (d) => { const m = derniereImage(d); if (!m) return ""; if (!vignettes.has(m.id)) vignettes.set(m.id, URL.createObjectURL(m.image)); return vignettes.get(m.id); };
+  const vignette = (d) => { const m = derniereImage(d); if (!m) return ""; if (!m.image) { chargerImage(m); return ""; } if (!vignettes.has(m.id)) vignettes.set(m.id, URL.createObjectURL(m.image)); return vignettes.get(m.id); };
   function ligneDisc(d) {
     const v = vignette(d);
     return `<div class="ligne ${disc && disc.id === d.id ? "actif" : ""}" role="button" tabindex="0" draggable="true" data-ouvrir="${d.id}">${v ? `<img class="vign" src="${v}" alt="">` : `<span class="vign"></span>`}<span class="nom">${esc(d.titre || "Sans titre")}</span><button class="plus" type="button" data-menu-disc="${d.id}" aria-label="Options de ${esc(d.titre || "la création")}"><svg class="ico" style="width:16px;height:16px"><use href="#i-points"/></svg></button></div>`;
@@ -574,7 +586,7 @@ textarea:focus-visible{outline:none}
   });
   async function deplacer(id, dossier) {
     const d = discussions.find((x) => x.id === id); if (!d) return;
-    d.dossier = dossier; await poser("discussions", d); if (dossier) dossiersOuverts.add(dossier);
+    d.dossier = dossier; await enregistrer(d); if (dossier) dossiersOuverts.add(dossier);
     dessinerListes(); toast(dossier ? `Rangée dans « ${dossiers.find((f) => f.id === dossier)?.nom} »` : "Retirée du dossier");
   }
   function renommerEnLigne(ligne, valeur, fin) {
@@ -589,25 +601,26 @@ textarea:focus-visible{outline:none}
       <div class="titre-menu">Déplacer vers</div>${dossiers.map((f) => `<button type="button" data-v="d:${f.id}">${coche(d.dossier === f.id)}<span class="t">${esc(f.nom)}</span></button>`).join("")}
       <button type="button" data-v="d:">${coche(!d.dossier)}<span class="t">Aucun dossier</span></button><button type="button" data-v="nouveau-d"><span class="coche"></span><span class="t">Nouveau dossier…</span></button><hr>
       <button type="button" class="danger" data-v="suppr"><span class="coche"></span><span class="t">Supprimer</span></button>`, async (v) => {
-      if (v === "renommer") renommerEnLigne(ancre.closest(".ligne"), d.titre || "", async (n) => { if (n) { d.titre = n; await poser("discussions", d); if (disc?.id === d.id) $("#titre").value = n; } dessinerListes(); });
+      if (v === "renommer") renommerEnLigne(ancre.closest(".ligne"), d.titre || "", async (n) => { if (n) { d.titre = n; await enregistrer(d); if (disc?.id === d.id) $("#titre").value = n; } dessinerListes(); });
       else if (v.startsWith("d:")) deplacer(id, v.slice(2) || null);
       else if (v === "nouveau-d") { const f = await creerDossier(); if (f) deplacer(id, f.id); }
-      else if (v === "suppr" && confirm(`Supprimer « ${d.titre || "Sans titre"} » et ses images ?`)) { await oter("discussions", id); discussions = discussions.filter((x) => x.id !== id); if (disc?.id === id) nouvelleCreation(); dessinerListes(); }
+      else if (v === "suppr" && confirm(`Supprimer « ${d.titre || "Sans titre"} » et ses images ?`)) { await oter("discussions", id); api("DELETE", `/chronos/disc/${id}`).catch(() => {}); discussions = discussions.filter((x) => x.id !== id); if (disc?.id === id) nouvelleCreation(); dessinerListes(); }
     }, false);
   }
   function menuDossier(ancre, id) {
     const f = dossiers.find((x) => x.id === id); if (!f) return;
     ouvrirMenu(ancre, `<button type="button" data-v="renommer"><span class="coche"></span><span class="t">Renommer</span></button><button type="button" class="danger" data-v="suppr"><span class="coche"></span><span class="t">Supprimer le dossier<small>Les créations retournent dans Récents</small></span></button>`, async (v) => {
-      if (v === "renommer") renommerEnLigne(ancre.closest(".ligne"), f.nom, async (n) => { if (n) { f.nom = n; await poser("dossiers", f); } dessinerListes(); });
+      if (v === "renommer") renommerEnLigne(ancre.closest(".ligne"), f.nom, async (n) => { if (n) { f.nom = n; await poser("dossiers", f); api("PUT", `/chronos/dossier/${f.id}`, { nom: f.nom, cree: f.cree }).then(() => { f.synchro = true; poser("dossiers", f); }).catch(() => {}); } dessinerListes(); });
       else if (v === "suppr" && confirm(`Supprimer le dossier « ${f.nom} » ? Ses créations sont gardées.`)) {
-        for (const d of discussions.filter((x) => x.dossier === id)) { d.dossier = null; await poser("discussions", d); }
-        await oter("dossiers", id); dossiers = dossiers.filter((x) => x.id !== id); dessinerListes();
+        for (const d of discussions.filter((x) => x.dossier === id)) { d.dossier = null; await enregistrer(d, false); }
+        await oter("dossiers", id); api("DELETE", `/chronos/dossier/${id}`).catch(() => {}); dossiers = dossiers.filter((x) => x.id !== id); dessinerListes();
       }
     }, false);
   }
   async function creerDossier() {
     const nom = (prompt("Nom du dossier", "Mon jeu") || "").trim(); if (!nom) return null;
-    const f = { id: uid(), nom, cree: Date.now() }; await poser("dossiers", f); dossiers.push(f); dossiersOuverts.add(f.id); dessinerListes(); return f;
+    const f = { id: uid(), nom, cree: Date.now() }; await poser("dossiers", f); dossiers.push(f);
+    api("PUT", `/chronos/dossier/${f.id}`, { nom: f.nom, cree: f.cree }).then(() => { f.synchro = true; poser("dossiers", f); }).catch(() => {}); dossiersOuverts.add(f.id); dessinerListes(); return f;
   }
   $("#b-dossier").onclick = () => creerDossier();
 
@@ -623,7 +636,7 @@ textarea:focus-visible{outline:none}
     dessinerFil(); dessinerListes();
     const der = derniereImage(d); if (der && !petit()) ouvrirPanneau(der.id); else fermerPanneau();
   }
-  $("#titre").addEventListener("change", async () => { if (!disc) return; disc.titre = $("#titre").value.trim() || "Sans titre"; await sauver(); dessinerListes(); });
+  $("#titre").addEventListener("change", async () => { if (!disc) return; disc.titre = $("#titre").value.trim() || "Sans titre"; await enregistrer(disc); dessinerListes(); });
   $("#titre").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
 
   function dessinerFil() {
@@ -636,7 +649,7 @@ textarea:focus-visible{outline:none}
       return;
     }
     z.innerHTML = ""; disc.messages.forEach((m) => z.appendChild(noeud(m)));
-    $("#b-panneau").hidden = !disc.messages.some((m) => m.image);
+    $("#b-panneau").hidden = !disc.messages.some((m) => m.image || m.aImage);
     requestAnimationFrame(() => { $("#fil").scrollTop = $("#fil").scrollHeight; });
   }
   $("#fil-dedans").addEventListener("click", (e) => { const b = e.target.closest("[data-idee]"); if (b) { champ.value = b.dataset.idee; reglages.style = b.dataset.style; garderReglages(); majChoix(); ajuster(); majEnvoyer(); champ.focus(); } });
@@ -659,7 +672,7 @@ textarea:focus-visible{outline:none}
     else if (m.etat === "encours") corps = `<div class="statut"><span class="points"><i></i><i></i><i></i></span><span class="phase-txt">${m.phaseTxt || "CHRONOS lit ton brief…"}</span></div>
       <div class="carte"><div class="vue" style="aspect-ratio:${rw}/${rh}"><canvas></canvas><div class="etat"><div class="etat-l"><img src="chronos.svg" alt=""><span class="phase">${PHASES[0]}</span><span class="chrono">0 s</span></div><div class="prog"><i></i></div></div></div></div>`;
     else {
-      corps = `<button class="carte${m.detoure ? " detoure" : ""}" type="button" data-voir="${m.id}" aria-label="Ouvrir ${nomFichier(m)}"><div class="vue" style="aspect-ratio:${m.l && m.h ? m.l + "/" + m.h : rw + "/" + rh}"><img src="${urlDe(m)}" alt="${esc(m.prompt)}" ${m.nouveau ? 'class="revele"' : ""}></div>
+      corps = `<button class="carte${m.detoure ? " detoure" : ""}" type="button" data-voir="${m.id}" aria-label="Ouvrir ${nomFichier(m)}"><div class="vue" style="aspect-ratio:${m.l && m.h ? m.l + "/" + m.h : rw + "/" + rh}"><img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}" ${m.nouveau ? 'class="revele"' : ""}></div>
         <div class="pied"><span class="fichier"><svg class="ico" style="width:16px;height:16px"><use href="#i-image"/></svg></span><div><b>${nomFichier(m)}</b><small>${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""}${m.duree ? " · " + Math.round(m.duree / 1000) + " s" : ""}</small></div><em>${m.moteur === "pro" ? eur(m.coutEur) : "Gratuit"}</em></div></button>
         <div class="mini-actions"><button type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button></div>`;
       if (m.avisEnCours) corps += `<div class="statut"><span class="points"><i></i><i></i><i></i></span><span>CHRONOS regarde l'image…</span></div>`;
@@ -748,11 +761,59 @@ textarea:focus-visible{outline:none}
     rep.refsBase = rep.refs.length ? rep.refs : undefined; delete rep.refs;
     sauver();
   }
-  async function sauver() {
-    if (!disc || !disc.messages.length) return;
-    const copie = { ...disc, messages: disc.messages.map(({ nouveau, avisEnCours, refs, phaseTxt, ...r }) => r) };
-    try { await poser("discussions", copie); } catch { toast("Stockage plein : supprime d'anciennes créations", "erreur"); }
+  const pourLocal = (d) => ({ ...d, messages: d.messages.map(({ nouveau, avisEnCours, refs, phaseTxt, ...r }) => r) });
+  async function enregistrer(d, maj = true) {
+    if (!d || !d.messages.length) return;
+    if (maj) d.maj = Date.now();
+    try { await poser("discussions", pourLocal(d)); } catch { toast("Stockage plein : supprime d'anciennes créations", "erreur"); }
+    synchroDisc(d);
   }
+  const sauver = () => enregistrer(disc);
+
+  // ---------- synchronisation entre tes appareils (via ton API) ----------
+  const versServeur = (d) => ({ dossier: d.dossier || null, titre: d.titre || "", maj: d.maj, messages: d.messages.filter((m) => m.etat !== "encours").map(({ image, refsBase, refs, nouveau, avisEnCours, phaseTxt, imgSynchro, ...r }) => ({ ...r, aImage: !!(image || r.aImage) })) });
+  const attente = new Map(); let minuteur = 0;
+  function synchroDisc(d) { attente.set(d.id, d); clearTimeout(minuteur); minuteur = setTimeout(viderSynchro, 900); }
+  async function viderSynchro() {
+    for (const [id, d] of [...attente]) {
+      attente.delete(id);
+      try {
+        for (const m of d.messages) if (m.image && !m.imgSynchro) await envoyerImage(d, m);
+        await api("PUT", `/chronos/disc/${id}`, versServeur(d)); d.synchro = true; await poser("discussions", pourLocal(d));
+      } catch {}
+    }
+  }
+  async function envoyerImage(d, m) {
+    let u = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(m.image); });
+    if (u.length > 1850000) for (const [max, q] of [[2048, .9], [1600, .88], [1280, .85], [1024, .8]]) { u = await redim(u, max, m.detoure ? "image/webp" : "image/jpeg", q); if (u.length < 1850000) break; }
+    const [, type, data] = /^data:([^;]+);base64,(.*)$/.exec(u) || [];
+    if (!data || u.length > 1950000) return;
+    await api("PUT", `/chronos/img/${m.id}`, { disc: d.id, type, data }); m.imgSynchro = true;
+  }
+  async function synchroniser() {
+    let etat; try { etat = await api("GET", "/chronos/etat"); } catch { return; }
+    for (const f of etat.dossiers) { const l = dossiers.find((x) => x.id === f.id); if (!l) dossiers.push({ ...f, synchro: true }); else Object.assign(l, f, { synchro: true }); await poser("dossiers", { ...f, synchro: true }); }
+    for (const l of dossiers.filter((x) => !etat.dossiers.some((y) => y.id === x.id))) {
+      if (l.synchro) { await oter("dossiers", l.id); dossiers = dossiers.filter((x) => x !== l); }
+      else try { await api("PUT", `/chronos/dossier/${l.id}`, { nom: l.nom, cree: l.cree }); l.synchro = true; await poser("dossiers", l); } catch {}
+    }
+    for (const sd of etat.discussions) {
+      const l = discussions.find((x) => x.id === sd.id);
+      if (!l || sd.maj > l.maj) {
+        const msgs = sd.messages.map((m) => { const lm = l?.messages.find((x) => x.id === m.id); return lm?.image ? { ...m, image: lm.image, imgSynchro: true, refsBase: lm.refsBase } : { ...m, imgSynchro: !!m.aImage }; });
+        const nv = { ...sd, messages: msgs, synchro: true };
+        if (l) { Object.assign(l, nv); if (disc === l && !l.messages.some((m) => m.etat === "encours")) { $("#titre").value = l.titre || "Sans titre"; dessinerFil(); } } else discussions.push(nv);
+        await poser("discussions", pourLocal(l || nv));
+      } else if (l.maj > sd.maj) synchroDisc(l);
+    }
+    for (const l of discussions.filter((x) => !etat.discussions.some((y) => y.id === x.id))) {
+      if (l.synchro) { await oter("discussions", l.id); discussions = discussions.filter((x) => x !== l); if (disc === l) nouvelleCreation(); }
+      else if (l.messages.length) synchroDisc(l);
+    }
+    dessinerListes();
+  }
+  addEventListener("focus", () => { if (db) synchroniser(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && db) synchroniser(); });
 
   // ---------- panneau de droite ----------
   function ouvrirPanneau(id, silencieux) {
@@ -763,18 +824,18 @@ textarea:focus-visible{outline:none}
   $("#b-fermer-d").onclick = fermerPanneau;
   $("#b-panneau").onclick = () => { if (app.classList.contains("panneau")) return fermerPanneau(); const der = disc && derniereImage(disc); if (der) ouvrirPanneau(selection && disc.messages.some((m) => m.id === selection) ? selection : der.id); };
   function dessinerPanneau() {
-    const m = disc?.messages.find((x) => x.id === selection); if (!m || !m.image) return;
-    const imgs = disc.messages.filter((x) => x.image);
+    const m = disc?.messages.find((x) => x.id === selection); if (!m || !(m.image || m.aImage)) return;
+    const imgs = disc.messages.filter((x) => x.image || x.aImage);
     $("#d-nom").textContent = nomFichier(m);
     $("#d-sous").textContent = `${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""} · ${new Date(m.debut || Date.now()).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
-    $("#d-corps").innerHTML = `<div class="scene${m.detoure ? " detoure" : ""}"><img src="${urlDe(m)}" alt="${esc(m.prompt)}"><i class="rep a"></i><i class="rep b"></i><i class="rep c"></i><i class="rep d"></i></div>
+    $("#d-corps").innerHTML = `<div class="scene${m.detoure ? " detoure" : ""}"><img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}"><i class="rep a"></i><i class="rep b"></i><i class="rep c"></i><i class="rep d"></i></div>
       <div class="actions"><button class="action principale" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button><button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button><button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le brief</button></div>
       <div class="infos">
         <div class="grille-infos"><div><small>Direction</small><b>${esc(STYLES[m.style]?.[0] || "Libre")}</b></div><div><small>Format</small><b>${FORMATS[m.format]?.[0] || ""}</b></div><div><small>Coût</small><b>${m.moteur === "pro" ? eur(m.coutEur) : "Gratuit"}</b></div></div>
         <div><h3>Ton brief</h3><p>${esc(m.prompt)}</p></div>
         ${m.promptDev && m.promptDev !== m.prompt ? `<div><h3>Brief développé par CHRONOS</h3><p class="dev">${esc(m.promptDev)}</p></div>` : ""}
         ${m.avis?.description ? `<div><h3>L'avis de CHRONOS</h3><p>${esc(m.avis.description)}</p></div>` : ""}
-        ${imgs.length > 1 ? `<div><h3>Toutes les images de cette création</h3><div class="pellicule">${imgs.map((x) => `<button type="button" class="${x.id === m.id ? "actif" : ""}" data-selection="${x.id}" aria-label="${nomFichier(x)}"><img src="${urlDe(x)}" alt=""></button>`).join("")}</div></div>` : ""}
+        ${imgs.length > 1 ? `<div><h3>Toutes les images de cette création</h3><div class="pellicule">${imgs.map((x) => `<button type="button" class="${x.id === m.id ? "actif" : ""}" data-selection="${x.id}" aria-label="${nomFichier(x)}"><img src="${urlDe(x)}" data-img="${x.id}" alt=""></button>`).join("")}</div></div>` : ""}
       </div>`;
   }
   $("#d-corps").addEventListener("click", (e) => { const s = e.target.closest("[data-selection]"); if (s) ouvrirPanneau(s.dataset.selection); });
@@ -786,9 +847,10 @@ textarea:focus-visible{outline:none}
     const id = b.dataset.voir || b.dataset.dl || b.dataset.retouche || b.dataset.varier || b.dataset.copier || b.dataset.refaire || b.dataset.detour || b.dataset.piste;
     const m = trouver(id); if (!m) return;
     if (b.dataset.voir) ouvrirPanneau(id);
-    else if (b.dataset.dl) { const a = document.createElement("a"); a.href = urlDe(m); a.download = nomFichier(m); a.click(); }
+    else if (b.dataset.dl) { await chargerImage(m); const a = document.createElement("a"); a.href = urlDe(m); a.download = nomFichier(m); a.click(); }
     else if (b.dataset.retouche || b.dataset.piste) {
       if (pieces.length >= 6) return toast("6 images maximum", "erreur");
+      await chargerImage(m); if (!m.image) return toast("Image encore en chargement, réessaie", "erreur");
       if (!pieces.some((p) => p.de === m.id)) pieces.push({ nom: nomFichier(m), data: await redim(urlDe(m), 1024, m.detoure ? "image/png" : "image/jpeg"), de: m.id });
       dessinerPieces();
       if (b.dataset.piste) { champ.value = m.avis.pistes[+b.dataset.i]; ajuster(); majEnvoyer(); }
@@ -801,7 +863,7 @@ textarea:focus-visible{outline:none}
     } else if (b.dataset.copier) navigator.clipboard?.writeText(m.promptDev || m.prompt).then(() => toast("Brief copié"), () => {});
     else if (b.dataset.detour && !m.detoure) {
       b.disabled = true;
-      try { m.image = await detourer(m.image); m.detoure = true; URL.revokeObjectURL(urls.get(m.id)); urls.delete(m.id); remplacer(m); dessinerPanneau(); sauver(); toast("Fond retiré : l'image est en PNG transparent"); }
+      try { m.image = await detourer(m.image); m.detoure = true; m.imgSynchro = false; URL.revokeObjectURL(urls.get(m.id)); urls.delete(m.id); remplacer(m); dessinerPanneau(); sauver(); toast("Fond retiré : l'image est en PNG transparent"); }
       catch { b.disabled = false; toast("Le fond n'est pas assez uni : demande « fond uni » dans ton brief", "erreur"); }
     }
   });
@@ -849,7 +911,7 @@ textarea:focus-visible{outline:none}
     db = b; await migrerStudio();
     [discussions, dossiers] = await Promise.all([tout("discussions"), tout("dossiers")]);
     for (const d of discussions) { let modif = false; d.messages.forEach((m) => { if (m.role === "studio") { m.role = "chronos"; m.moteur = m.modele; modif = true; } if (m.role === "moi" && m.modele && !m.moteur) { m.moteur = m.modele; m.pieces = (m.refs || []).map((r, i) => ({ nom: `image-${i + 1}.jpg`, mini: r })); modif = true; } if (m.etat === "encours") { m.etat = "erreur"; m.erreur = "Création interrompue (page fermée avant la fin)."; modif = true; } }); if (modif) await poser("discussions", d); }
-    dessinerListes(); dessinerFil();
+    dessinerListes(); dessinerFil(); synchroniser();
   }).catch(() => { dessinerFil(); toast("Historique indisponible sur ce navigateur", "erreur"); });
   chargerQuota(); majChoix(); majEnvoyer();
 })();

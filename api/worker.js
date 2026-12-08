@@ -401,6 +401,50 @@ async function atelier(request, env, action) {
   return json({ image: `data:image/${type};base64,${b64}`, modele, largeur: l, hauteur: h, cout, quota: etatQuota(apres) });
 }
 
+// CHRONOS : synchronisation des créations, dossiers et images entre tes appareils (stockées dans ta base D1).
+let tablesChronos = false;
+async function chronos(request, env, quoi, id) {
+  if (!tablesChronos) {
+    await env.DB.batch([
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS chronos_disc (id TEXT PRIMARY KEY, dossier TEXT, titre TEXT, maj INTEGER NOT NULL, json TEXT NOT NULL)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS chronos_img (id TEXT PRIMARY KEY, disc TEXT NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL, maj INTEGER NOT NULL)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS chronos_dossiers (id TEXT PRIMARY KEY, nom TEXT NOT NULL, cree INTEGER NOT NULL)"),
+    ]);
+    tablesChronos = true;
+  }
+  const m = request.method;
+  if (id && !/^[a-z0-9]{4,40}$/i.test(id)) throw new Refus("Identifiant invalide");
+  if (quoi === "etat" && m === "GET") {
+    const [d, f] = await Promise.all([env.DB.prepare("SELECT id, dossier, titre, maj, json FROM chronos_disc").all(), env.DB.prepare("SELECT id, nom, cree FROM chronos_dossiers").all()]);
+    return json({ discussions: d.results.map((r) => ({ id: r.id, dossier: r.dossier, titre: r.titre, maj: r.maj, messages: JSON.parse(r.json) })), dossiers: f.results });
+  }
+  if (quoi === "disc" && id) {
+    if (m === "PUT") {
+      const t = await request.text(); if (t.length > 1800000) throw new Refus("Création trop lourde à synchroniser", 413);
+      let c; try { c = JSON.parse(t); } catch { throw new Refus("JSON invalide"); }
+      await env.DB.prepare("INSERT INTO chronos_disc (id, dossier, titre, maj, json) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET dossier = excluded.dossier, titre = excluded.titre, maj = excluded.maj, json = excluded.json")
+        .bind(id, c.dossier || null, court(c.titre, 120), Number(c.maj) || Date.now(), JSON.stringify(Array.isArray(c.messages) ? c.messages : [])).run();
+      return json({ ok: true });
+    }
+    if (m === "DELETE") { await env.DB.batch([env.DB.prepare("DELETE FROM chronos_disc WHERE id = ?").bind(id), env.DB.prepare("DELETE FROM chronos_img WHERE disc = ?").bind(id)]); return json({ ok: true }); }
+  }
+  if (quoi === "img" && id) {
+    if (m === "GET") { const r = await env.DB.prepare("SELECT type, data FROM chronos_img WHERE id = ?").bind(id).first(); if (!r) throw new Refus("Image introuvable", 404); return json(r); }
+    if (m === "PUT") {
+      const t = await request.text(); if (t.length > 1990000) throw new Refus("Image trop lourde à synchroniser", 413);
+      let c; try { c = JSON.parse(t); } catch { throw new Refus("JSON invalide"); }
+      if (!/^image\/(png|jpeg|webp)$/.test(c.type || "") || !/^[A-Za-z0-9+/=]+$/.test(c.data || "")) throw new Refus("Image invalide");
+      await env.DB.prepare("INSERT INTO chronos_img (id, disc, type, data, maj) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET type = excluded.type, data = excluded.data, maj = excluded.maj").bind(id, court(c.disc, 40), c.type, c.data, Date.now()).run();
+      return json({ ok: true });
+    }
+  }
+  if (quoi === "dossier" && id) {
+    if (m === "PUT") { const c = await lireCorps(request); await env.DB.prepare("INSERT INTO chronos_dossiers (id, nom, cree) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET nom = excluded.nom").bind(id, court(c.nom, 80) || "Dossier", Number(c.cree) || Date.now()).run(); return json({ ok: true }); }
+    if (m === "DELETE") { await env.DB.batch([env.DB.prepare("DELETE FROM chronos_dossiers WHERE id = ?").bind(id), env.DB.prepare("UPDATE chronos_disc SET dossier = NULL WHERE dossier = ?").bind(id)]); return json({ ok: true }); }
+  }
+  throw new Refus("Adresse inconnue", 404);
+}
+
 async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
@@ -409,6 +453,7 @@ async function router(request, env, parts) {
   if (racine === "assistant") { if (m !== "POST") throw new Refus("Méthode non gérée", 405); return assistant(request, env); }
   if (racine === "sauvegardes") return sauvegarde(request, env, idOutil);
   if (racine === "atelier") return atelier(request, env, idOutil);
+  if (racine === "chronos") return chronos(request, env, idOutil, sous);
   if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
 
   // /outils
@@ -496,7 +541,7 @@ export default {
 
     // Seule adresse publique : pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "9", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "10", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
