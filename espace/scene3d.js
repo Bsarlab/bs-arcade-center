@@ -1,4 +1,4 @@
-// Scène 3D de Mon espace : ciel profond, nébuleuses, étoiles filantes, et système solaire de l'accueil.
+// Scène 3D de Mon espace : ciel profond, nébuleuses, étoiles filantes, planètes réalistes qui défilent, et système solaire de l'accueil.
 // Les planètes sont de vraies sphères éclairées par l'atome central, avec surface, atmosphère et anneaux.
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -33,7 +33,7 @@ camera.position.set(0, 0, 12);
 
 const composeur = new EffectComposer(rendu);
 composeur.addPass(new RenderPass(scene, camera));
-const lueur = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), petit ? .5 : .62, .55, .32);
+const lueur = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), petit ? .5 : .62, .55, .62);
 composeur.addPass(lueur);
 composeur.addPass(new OutputPass());
 
@@ -256,6 +256,228 @@ addEventListener("bs-planetes", chargerListe);
 addEventListener("bs-vue", (e) => { const ancienne = vue; vue = e.detail; if (ancienne !== vue) saut = 1; });
 chargerListe();
 
+/* ---------------- Voyage : planètes réalistes qui défilent sur les côtés ---------------- */
+// Chaque planète est calculée par shader (relief, océans, nuages, bandes, cratères, lave),
+// éclairée par une étoile lointaine, avec atmosphère diffusante et anneaux ombrés.
+const GLSL_BRUIT = `
+vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 perm(vec4 x){return m289(((x*34.)+10.)*x);}
+vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.); const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=m289(i);
+  vec4 p=perm(perm(perm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.; vec4 s1=floor(b1)*2.+1.; vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 nm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3))); p0*=nm.x; p1*=nm.y; p2*=nm.z; p3*=nm.w;
+  vec4 m=max(.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.); m=m*m;
+  return 105.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p,int o){float a=.5,s=0.;for(int i=0;i<7;i++){if(i>=o)break;s+=a*snoise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+float ridge(vec3 p,int o){float a=.5,s=0.;for(int i=0;i<6;i++){if(i>=o)break;float n=1.-abs(snoise(p));s+=a*n*n;p=p*2.1+vec3(3.3,1.1,7.7);a*=.5;}return s;}
+vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
+float crateres(vec3 p){
+  vec3 i=floor(p),f=fract(p); float h=0.;
+  for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    vec3 g=vec3(x,y,z); vec3 o=h3(i+g); if(o.z>.62) continue;
+    float d=length(g+.15+o*.7-f); float r=.14+.3*o.x; float u=d/r;
+    h+=(u<1.?(u*u-1.)*.55*r:0.)+exp(-pow((u-1.)*4.5,2.))*.16*r;
+  }
+  return h;
+}`;
+const GLSL_SOMMETS = `
+varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+void main(){ vObj=position; vec4 w=modelMatrix*vec4(position,1.); vPosW=w.xyz; vNorW=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`;
+const SOLEIL = new THREE.Vector3(-.72, .38, .58).normalize();
+const OCT = petit ? 4 : 6;
+const lin = (r, g, b) => new THREE.Vector3(r ** 2.2, g ** 2.2, b ** 2.2);
+
+const matPlanete = () => new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: { uType: { value: 0 }, uSeed: { value: 0 }, uTime: { value: 0 }, uFade: { value: 0 }, uR: { value: 1 }, uSun: { value: SOLEIL },
+    uC1: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() }, uC3: { value: new THREE.Vector3() }, uC4: { value: new THREE.Vector3() }, uAtmo: { value: new THREE.Vector3() }, uAtmoK: { value: 1 } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `
+  uniform int uType; uniform float uSeed,uTime,uFade,uR,uAtmoK; uniform vec3 uSun,uC1,uC2,uC3,uC4,uAtmo;
+  varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  ${GLSL_BRUIT}
+  vec3 relief(vec3 N,vec3 P,float h){ vec3 dx=dFdx(P),dy=dFdy(P); float hx=dFdx(h),hy=dFdy(h); vec3 r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g); }
+  void main(){
+    const int O=${OCT};
+    vec3 p=normalize(vObj); vec3 q=p+uSeed; float lat=p.y;
+    vec3 alb; float h=0.,spec=0.,brill=40.,limbe=0.; vec3 nuit=vec3(0.),feu=vec3(0.);
+    if(uType==0){ // monde océan : continents, reliefs, glaces, villes la nuit
+      vec3 w=q*1.7; w+=.4*vec3(fbm(w+3.1,3),fbm(w+7.7,3),fbm(w+1.3,3));
+      float e=fbm(w,O)+.06; float terre=smoothstep(0.,.025,e);
+      float hum=fbm(q*3.1+5.,4)*.5+.5;
+      vec3 mer=mix(uC1*.45,uC1,smoothstep(-.35,0.,e)); mer=mix(mer,uC2,smoothstep(-.05,0.,e)*.7);
+      vec3 sol=mix(uC3,uC4,smoothstep(.38,.62,hum)); sol=mix(sol,vec3(.18,.15,.12),smoothstep(.18,.34,e)); sol=mix(sol,vec3(.85,.87,.9),smoothstep(.36,.46,e));
+      float glace=smoothstep(.74,.8,abs(lat)+fbm(q*4.,3)*.09);
+      alb=mix(mer,sol,terre); alb=mix(alb,vec3(.86,.9,.94),glace);
+      h=terre*max(e,0.)*.9+fbm(q*14.,3)*.02*terre; spec=(1.-terre)*(1.-glace)*.35; brill=90.;
+      nuit=vec3(1.,.62,.28)*terre*(1.-glace)*smoothstep(.7,.9,fbm(q*30.,3)*.5+.5)*smoothstep(.35,.65,hum)*1.1;
+    } else if(uType==1){ // géante gazeuse : bandes, turbulences, grande tache
+      float tw=fbm(vec3(p.x*2.,lat*7.,p.z*2.)+uSeed+vec3(uTime*.012,0.,0.),O);
+      float yy=lat+tw*.055+fbm(q*1.4,3)*.03;
+      float b=sin(yy*15.+uSeed)*.5+.5, b2=sin(yy*37.+uSeed*2.3)*.5+.5, b3=fbm(vec3(p.x*1.2,yy*55.,p.z*1.2),4)*.5+.5;
+      alb=mix(uC1,uC2,smoothstep(.25,.75,b)); alb=mix(alb,uC3,smoothstep(.55,.95,b2)*.55); alb=mix(alb,uC2*.7,smoothstep(.5,.85,b3)*.3);
+      vec3 sc=normalize(vec3(sin(uSeed)*.8,-.3,cos(uSeed)*.8)); vec3 dv=(p-sc)*vec3(1.,2.1,1.); float d=length(dv);
+      float ang=atan(dv.y,dv.x)+d*18.; float tache=smoothstep(.2,.04,d);
+      alb=mix(alb,uC4*(.85+.25*sin(ang*3.)),tache*.85); alb=mix(alb,uC3,smoothstep(.17,.21,d)*smoothstep(.27,.21,d)*.5);
+      h=b3*.12; limbe=1.;
+    } else if(uType==2){ // lune : cratères sur trois échelles, mers sombres
+      float c=crateres(q*3.)+crateres(q*7.+11.)*.55+crateres(q*16.+3.)*.3;
+      float n=fbm(q*4.,O); float mers=smoothstep(.05,.35,fbm(q*1.3+2.,3));
+      alb=mix(uC1,uC2,n*.5+.5); alb=mix(alb,uC3,mers*.65); alb*=.8+c*.9;
+      h=c*1.4+n*.08;
+    } else if(uType==3){ // lave : croûte fissurée qui rougeoie
+      float n=fbm(q*2.5,O); float r=ridge(q*2.2,4); float fis=smoothstep(.68,.93,r); float c=crateres(q*4.);
+      alb=mix(uC1,uC2,n*.5+.5)*(.8+c*.6); alb*=1.-fis*.85;
+      float pouls=.7+.3*sin(uTime*1.1+n*7.);
+      feu=mix(uC3,uC4,smoothstep(.85,1.,r))*fis*2.6*pouls; h=-fis*.35+n*.12+c*.7;
+    } else if(uType==4){ // glace : banquise striée de failles bleues
+      float n=fbm(q*2.,O); float r=ridge(q*3.,5); float f=smoothstep(.78,.97,r);
+      alb=mix(uC1,uC2,n*.5+.5); alb=mix(alb,uC3,f*.75); alb*=.82; spec=.12; brill=60.; h=n*.18-f*.28;
+    } else { // désert rouille : canyons, cratères, calottes
+      vec3 w=q*1.6; float n=fbm(w+.35*fbm(w*2.,3),O); float can=smoothstep(.8,.97,ridge(q*2.6+5.,4));
+      float c=crateres(q*5.)+crateres(q*11.)*.4;
+      alb=mix(uC1,uC2,smoothstep(-.3,.4,n)); alb=mix(alb,uC3,smoothstep(.2,.6,n)*.5); alb*=1.-can*.45; alb*=.88+c*.5;
+      float cal=smoothstep(.87,.91,abs(lat)+n*.05); alb=mix(alb,vec3(.85,.83,.8),cal);
+      h=n*.35-can*.3+c;
+    }
+    vec3 N0=normalize(vNorW); vec3 N=relief(N0,vPosW,h*uR*.06);
+    vec3 V=normalize(cameraPosition-vPosW); vec3 L=normalize(uSun);
+    float g=dot(N0,L); float jour=smoothstep(-.06,.2,g);
+    float dif=max(dot(N,L),0.)*jour;
+    vec3 col=alb*(dif*1.08*vec3(1.,.96,.9)+vec3(.005,.008,.016));
+    vec3 H=normalize(L+V); col+=spec*pow(max(dot(N,H),0.),brill)*jour*vec3(1.,.9,.75)*.55;
+    col+=nuit*(1.-smoothstep(-.2,.02,g))+feu;
+    if(limbe>0.) col*=mix(.45,1.,pow(max(dot(N0,V),0.),.45));
+    float fr=pow(1.-max(dot(N0,V),0.),2.6);
+    col+=uAtmo*fr*smoothstep(-.35,.45,g)*uAtmoK*.55;
+    gl_FragColor=vec4(col,uFade);
+  }`,
+});
+const matNuages = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uSeed: { value: 0 }, uTime: { value: 0 }, uFade: { value: 0 }, uSun: { value: SOLEIL }, uK: { value: 1 } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `uniform float uSeed,uTime,uFade,uK; uniform vec3 uSun; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  ${GLSL_BRUIT}
+  void main(){
+    vec3 p=normalize(vObj)*2.3+uSeed+vec3(uTime*.006,0.,0.);
+    vec3 w=p+.55*vec3(fbm(p*1.4,3),fbm(p*1.4+4.,3),fbm(p*1.4+9.,3));
+    float c=fbm(w,${Math.min(OCT, 5)})*.5+.5; c+=pow(max(0.,snoise(p*.7+2.)),2.)*.15;
+    float a=smoothstep(.52,.8,c)*uFade*uK;
+    vec3 N=normalize(vNorW); float l=dot(N,normalize(uSun));
+    vec3 col=vec3(.95)*(max(l,0.)*1.0+.008)*smoothstep(-.1,.25,l);
+    gl_FragColor=vec4(col,a*smoothstep(-.35,.1,l)*.95+a*.05);
+  }`,
+});
+const matAtmo = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  uniforms: { uFade: { value: 0 }, uSun: { value: SOLEIL }, uAtmo: { value: new THREE.Vector3() }, uK: { value: 1 } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `uniform float uFade,uK; uniform vec3 uSun,uAtmo; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  void main(){
+    vec3 N=normalize(vNorW); vec3 V=normalize(cameraPosition-vPosW);
+    float i=pow(smoothstep(0.,.3,-dot(N,V)),2.2);
+    float l=smoothstep(-.45,.55,dot(N,normalize(uSun)));
+    gl_FragColor=vec4(uAtmo*i*l*uK*uFade*.85,1.);
+  }`,
+});
+const matAnneau = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { uSeed: { value: 0 }, uFade: { value: 0 }, uSun: { value: SOLEIL }, uIn: { value: 1 }, uOut: { value: 2 }, uR: { value: 1 }, uCentre: { value: new THREE.Vector3() },
+    uC1: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `uniform float uSeed,uFade,uIn,uOut,uR; uniform vec3 uSun,uCentre,uC1,uC2; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  ${GLSL_BRUIT}
+  void main(){
+    float t=(length(vObj.xy)-uIn)/(uOut-uIn);
+    float d=.55+.3*snoise(vec3(t*26.,uSeed,0.))+.15*snoise(vec3(t*90.,uSeed*2.,1.));
+    d*=.75+.25*sin(t*210.+uSeed);
+    d*=smoothstep(.02,.05,abs(t-.63)); d*=mix(.35,1.,smoothstep(.0,.25,t));
+    d*=smoothstep(0.,.03,t)*smoothstep(1.,.93,t);
+    vec3 col=mix(uC1,uC2,snoise(vec3(t*12.,uSeed+5.,2.))*.5+.5);
+    vec3 L=normalize(uSun); vec3 oc=vPosW-uCentre; float b=dot(oc,L); float perp=sqrt(max(dot(oc,oc)-b*b,0.));
+    float ombre=b<0.?smoothstep(uR*.9,uR*1.03,perp):1.;
+    col*=.06+.85*ombre;
+    gl_FragColor=vec4(col,clamp(d,0.,1.)*.92*uFade);
+  }`,
+});
+
+// Familles de planètes et leurs palettes
+const FAMILLES = [
+  { type: 0, r: [3, 4.6], nuages: 1, atmo: lin(.42, .66, 1), atmoK: 1.1, pal: [[lin(.04, .14, .28), lin(.08, .36, .46), lin(.64, .52, .34), lin(.2, .32, .14)], [lin(.03, .17, .18), lin(.1, .44, .4), lin(.58, .42, .32), lin(.32, .36, .18)]] },
+  { type: 1, r: [6.5, 9], anneau: .55, atmo: lin(.95, .8, .6), atmoK: .55, pal: [[lin(.8, .68, .52), lin(.56, .37, .24), lin(.94, .88, .78), lin(.72, .3, .16)], [lin(.86, .78, .6), lin(.7, .58, .4), lin(.96, .91, .8), lin(.62, .48, .3)]] },
+  { type: 1, r: [5, 6.5], anneau: .35, atmo: lin(.45, .7, 1), atmoK: .9, pal: [[lin(.24, .44, .8), lin(.13, .26, .62), lin(.55, .74, .96), lin(.07, .12, .36)], [lin(.45, .72, .78), lin(.3, .56, .66), lin(.7, .88, .9), lin(.2, .36, .5)]] },
+  { type: 2, r: [1.6, 2.6], atmo: lin(0, 0, 0), atmoK: 0, pal: [[lin(.42, .4, .38), lin(.66, .63, .58), lin(.22, .21, .2), lin(0, 0, 0)], [lin(.5, .44, .36), lin(.7, .64, .54), lin(.28, .24, .2), lin(0, 0, 0)]] },
+  { type: 3, r: [2.4, 3.4], atmo: lin(1, .38, .12), atmoK: .5, pal: [[lin(.08, .06, .05), lin(.2, .13, .1), lin(1, .28, .04), lin(1, .78, .3)]] },
+  { type: 4, r: [2.6, 4], atmo: lin(.62, .82, 1), atmoK: .8, pal: [[lin(.7, .78, .85), lin(.92, .95, .98), lin(.22, .44, .62), lin(0, 0, 0)]] },
+  { type: 5, r: [2.5, 3.6], atmo: lin(.95, .58, .38), atmoK: .45, nuages: .25, pal: [[lin(.5, .22, .12), lin(.74, .44, .26), lin(.86, .64, .44), lin(0, 0, 0)]] },
+];
+const geoSphere = new THREE.SphereGeometry(1, petit ? 72 : 112, petit ? 48 : 72);
+const LOIN = 260, ECART = 48, NB = 6;
+const voyage = new THREE.Group(); scene.add(voyage);
+const flotte = [];
+let sac = [], dernierType = -1, cote = 1, alea = graine(hachage("voyage") ^ (Date.now() & 0xffff));
+function tirerFamille() {
+  if (!sac.length) sac = [0, 1, 2, 3, 4, 5, 6, 0, 1].sort(() => alea() - .5);
+  let i = sac.findIndex((f) => FAMILLES[f].type !== dernierType); if (i < 0) i = 0;
+  const f = FAMILLES[sac.splice(i, 1)[0]]; dernierType = f.type; return f;
+}
+function habiller(pl, dist, force) {
+  const f = force != null ? FAMILLES[force] : tirerFamille(), pal = f.pal[Math.floor(alea() * f.pal.length)];
+  const R = f.r[0] + alea() * (f.r[1] - f.r[0]); cote = -cote;
+  pl.R = R; pl.dist = dist; pl.cote = cote; pl.decal = alea(); pl.yy = (alea() - .5) * 7; pl.spin = (.03 + alea() * .05) * (alea() < .2 ? -1 : 1);
+  const u = pl.corps.material.uniforms; u.uType.value = f.type; u.uSeed.value = alea() * 50; u.uR.value = R; u.uAtmoK.value = f.atmoK; u.uAtmo.value.copy(f.atmo);
+  [u.uC1, u.uC2, u.uC3, u.uC4].forEach((c, i) => c.value.copy(pal[i]));
+  pl.corps.scale.setScalar(R);
+  pl.nuages.visible = !!f.nuages; pl.nuages.scale.setScalar(R * 1.012); pl.nuages.material.uniforms.uSeed.value = alea() * 50; pl.nuages.material.uniforms.uK.value = f.nuages || 0;
+  pl.atmo.visible = f.atmoK > 0; pl.atmo.scale.setScalar(R * (f.type === 1 ? 1.035 : 1.06)); pl.atmo.material.uniforms.uAtmo.value.copy(f.atmo); pl.atmo.material.uniforms.uK.value = f.atmoK;
+  const anneau = f.anneau && alea() < f.anneau; pl.anneau.visible = !!anneau;
+  if (anneau) { const a = pl.anneau.material.uniforms; a.uSeed.value = alea() * 50; a.uR.value = R; a.uC1.value.copy(pal[0]); a.uC2.value.copy(pal[2]); pl.anneau.scale.setScalar(R); }
+  pl.incl.rotation.set((alea() - .5) * .9, 0, (alea() - .5) * .7 + (anneau ? .35 * cote : 0));
+}
+for (let i = 0; i < NB; i++) {
+  const incl = new THREE.Group(), objet = new THREE.Group(); objet.add(incl); voyage.add(objet);
+  const corps = new THREE.Mesh(geoSphere, matPlanete()); incl.add(corps);
+  const nuages = new THREE.Mesh(geoSphere, matNuages()); incl.add(nuages);
+  const atmo = new THREE.Mesh(geoSphere, matAtmo()); objet.add(atmo);
+  const ga = new THREE.RingGeometry(1.35, 2.35, 180, 1); const anneau = new THREE.Mesh(ga, matAnneau()); anneau.rotation.x = -Math.PI / 2;
+  anneau.material.uniforms.uIn.value = 1.35; anneau.material.uniforms.uOut.value = 2.35; incl.add(anneau);
+  corps.renderOrder = 1; nuages.renderOrder = 2; atmo.renderOrder = 3; anneau.renderOrder = 4;
+  const pl = { objet, incl, corps, nuages, atmo, anneau }; habiller(pl, 34 + i * ECART); flotte.push(pl);
+}
+window.__voyage = { flotte, habiller };
+function placerVoyage(dt, s, elan) {
+  const aspect = camera.aspect, base = 3 + 5.5 * Math.min(1, aspect);
+  for (const pl of flotte) {
+    pl.dist -= (1.6 + elan) * dt;
+    if (pl.dist < -pl.R * 3) habiller(pl, Math.max(...flotte.map((x) => x.dist)) + ECART);
+    else if (pl.dist > LOIN + ECART) { pl.dist = Math.min(...flotte.map((x) => x.dist)) - ECART; }
+    const x = pl.cote * (base + pl.R * 1.05 + pl.decal * 4 * Math.min(1, aspect));
+    pl.objet.position.set(x, pl.yy - scrollY * .0015, camera.position.z - pl.dist);
+    const fade = THREE.MathUtils.smoothstep(LOIN - pl.dist, 0, 70);
+    pl.corps.rotation.y += pl.spin * dt; pl.nuages.rotation.y += pl.spin * 1.25 * dt;
+    pl.corps.material.uniforms.uFade.value = fade; pl.corps.material.uniforms.uTime.value = s;
+    pl.nuages.material.uniforms.uFade.value = fade; pl.nuages.material.uniforms.uTime.value = s;
+    pl.atmo.material.uniforms.uFade.value = fade;
+    if (pl.anneau.visible) { const a = pl.anneau.material.uniforms; a.uFade.value = fade; pl.objet.getWorldPosition(a.uCentre.value); }
+    pl.objet.visible = fade > .002 && pl.dist > -pl.R * 3;
+  }
+}
+
 /* ---------------- Animation ---------------- */
 let t0 = performance.now(), saut = 0, prochaineFilante = 2500, progres = 0, progresVu = 0, vitesseDef = 0, vitesseVue = 0;
 addEventListener("bs-defilement", (e) => { progres = e.detail.progres || 0; vitesseDef = e.detail.vitesse || 0; });
@@ -280,6 +502,8 @@ function image(t) {
   camera.lookAt(souris.cx * .5, -souris.cy * .35 - scrollY * .0015, -30);
   couches.forEach((c, i) => { c.rotation.y = s * (.004 + i * .003) + souris.cx * (.02 + i * .03); c.rotation.x = souris.cy * (.01 + i * .02); c.position.z = impulsion * (6 + i * 10) + progresVu * (20 + i * 30); c.rotation.z = progresVu * (.05 + i * .04); });
   nebuleuses.children.forEach((m) => { m.rotation.z += m.userData.v * dt; });
+  // voyage : on avance doucement, et le défilement de la page accélère (ou recule)
+  placerVoyage(calme ? 0 : dt, s, Math.max(-14, Math.min(26, vitesseVue * .55)));
   // étoiles filantes
   if (!calme && t > prochaineFilante) { prochaineFilante = t + 3500 + Math.random() * 6000; lancerFilante(); }
   for (let i = filantes.length - 1; i >= 0; i--) { const f = filantes[i], u = f.userData; f.position.x += u.vx * dt; f.position.y += u.vy * dt; u.vie -= dt * .9; f.material.opacity = Math.max(0, u.vie); if (u.vie <= 0) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); filantes.splice(i, 1); } }
