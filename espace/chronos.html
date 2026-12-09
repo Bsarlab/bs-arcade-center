@@ -1230,6 +1230,14 @@ textarea:focus-visible{outline:none}
     dessinerListes(); dessinerFil(); synchroniser();
   }).catch(() => { dessinerFil(); toast("Historique indisponible sur ce navigateur", "erreur"); });
   chargerQuota(); majChoix(); majEnvoyer();
+  // Venu de la page Idées : la description du personnage est déjà écrite dans le champ
+  const preremplir = (texte) => { if (!texte) return; champ.value = String(texte).slice(0, 2000); ajuster(); majEnvoyer(); champ.focus(); };
+  try { const t = localStorage.getItem("chronos-prompt-attente"); if (t) { localStorage.removeItem("chronos-prompt-attente"); preremplir(t); } } catch {}
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.data?.type !== "chronos-prompt") return;
+    try { localStorage.removeItem("chronos-prompt-attente"); } catch {}
+    preremplir(e.data.texte);
+  });
 })();
 </script>
 </body>

@@ -441,6 +441,106 @@ async function routesPubliques(request, env, parts) {
   throw new Refus("Adresse inconnue", 404);
 }
 
+// =========================================================
+// IDÉES : les idées gardées de Baptiste (jeux, améliorations de l'API) et un générateur avec l'IA gratuite.
+// Une idée = { id, type: "jeu" | "api" | "perso", titre, statut, json (fiche complète), cree, maj }
+// =========================================================
+let tableIdees = false;
+const STATUTS_IDEE = ["a-creuser", "en-cours", "fait"];
+async function preparerIdees(env) {
+  if (tableIdees) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS idees (id TEXT PRIMARY KEY, type TEXT NOT NULL, titre TEXT NOT NULL, statut TEXT NOT NULL, json TEXT NOT NULL, cree INTEGER NOT NULL, maj INTEGER NOT NULL)").run();
+  tableIdees = true;
+}
+// Nettoie une fiche d'idée (venue de l'IA ou du navigateur) : seulement du texte, de taille raisonnable
+function ficheIdee(o) {
+  const t = (v, n) => String(v ?? "").replace(/\s+\n/g, "\n").trim().slice(0, n);
+  const f = {
+    titre: t(o?.titre, 80) || "Idée sans titre",
+    resume: t(o?.resume, 900),
+    fiche: t(o?.fiche, 160),
+    sections: (Array.isArray(o?.sections) ? o.sections : []).slice(0, 12).map((x) => ({ titre: t(x?.titre, 60), texte: t(x?.texte, 1800) })).filter((x) => x.titre && x.texte),
+    personnages: (Array.isArray(o?.personnages) ? o.personnages : []).slice(0, 6).map((x) => ({ nom: t(x?.nom, 60), description: t(x?.description, 300), prompt: t(x?.prompt, 600) })).filter((x) => x.nom),
+    etapes: (Array.isArray(o?.etapes) ? o.etapes : []).slice(0, 10).map((x) => t(x, 240)).filter(Boolean),
+  };
+  if (o?.notes !== undefined) f.notes = t(o.notes, 4000);
+  return f;
+}
+const CONSIGNE_IDEES = `Tu es le directeur créatif du site de jeux et de l'espace privé de Baptiste. Baptiste crée des petits jeux web (navigateur, souvent 3D avec Three.js, souvent multijoueur entre collègues avec un code de salon), un espace privé avec des outils perso (Kickoff du midi pour Rocket League, CHRONOS qui crée des images et des modèles 3D, Courses & repas), et une API Cloudflare (Workers, base D1, IA gratuite Workers AI).
+Tu proposes UNE idée originale, concrète et réalisable par une seule personne aidée par une IA. Pas de lieux communs : donne des détails précis, des exemples de situations, des chiffres de jeu (durée, nombre de joueurs, points).
+Réponds en français, tutoie Baptiste, en JSON strict et rien d'autre, avec exactement ces clés :
+{"titre": "nom court et accrocheur",
+ "resume": "3 ou 4 phrases qui donnent envie",
+ "fiche": "une ligne : type · joueurs · durée · style",
+ "sections": [{"titre": "…", "texte": "…"}],
+ "personnages": [{"nom": "…", "description": "une phrase", "prompt": "description visuelle détaillée en français pour CHRONOS : apparence, tenue, pose, style de rendu, fond"}],
+ "etapes": ["étape concrète pour le construire", "…"]}`;
+const CONSIGNE_JEU = `Type demandé : un NOUVEAU JEU. Sections, dans cet ordre : "Comment on joue" (boucle de jeu détaillée, contrôles, objectif, comment on gagne), "Modes" (solo, multijoueur, variantes), "Ce qui le rend unique", "Ambiance et direction artistique", "Ce qu'on pourrait ajouter ensuite" (au moins 4 idées), "Pour le mettre sur le site" (fichiers, multijoueur, planète dans la galaxie, taille du chantier). Donne 3 à 5 personnages ou éléments visuels à créer avec CHRONOS. 6 à 9 étapes.`;
+const CONSIGNE_API = `Type demandé : une AMÉLIORATION de l'espace privé ou de l'API (nouvel outil, nouvelle fonction, automatisation…). Sections, dans cet ordre : "Le problème qu'elle règle", "Comment ça marche" (détaillé, avec un exemple d'utilisation), "Ce qu'on voit à l'écran", "Côté API" (routes, données gardées, IA gratuite si utile), "Ce qu'on pourrait ajouter ensuite" (au moins 3 idées), "Taille du chantier". Personnages : seulement si des visuels à créer avec CHRONOS sont utiles (icônes, illustrations, mascotte), sinon liste vide. 5 à 8 étapes.`;
+const CONSIGNE_DETAIL = `On te donne une idée déjà écrite. Garde le même titre et la même idée, mais rends la fiche beaucoup plus complète : développe chaque section (au moins 5 phrases chacune, avec des exemples précis, des chiffres, des cas particuliers), ajoute les sections utiles qui manquent (équilibrage, progression, sons, interface, risques…), donne 4 à 6 personnages ou visuels pour CHRONOS avec un prompt très détaillé, et 8 à 12 étapes. Même format JSON strict.`;
+function lireIdeeIA(t) {
+  const m = /\{[\s\S]*\}/.exec(t || ""); if (!m) return null;
+  try { const o = JSON.parse(m[0]); return o && (o.titre || o.resume) ? ficheIdee(o) : null; } catch { return null; }
+}
+async function idees(request, env, id) {
+  if (!env.DB) throw new Refus("Base de données non reliée", 500);
+  await preparerIdees(env);
+  const m = request.method;
+  const ligne = (r) => ({ id: r.id, type: r.type, titre: r.titre, statut: r.statut, cree: r.cree, maj: r.maj, ...JSON.parse(r.json || "{}") });
+
+  if (id === "generer") {
+    if (m !== "POST") throw new Refus("Méthode non gérée", 405);
+    if (!env.AI) throw new Refus("L'IA gratuite n'est pas reliée à l'API", 503);
+    const c = await lireCorps(request);
+    const type = c.type === "api" ? "api" : "jeu";
+    const envie = court(c.envie, 400);
+    const existants = (Array.isArray(c.existants) ? c.existants : []).slice(0, 40).map((x) => court(x, 60)).filter(Boolean);
+    const dejaGardees = (await env.DB.prepare("SELECT titre FROM idees ORDER BY maj DESC LIMIT 30").all()).results.map((r) => r.titre);
+    let consigne = CONSIGNE_IDEES + "\n" + (type === "api" ? CONSIGNE_API : CONSIGNE_JEU), contenu;
+    if (c.detailler) {
+      consigne = CONSIGNE_IDEES + "\n" + CONSIGNE_DETAIL;
+      contenu = "Idée à développer :\n" + JSON.stringify(ficheIdee(c.detailler)).slice(0, 9000);
+    } else {
+      contenu = [
+        envie ? `Envie de Baptiste : ${envie}` : "Aucune contrainte : surprends-le.",
+        existants.length ? `Ce qui existe déjà (ne le repropose pas, mais tu peux t'en servir) : ${existants.join(", ")}` : "",
+        dejaGardees.length ? `Idées déjà gardées (propose autre chose) : ${dejaGardees.join(", ")}` : "",
+        `Graine de variété : ${Math.random().toString(36).slice(2, 8)}`,
+      ].filter(Boolean).join("\n");
+    }
+    let fiche = null, essai = 0;
+    while (!fiche && essai < 2) { essai++; try { fiche = lireIdeeIA(await texteIA(env, consigne, contenu, c.detailler ? 3800 : 2600)); } catch {} }
+    if (!fiche) throw new Refus("L'IA n'a pas réussi à écrire l'idée : réessaie dans un instant.", 502);
+    return json({ ok: true, type, idee: fiche });
+  }
+
+  if (!id) {
+    if (m === "GET") return json({ idees: (await env.DB.prepare("SELECT * FROM idees ORDER BY maj DESC LIMIT 300").all()).results.map(ligne) });
+    if (m === "POST") {
+      const c = await lireCorps(request);
+      const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM idees").first();
+      if (n >= 300) throw new Refus("300 idées maximum : fais un peu de tri");
+      const f = ficheIdee(c), type = ["jeu", "api", "perso"].includes(c.type) ? c.type : "perso", statut = STATUTS_IDEE.includes(c.statut) ? c.statut : "a-creuser";
+      const nid = nouvelId(), t = Date.now();
+      await env.DB.prepare("INSERT INTO idees (id, type, titre, statut, json, cree, maj) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(nid, type, f.titre, statut, JSON.stringify(f), t, t).run();
+      return json(ligne({ id: nid, type, titre: f.titre, statut, json: JSON.stringify(f), cree: t, maj: t }), 201);
+    }
+    throw new Refus("Méthode non gérée", 405);
+  }
+
+  const r = await env.DB.prepare("SELECT * FROM idees WHERE id = ?").bind(id).first();
+  if (!r) throw new Refus("Idée introuvable", 404);
+  if (m === "GET") return json(ligne(r));
+  if (m === "PUT") {
+    const c = await lireCorps(request), avant = JSON.parse(r.json || "{}");
+    const f = ficheIdee({ ...avant, ...c }), statut = STATUTS_IDEE.includes(c.statut) ? c.statut : r.statut, t = Date.now();
+    await env.DB.prepare("UPDATE idees SET titre = ?, statut = ?, json = ?, maj = ? WHERE id = ?").bind(f.titre, statut, JSON.stringify(f), t, id).run();
+    return json(ligne({ ...r, titre: f.titre, statut, json: JSON.stringify(f), maj: t }));
+  }
+  if (m === "DELETE") { await env.DB.prepare("DELETE FROM idees WHERE id = ?").bind(id).run(); return json({ ok: true }); }
+  throw new Refus("Méthode non gérée", 405);
+}
+
 async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
@@ -450,6 +550,7 @@ async function router(request, env, parts) {
   if (racine === "sauvegardes") return sauvegarde(request, env, idOutil);
   if (racine === "atelier") return atelier(request, env, idOutil);
   if (racine === "chronos") return chronos(request, env, idOutil, sous);
+  if (racine === "idees") return idees(request, env, idOutil);
   if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
 
   // /outils
@@ -537,7 +638,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "12", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "13", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

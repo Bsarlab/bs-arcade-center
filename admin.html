@@ -8,14 +8,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E %3CradialGradient id='at-fond' cx='.3' cy='.2' r='1.1'%3E%3Cstop offset='0' stop-color='%231A1D26'/%3E%3Cstop offset='1' stop-color='%2307080B'/%3E%3C/radialGradient%3E %3ClinearGradient id='at-bord' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238FD3E0'/%3E%3Cstop offset='1' stop-color='%23D9B26F'/%3E%3C/linearGradient%3E %3CradialGradient id='at-noyau' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFE0A0'/%3E%3Cstop offset='.45' stop-color='%23FFB547'/%3E%3Cstop offset='1' stop-color='%23FF5A4E'/%3E%3C/radialGradient%3E %3CradialGradient id='at-halo'%3E%3Cstop offset='0' stop-color='%23FFB547' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23FFB547' stop-opacity='0'/%3E%3C/radialGradient%3E %3C/defs%3E %3Crect x='5' y='5' width='90' height='90' rx='27' fill='url%28%23at-fond%29'/%3E%3Crect x='5.6' y='5.6' width='88.8' height='88.8' rx='26.4' fill='none' stroke='url%28%23at-bord%29' stroke-opacity='.6' stroke-width='1.2'/%3E %3Ccircle cx='50' cy='50' r='22' fill='url%28%23at-halo%29'/%3E %3Cg fill='none' stroke-width='3.4' stroke-linecap='round'%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%238FD3E0'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23D9B26F' transform='rotate%2860 50 50%29'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23E9795A' transform='rotate%28-60 50 50%29'/%3E %3C/g%3E %3Cg transform='rotate%280 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%2860 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%28-60 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E %3Ccircle cx='50' cy='50' r='8.6' fill='url%28%23at-noyau%29'/%3E %3Ccircle cx='47.4' cy='47.2' r='2.6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
   <script>
     // L'admin vit dans Mon espace : ouverte seule, elle y renvoie (admin.html?seul=1 pour l'ouvrir quand même seule)
     if (window !== window.top) {
       document.documentElement.classList.add("dans-espace");
-      // la souris dans l'admin fait aussi bouger la caméra 3D de l'espace, derrière
-      let attente = false;
-      addEventListener("pointermove", (e) => { if (attente) return; attente = true; requestAnimationFrame(() => { attente = false; parent.postMessage({ type: "bs-souris", x: e.clientX, y: e.clientY }, location.origin); }); }, { passive: true });
     }
     else if (!/[?&]seul=1/.test(location.search)) location.replace("moi.html#admin");
   </script>
@@ -204,6 +201,45 @@
     @keyframes arrive-carte { from { opacity: 0; transform: translateY(24px) scale(.97); } }
     @media (prefers-reduced-motion: reduce) { .corps > *, .vue-point, .onglet, .btn.rouge, .carte { animation: none !important; } }
   </style>
+  <style id="ardoise">
+    /* ===== Style Ardoise (le même que Mon espace) : gris clair, encre, un accent braise, sans effets ===== */
+    :root { --fond:#E4E7EA; --panneau:#FFFFFF; --champ:#FFFFFF; --trait:#D3D8DC; --texte:#1F2328; --doux:#4B5158; --rouge:#1F2328; --vert:#2E7D4F; --signal:#B8492C; --plasma:#B8492C; --rose:#B8492C; color-scheme: light; }
+    body { background: var(--fond); color: var(--texte); font: 15px/1.55 "DM Sans", system-ui, sans-serif; }
+    html.dans-espace, html.dans-espace body { background: var(--fond); }
+    h1, h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: 0; font-variation-settings: normal; }
+    :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    .btn { border-radius: 10px; border: 1px solid #B9C0C6; background: #FFFFFF; color: var(--texte); box-shadow: none; }
+    .btn:hover { border-color: var(--texte); background: #FFFFFF; }
+    .btn.rouge { color: #FFFFFF; background: var(--texte); border: 0; box-shadow: none; animation: none; }
+    .btn.rouge:hover { background: #000; box-shadow: none; }
+    input[type=text], input[type=password], input[type=url], input[type=number], textarea, select { background: #FFFFFF; border: 1px solid #B9C0C6; border-radius: 10px; color: var(--texte); }
+    input:focus, textarea:focus, select:focus { border-color: var(--texte); box-shadow: 0 0 0 3px rgba(31,35,40,.08); }
+    .aide, .champ > label, .champ > .lbl { color: var(--doux); }
+    .carte { background: #FFFFFF; border: 1px solid var(--trait); box-shadow: 0 20px 50px -30px rgba(31,35,40,.4); backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+    .carte h1 span, .tete h1 span { background: none; color: var(--signal); -webkit-background-clip: border-box; background-clip: border-box; }
+    .cote { background: #F2F4F5; border: 1px solid var(--trait); border-radius: 16px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .cote::before, .cote::after, .vue::before, .vue::after { display: none !important; }
+    .onglets { border-bottom-color: var(--trait); }
+    .onglet { border: 0; border-radius: 9px; background: none; color: #3E444B; font-weight: 500; animation: none !important; }
+    .onglet:hover { color: var(--texte); background: rgba(31,35,40,.05); }
+    .onglet[aria-selected="true"] { background: #FFFFFF; color: var(--texte); font-weight: 600; box-shadow: 0 1px 0 var(--trait), 0 0 0 1px var(--trait); }
+    .corps > * { animation: none; }
+    .bloc > h2, .bloc-tete h2 { font-family: "DM Serif Display", Georgia, serif; font-size: 19px; color: var(--texte); }
+    .pied { background: #F2F4F5; border-top-color: var(--trait); }
+    .vue { background: #FFFFFF; border: 1px solid var(--trait); border-radius: 16px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .vue-barre { background: #F2F4F5; border-bottom-color: var(--trait); }
+    .vue-point { background: #2E7D4F; box-shadow: none; animation: none; }
+    .vue-pages { background: #E4E7EA; }
+    .vue-pages button[aria-pressed="true"] { background: #FFFFFF; color: var(--texte); }
+    .ligne, .ajout, .couleur, .teinte, .palette, .image, .fichier { background: #FFFFFF; border-color: var(--trait); }
+    .ligne:hover, .teinte:hover { box-shadow: none; border-color: #B9C0C6; }
+    .ajout:hover { border-color: var(--texte); transform: none; }
+    .ico { background: #F2F4F5; }
+    .teinte.choisie { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
+    .statut.ok { color: #2E7D4F; }
+    .modifie { background: var(--signal); }
+    @media (max-width: 900px) { .pied { background: #F2F4F5; backdrop-filter: none; -webkit-backdrop-filter: none; } .onglets { background: #F2F4F5; } }
+  </style>
 </head>
 <body>
 
@@ -252,7 +288,7 @@
   <section class="vue">
     <div class="vue-barre">
       <span class="vue-titre"><span class="vue-point"></span>Aperçu en direct</span>
-      <div class="vue-pages" id="vuePages">
+      <div class="vue-pages" id="vuePages" hidden>
         <button type="button" data-voir="#/" aria-pressed="true">Accueil</button>
         <button type="button" data-voir="#/jeux">Jeux</button>
         <button type="button" data-voir="#/a-propos">À propos</button>
@@ -1804,9 +1840,11 @@ grant execute on function public.tcg_repondre(bigint, boolean) to authenticated;
   function rechargerApercu() {
     apercuPret = false;
     $("vuePanne").hidden = true;
-    $("apercu").src = baseApercu + "classique.html?apercu=1&t=" + Date.now() + pageApercu;
+    // l'aperçu montre le vrai site : la galaxie (les données en cours d'édition lui sont envoyées)
+    try { sessionStorage.removeItem("bs-apercu-galaxie"); } catch {}
+    $("apercu").src = baseApercu + "index.html?apercu=1&t=" + Date.now();
     clearTimeout(surveillance);
-    surveillance = setTimeout(() => { if (!apercuPret) $("vuePanne").hidden = false; }, 7000);
+    surveillance = setTimeout(() => { if (!apercuPret) $("vuePanne").hidden = false; }, 15000);
   }
   function montrerPage(hash) {
     if (!hash) return;

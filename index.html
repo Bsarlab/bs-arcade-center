@@ -858,12 +858,26 @@ $("carte").addEventListener("click", (e) => { const j = e.target.closest("a.joue
    11. DÉMARRAGE : jeux de l'admin (site.json), sinon le tableau ci-dessus
    ===================================================================== */
 const COULEURS = ["#7CE3A0", "#F2CF8A", "#8C6BFF", "#9BFF6A", "#FFB45C", "#FF7A8A", "#5FE0F2", "#3D9BFF", "#E9795A", "#C9B8FF"];
+// Aperçu dans l'admin : la galaxie se construit avec les données en cours d'édition (pas encore publiées)
+const APERCU = new URLSearchParams(location.search).has("apercu");
+const signatureJeux = (d) => JSON.stringify((d?.jeux || []).map((j) => [j.id, j.titre, j.masque, j.genre, j.accroche, j.image]));
+if (APERCU) {
+  addEventListener("message", (e) => {
+    if (e.source !== parent || e.data?.type !== "apercu" || !e.data.donnees) return;
+    const avant = sessionStorage.getItem("bs-apercu-galaxie");
+    const nouveau = JSON.stringify(e.data.donnees);
+    try { sessionStorage.setItem("bs-apercu-galaxie", nouveau); } catch {}
+    // on ne reconstruit la galaxie que si la liste des jeux a changé
+    if (!avant || signatureJeux(JSON.parse(avant)) !== signatureJeux(e.data.donnees)) location.reload();
+  });
+}
 async function demarrer() {
   let liste = projets;
   if (SYNCHRO_ADMIN) try {
-    const r = await fetch("site.json", { cache: "no-store" });
-    if (r.ok) {
-      const s = await r.json();
+    let s = null;
+    if (APERCU) try { s = JSON.parse(sessionStorage.getItem("bs-apercu-galaxie") || "null"); } catch {}
+    if (!s) { const r = await fetch("site.json", { cache: "no-store" }); if (r.ok) s = await r.json(); }
+    if (s) {
       if (s.site?.accroche) $("accroche-site").textContent = s.site.accroche;
       if (s.site?.nom) document.querySelector(".marque b").textContent = s.site.nom;
       contact = s.contact || contact;
@@ -871,7 +885,7 @@ async function demarrer() {
       if (jeux.length) liste = jeux.map((j, i) => {
         const p = j.profil || {}, deja = projets.find((x) => x.titre === j.titre);
         const technos = deja?.technos || [/3d/i.test(j.description || "") ? "3D" : null, j.enLigne ? "En ligne" : null, j.solo ? "Solo" : null].filter(Boolean);
-        return { id: j.id, planete: deja?.planete, titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html?mode=jeu#jouer-" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
+        return { id: j.id, planete: deja?.planete, titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html?mode=jeu" + (APERCU ? "&apercu=1" : "") + "#jouer-" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
       });
     }
   } catch {}
@@ -879,6 +893,7 @@ async function demarrer() {
   try { const r = await fetch(API_PARTIES, { cache: "no-store" }); if (r.ok) parties = (await r.json()).parties || {}; } catch {}
   placerAstres(liste, parties); remplirBarre();
   $("chargement").classList.add("fini");
+  if (APERCU) try { parent.postMessage({ type: "apercu-pret" }, location.origin); } catch {}
   // Retour d'une partie : la caméra revient sur la planète du jeu
   const retour = new URLSearchParams(location.search).get("jeu"), depuis = retour && astres.find((x) => x.type === "jeu" && x.donnees.id === retour);
   if (depuis) { history.replaceState(null, "", location.pathname); choisir(depuis); return; }

@@ -4,13 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#07080B">
+  <meta name="theme-color" content="#E4E7EA">
   <title>Mon espace – BS</title>
   <link rel="manifest" href="moi.webmanifest">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-  <script type="module" src="espace/scene3d.js?v=5"></script>
-  <script>window.BS_DEFILEMENT = { sections: ".vue > section, .vue > .hub, .vue > .chiffres, .vue > .deux, .vue > .titre-vue, .vue > .grille-jeux, .vue > #outils-zone", parallaxe: ".salut, .chiffre .mini, .vue > .titre-vue h1", grilles: ".grille-jeux, .grille-outils", reveler: ".deux > *, .activite li" };</script>
-  <script src="espace/defilement.js?v=1" defer></script>
+  <script>window.BS_DEFILEMENT_AUCUN = { sections: ".vue > section, .vue > .hub, .vue > .chiffres, .vue > .deux, .vue > .titre-vue, .vue > .grille-jeux, .vue > #outils-zone", parallaxe: ".salut, .chiffre .mini, .vue > .titre-vue h1", grilles: ".grille-jeux, .grille-outils", reveler: ".deux > *, .activite li" };</script>
   <link rel="apple-touch-icon" href="espace/icone-moi-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -19,7 +17,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E %3CradialGradient id='at-fond' cx='.3' cy='.2' r='1.1'%3E%3Cstop offset='0' stop-color='%231A1D26'/%3E%3Cstop offset='1' stop-color='%2307080B'/%3E%3C/radialGradient%3E %3ClinearGradient id='at-bord' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238FD3E0'/%3E%3Cstop offset='1' stop-color='%23D9B26F'/%3E%3C/linearGradient%3E %3CradialGradient id='at-noyau' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFE0A0'/%3E%3Cstop offset='.45' stop-color='%23FFB547'/%3E%3Cstop offset='1' stop-color='%23FF5A4E'/%3E%3C/radialGradient%3E %3CradialGradient id='at-halo'%3E%3Cstop offset='0' stop-color='%23FFB547' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23FFB547' stop-opacity='0'/%3E%3C/radialGradient%3E %3C/defs%3E %3Crect x='5' y='5' width='90' height='90' rx='27' fill='url%28%23at-fond%29'/%3E%3Crect x='5.6' y='5.6' width='88.8' height='88.8' rx='26.4' fill='none' stroke='url%28%23at-bord%29' stroke-opacity='.6' stroke-width='1.2'/%3E %3Ccircle cx='50' cy='50' r='22' fill='url%28%23at-halo%29'/%3E %3Cg fill='none' stroke-width='3.4' stroke-linecap='round'%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%238FD3E0'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23D9B26F' transform='rotate%2860 50 50%29'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23E9795A' transform='rotate%28-60 50 50%29'/%3E %3C/g%3E %3Cg transform='rotate%280 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%2860 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%28-60 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E %3Ccircle cx='50' cy='50' r='8.6' fill='url%28%23at-noyau%29'/%3E %3Ccircle cx='47.4' cy='47.2' r='2.6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
   <style>
     :root {
       --abysse: #07080B;
@@ -477,11 +475,215 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <style id="ardoise">
+    /* =====================================================================
+       STYLE ARDOISE : gris clair, encre, un seul accent braise, sans effets.
+       Titres en DM Serif Display, texte en DM Sans. Ce bloc passe après
+       l'ancien style et le remplace partout.
+       ===================================================================== */
+    :root {
+      --abysse: #E4E7EA;          /* fond de page */
+      --surface: #F2F4F5;         /* menu, tuiles */
+      --carte: #FFFFFF;           /* cartes, champs */
+      --verre: #F2F4F5;
+      --verre-fort: #FFFFFF;
+      --bord: #D3D8DC;
+      --bord-fort: #B9C0C6;
+      --plasma: #B8492C;          /* accent (braise foncée, 5,3:1 sur blanc) */
+      --signal: #B8492C;
+      --braise: #B8492C;
+      --texte: #1F2328;
+      --doux: #4B5158;
+      --rayon: 16px;
+      color-scheme: light;
+    }
+    body { background: var(--abysse); color: var(--texte); font: 15.5px/1.55 "DM Sans", system-ui, sans-serif; }
+    body::after, #scene3d, .etiquette-3d, .aurore, #ciel, .astre-page, .tuile-astre, .chiffre .mini, .orbites { display: none !important; }
+    h1, h2, h3 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: -.005em; font-variation-settings: normal; }
+    h2 { font-size: 22px; } h3 { font-family: "DM Sans", sans-serif; font-weight: 600; font-size: 15px; }
+    :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    kbd { font: 600 11.5px/1 "DM Sans", sans-serif; color: var(--doux); background: var(--carte); border: 1px solid var(--bord-fort); }
+    ::selection { background: rgba(184,73,44,.18); }
+
+    /* surfaces : plus de verre ni de reflets */
+    .verre, .panneau, .chiffre, .stat, .entree, .raccourci, .jeu, .carte-outil { background: var(--carte) !important; background-image: none !important; border: 1px solid var(--bord) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
+    .verre::after, .carte-outil::after, .tuile::before, .jeu::after { display: none !important; }
+    .verre, .panneau { border-radius: var(--rayon); }
+
+    /* boutons et champs */
+    .btn { border-radius: 10px; border: 1px solid var(--bord-fort); background: var(--carte); color: var(--texte); font-weight: 600; box-shadow: none; }
+    .btn:hover { border-color: var(--texte); background: var(--carte); }
+    .btn.plein { color: #FFFFFF; background: var(--texte); border: 0; box-shadow: none; }
+    .btn.plein:hover { background: #000; filter: none; }
+    .btn.danger { color: #A3301A; border-color: #E2B4A8; } .btn.danger:hover { background: #FBEDE9; border-color: #A3301A; }
+    input[type=text], input[type=password], input[type=url], input[type=search], input[type=number], input[type=date], textarea, select {
+      background: var(--carte); border: 1px solid var(--bord-fort); border-radius: 10px; color: var(--texte); }
+    input::placeholder, textarea::placeholder { color: #6B7178; }
+    input:focus, textarea:focus, select:focus, input[type=number]:focus, input[type=date]:focus { border-color: var(--texte); box-shadow: 0 0 0 3px rgba(31,35,40,.08); }
+    .champ > label, .aide, .tuile .aide { color: var(--doux); }
+    .erreur { color: #A3301A; }
+
+    /* connexion */
+    .connexion form { background: var(--carte); border: 1px solid var(--bord); box-shadow: 0 20px 50px -30px rgba(31,35,40,.4); }
+    .connexion h1 { font-size: 30px; }
+
+    /* ---------- Menu de gauche : on sait toujours où on est ---------- */
+    @media (min-width: 861px) { .app { grid-template-columns: 248px minmax(0, 1fr); } }
+    .rail { background: var(--surface); border-right: 1px solid var(--bord); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 22px 14px; gap: 2px; overflow-y: auto; }
+    .marque { padding: 0 10px 18px; }
+    .marque .logo { width: 34px; height: 34px; }
+    .marque strong { font: 400 21px/1.1 "DM Serif Display", serif; }
+    .marque small { color: var(--doux); font: 500 12px "DM Sans", sans-serif; }
+    .chercher { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; color: var(--doux); margin-bottom: 10px; }
+    .chercher:hover { border-color: var(--bord-fort); color: var(--texte); }
+    .nav { padding: 9px 12px; border-radius: 10px; color: #3E444B; font-weight: 500; font-size: 14.5px; }
+    .nav svg { width: 18px; height: 18px; color: #5A616A; }
+    .nav:hover { background: rgba(31,35,40,.05); color: var(--texte); }
+    .nav[aria-current="page"] { background: var(--carte); color: var(--texte); font-weight: 600; box-shadow: 0 1px 0 var(--bord), 0 0 0 1px var(--bord); }
+    .nav[aria-current="page"]::before { left: -14px; top: 9px; bottom: 9px; background: var(--signal); box-shadow: none; }
+    .nav[aria-current="page"] svg { color: var(--signal); filter: none; }
+    .rail .groupe { margin: 18px 12px 4px; color: #5A616A; opacity: 1; font-size: 12px; font-weight: 600; }
+    .sous-nav { margin: 0 0 2px 30px; }
+    .sous-nav button { color: #3E444B; font-size: 14px; }
+    .sous-nav button:hover { background: rgba(31,35,40,.05); color: var(--texte); }
+    .sous-nav button[aria-current="page"] { color: var(--texte); font-weight: 600; background: var(--carte); }
+    .sous-nav i { box-shadow: none; }
+    #nav-outils button.pret::after { box-shadow: none; background: var(--signal); }
+    @media (max-width: 860px) {
+      .barre-mobile { background: var(--carte); border-top: 1px solid var(--bord); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -8px 24px -18px rgba(31,35,40,.3); }
+      .barre-mobile button { color: var(--doux); }
+      .barre-mobile button[aria-current="page"] { color: var(--signal); background: rgba(184,73,44,.08); }
+    }
+    .entete-mobile .logo { width: 34px; height: 34px; }
+    main { width: min(1180px, 100%); padding: 36px 40px 80px; }
+    @media (max-width: 860px) { main { padding: 16px 16px 110px; } .poste { padding-top: 18px; } }
+    .titre-vue h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 400; }
+    .vue.anime { animation: vue .25s ease-out; }
+    ::view-transition-old(contenu), ::view-transition-new(contenu) { animation-duration: .18s !important; filter: none !important; }
+
+    /* ---------- Accueil ---------- */
+    .poste { display: grid; justify-items: center; text-align: center; gap: 14px; min-height: 0; grid-template-columns: minmax(0, 1fr); padding: 48px 0 18px; }
+    .poste h1 { font-size: clamp(38px, 5.4vw, 58px); line-height: 1.05; }
+    .horloge { font: 500 13.5px "DM Sans", sans-serif; color: var(--doux); text-transform: capitalize; margin: 0; }
+    .salut-mini { margin: -4px 0 6px; color: var(--doux); font-size: 15px; }
+    .grande-recherche { width: min(720px, 100%); display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 20px; border-radius: 16px; border: 0; background: var(--carte); color: #6B7178; font: 400 17px "DM Sans", sans-serif; cursor: pointer; text-align: left;
+      box-shadow: 0 1px 0 #C9CED3, 0 14px 32px -20px rgba(31,35,40,.45); transition: box-shadow .2s; }
+    .grande-recherche:hover { box-shadow: 0 1px 0 #B9C0C6, 0 18px 40px -20px rgba(31,35,40,.55); color: var(--doux); }
+    .grande-recherche svg { width: 20px; height: 20px; color: var(--doux); flex: none; }
+    .grande-recherche span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (hover: none) { .grande-recherche kbd { display: none; } }
+    .etats { justify-content: center; }
+    .etat { background: transparent; border: 1px solid var(--bord); color: var(--doux); font-size: 13px; padding: 5px 12px 5px 10px; }
+    .etat.ok i { background: #2E7D4F; animation: none; } .etat.ko i { background: #A3301A; }
+    .hub { margin-top: 6px; }
+    .hub-tete { justify-content: flex-start; margin-bottom: 12px; }
+    .hub-tete h2 { font-size: 22px; }
+    .hub-grille { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; perspective: none; }
+    .tuile { min-height: 132px; padding: 18px; border-radius: 14px; background: var(--surface); border: 1px solid transparent; backdrop-filter: none; -webkit-backdrop-filter: none; transform: none !important; gap: 4px; color: var(--texte); }
+    .tuile.grande { min-height: 132px; }
+    .tuile:hover, .tuile:focus-visible { background: var(--carte); border-color: var(--bord); box-shadow: 0 10px 24px -18px rgba(31,35,40,.45); }
+    .tuile-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--carte); border: 1px solid var(--bord); color: var(--texte); box-shadow: none; }
+    .tuile strong { font: 600 15.5px/1.3 "DM Sans", sans-serif; margin-top: 14px; transform: none; letter-spacing: 0; }
+    .tuile .aide { font-size: 13px; transform: none; }
+    .tuile em { color: var(--doux); background: transparent; border: 1px solid var(--bord); font-weight: 600; }
+    .tuile-fleche { color: var(--texte); }
+    .deux { margin-top: 10px; }
+    .activite li { border-bottom-color: var(--bord); }
+    .activite li::before { background: var(--bord-fort); box-shadow: none; }
+    .activite li:first-child::before { background: var(--signal); box-shadow: none; }
+    .raccourci .ico, .raccourci.cyan .ico, .raccourci.rose .ico { background: var(--surface); color: var(--texte); }
+    .raccourci:hover { transform: none; border-color: var(--bord-fort) !important; }
+
+    /* ---------- Jeux, fichiers, outils ---------- */
+    .grille-jeux { perspective: none; }
+    .jeu { transform: none !important; border-radius: 14px; }
+    .jeu .jaquette { background: var(--surface); }
+    .arbre button { color: var(--doux); }
+    .arbre button:hover { background: var(--surface); color: var(--texte); }
+    .arbre button.actif { background: rgba(184,73,44,.08); color: var(--signal); }
+    .editeur { background: #FBFBFC !important; }
+    .pastille-modif { background: #FBEDE9; color: #A3301A; }
+    .carte-outil { border-radius: 14px; }
+    .carte-outil:hover { transform: none; border-color: var(--bord-fort) !important; }
+    .pastille-outil { background: var(--surface); border: 1px solid var(--bord); box-shadow: none; }
+    .carte-outil.creer { background: transparent !important; border: 1px dashed var(--bord-fort) !important; }
+    .valeur-champ { background: var(--surface); border-color: var(--bord); }
+    .icone-btn:hover { border-color: var(--bord-fort); }
+    .notes button, .icones button, .ligne-champ { background: var(--carte); border-color: var(--bord); }
+    .badge { box-shadow: none; color: var(--doux); background: var(--surface); border-color: var(--bord); }
+    .pastille-outil { color: var(--texte) !important; }
+    .vide { border-color: var(--bord-fort); color: var(--doux); }
+    .integre iframe { border-color: var(--bord); background: var(--carte); }
+    .cadre-admin { color-scheme: light; }
+    .squelettes i, .squelette-ligne i { background: linear-gradient(100deg, #E9ECEE 30%, #F6F7F8 50%, #E9ECEE 70%); background-size: 300% 100%; }
+
+    /* ---------- Assistant ---------- */
+    .message.moi { color: #FFFFFF; background: var(--texte); }
+    .message.claude { background: var(--carte); border: 1px solid var(--bord); }
+
+    /* ---------- Palette, QR, toasts ---------- */
+    .palette-fond { background: rgba(31,35,40,.35); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+    .palette { background: var(--carte); border: 1px solid var(--bord); box-shadow: 0 30px 80px -30px rgba(31,35,40,.6); }
+    .resultat:hover, .resultat[aria-selected="true"] { background: var(--surface); }
+    .resultat[aria-selected="true"] svg { color: var(--signal); }
+    .qr { box-shadow: 0 0 0 1px var(--bord); }
+    .etapes-tel { background: var(--surface); }
+    .toast { background: var(--texte); color: #FFFFFF; border: 0; box-shadow: 0 14px 40px -16px rgba(31,35,40,.6); }
+    .toast.ok { border: 0; box-shadow: 0 14px 40px -16px rgba(31,35,40,.6); }
+    .toast.ok::before { background: #7CC79A; color: #10261A; }
+    .toast.erreur { background: #A3301A; color: #FFFFFF; }
+    html.api-occupee .marque .logo, html.api-occupee .entete-mobile .logo { animation: none; opacity: .6; }
+
+    /* ---------- Idées ---------- */
+    .idees { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .idees { grid-template-columns: minmax(0, 1fr); } .idees-droite { order: -1; } }
+    .idees-liste { display: grid; gap: 8px; position: sticky; top: 20px; }
+    @media (max-width: 980px) { .idees-liste { position: static; } }
+    .petit-titre { font: 600 13px "DM Sans", sans-serif; color: var(--doux); margin: 6px 2px 0; }
+    .idees-filtres, .segments, .fiche-statut { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--bord); }
+    .idees-filtres { flex-wrap: nowrap; }
+    .idees-filtres button { padding: 0 6px !important; font-size: 13px !important; white-space: nowrap; }
+    .idees-filtres button, .segments button, .fiche-statut button { flex: 1 1 auto; min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: #3E444B; font: 500 13.5px "DM Sans", sans-serif; cursor: pointer; }
+    .idees-filtres button[aria-pressed="true"], .segments button[aria-pressed="true"], .fiche-statut button[aria-pressed="true"] { background: var(--carte); color: var(--texte); font-weight: 600; box-shadow: 0 1px 0 var(--bord), 0 0 0 1px var(--bord); }
+    .idees-items { display: grid; gap: 6px; }
+    .idee-item { display: grid; gap: 3px; width: 100%; padding: 13px 15px; border: 1px solid transparent; border-radius: 12px; background: var(--surface); text-align: left; cursor: pointer; color: var(--texte); }
+    .idee-item:hover { background: var(--carte); border-color: var(--bord); }
+    .idee-item.actif { background: var(--carte); border-color: var(--bord); box-shadow: inset 3px 0 0 var(--signal); }
+    .idee-item strong { font-size: 14.5px; font-weight: 600; }
+    .idee-item span { font-size: 12.5px; color: var(--doux); }
+    .idees-droite { display: grid; gap: 14px; min-width: 0; }
+    .generateur { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--bord); }
+    .generateur .segments { background: var(--abysse); border: 0; flex: none; }
+    .generateur input { flex: 1; min-width: 220px; width: auto; height: 44px; padding: 0 14px; }
+    .generateur .btn { height: 44px; }
+    .idee-fiche { padding: 28px 30px; border-radius: 16px; background: var(--carte); border: 1px solid var(--bord); display: grid; gap: 20px; min-height: 320px; align-content: start; }
+    @media (max-width: 640px) { .idee-fiche { padding: 20px 18px; } }
+    .fiche-vide, .fiche-attente { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 50px 10px; color: var(--doux); }
+    .fiche-vide svg { width: 34px; height: 34px; color: var(--signal); }
+    .fiche-vide p { margin: 0; max-width: 52ch; } .fiche-vide strong { color: var(--texte); font-weight: 600; }
+    .fiche-attente .squelettes { width: min(520px, 100%); }
+    .fiche-meta { margin: 0 0 6px; font-size: 13px; color: var(--doux); }
+    .fiche-tete h2 { font-size: clamp(28px, 3.4vw, 36px); line-height: 1.1; }
+    .fiche-resume { margin: 10px 0 0; font-size: 16px; line-height: 1.6; max-width: 70ch; }
+    .fiche-statut { max-width: 420px; }
+    .fiche-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+    @media (max-width: 760px) { .fiche-grille { grid-template-columns: minmax(0, 1fr); } }
+    .fiche-bloc h3, .fiche-persos h3 { margin: 0 0 6px; color: var(--signal); font-size: 13.5px; font-weight: 600; }
+    .fiche-bloc p { margin: 0; white-space: pre-wrap; line-height: 1.6; font-size: 14.5px; }
+    .fiche-bloc ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
+    .fiche-persos { border-top: 1px solid var(--bord); padding-top: 16px; }
+    .persos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .perso { display: grid; gap: 6px; align-content: start; padding: 14px; border-radius: 12px; background: var(--surface); }
+    .perso strong { font-size: 14.5px; font-weight: 600; } .perso span { font-size: 13px; color: var(--doux); line-height: 1.45; }
+    .lien-action { justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--signal); font: 600 13.5px "DM Sans", sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .lien-action:hover { text-decoration-thickness: 2px; }
+    .fiche-notes { display: grid; gap: 6px; } .fiche-notes span { font-size: 13px; font-weight: 600; color: var(--doux); }
+    .fiche-actions { border-top: 1px solid var(--bord); padding-top: 18px; }
+    @media (prefers-reduced-motion: reduce) { .grande-recherche { transition: none; } }
+  </style>
 </head>
 <body>
-<canvas id="ciel" aria-hidden="true"></canvas>
-<div class="aurore a" aria-hidden="true"></div>
-<div class="aurore b" aria-hidden="true"></div>
+
 
 <!-- Icônes et logo -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -571,14 +773,17 @@
       <svg class="logo" role="img" aria-label="BS"><use href="#logo-bs"/></svg>
       <div><strong>Mon espace</strong><small>baptsrlbt.fr</small></div>
     </a>
-    <button class="chercher" type="button" data-palette><svg><use href="#i-chercher"/></svg><span>Aller à…</span><kbd>⌘K</kbd></button>
+    <button class="chercher" type="button" data-palette><svg><use href="#i-chercher"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd></button>
     <button class="nav" data-aller="accueil" type="button"><svg><use href="#i-accueil"/></svg><span>Accueil</span><kbd>1</kbd></button>
-    <button class="nav" data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg><span>Jeux</span><kbd>2</kbd></button>
-    <button class="nav" data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg><span>Fichiers</span><kbd>3</kbd></button>
-    <button class="nav" data-aller="outils" type="button"><svg><use href="#i-outils"/></svg><span>Outils</span><kbd>4</kbd></button>
+    <button class="nav" data-aller="idees" type="button"><svg><use href="#t-idee"/></svg><span>Idées</span><kbd>2</kbd></button>
+    <p class="groupe">Outils</p>
+    <button class="nav" data-aller="outils" type="button"><svg><use href="#i-outils"/></svg><span>Tous les outils</span><kbd>5</kbd></button>
     <div class="sous-nav" id="nav-outils"></div>
-    <button class="nav" data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg><span>Assistant</span><kbd>5</kbd></button>
-    <button class="nav" data-aller="admin" type="button"><svg><use href="#i-admin"/></svg><span>Admin du site</span><kbd>6</kbd></button>
+    <button class="nav" data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg><span>Assistant</span><kbd>6</kbd></button>
+    <p class="groupe">Le site</p>
+    <button class="nav" data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg><span>Jeux</span><kbd>3</kbd></button>
+    <button class="nav" data-aller="admin" type="button"><svg><use href="#i-admin"/></svg><span>Admin du site</span><kbd>7</kbd></button>
+    <button class="nav" data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg><span>Fichiers</span><kbd>4</kbd></button>
     <p class="groupe">Liens</p>
     <a class="nav" href="./" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
     <button class="nav" type="button" data-tel><svg><use href="#i-tel"/></svg><span>Ouvrir sur mon téléphone</span></button>
@@ -595,27 +800,27 @@
 
     <!-- Accueil -->
     <div class="vue" data-vue="accueil">
+      <!-- Accueil Ardoise : une question, une grande recherche, puis tout l'espace -->
       <section class="poste">
-        <div class="salut">
-          <div class="horloge" id="horloge"></div>
-          <h1 id="bonjour">Salut Baptiste</h1>
-          <p class="aide" style="max-width:46ch">Ton site, tes jeux et bientôt tes outils, au même endroit.<span class="clavier"> Tape <kbd>⌘K</kbd> pour aller n'importe où.</span></p>
-          <div class="etats">
-            <span class="etat" id="etat-site"><i></i><span>Site…</span></span>
-            <span class="etat" id="etat-api"><i></i><span>API…</span></span>
-          </div>
+        <p class="horloge" id="horloge"></p>
+        <h1>Que veux-tu faire&#8239;?</h1>
+        <p class="salut-mini" id="bonjour">Salut Baptiste</p>
+        <button class="grande-recherche" type="button" data-palette><svg><use href="#i-chercher"/></svg><span>Ouvrir un outil, un jeu, un fichier…</span><kbd>Ctrl K</kbd></button>
+        <div class="etats">
+          <span class="etat" id="etat-site"><i></i><span>Site…</span></span>
+          <span class="etat" id="etat-api"><i></i><span>API…</span></span>
         </div>
-        <div class="orbites" id="orbites" aria-label="Raccourcis"></div>
+        <div class="orbites" id="orbites" hidden></div>
       </section>
 
-      <div class="chiffres echelon">
-        <div class="chiffre verre"><span class="mini" data-astre="v:jeux"></span><span class="aide">Jeux en ligne</span><div class="valeur"><span id="v-jeux">0</span><small>jeux</small></div></div>
-        <div class="chiffre verre"><span class="mini" data-astre="v:site"></span><span class="aide">Dernière mise à jour du site</span><div class="valeur" id="v-maj" style="font-size:22px">–</div></div>
-        <div class="chiffre verre"><span class="mini" data-astre="v:outils"></span><span class="aide">Outils privés</span><div class="valeur"><span id="v-outils">0</span><small>outils</small></div></div>
+      <div class="chiffres" hidden>
+        <div class="chiffre"><span class="aide">Jeux en ligne</span><div class="valeur"><span id="v-jeux">0</span><small>jeux</small></div></div>
+        <div class="chiffre"><span class="aide">Dernière mise à jour du site</span><div class="valeur" id="v-maj">–</div></div>
+        <div class="chiffre"><span class="aide">Outils privés</span><div class="valeur"><span id="v-outils">0</span><small>outils</small></div></div>
       </div>
 
       <section class="hub" aria-labelledby="hub-titre">
-        <div class="hub-tete"><h2 id="hub-titre">Tout ton espace</h2><p class="aide">Chaque page et chaque outil, en un clic.</p></div>
+        <div class="hub-tete"><h2 id="hub-titre">Tout ton espace</h2></div>
         <div class="hub-grille" id="hub"></div>
       </section>
 
@@ -632,6 +837,37 @@
             <a class="raccourci rose" href="https://dash.cloudflare.com/" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-nuage"/></svg></span><div><strong>Cloudflare</strong><span>Ton API et sa base</span></div></a>
             <a class="raccourci cyan" href="https://supabase.com/dashboard" target="_blank" rel="noopener"><span class="ico"><svg><use href="#i-base"/></svg></span><div><strong>Supabase</strong><span>Les comptes joueurs</span></div></a>
           </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Idées -->
+    <div class="vue" data-vue="idees">
+      <div class="titre-vue">
+        <div><h1>Idées</h1><p class="aide">Tes idées gardées, et un générateur pour en trouver de nouvelles.</p></div>
+        <button class="btn" type="button" id="idee-noter">Noter une idée</button>
+      </div>
+      <div class="idees">
+        <section class="idees-liste" aria-labelledby="idees-liste-titre">
+          <div class="idees-filtres" role="group" aria-label="Filtrer mes idées">
+            <button type="button" data-filtre="" aria-pressed="true">Toutes</button>
+            <button type="button" data-filtre="a-creuser" aria-pressed="false">À creuser</button>
+            <button type="button" data-filtre="en-cours" aria-pressed="false">En cours</button>
+            <button type="button" data-filtre="fait" aria-pressed="false">Fait</button>
+          </div>
+          <h2 id="idees-liste-titre" class="petit-titre">Mes idées</h2>
+          <div id="idees-liste" class="idees-items"></div>
+        </section>
+        <section class="idees-droite" aria-label="Générateur et fiche">
+          <form class="generateur" id="idee-generer">
+            <div class="segments" role="group" aria-label="Type d'idée">
+              <button type="button" data-type="jeu" aria-pressed="true">Nouveau jeu</button>
+              <button type="button" data-type="api" aria-pressed="false">Amélioration de l'API</button>
+            </div>
+            <input type="text" id="idee-envie" maxlength="300" placeholder="Une envie ? (entre collègues, 3D, court, avec CHRONOS…)" aria-label="Une envie pour guider l'idée">
+            <button class="btn plein" type="submit" id="idee-go">Générer une idée</button>
+          </form>
+          <article class="idee-fiche" id="idee-fiche" aria-live="polite"></article>
         </section>
       </div>
     </div>
@@ -702,10 +938,10 @@
 
   <nav class="barre-mobile" aria-label="Navigation">
     <button data-aller="accueil" type="button"><svg><use href="#i-accueil"/></svg>Accueil</button>
+    <button data-aller="idees" type="button"><svg><use href="#t-idee"/></svg>Idées</button>
+    <button data-aller="outils" type="button"><svg><use href="#i-outils"/></svg>Outils</button>
     <button data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg>Jeux</button>
     <button data-aller="admin" type="button"><svg><use href="#i-admin"/></svg>Admin</button>
-    <button data-aller="outils" type="button"><svg><use href="#i-outils"/></svg>Outils</button>
-    <button data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg>Assistant</button>
     <button data-palette type="button"><svg><use href="#i-chercher"/></svg>Aller à</button>
   </nav>
 </div>
@@ -763,7 +999,8 @@
 
   // ---------- Fond : nébuleuses, étoiles en profondeur qui scintillent, étoiles filantes ----------
   (function ciel() {
-    const c = $("#ciel"), x = c.getContext("2d");
+    const c = $("#ciel"); if (!c) return;   // style Ardoise : plus de ciel animé
+    const x = c.getContext("2d");
     let L, H, couches = [], neb, noeuds = [], filantes = [], prochaine = 1800;
     const vise = { x: .5, y: .5 }, souris = { x: .5, y: .5 }, pointeur = { x: -999, y: -999 };
     const TEINTES = ["255,255,255", "255,255,255", "205,212,255", "143,211,224", "190,170,255", "255,175,205", "255,215,160"];
@@ -953,7 +1190,7 @@
   }
   let orbitesSignature = "", morphAstre = null;
   function dessinerOrbites(forcer) {
-    const zone = $("#orbites"); if (!zone) return;
+    const zone = $("#orbites"); if (!zone || zone.hidden) return;
     const liste = planetes(), sig = liste.map((p) => p.cle).join("|");
     if (!forcer && sig === orbitesSignature && zone.childElementCount) return;
     orbitesSignature = sig;
@@ -1080,8 +1317,131 @@
   });
   $("#deconnexion").addEventListener("click", () => { ecrire("bs-moi", null); location.reload(); });
 
+
+  // =========================================================
+  // IDÉES : mes idées gardées + générateur (IA gratuite de l'API)
+  // =========================================================
+  const NOMS_STATUT = { "a-creuser": "À creuser", "en-cours": "En cours", "fait": "Fait" };
+  const NOMS_TYPE = { jeu: "Nouveau jeu", api: "Amélioration", perso: "Idée" };
+  let idees = null, ideeVue = null, typeIdee = "jeu", filtreIdee = "", generation = false;
+  async function chargerIdees(forcer) {
+    if (idees && !forcer) return idees;
+    try { idees = (await api("GET", "/idees")).idees || []; } catch (e) { idees = idees || []; toast("Idées : " + e.message, "erreur"); }
+    return idees;
+  }
+  async function afficherIdees(detail) {
+    dessinerListeIdees(); if (!ideeVue) dessinerFiche(null);
+    await chargerIdees();
+    if (detail) { const i = idees.find((x) => x.id === detail); if (i) ideeVue = { ...i, gardee: true }; }
+    dessinerListeIdees(); dessinerFiche(ideeVue);
+  }
+  function dessinerListeIdees() {
+    const z = $("#idees-liste"); if (!z) return;
+    if (!idees) { z.innerHTML = `<div class="squelettes"><i></i><i></i><i></i></div>`; return; }
+    const l = idees.filter((i) => !filtreIdee || i.statut === filtreIdee);
+    $("#idees-liste-titre").textContent = "Mes idées · " + idees.length;
+    z.innerHTML = l.length ? l.map((i) => `<button type="button" class="idee-item${ideeVue && ideeVue.id === i.id ? " actif" : ""}" data-idee="${esc(i.id)}">
+        <strong>${esc(i.titre)}</strong><span>${esc(NOMS_TYPE[i.type] || "Idée")} · ${esc(NOMS_STATUT[i.statut] || "")}</span></button>`).join("")
+      : `<p class="vide">${idees.length ? "Aucune idée avec ce statut." : "Pas encore d'idée gardée. Génères-en une, ou note la tienne."}</p>`;
+  }
+  // Une fiche : générée (pas encore gardée) ou gardée (statut, notes, suppression)
+  function dessinerFiche(i) {
+    const z = $("#idee-fiche"); if (!z) return;
+    if (generation) { z.innerHTML = `<div class="fiche-attente"><div class="squelettes"><i></i><i></i><i></i></div><p class="aide">L'IA écrit une fiche complète : 20 à 40 secondes.</p></div>`; return; }
+    if (!i) { z.innerHTML = `<div class="fiche-vide"><svg aria-hidden="true"><use href="#t-idee"/></svg><p><strong>Choisis « Nouveau jeu » ou « Amélioration de l'API », puis « Générer une idée ».</strong></p><p class="aide">Chaque fiche décrit comment ça marche, ce qu'on pourrait ajouter ensuite, les personnages à créer avec CHRONOS et les étapes pour le construire.</p></div>`; return; }
+    const sections = (i.sections || []).map((x) => `<section class="fiche-bloc"><h3>${esc(x.titre)}</h3><p>${esc(x.texte)}</p></section>`).join("");
+    const persos = (i.personnages || []).length ? `<section class="fiche-persos"><h3>Personnages et visuels à créer avec CHRONOS</h3><div class="persos">${i.personnages.map((x, k) => `
+        <div class="perso"><strong>${esc(x.nom)}</strong><span>${esc(x.description)}</span><button type="button" class="lien-action" data-chronos="${k}">Créer dans CHRONOS</button></div>`).join("")}</div></section>` : "";
+    const etapes = (i.etapes || []).length ? `<section class="fiche-bloc"><h3>Étapes pour le construire</h3><ol>${i.etapes.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></section>` : "";
+    const gardee = !!i.gardee;
+    z.innerHTML = `
+      <header class="fiche-tete">
+        <p class="fiche-meta">${esc(i.fiche || NOMS_TYPE[i.type] || "Idée")}</p>
+        <h2>${esc(i.titre)}</h2>
+        ${i.resume ? `<p class="fiche-resume">${esc(i.resume)}</p>` : ""}
+      </header>
+      ${gardee ? `<div class="fiche-statut" role="group" aria-label="Statut de l'idée">${Object.entries(NOMS_STATUT).map(([k, v]) => `<button type="button" data-statut="${k}" aria-pressed="${i.statut === k}">${v}</button>`).join("")}</div>` : ""}
+      <div class="fiche-grille">${sections}</div>
+      ${persos}${etapes}
+      ${gardee ? `<label class="fiche-notes"><span>Mes notes</span><textarea id="idee-notes" rows="3" placeholder="Ce que tu en penses, ce que tu changerais…">${esc(i.notes || "")}</textarea></label>` : ""}
+      <div class="actions fiche-actions">
+        ${gardee ? `<button class="btn plein" type="button" data-idee-action="detailler">Plus de détails</button><button class="btn danger" type="button" data-idee-action="supprimer">Supprimer</button>`
+          : `<button class="btn plein" type="button" data-idee-action="garder">Garder l'idée</button><button class="btn" type="button" data-idee-action="autre">Une autre</button><button class="btn" type="button" data-idee-action="detailler">Plus de détails</button>`}
+      </div>`;
+  }
+  async function genererIdee(detailler) {
+    if (generation) return;
+    generation = true; dessinerFiche(null); $("#idee-go").disabled = true;
+    try {
+      const existants = [...(await chargerJeux()).map((j) => j.titre), ...INTEGRES.map((o) => o.nom), ...outils().map((o) => o.nom)];
+      const r = await api("POST", "/idees/generer", detailler ? { type: ideeVue.type, detailler: ideeVue } : { type: typeIdee, envie: $("#idee-envie").value.trim(), existants });
+      const avant = ideeVue;
+      ideeVue = detailler && avant?.gardee ? { ...avant, ...r.idee, gardee: true } : { ...r.idee, type: r.type };
+      // une idée gardée et détaillée est enregistrée tout de suite
+      if (detailler && avant?.gardee) { const m = await api("PUT", "/idees/" + avant.id, ideeVue); idees = idees.map((x) => x.id === m.id ? m : x); ideeVue = { ...m, gardee: true }; toast("Fiche détaillée et enregistrée", "ok"); }
+    } catch (e) { toast(e.message, "erreur"); }
+    finally { generation = false; $("#idee-go").disabled = false; dessinerFiche(ideeVue); dessinerListeIdees(); }
+  }
+  $("#idee-generer").addEventListener("submit", (e) => { e.preventDefault(); genererIdee(false); });
+  $("#idee-generer").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-type]"); if (!b) return;
+    typeIdee = b.dataset.type; $("#idee-generer").querySelectorAll("[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("#idee-envie").placeholder = typeIdee === "api" ? "Une envie ? (un outil pour le sport, automatiser l'admin…)" : "Une envie ? (entre collègues, 3D, court, avec CHRONOS…)";
+  });
+  document.querySelector(".idees-filtres").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filtre]"); if (!b) return;
+    filtreIdee = b.dataset.filtre; document.querySelectorAll(".idees-filtres button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dessinerListeIdees();
+  });
+  $("#idees-liste").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-idee]"); if (!b) return;
+    const i = idees.find((x) => x.id === b.dataset.idee); if (!i) return;
+    ideeVue = { ...i, gardee: true }; history.replaceState(null, "", "#idees/" + i.id); dessinerListeIdees(); dessinerFiche(ideeVue);
+    if (matchMedia("(max-width: 980px)").matches) $("#idee-fiche").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
+  });
+  $("#idee-noter").addEventListener("click", async () => {
+    const titre = prompt("Ton idée en quelques mots :"); if (!titre || !titre.trim()) return;
+    try { const m = await api("POST", "/idees", { type: "perso", titre: titre.trim(), resume: "" }); idees = [m, ...(idees || [])]; ideeVue = { ...m, gardee: true }; dessinerListeIdees(); dessinerFiche(ideeVue); toast("Idée notée", "ok"); }
+    catch (e) { toast(e.message, "erreur"); }
+  });
+  let minuterieNotes = null;
+  $("#idee-fiche").addEventListener("input", (e) => {
+    if (e.target.id !== "idee-notes" || !ideeVue?.gardee) return;
+    const id = ideeVue.id, notes = e.target.value; ideeVue.notes = notes;
+    clearTimeout(minuterieNotes);
+    minuterieNotes = setTimeout(async () => { try { const m = await api("PUT", "/idees/" + id, { notes }); idees = idees.map((x) => x.id === id ? m : x); } catch (er) { toast(er.message, "erreur"); } }, 900);
+  });
+  $("#idee-fiche").addEventListener("click", async (e) => {
+    const st = e.target.closest("[data-statut]"), act = e.target.closest("[data-idee-action]"), ch = e.target.closest("[data-chronos]");
+    if (st && ideeVue?.gardee) {
+      try { const m = await api("PUT", "/idees/" + ideeVue.id, { statut: st.dataset.statut }); idees = idees.map((x) => x.id === m.id ? m : x); ideeVue = { ...m, gardee: true }; dessinerFiche(ideeVue); dessinerListeIdees(); }
+      catch (er) { toast(er.message, "erreur"); }
+      return;
+    }
+    if (ch) {
+      // ouvre CHRONOS avec la description du personnage déjà écrite
+      const p = ideeVue.personnages[+ch.dataset.chronos]; if (!p) return;
+      const texte = p.prompt || `${p.nom} : ${p.description}`;
+      try { localStorage.setItem("chronos-prompt-attente", texte); } catch {}
+      aller("outils", "chronos");
+      setTimeout(() => { try { $("#studio-cadre iframe")?.contentWindow?.postMessage({ type: "chronos-prompt", texte }, location.origin); } catch {} }, 600);
+      return;
+    }
+    if (!act) return;
+    const a = act.dataset.ideeAction;
+    if (a === "autre") return genererIdee(false);
+    if (a === "detailler") return genererIdee(true);
+    if (a === "garder") {
+      try { const m = await api("POST", "/idees", { ...ideeVue, type: ideeVue.type || typeIdee }); idees = [m, ...(idees || [])]; ideeVue = { ...m, gardee: true }; history.replaceState(null, "", "#idees/" + m.id); dessinerListeIdees(); dessinerFiche(ideeVue); toast("Idée gardée", "ok"); }
+      catch (er) { toast(er.message, "erreur"); }
+    }
+    if (a === "supprimer" && ideeVue?.gardee && confirm(`Supprimer l'idée « ${ideeVue.titre} » ?`)) {
+      try { await api("DELETE", "/idees/" + ideeVue.id); idees = idees.filter((x) => x.id !== ideeVue.id); ideeVue = null; history.replaceState(null, "", "#idees"); dessinerListeIdees(); dessinerFiche(null); toast("Idée supprimée", "ok"); }
+      catch (er) { toast(er.message, "erreur"); }
+    }
+  });
+
   // ---------- Navigation (avec le bouton retour du navigateur) ----------
-  const VUES = ["accueil", "jeux", "fichiers", "outils", "assistant", "admin"];
+  const VUES = ["accueil", "idees", "jeux", "fichiers", "outils", "assistant", "admin"];
   let vueActuelle = null, fichiersCharges = false, infoApi = null;
   function lireHash() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -1118,7 +1478,7 @@
     if (vue !== vueActuelle || vue === "outils") scrollTo({ top: 0 });
     window.__vue3d = vue; window.dispatchEvent(new CustomEvent("bs-vue", { detail: vue }));
     const titreOutil = vue === "outils" && detail ? (detail.startsWith("nouveau") ? "Nouvel outil" : trouverOutilLocal(detail.split("/")[0])?.nom) : "";
-    document.title = (titreOutil || { accueil: "Mon espace", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant", admin: "Admin du site" }[vue]) + " – BS";
+    document.title = (titreOutil || { accueil: "Mon espace", idees: "Idées", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant", admin: "Admin du site" }[vue]) + " – BS";
     const precedente = vueActuelle;
     vueActuelle = vue;
     if (vue === "accueil") { if (precedente !== "accueil" || !$("#orbites").childElementCount) { dessinerOrbites(true); echelonner($(".chiffres")); echelonner($(".raccourcis")); $("#hub").dataset.sig = ""; } dessinerHub(); resume(); }
@@ -1128,6 +1488,7 @@
       if (morph) { const t = document.querySelector("#outils-zone .tete-outil .pastille-outil"); if (t) t.style.viewTransitionName = "pastille-outil"; }
     }
     if (vue === "assistant") afficherFil();
+    if (vue === "idees") afficherIdees(detail);
     document.documentElement.classList.toggle("mode-admin", vue === "admin");
     if (vue !== "outils") document.documentElement.classList.remove("mode-design");
     if (vue === "admin") { const c = $("#cadre-admin"); if (!c.src) c.src = "admin.html?v=" + Date.now(); }
@@ -1271,6 +1632,7 @@
       { cle: "v:jeux", nom: "Jeux", desc: "Tes jeux en ligne sur le site", info: nbJeux && nbJeux !== "0" ? nbJeux + " jeux" : "", ico: "i-jeux", attr: 'href="#jeux" data-aller="jeux"', c: "#D9B26F", grande: true },
       { cle: "v:outils", nom: "Outils", desc: "Tes outils perso, et en créer un", info: tous.length + " outil" + (tous.length > 1 ? "s" : ""), ico: "i-outils", attr: 'href="#outils" data-aller="outils"', c: "#8FD3E0" },
       ...tous.map((o) => ({ cle: "o:" + o.id, nom: o.nom, desc: o.description || "Ton outil", info: o.integre ? "" : (o.entrees || 0) + " entrée" + ((o.entrees || 0) > 1 ? "s" : ""), ico: "t-" + (o.icone || "etoile"), attr: `href="#outils/${esc(o.id)}" data-outil="${esc(o.id)}"`, c: o.couleur || "#D9B26F" })),
+      { cle: "v:idees", nom: "Idées", desc: "Idées de jeux et d'améliorations, avec un générateur", ico: "t-idee", attr: 'href="#idees" data-aller="idees"', c: "#B8492C" },
       { cle: "v:assistant", nom: "Assistant", desc: "Pose une question, demande une idée", info: moteur, ico: "i-assistant", attr: 'href="#assistant" data-aller="assistant"', c: "#C9D3EA" },
       { cle: "v:admin", nom: "Admin du site", desc: "Jeux, textes et apparence du site", ico: "i-admin", attr: 'href="#admin" data-aller="admin"', c: "#E9795A", grande: true },
       { cle: "v:fichiers", nom: "Fichiers", desc: "Le code du site, modifiable ici", ico: "i-fichiers", attr: 'href="#fichiers" data-aller="fichiers"', c: "#A9A293" },
@@ -1785,10 +2147,11 @@
   let choix = [], selection = 0, retourFocus = null;
   const ACTIONS = [
     { g: "Pages", t: "Accueil", i: "i-accueil", f: () => aller("accueil"), k: "1" },
-    { g: "Pages", t: "Jeux", i: "i-jeux", f: () => aller("jeux"), k: "2" },
-    { g: "Pages", t: "Fichiers", i: "i-fichiers", f: () => aller("fichiers"), k: "3" },
-    { g: "Pages", t: "Outils", i: "i-outils", f: () => aller("outils"), k: "4" },
-    { g: "Pages", t: "Assistant", s: "poser une question", i: "i-assistant", f: () => aller("assistant"), k: "5" },
+    { g: "Pages", t: "Idées", s: "générer une idée de jeu ou d'amélioration", i: "t-idee", f: () => aller("idees"), k: "2" },
+    { g: "Pages", t: "Jeux", i: "i-jeux", f: () => aller("jeux"), k: "3" },
+    { g: "Pages", t: "Fichiers", i: "i-fichiers", f: () => aller("fichiers"), k: "4" },
+    { g: "Pages", t: "Outils", i: "i-outils", f: () => aller("outils"), k: "5" },
+    { g: "Pages", t: "Assistant", s: "poser une question", i: "i-assistant", f: () => aller("assistant"), k: "6" },
     { g: "Liens", t: "Ouvrir sur mon téléphone", s: "QR code de connexion", i: "i-tel", f: () => ouvrirTel() },
     { g: "Pages", t: "Admin du site", s: "jeux, textes, apparence", i: "i-admin", f: () => aller("admin") },
     { g: "Liens", t: "Voir le site", s: "baptsrlbt.fr", i: "i-site", f: () => open("./", "_blank", "noopener") },
