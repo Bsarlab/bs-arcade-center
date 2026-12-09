@@ -446,6 +446,72 @@ async function routesPubliques(request, env, parts) {
     ]);
     return json({ ok: true, compte: true });
   }
+  if (parts[1] === "ttb" && request.method === "POST") return tickTockBoom(request, env, parts[2]);
+  throw new Refus("Adresse inconnue", 404);
+}
+
+// =========================================================
+// TICK TOCK BOOM : le « bot » du jeu (public, utilisé par les joueurs du site)
+//   POST /public/ttb/manche  { deja: [thèmes déjà joués] }       -> { theme, lettre, exemples }
+//   POST /public/ttb/valider { theme, lettre, mot, deja: [mots] } -> { ok, raison, forme }
+// Limité à 400 appels par heure et par adresse, pour garder le quota gratuit de l'IA.
+// =========================================================
+const THEMES_TTB = ["Sportif ou sportive", "Film", "Série", "Métier", "Animal", "Pays", "Ville", "Marque", "Chanteur ou groupe", "Personnage de dessin animé", "Jeu vidéo", "Plat ou aliment", "Fruit ou légume", "Objet de la maison", "Célébrité française", "Footballeur", "Super-héros", "Moyen de transport", "Instrument de musique", "Partie du corps", "Prénom", "Personnage historique", "Voiture (marque ou modèle)", "Boisson", "Sport", "Vêtement", "Application ou site web", "Youtubeur ou streamer", "Dessert", "Personnage de jeu vidéo"];
+const LETTRES_TTB = "ABCDEFGLMPRST".split("");
+async function quotaTtb(request, env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS ttb_quota (cle TEXT PRIMARY KEY, heure INTEGER NOT NULL, n INTEGER NOT NULL)").run();
+  const ip = request.headers.get("CF-Connecting-IP") || "", heure = Math.floor(Date.now() / 3600e3);
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ttb|" + ip));
+  const cle = [...new Uint8Array(h)].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const r = await env.DB.prepare("INSERT INTO ttb_quota (cle, heure, n) VALUES (?, ?, 1) ON CONFLICT(cle) DO UPDATE SET n = CASE WHEN heure = excluded.heure THEN n + 1 ELSE 1 END, heure = excluded.heure RETURNING n").bind(cle, heure).first();
+  if (r && r.n > 400) throw new Refus("Le bot fait une pause : trop de parties cette heure-ci", 429);
+}
+async function iaCourte(env, consigne, texte, max) {
+  for (const modele of MODELES_GRATUITS) {
+    try {
+      const r = await Promise.race([
+        env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: texte }], max_tokens: max, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } }),
+        new Promise((_, non) => setTimeout(() => non(new Error("trop long")), 12000)),
+      ]);
+      const t = String(typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      if (t) return t;
+    } catch {}
+  }
+  return "";
+}
+async function tickTockBoom(request, env, action) {
+  if (!origineOk(origineDemande)) throw new Refus("Origine refusée", 403);
+  await quotaTtb(request, env);
+  const c = await lireCorps(request);
+  const sansAcc = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (action === "manche") {
+    const deja = (Array.isArray(c.deja) ? c.deja : []).slice(-20).map((x) => court(x, 60));
+    const libres = THEMES_TTB.filter((t) => !deja.includes(t)), theme = (libres.length ? libres : THEMES_TTB)[Math.floor(Math.random() * (libres.length || THEMES_TTB.length))];
+    // le bot vérifie qu'il existe assez de réponses connues avant de proposer la lettre
+    for (let essai = 0; essai < 3; essai++) {
+      const lettre = LETTRES_TTB[Math.floor(Math.random() * LETTRES_TTB.length)];
+      if (!env.AI) return json({ theme, lettre, exemples: [] });
+      const t = await iaCourte(env, "Tu es l'arbitre d'un jeu de mots français. Donne jusqu'à 8 réponses très connues du grand public en France, qui correspondent au thème et commencent par la lettre donnée (on accepte un nom de famille ou un nom connu). Réponds uniquement par la liste, séparée par des virgules, sans phrase. Si tu en connais moins de 3, réponds AUCUNE.", `Thème : ${theme}\nLettre : ${lettre}`, 120);
+      const exemples = /AUCUNE/i.test(t) ? [] : t.split(/[,\n]/).map((x) => x.replace(/^[-•*\d.\s]+/, "").trim()).filter((x) => x && sansAcc(x)[0]?.toUpperCase() === lettre).slice(0, 8);
+      if (exemples.length >= 3) return json({ theme, lettre, exemples });
+    }
+    return json({ theme, lettre: "M", exemples: [] });
+  }
+  if (action === "valider") {
+    const theme = court(c.theme, 60), lettre = String(c.lettre || "").toUpperCase().slice(0, 1), mot = court(c.mot, 60);
+    const deja = (Array.isArray(c.deja) ? c.deja : []).slice(-60).map((x) => court(x, 60));
+    if (!mot || mot.replace(/[^\p{L}\p{N}]/gu, "").length < 2) return json({ ok: false, raison: "Trop court" });
+    if (!env.AI) return json({ ok: sansAcc(mot)[0]?.toUpperCase() === lettre, raison: "", forme: mot });
+    const t = await iaCourte(env, `Tu es l'arbitre souple et juste d'un jeu de mots français entre amis. On te donne un thème, une lettre et la réponse d'un joueur.
+Accepte la réponse si elle désigne vraiment quelque chose du thème, et que ce nom commence par la lettre : soit la réponse elle-même, soit le nom connu qu'elle désigne. Les surnoms, abréviations et sigles connus sont acceptés (CR7 désigne Ronaldo, GOT désigne Game of Thrones, PSG désigne le Paris Saint-Germain). Pardonne les petites fautes d'orthographe et l'absence d'accents. Refuse ce qui n'existe pas, ce qui est hors thème, ou ce qui désigne une réponse déjà donnée.
+Réponds sur une seule ligne, exactement : OUI | nom complet reconnu   ou   NON | raison en 6 mots maximum`, `Thème : ${theme}\nLettre : ${lettre}\nRéponse du joueur : ${mot}\nDéjà donné dans la partie : ${deja.join(", ") || "rien"}`, 40);
+    const m = /^\s*(OUI|NON)\s*[|:–-]?\s*(.*)$/im.exec(t);
+    if (!m) return json({ ok: sansAcc(mot)[0]?.toUpperCase() === lettre, raison: "", forme: mot, secours: true });
+    const ok = m[1].toUpperCase() === "OUI", forme = ok ? court(m[2], 60) || mot : "";
+    // une réponse déjà donnée (sous un autre nom) reste refusée
+    if (ok && deja.some((d) => sansAcc(d).toLowerCase() === sansAcc(forme).toLowerCase())) return json({ ok: false, raison: "Déjà donné" });
+    return json({ ok, raison: ok ? "" : court(m[2], 60), forme });
+  }
   throw new Refus("Adresse inconnue", 404);
 }
 
@@ -882,7 +948,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "19", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "20", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

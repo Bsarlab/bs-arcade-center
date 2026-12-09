@@ -295,6 +295,27 @@
         "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
       "version": "a25fb5a6bcntk"
+    },
+    {
+      "id": "jmttb7b3k",
+      "titre": "TICK TOCK BOOM",
+      "genre": "Jeu de mots",
+      "description": "Une petite salle sombre, une table ronde, une bombe. Le bot donne un thème et une lettre : trouve un mot en 30 secondes et passe la bombe à ton voisin avant qu'elle t'explose dans les mains. Dernier survivant gagnant.",
+      "fichier": "jeux/tick-tock-boom-t7b3k.html",
+      "image": "images/tick-tock-boom-jaquette-t7b3k.jpg",
+      "solo": false,
+      "enLigne": true,
+      "accroche": "Trouve un mot, passe la bombe.",
+      "profil": {
+        "duree": "10 à 15 min",
+        "difficulte": 1,
+        "joueurs": "2 à 10, en ligne",
+        "ambiance": [
+          "Rapidité",
+          "Culture G",
+          "Entre potes"
+        ]
+      }
     }
   ],
   "blocs": [
