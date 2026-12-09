@@ -966,7 +966,7 @@
     <!-- Idées : générateur et fiche en haut, kanban sur toute la largeur en dessous -->
     <div class="vue" data-vue="idees">
       <div class="titre-vue">
-        <div><h1>Idées</h1><p class="aide">Génère une idée, garde-la, puis fais-la avancer dans le tableau.</p></div>
+        <div><h1>Idées</h1><p class="aide">Chaque idée générée arrive dans « À creuser » : fais-la avancer dans le tableau, ou supprime-la.</p></div>
       </div>
       <section class="idees-haut" aria-label="Générateur et fiche">
         <form class="generateur" id="idee-generer">
@@ -1500,7 +1500,7 @@
     const z = $("#idee-fiche"); if (!z) return;
     z.classList.toggle("vide-fiche", !i && !generation);
     setTimeout(() => chargerVignettes(z), 0);
-    if (generation) { z.innerHTML = `<div class="fiche-attente"><div class="squelettes"><i></i><i></i><i></i></div><p class="aide">L'IA écrit une fiche complète : 20 à 40 secondes.</p></div>`; return; }
+    if (generation) { z.innerHTML = `<div class="fiche-attente"><div class="squelettes"><i></i><i></i><i></i></div><p class="aide">L'IA écrit une fiche complète : 10 à 20 secondes.</p></div>`; return; }
     if (!i) { z.innerHTML = `<div class="fiche-vide"><svg aria-hidden="true"><use href="#t-idee"/></svg><p><strong>Génère une idée, ou ouvre une carte du tableau.</strong> La fiche décrit comment ça marche, ce qu'on pourrait ajouter, les personnages à créer avec CHRONOS et les étapes pour le construire.</p></div>`; return; }
     const sections = (i.sections || []).map((x) => `<section class="fiche-bloc"><h3>${esc(x.titre)}</h3><p>${esc(x.texte)}</p></section>`).join("");
     const persos = (i.personnages || []).length ? `<section class="fiche-persos"><h3>Personnages et visuels à créer avec CHRONOS</h3><div class="persos">${i.personnages.map((x, k) => `
