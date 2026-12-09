@@ -680,6 +680,94 @@
     .fiche-notes { display: grid; gap: 6px; } .fiche-notes span { font-size: 13px; font-weight: 600; color: var(--doux); }
     .fiche-actions { border-top: 1px solid var(--bord); padding-top: 18px; }
     @media (prefers-reduced-motion: reduce) { .grande-recherche { transition: none; } }
+    /* ---------- Menu : groupes repliables ---------- */
+    .groupe-nav { display: grid; gap: 2px; margin-top: 10px; }
+    .groupe-tete { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #5A616A; font: 600 12.5px "DM Sans", sans-serif; cursor: pointer; text-align: left; }
+    .groupe-tete:hover { color: var(--texte); background: rgba(31,35,40,.04); }
+    .groupe-tete .chevron { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s ease; }
+    .groupe-tete[aria-expanded="false"] .chevron { rotate: -90deg; }
+    .groupe-corps { display: grid; gap: 2px; }
+    .rail .sous-nav { display: grid; gap: 2px; margin: 0; }
+    .rail .sous-nav .nav { padding: 9px 12px; gap: 12px; font-size: 14.5px; font-weight: 500; color: #3E444B; }
+    .rail .sous-nav .nav[aria-current="page"] { font-weight: 600; color: var(--texte); }
+    .rail .sous-nav .nav svg { color: #5A616A; }
+    .rail .sous-nav .nav[aria-current="page"] svg { color: var(--signal); }
+
+    /* ---------- Idées : générateur, fiche, kanban ---------- */
+    .idees-haut { display: grid; gap: 14px; }
+    .generateur #idee-noter { height: 44px; }
+    .idee-fiche.vide-fiche { min-height: 0; padding: 18px 22px; }
+    .idee-fiche.vide-fiche .fiche-vide { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; align-items: center; gap: 14px; padding: 0; }
+    .idee-fiche.vide-fiche .fiche-vide p { max-width: none; font-size: 14px; color: var(--doux); }
+    .fiche-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .fiche-resume { margin: -6px 0 0; }
+    .kanban-zone { display: grid; gap: 12px; margin-top: 8px; }
+    .kanban-tete { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    .kanban-tete h2 { font-size: 26px; }
+    .kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    @media (max-width: 860px) { .kanban { grid-template-columns: repeat(3, minmax(260px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .colonne { scroll-snap-align: start; } }
+    .colonne { display: grid; gap: 10px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--bord); min-height: 220px; align-content: start; transition: border-color .15s, background .15s; }
+    .colonne.survol { border-color: var(--texte); background: #EEF0F2; }
+    .colonne-tete { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; }
+    .colonne-tete h3 { font: 600 14px "DM Sans", sans-serif; margin: 0; }
+    .colonne[data-colonne="a-creuser"] .colonne-tete h3::before, .colonne[data-colonne="en-cours"] .colonne-tete h3::before, .colonne[data-colonne="fait"] .colonne-tete h3::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+    .colonne[data-colonne="a-creuser"] h3::before { background: #8A9199; }
+    .colonne[data-colonne="en-cours"] h3::before { background: var(--signal); }
+    .colonne[data-colonne="fait"] h3::before { background: #2E7D4F; }
+    .compte { font-size: 12.5px; font-weight: 600; color: var(--doux); padding: 1px 8px; border-radius: 999px; background: var(--carte); border: 1px solid var(--bord); }
+    .cartes { display: grid; gap: 8px; min-height: 40px; }
+    .carte-idee { display: grid; gap: 6px; padding: 13px 14px; border-radius: 12px; background: var(--carte); border: 1px solid var(--bord); cursor: grab; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: border-color .15s, box-shadow .15s; }
+    .carte-idee:hover { border-color: var(--bord-fort); box-shadow: 0 8px 20px -16px rgba(31,35,40,.5); }
+    .carte-idee.actif { border-color: var(--texte); box-shadow: inset 3px 0 0 var(--signal); }
+    .carte-idee:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    .carte-idee strong { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+    .carte-idee p { margin: 0; font-size: 13px; color: var(--doux); line-height: 1.45; }
+    .carte-idee small { font-size: 12px; color: var(--doux); }
+    .carte-type { justify-self: start; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--doux); }
+    .carte-type.t-jeu { background: #F7E9E5; color: #8F3820; }
+    .carte-type.t-api { background: #E6EEF6; color: #2B5376; }
+    .carte-idee.en-vol { display: none; }
+    .carte-idee.fantome { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; cursor: grabbing; box-shadow: 0 24px 50px -20px rgba(31,35,40,.6); border-color: var(--texte); }
+    .repere { border-radius: 12px; border: 2px dashed var(--bord-fort); background: rgba(255,255,255,.5); }
+    html.glisse-en-cours, html.glisse-en-cours * { cursor: grabbing !important; }
+    .ajout-carte { display: flex; gap: 6px; align-items: center; }
+    .ajout-carte input { height: 38px; padding: 0 12px; background: transparent; border: 1px dashed var(--bord-fort); }
+    .ajout-carte input:focus { background: var(--carte); border-style: solid; }
+    .ajout-carte .icone-btn { width: 38px; height: 38px; border: 1px solid var(--bord); background: var(--carte); color: var(--texte); }
+    .fiche-statut { max-width: 420px; }
+
+    /* ---------- Assistant façon Claude ---------- */
+    .assistant { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0; min-height: calc(100vh - 116px); border: 1px solid var(--bord); border-radius: 18px; overflow: hidden; background: var(--carte); }
+    .assistant.replie { grid-template-columns: 0 minmax(0, 1fr); }
+    .assistant.replie .conv-cote { visibility: hidden; padding: 0; border: 0; }
+    .conv-cote { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; align-content: start; padding: 14px; background: var(--surface); border-right: 1px solid var(--bord); min-width: 0; overflow: hidden; }
+    .conv-cote .btn { width: 100%; }
+    .conv-items { display: grid; gap: 1px; align-content: start; overflow-y: auto; max-height: calc(100vh - 230px); }
+    .conv-groupe { margin: 10px 8px 4px; font-size: 12px; font-weight: 600; color: var(--doux); }
+    .conv-item { display: flex; align-items: center; gap: 2px; border-radius: 9px; }
+    .conv-item:hover, .conv-item.actif { background: var(--carte); }
+    .conv-item.actif { box-shadow: 0 0 0 1px var(--bord); }
+    .conv-item > button:first-child { flex: 1; min-width: 0; padding: 9px 10px; border: 0; background: none; text-align: left; font: 500 14px "DM Sans", sans-serif; color: var(--texte); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conv-item .icone-btn { width: 28px; height: 28px; opacity: 0; }
+    .conv-item:hover .icone-btn, .conv-item.actif .icone-btn, .conv-item .icone-btn:focus-visible { opacity: 1; }
+    @media (hover: none) { .conv-item .icone-btn { opacity: 1; } }
+    .conv { display: grid; grid-template-rows: auto 1fr auto auto auto; gap: 12px; padding: 18px 22px 16px; min-width: 0; }
+    .conv-tete { display: flex; align-items: center; gap: 12px; }
+    .conv-tete h1 { font-size: 24px; line-height: 1.15; }
+    .conv-tete .icone-btn { width: 38px; height: 38px; border: 1px solid var(--bord); color: var(--texte); flex: none; }
+    .conv-tete .icone-btn svg { width: 18px; height: 18px; }
+    .conv .fil { max-height: none; min-height: 300px; height: calc(100vh - 330px); padding: 4px 2px; }
+    .fil-vide { align-self: center; justify-self: center; text-align: center; display: grid; gap: 4px; margin-top: 12vh; }
+    .fil-vide p { margin: 0; }
+    @media (max-width: 860px) {
+      .assistant { grid-template-columns: minmax(0, 1fr); min-height: calc(100dvh - 190px); }
+      .assistant .conv-cote { border-right: 0; border-bottom: 1px solid var(--bord); }
+      .assistant .conv-items { max-height: 40vh; }
+      .assistant.replie .conv-cote { display: none; }
+      .conv { padding: 14px; }
+      .conv .fil { height: calc(100dvh - 330px); }
+    }
+
   </style>
 </head>
 <body>
@@ -776,17 +864,30 @@
     <button class="chercher" type="button" data-palette><svg><use href="#i-chercher"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd></button>
     <button class="nav" data-aller="accueil" type="button"><svg><use href="#i-accueil"/></svg><span>Accueil</span><kbd>1</kbd></button>
     <button class="nav" data-aller="idees" type="button"><svg><use href="#t-idee"/></svg><span>Idées</span><kbd>2</kbd></button>
-    <p class="groupe">Outils</p>
-    <button class="nav" data-aller="outils" type="button"><svg><use href="#i-outils"/></svg><span>Tous les outils</span><kbd>5</kbd></button>
-    <div class="sous-nav" id="nav-outils"></div>
-    <button class="nav" data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg><span>Assistant</span><kbd>6</kbd></button>
-    <p class="groupe">Le site</p>
-    <button class="nav" data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg><span>Jeux</span><kbd>3</kbd></button>
-    <button class="nav" data-aller="admin" type="button"><svg><use href="#i-admin"/></svg><span>Admin du site</span><kbd>7</kbd></button>
-    <button class="nav" data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg><span>Fichiers</span><kbd>4</kbd></button>
-    <p class="groupe">Liens</p>
-    <a class="nav" href="./" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
-    <button class="nav" type="button" data-tel><svg><use href="#i-tel"/></svg><span>Ouvrir sur mon téléphone</span></button>
+    <!-- Groupes repliables : un clic sur le titre range ou déplie ses onglets -->
+    <div class="groupe-nav">
+      <button class="groupe-tete" type="button" aria-expanded="true" aria-controls="g-outils" data-groupe="outils"><span>Outils</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="groupe-corps" id="g-outils">
+        <button class="nav" data-aller="outils" type="button"><svg><use href="#i-outils"/></svg><span>Tous les outils</span><kbd>5</kbd></button>
+        <div class="sous-nav" id="nav-outils"></div>
+        <button class="nav" data-aller="assistant" type="button"><svg><use href="#i-assistant"/></svg><span>Assistant</span><kbd>6</kbd></button>
+      </div>
+    </div>
+    <div class="groupe-nav">
+      <button class="groupe-tete" type="button" aria-expanded="true" aria-controls="g-site" data-groupe="site"><span>Le site</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="groupe-corps" id="g-site">
+        <button class="nav" data-aller="jeux" type="button"><svg><use href="#i-jeux"/></svg><span>Jeux</span><kbd>3</kbd></button>
+        <button class="nav" data-aller="admin" type="button"><svg><use href="#i-admin"/></svg><span>Admin du site</span><kbd>7</kbd></button>
+        <button class="nav" data-aller="fichiers" type="button"><svg><use href="#i-fichiers"/></svg><span>Fichiers</span><kbd>4</kbd></button>
+      </div>
+    </div>
+    <div class="groupe-nav">
+      <button class="groupe-tete" type="button" aria-expanded="true" aria-controls="g-liens" data-groupe="liens"><span>Liens</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="groupe-corps" id="g-liens">
+        <a class="nav" href="./" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
+        <button class="nav" type="button" data-tel><svg><use href="#i-tel"/></svg><span>Sur mon téléphone</span></button>
+      </div>
+    </div>
     <div class="espace"></div>
     <button class="nav" id="deconnexion" type="button"><svg><use href="#i-sortie"/></svg><span>Se déconnecter</span></button>
   </nav>
@@ -841,35 +942,27 @@
       </div>
     </div>
 
-    <!-- Idées -->
+    <!-- Idées : générateur et fiche en haut, kanban sur toute la largeur en dessous -->
     <div class="vue" data-vue="idees">
       <div class="titre-vue">
-        <div><h1>Idées</h1><p class="aide">Tes idées gardées, et un générateur pour en trouver de nouvelles.</p></div>
-        <button class="btn" type="button" id="idee-noter">Noter une idée</button>
+        <div><h1>Idées</h1><p class="aide">Génère une idée, garde-la, puis fais-la avancer dans le tableau.</p></div>
       </div>
-      <div class="idees">
-        <section class="idees-liste" aria-labelledby="idees-liste-titre">
-          <div class="idees-filtres" role="group" aria-label="Filtrer mes idées">
-            <button type="button" data-filtre="" aria-pressed="true">Toutes</button>
-            <button type="button" data-filtre="a-creuser" aria-pressed="false">À creuser</button>
-            <button type="button" data-filtre="en-cours" aria-pressed="false">En cours</button>
-            <button type="button" data-filtre="fait" aria-pressed="false">Fait</button>
+      <section class="idees-haut" aria-label="Générateur et fiche">
+        <form class="generateur" id="idee-generer">
+          <div class="segments" role="group" aria-label="Type d'idée">
+            <button type="button" data-type="jeu" aria-pressed="true">Nouveau jeu</button>
+            <button type="button" data-type="api" aria-pressed="false">Amélioration de l'API</button>
           </div>
-          <h2 id="idees-liste-titre" class="petit-titre">Mes idées</h2>
-          <div id="idees-liste" class="idees-items"></div>
-        </section>
-        <section class="idees-droite" aria-label="Générateur et fiche">
-          <form class="generateur" id="idee-generer">
-            <div class="segments" role="group" aria-label="Type d'idée">
-              <button type="button" data-type="jeu" aria-pressed="true">Nouveau jeu</button>
-              <button type="button" data-type="api" aria-pressed="false">Amélioration de l'API</button>
-            </div>
-            <input type="text" id="idee-envie" maxlength="300" placeholder="Une envie ? (entre collègues, 3D, court, avec CHRONOS…)" aria-label="Une envie pour guider l'idée">
-            <button class="btn plein" type="submit" id="idee-go">Générer une idée</button>
-          </form>
-          <article class="idee-fiche" id="idee-fiche" aria-live="polite"></article>
-        </section>
-      </div>
+          <input type="text" id="idee-envie" maxlength="300" placeholder="Une envie ? (entre collègues, 3D, court, avec CHRONOS…)" aria-label="Une envie pour guider l'idée">
+          <button class="btn plein" type="submit" id="idee-go">Générer une idée</button>
+          <button class="btn" type="button" id="idee-noter">Noter la mienne</button>
+        </form>
+        <article class="idee-fiche" id="idee-fiche" aria-live="polite"></article>
+      </section>
+      <section class="kanban-zone" aria-labelledby="kanban-titre">
+        <div class="kanban-tete"><h2 id="kanban-titre">Mes idées</h2><p class="aide">Glisse une carte d'une colonne à l'autre, ou ouvre-la pour choisir sa colonne.</p></div>
+        <div class="kanban" id="kanban"></div>
+      </section>
     </div>
 
     <!-- Jeux -->
@@ -921,18 +1014,28 @@
     <!-- Admin du site, en plein écran dans l'espace -->
     <div class="vue" data-vue="admin"><iframe id="cadre-admin" class="cadre-admin" title="Admin du site" allow="clipboard-write; fullscreen"></iframe></div>
 
-    <!-- Assistant -->
+    <!-- Assistant : conversations rangées à gauche, comme Claude -->
     <div class="vue" data-vue="assistant">
-      <div class="titre-vue"><div><h1>Assistant</h1><p class="aide" id="a-moteur">Pose une question depuis ton espace.</p></div><button class="btn petit" id="a-vider" type="button">Nouvelle conversation</button></div>
-      <section class="panneau verre">
-        <div class="fil" id="a-fil" aria-live="polite"></div>
-        <p class="aide" id="a-inactif" hidden>L'assistant n'est pas encore allumé : ton API n'a pas accès à Workers AI. Demande à Claude de vérifier la liaison « AI » de ton Worker.</p>
-        <form id="form-assistant" class="ecrire">
-          <textarea id="a-texte" rows="2" placeholder="Pose ta question" required aria-label="Ta question"></textarea>
-          <button class="btn plein" type="submit">Envoyer</button>
-        </form>
-        <span id="a-msg" class="aide" role="status"></span>
-      </section>
+      <div class="assistant" id="assistant">
+        <aside class="conv-cote" id="a-cote" aria-label="Conversations">
+          <button class="btn plein" id="a-nouvelle" type="button"><svg><use href="#i-plus"/></svg>Nouvelle conversation</button>
+          <p class="petit-titre">Conversations</p>
+          <div class="conv-items" id="a-conversations"></div>
+        </aside>
+        <section class="conv">
+          <header class="conv-tete">
+            <button class="icone-btn" id="a-replier" type="button" aria-expanded="true" aria-controls="a-cote" aria-label="Afficher ou masquer les conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
+            <div><h1 id="a-titre">Nouvelle conversation</h1><p class="aide" id="a-moteur">Pose une question depuis ton espace.</p></div>
+          </header>
+          <div class="fil" id="a-fil" aria-live="polite"></div>
+          <p class="aide" id="a-inactif" hidden>L'assistant n'est pas encore allumé : ton API n'a pas accès à Workers AI. Demande à Claude de vérifier la liaison « AI » de ton Worker.</p>
+          <form id="form-assistant" class="ecrire">
+            <textarea id="a-texte" rows="2" placeholder="Pose ta question" required aria-label="Ta question"></textarea>
+            <button class="btn plein" type="submit">Envoyer</button>
+          </form>
+          <span id="a-msg" class="aide" role="status"></span>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -1319,36 +1422,53 @@
 
 
   // =========================================================
-  // IDÉES : mes idées gardées + générateur (IA gratuite de l'API)
+  // IDÉES : générateur (IA gratuite de l'API) + kanban de mes idées
+  // Colonnes = statut (À creuser, En cours, Fait) ; chaque carte garde sa place (ordre) dans sa colonne.
   // =========================================================
-  const NOMS_STATUT = { "a-creuser": "À creuser", "en-cours": "En cours", "fait": "Fait" };
+  const COLONNES = [["a-creuser", "À creuser"], ["en-cours", "En cours"], ["fait", "Fait"]];
+  const NOMS_STATUT = Object.fromEntries(COLONNES);
   const NOMS_TYPE = { jeu: "Nouveau jeu", api: "Amélioration", perso: "Idée" };
-  let idees = null, ideeVue = null, typeIdee = "jeu", filtreIdee = "", generation = false;
+  let idees = null, ideeVue = null, typeIdee = "jeu", generation = false;
   async function chargerIdees(forcer) {
     if (idees && !forcer) return idees;
     try { idees = (await api("GET", "/idees")).idees || []; } catch (e) { idees = idees || []; toast("Idées : " + e.message, "erreur"); }
     return idees;
   }
+  const remplacerIdee = (m) => { idees = idees.map((x) => x.id === m.id ? m : x); };
   async function afficherIdees(detail) {
-    dessinerListeIdees(); if (!ideeVue) dessinerFiche(null);
+    dessinerKanban(); if (!ideeVue) dessinerFiche(null);
     await chargerIdees();
     if (detail) { const i = idees.find((x) => x.id === detail); if (i) ideeVue = { ...i, gardee: true }; }
-    dessinerListeIdees(); dessinerFiche(ideeVue);
+    dessinerKanban(); dessinerFiche(ideeVue);
   }
-  function dessinerListeIdees() {
-    const z = $("#idees-liste"); if (!z) return;
-    if (!idees) { z.innerHTML = `<div class="squelettes"><i></i><i></i><i></i></div>`; return; }
-    const l = idees.filter((i) => !filtreIdee || i.statut === filtreIdee);
-    $("#idees-liste-titre").textContent = "Mes idées · " + idees.length;
-    z.innerHTML = l.length ? l.map((i) => `<button type="button" class="idee-item${ideeVue && ideeVue.id === i.id ? " actif" : ""}" data-idee="${esc(i.id)}">
-        <strong>${esc(i.titre)}</strong><span>${esc(NOMS_TYPE[i.type] || "Idée")} · ${esc(NOMS_STATUT[i.statut] || "")}</span></button>`).join("")
-      : `<p class="vide">${idees.length ? "Aucune idée avec ce statut." : "Pas encore d'idée gardée. Génères-en une, ou note la tienne."}</p>`;
+  const colonne = (st) => idees.filter((i) => (i.statut || "a-creuser") === st).sort((a, b) => (a.ordre ?? 1e12) - (b.ordre ?? 1e12) || b.maj - a.maj);
+  function dessinerKanban() {
+    const z = $("#kanban"); if (!z) return;
+    if (!idees) { z.innerHTML = COLONNES.map(() => `<div class="colonne"><div class="squelettes"><i></i><i></i></div></div>`).join(""); return; }
+    z.innerHTML = COLONNES.map(([st, nom]) => {
+      const l = colonne(st);
+      return `<section class="colonne" data-colonne="${st}" aria-label="${nom}">
+        <header class="colonne-tete"><h3>${nom}</h3><span class="compte">${l.length}</span></header>
+        <div class="cartes" data-cartes="${st}">${l.map((i) => `
+          <article class="carte-idee${ideeVue && ideeVue.id === i.id ? " actif" : ""}" data-idee="${esc(i.id)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(i.titre)}">
+            <span class="carte-type t-${esc(i.type)}">${esc(NOMS_TYPE[i.type] || "Idée")}</span>
+            <strong>${esc(i.titre)}</strong>
+            ${i.resume ? `<p>${esc(i.resume.length > 130 ? i.resume.slice(0, 127) + "…" : i.resume)}</p>` : ""}
+            ${(i.personnages || []).length ? `<small>${i.personnages.length} personnage${i.personnages.length > 1 ? "s" : ""} pour CHRONOS</small>` : ""}
+          </article>`).join("")}</div>
+        <form class="ajout-carte" data-ajout="${st}">
+          <input type="text" maxlength="80" placeholder="Ajouter une idée…" aria-label="Ajouter une idée dans ${nom}">
+          <button type="submit" class="icone-btn" aria-label="Ajouter"><svg><use href="#i-plus"/></svg></button>
+        </form>
+      </section>`;
+    }).join("");
   }
   // Une fiche : générée (pas encore gardée) ou gardée (statut, notes, suppression)
   function dessinerFiche(i) {
     const z = $("#idee-fiche"); if (!z) return;
+    z.classList.toggle("vide-fiche", !i && !generation);
     if (generation) { z.innerHTML = `<div class="fiche-attente"><div class="squelettes"><i></i><i></i><i></i></div><p class="aide">L'IA écrit une fiche complète : 20 à 40 secondes.</p></div>`; return; }
-    if (!i) { z.innerHTML = `<div class="fiche-vide"><svg aria-hidden="true"><use href="#t-idee"/></svg><p><strong>Choisis « Nouveau jeu » ou « Amélioration de l'API », puis « Générer une idée ».</strong></p><p class="aide">Chaque fiche décrit comment ça marche, ce qu'on pourrait ajouter ensuite, les personnages à créer avec CHRONOS et les étapes pour le construire.</p></div>`; return; }
+    if (!i) { z.innerHTML = `<div class="fiche-vide"><svg aria-hidden="true"><use href="#t-idee"/></svg><p><strong>Génère une idée, ou ouvre une carte du tableau.</strong> La fiche décrit comment ça marche, ce qu'on pourrait ajouter, les personnages à créer avec CHRONOS et les étapes pour le construire.</p></div>`; return; }
     const sections = (i.sections || []).map((x) => `<section class="fiche-bloc"><h3>${esc(x.titre)}</h3><p>${esc(x.texte)}</p></section>`).join("");
     const persos = (i.personnages || []).length ? `<section class="fiche-persos"><h3>Personnages et visuels à créer avec CHRONOS</h3><div class="persos">${i.personnages.map((x, k) => `
         <div class="perso"><strong>${esc(x.nom)}</strong><span>${esc(x.description)}</span><button type="button" class="lien-action" data-chronos="${k}">Créer dans CHRONOS</button></div>`).join("")}</div></section>` : "";
@@ -1356,17 +1476,17 @@
     const gardee = !!i.gardee;
     z.innerHTML = `
       <header class="fiche-tete">
-        <p class="fiche-meta">${esc(i.fiche || NOMS_TYPE[i.type] || "Idée")}</p>
-        <h2>${esc(i.titre)}</h2>
-        ${i.resume ? `<p class="fiche-resume">${esc(i.resume)}</p>` : ""}
+        <div><p class="fiche-meta">${esc(i.fiche || NOMS_TYPE[i.type] || "Idée")}</p><h2>${esc(i.titre)}</h2></div>
+        <button class="icone-btn" type="button" data-idee-action="fermer" aria-label="Fermer la fiche"><svg><use href="#i-croix"/></svg></button>
       </header>
-      ${gardee ? `<div class="fiche-statut" role="group" aria-label="Statut de l'idée">${Object.entries(NOMS_STATUT).map(([k, v]) => `<button type="button" data-statut="${k}" aria-pressed="${i.statut === k}">${v}</button>`).join("")}</div>` : ""}
-      <div class="fiche-grille">${sections}</div>
+      ${i.resume ? `<p class="fiche-resume">${esc(i.resume)}</p>` : ""}
+      ${gardee ? `<div class="fiche-statut" role="group" aria-label="Colonne de l'idée">${COLONNES.map(([k, v]) => `<button type="button" data-statut="${k}" aria-pressed="${(i.statut || "a-creuser") === k}">${v}</button>`).join("")}</div>` : ""}
+      ${sections ? `<div class="fiche-grille">${sections}</div>` : ""}
       ${persos}${etapes}
       ${gardee ? `<label class="fiche-notes"><span>Mes notes</span><textarea id="idee-notes" rows="3" placeholder="Ce que tu en penses, ce que tu changerais…">${esc(i.notes || "")}</textarea></label>` : ""}
       <div class="actions fiche-actions">
-        ${gardee ? `<button class="btn plein" type="button" data-idee-action="detailler">Plus de détails</button><button class="btn danger" type="button" data-idee-action="supprimer">Supprimer</button>`
-          : `<button class="btn plein" type="button" data-idee-action="garder">Garder l'idée</button><button class="btn" type="button" data-idee-action="autre">Une autre</button><button class="btn" type="button" data-idee-action="detailler">Plus de détails</button>`}
+        ${gardee ? `<button class="btn plein" type="button" data-idee-action="detailler">${sections ? "Plus de détails" : "Écrire la fiche complète"}</button><button class="btn danger" type="button" data-idee-action="supprimer">Supprimer</button>`
+          : `<button class="btn plein" type="button" data-idee-action="garder">Garder dans « À creuser »</button><button class="btn" type="button" data-idee-action="autre">Une autre</button><button class="btn" type="button" data-idee-action="detailler">Plus de détails</button>`}
       </div>`;
   }
   async function genererIdee(detailler) {
@@ -1374,13 +1494,19 @@
     generation = true; dessinerFiche(null); $("#idee-go").disabled = true;
     try {
       const existants = [...(await chargerJeux()).map((j) => j.titre), ...INTEGRES.map((o) => o.nom), ...outils().map((o) => o.nom)];
-      const r = await api("POST", "/idees/generer", detailler ? { type: ideeVue.type, detailler: ideeVue } : { type: typeIdee, envie: $("#idee-envie").value.trim(), existants });
       const avant = ideeVue;
+      const r = await api("POST", "/idees/generer", detailler ? { type: avant.type === "api" ? "api" : "jeu", detailler: avant } : { type: typeIdee, envie: $("#idee-envie").value.trim(), existants });
       ideeVue = detailler && avant?.gardee ? { ...avant, ...r.idee, gardee: true } : { ...r.idee, type: r.type };
       // une idée gardée et détaillée est enregistrée tout de suite
-      if (detailler && avant?.gardee) { const m = await api("PUT", "/idees/" + avant.id, ideeVue); idees = idees.map((x) => x.id === m.id ? m : x); ideeVue = { ...m, gardee: true }; toast("Fiche détaillée et enregistrée", "ok"); }
+      if (detailler && avant?.gardee) { const m = await api("PUT", "/idees/" + avant.id, ideeVue); remplacerIdee(m); ideeVue = { ...m, gardee: true }; toast("Fiche complétée et enregistrée", "ok"); }
     } catch (e) { toast(e.message, "erreur"); }
-    finally { generation = false; $("#idee-go").disabled = false; dessinerFiche(ideeVue); dessinerListeIdees(); }
+    finally { generation = false; $("#idee-go").disabled = false; dessinerFiche(ideeVue); dessinerKanban(); }
+  }
+  async function ajouterIdee(donnees, statut) {
+    // nouvelle carte en haut de sa colonne
+    const premier = colonne(statut)[0], ordre = premier && Number.isFinite(premier.ordre) ? premier.ordre - 1 : 0;
+    const m = await api("POST", "/idees", { ...donnees, statut, ordre });
+    idees = [m, ...(idees || [])]; return m;
   }
   $("#idee-generer").addEventListener("submit", (e) => { e.preventDefault(); genererIdee(false); });
   $("#idee-generer").addEventListener("click", (e) => {
@@ -1388,32 +1514,93 @@
     typeIdee = b.dataset.type; $("#idee-generer").querySelectorAll("[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     $("#idee-envie").placeholder = typeIdee === "api" ? "Une envie ? (un outil pour le sport, automatiser l'admin…)" : "Une envie ? (entre collègues, 3D, court, avec CHRONOS…)";
   });
-  document.querySelector(".idees-filtres").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-filtre]"); if (!b) return;
-    filtreIdee = b.dataset.filtre; document.querySelectorAll(".idees-filtres button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dessinerListeIdees();
-  });
-  $("#idees-liste").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-idee]"); if (!b) return;
-    const i = idees.find((x) => x.id === b.dataset.idee); if (!i) return;
-    ideeVue = { ...i, gardee: true }; history.replaceState(null, "", "#idees/" + i.id); dessinerListeIdees(); dessinerFiche(ideeVue);
-    if (matchMedia("(max-width: 980px)").matches) $("#idee-fiche").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
-  });
+  // « Noter la mienne » : le texte du champ devient une carte (sinon on le demande)
   $("#idee-noter").addEventListener("click", async () => {
-    const titre = prompt("Ton idée en quelques mots :"); if (!titre || !titre.trim()) return;
-    try { const m = await api("POST", "/idees", { type: "perso", titre: titre.trim(), resume: "" }); idees = [m, ...(idees || [])]; ideeVue = { ...m, gardee: true }; dessinerListeIdees(); dessinerFiche(ideeVue); toast("Idée notée", "ok"); }
+    let titre = $("#idee-envie").value.trim();
+    if (!titre) titre = (prompt("Ton idée en quelques mots :") || "").trim();
+    if (!titre) return;
+    try { const m = await ajouterIdee({ type: typeIdee === "api" ? "api" : "perso", titre, resume: "" }, "a-creuser"); $("#idee-envie").value = ""; ideeVue = { ...m, gardee: true }; dessinerKanban(); dessinerFiche(ideeVue); toast("Idée ajoutée dans « À creuser »", "ok"); }
     catch (e) { toast(e.message, "erreur"); }
   });
+  // Ajout direct dans une colonne
+  $("#kanban").addEventListener("submit", async (e) => {
+    const f = e.target.closest("[data-ajout]"); if (!f) return; e.preventDefault();
+    const champ = f.querySelector("input"), titre = champ.value.trim(); if (!titre) return;
+    try { await ajouterIdee({ type: "perso", titre, resume: "" }, f.dataset.ajout); dessinerKanban(); const n = $(`#kanban [data-ajout="${f.dataset.ajout}"] input`); n?.focus(); }
+    catch (er) { toast(er.message, "erreur"); }
+  });
+  function ouvrirCarte(id) {
+    const i = idees.find((x) => x.id === id); if (!i) return;
+    ideeVue = { ...i, gardee: true }; history.replaceState(null, "", "#idees/" + i.id); dessinerKanban(); dessinerFiche(ideeVue);
+    $("#idee-fiche").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
+  }
+  $("#kanban").addEventListener("keydown", (e) => { const c = e.target.closest(".carte-idee"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirCarte(c.dataset.idee); } });
+
+  // ----- Glisser-déposer (souris et doigt) -----
+  let glisse = null;
+  $("#kanban").addEventListener("pointerdown", (e) => {
+    const c = e.target.closest(".carte-idee"); if (!c || e.button > 0) return;
+    glisse = { carte: c, id: c.dataset.idee, x: e.clientX, y: e.clientY, parti: false, fantome: null, repere: null, pointeur: e.pointerId };
+  });
+  addEventListener("pointermove", (e) => {
+    if (!glisse || e.pointerId !== glisse.pointeur) return;
+    const dx = e.clientX - glisse.x, dy = e.clientY - glisse.y;
+    if (!glisse.parti) {
+      if (Math.hypot(dx, dy) < 7) return;
+      glisse.parti = true;
+      const r = glisse.carte.getBoundingClientRect();
+      glisse.dx = glisse.x - r.left; glisse.dy = glisse.y - r.top;
+      glisse.fantome = glisse.carte.cloneNode(true); glisse.fantome.classList.add("fantome"); glisse.fantome.style.width = r.width + "px";
+      document.body.appendChild(glisse.fantome);
+      glisse.repere = document.createElement("div"); glisse.repere.className = "repere"; glisse.repere.style.height = r.height + "px";
+      glisse.carte.classList.add("en-vol"); glisse.carte.after(glisse.repere);
+      document.documentElement.classList.add("glisse-en-cours");
+    }
+    e.preventDefault();
+    glisse.fantome.style.transform = `translate(${e.clientX - glisse.dx}px, ${e.clientY - glisse.dy}px) rotate(2deg)`;
+    // colonne sous le doigt, et place entre les cartes
+    glisse.fantome.style.visibility = "hidden";
+    const sous = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-colonne]");
+    glisse.fantome.style.visibility = "";
+    if (!sous) return;
+    const zone = sous.querySelector(".cartes");
+    const apres = [...zone.querySelectorAll(".carte-idee:not(.en-vol)")].find((x) => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    apres ? zone.insertBefore(glisse.repere, apres) : zone.appendChild(glisse.repere);
+    document.querySelectorAll(".colonne").forEach((col) => col.classList.toggle("survol", col === sous));
+  }, { passive: false });
+  addEventListener("pointerup", async (e) => {
+    if (!glisse || e.pointerId !== glisse.pointeur) return;
+    const g = glisse; glisse = null;
+    if (!g.parti) { ouvrirCarte(g.id); return; }
+    document.documentElement.classList.remove("glisse-en-cours");
+    g.fantome.remove();
+    const zone = g.repere.parentElement, statut = zone?.dataset.cartes;
+    g.repere.replaceWith(g.carte); g.carte.classList.remove("en-vol");
+    document.querySelectorAll(".colonne").forEach((col) => col.classList.remove("survol"));
+    if (!statut) { dessinerKanban(); return; }
+    // nouvel ordre de toute la colonne d'arrivée
+    const ids = [...zone.querySelectorAll(".carte-idee")].map((x) => x.dataset.idee);
+    const changes = [];
+    ids.forEach((id, k) => { const i = idees.find((x) => x.id === id); if (i && (i.ordre !== k || (i.statut || "a-creuser") !== statut)) { i.ordre = k; i.statut = statut; changes.push(i); } });
+    if (ideeVue?.gardee) { const v = idees.find((x) => x.id === ideeVue.id); if (v) ideeVue = { ...v, gardee: true }; }
+    dessinerKanban(); dessinerFiche(ideeVue);
+    try { for (const i of changes) remplacerIdee(await api("PUT", "/idees/" + i.id, { statut: i.statut, ordre: i.ordre })); }
+    catch (er) { toast("Déplacement non enregistré : " + er.message, "erreur"); await chargerIdees(true); dessinerKanban(); }
+  });
+  // sur téléphone, le doigt fait défiler la page : la carte s'ouvre d'un toucher, et sa fiche permet de changer de colonne
+  addEventListener("pointercancel", () => { if (!glisse) return; const parti = glisse.parti; glisse.fantome?.remove(); glisse = null; document.documentElement.classList.remove("glisse-en-cours"); if (parti) dessinerKanban(); });
+
   let minuterieNotes = null;
   $("#idee-fiche").addEventListener("input", (e) => {
     if (e.target.id !== "idee-notes" || !ideeVue?.gardee) return;
     const id = ideeVue.id, notes = e.target.value; ideeVue.notes = notes;
     clearTimeout(minuterieNotes);
-    minuterieNotes = setTimeout(async () => { try { const m = await api("PUT", "/idees/" + id, { notes }); idees = idees.map((x) => x.id === id ? m : x); } catch (er) { toast(er.message, "erreur"); } }, 900);
+    minuterieNotes = setTimeout(async () => { try { remplacerIdee(await api("PUT", "/idees/" + id, { notes })); } catch (er) { toast(er.message, "erreur"); } }, 900);
   });
   $("#idee-fiche").addEventListener("click", async (e) => {
     const st = e.target.closest("[data-statut]"), act = e.target.closest("[data-idee-action]"), ch = e.target.closest("[data-chronos]");
     if (st && ideeVue?.gardee) {
-      try { const m = await api("PUT", "/idees/" + ideeVue.id, { statut: st.dataset.statut }); idees = idees.map((x) => x.id === m.id ? m : x); ideeVue = { ...m, gardee: true }; dessinerFiche(ideeVue); dessinerListeIdees(); }
+      try { const m = await api("PUT", "/idees/" + ideeVue.id, { statut: st.dataset.statut, ordre: -Date.now() % 1e9 }); remplacerIdee(m); ideeVue = { ...m, gardee: true }; dessinerFiche(ideeVue); dessinerKanban(); }
       catch (er) { toast(er.message, "erreur"); }
       return;
     }
@@ -1428,16 +1615,24 @@
     }
     if (!act) return;
     const a = act.dataset.ideeAction;
+    if (a === "fermer") { ideeVue = null; history.replaceState(null, "", "#idees"); dessinerFiche(null); dessinerKanban(); return; }
     if (a === "autre") return genererIdee(false);
     if (a === "detailler") return genererIdee(true);
     if (a === "garder") {
-      try { const m = await api("POST", "/idees", { ...ideeVue, type: ideeVue.type || typeIdee }); idees = [m, ...(idees || [])]; ideeVue = { ...m, gardee: true }; history.replaceState(null, "", "#idees/" + m.id); dessinerListeIdees(); dessinerFiche(ideeVue); toast("Idée gardée", "ok"); }
+      try { const m = await ajouterIdee({ ...ideeVue, type: ideeVue.type || typeIdee }, "a-creuser"); ideeVue = { ...m, gardee: true }; history.replaceState(null, "", "#idees/" + m.id); dessinerKanban(); dessinerFiche(ideeVue); toast("Idée gardée dans « À creuser »", "ok"); }
       catch (er) { toast(er.message, "erreur"); }
     }
     if (a === "supprimer" && ideeVue?.gardee && confirm(`Supprimer l'idée « ${ideeVue.titre} » ?`)) {
-      try { await api("DELETE", "/idees/" + ideeVue.id); idees = idees.filter((x) => x.id !== ideeVue.id); ideeVue = null; history.replaceState(null, "", "#idees"); dessinerListeIdees(); dessinerFiche(null); toast("Idée supprimée", "ok"); }
+      try { await api("DELETE", "/idees/" + ideeVue.id); idees = idees.filter((x) => x.id !== ideeVue.id); ideeVue = null; history.replaceState(null, "", "#idees"); dessinerKanban(); dessinerFiche(null); toast("Idée supprimée", "ok"); }
       catch (er) { toast(er.message, "erreur"); }
     }
+  });
+  // ---------- Menu : groupes repliables (l'état est gardé sur l'appareil) ----------
+  const groupesRanges = lire("bs-moi-groupes") || {};
+  document.querySelectorAll(".groupe-tete").forEach((b) => {
+    const ouvrir = (oui) => { b.setAttribute("aria-expanded", String(oui)); $("#" + b.getAttribute("aria-controls")).hidden = !oui; };
+    ouvrir(!groupesRanges[b.dataset.groupe]);
+    b.addEventListener("click", () => { const oui = b.getAttribute("aria-expanded") !== "true"; ouvrir(oui); groupesRanges[b.dataset.groupe] = !oui; ecrire("bs-moi-groupes", groupesRanges); });
   });
 
   // ---------- Navigation (avec le bouton retour du navigateur) ----------
@@ -1473,6 +1668,7 @@
     if (vueActuelle === "fichiers" && vue !== "fichiers" && modifie() && !confirm("Ton fichier n'est pas enregistré. Quitter quand même ?")) { history.pushState(null, "", "#fichiers/" + ouvert.path); return; }
     document.querySelectorAll("[data-aller]").forEach((b) => { if (b.classList.contains("marque")) return; b.dataset.aller === vue ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
     document.querySelectorAll("[data-vue]").forEach((v) => { v.hidden = v.dataset.vue !== vue; });
+    try { dessinerNavOutils(); } catch {}
     const el = document.querySelector(`[data-vue="${vue}"]`);
     if (!calme && vue !== vueActuelle && !enTransition) { el.classList.remove("anime"); void el.offsetWidth; el.classList.add("anime"); }
     if (vue !== vueActuelle || vue === "outils") scrollTo({ top: 0 });
@@ -1658,7 +1854,10 @@
   function dessinerNavOutils() {
     const { vue, detail } = lireHash();
     const actif = vue === "outils" ? detail.split("/")[0] : "";
-    $("#nav-outils").innerHTML = [...INTEGRES, ...outils()].slice(0, 12).map((o) => `<button type="button" data-outil="${esc(o.id)}" style="--c:${esc(o.couleur)}" ${o.id === actif ? 'aria-current="page"' : ""}><i></i>${esc(o.nom)}</button>`).join("");
+    // chaque outil a la même forme que les autres onglets : icône + nom
+    document.querySelector('.rail [data-aller="outils"]')?.toggleAttribute("aria-current", false);
+    if (vue === "outils" && !actif) document.querySelector('.rail [data-aller="outils"]')?.setAttribute("aria-current", "page");
+    $("#nav-outils").innerHTML = [...INTEGRES, ...outils()].slice(0, 12).map((o) => `<button class="nav" type="button" data-outil="${esc(o.id)}" ${o.id === actif ? 'aria-current="page"' : ""}><svg><use href="#t-${esc(o.icone || "etoile")}"/></svg><span>${esc(o.nom)}</span></button>`).join("");
     const n = outils().length + INTEGRES.length;
     $("#v-outils").textContent = n;
   }
@@ -2116,32 +2315,85 @@
     ecrire("bs-admin", gh); $("#g-erreur").hidden = true; initFichiers();
   });
 
-  // ---------- Assistant ----------
-  let fil = lire("bs-moi-chat") || [];
+  // ---------- Assistant : plusieurs conversations, rangées à gauche et synchronisées par l'API ----------
+  let conversations = lire("bs-moi-convs");
+  if (!conversations) {   // ancienne conversation unique : elle devient la première de la liste
+    const ancienne = lire("bs-moi-chat") || [];
+    conversations = ancienne.length ? [{ id: "c" + Date.now().toString(36), titre: titreConv(ancienne), maj: Date.now(), messages: ancienne }] : [];
+  }
+  let convId = null, convSynchro = false, minuterieConv = null;
+  function titreConv(m) { const q = (m.find((x) => x.role === "user") || {}).content || "Nouvelle conversation"; return q.length > 48 ? q.slice(0, 46).trim() + "…" : q; }
+  const convCourante = () => conversations.find((c) => c.id === convId);
+  function garderConversations() {
+    conversations.sort((a, b) => b.maj - a.maj); conversations = conversations.slice(0, 60);
+    ecrire("bs-moi-convs", conversations);
+    clearTimeout(minuterieConv);
+    minuterieConv = setTimeout(() => api("PUT", "/sauvegardes/assistant", { conversations: conversations.map((c) => ({ ...c, messages: c.messages.slice(-40) })) }).catch(() => {}), 1200);
+  }
+  async function synchroConversations() {
+    if (convSynchro) return; convSynchro = true;
+    try {
+      const r = await api("GET", "/sauvegardes/assistant"), distantes = r.valeur?.conversations || [];
+      const parId = new Map(conversations.map((c) => [c.id, c]));
+      distantes.forEach((c) => { const ici = parId.get(c.id); if (!ici || c.maj > ici.maj) parId.set(c.id, c); });
+      conversations = [...parId.values()]; ecrire("bs-moi-convs", conversations.sort((a, b) => b.maj - a.maj));
+      dessinerConversations();
+    } catch {}
+  }
+  function quand(t) {
+    const d = new Date(t), auj = new Date(); const jours = Math.floor((new Date(auj.toDateString()) - new Date(d.toDateString())) / 864e5);
+    return jours <= 0 ? "Aujourd'hui" : jours === 1 ? "Hier" : jours < 7 ? "Cette semaine" : jours < 31 ? "Ce mois-ci" : "Plus ancien";
+  }
+  function dessinerConversations() {
+    const z = $("#a-conversations"); if (!z) return;
+    let g = null, html = "";
+    conversations.forEach((c) => {
+      const q = quand(c.maj); if (q !== g) { g = q; html += `<p class="conv-groupe">${q}</p>`; }
+      html += `<div class="conv-item${c.id === convId ? " actif" : ""}"><button type="button" data-conv="${esc(c.id)}" ${c.id === convId ? 'aria-current="true"' : ""}>${esc(c.titre)}</button><button type="button" class="icone-btn danger" data-conv-suppr="${esc(c.id)}" aria-label="Supprimer la conversation ${esc(c.titre)}"><svg><use href="#i-croix"/></svg></button></div>`;
+    });
+    z.innerHTML = html || `<p class="aide" style="padding:6px 10px">Tes conversations apparaîtront ici.</p>`;
+  }
   function afficherFil() {
     const m = infoApi && infoApi.assistant;
     $("#a-moteur").textContent = m === "claude" ? "Tu discutes avec Claude (payant à l'usage, via ta clé Anthropic)." : m === "gratuit" ? "Assistant gratuit (Workers AI de Cloudflare), dans la limite d'un quota offert chaque jour." : "Pose une question depuis ton espace.";
-    $("#a-fil").innerHTML = fil.length ? fil.map((m) => `<div class="message ${m.role === "user" ? "moi" : "claude"}">${esc(m.content)}</div>`).join("")
-      : `<p class="vide">Pose une question sur ton site, tes jeux ou tes outils.</p>`;
+    const c = convCourante(), fil = c ? c.messages : [];
+    $("#a-titre").textContent = c ? c.titre : "Nouvelle conversation";
+    $("#a-fil").innerHTML = fil.length ? fil.map((x) => `<div class="message ${x.role === "user" ? "moi" : "claude"}">${esc(x.content)}</div>`).join("")
+      : `<div class="fil-vide"><p><strong>Une nouvelle conversation.</strong></p><p class="aide">Pose une question sur ton site, tes jeux, tes outils, ou demande une idée.</p></div>`;
     $("#a-fil").scrollTop = $("#a-fil").scrollHeight;
+    dessinerConversations(); synchroConversations();
   }
+  function nouvelleConversation() { convId = null; afficherFil(); $("#a-texte").focus(); if (matchMedia("(max-width: 860px)").matches) replierConv(true); }
+  function replierConv(oui) { $("#assistant").classList.toggle("replie", oui); $("#a-replier").setAttribute("aria-expanded", String(!oui)); ecrire("bs-moi-conv-replie", oui); }
+  if (lire("bs-moi-conv-replie") || matchMedia("(max-width: 860px)").matches) replierConv(true);
+  $("#a-replier").addEventListener("click", () => replierConv(!$("#assistant").classList.contains("replie")));
+  $("#a-nouvelle").addEventListener("click", nouvelleConversation);
+  $("#a-conversations").addEventListener("click", (e) => {
+    const s = e.target.closest("[data-conv-suppr]");
+    if (s) { const c = conversations.find((x) => x.id === s.dataset.convSuppr); if (c && confirm(`Supprimer « ${c.titre} » ?`)) { conversations = conversations.filter((x) => x !== c); if (convId === c.id) convId = null; garderConversations(); afficherFil(); } return; }
+    const b = e.target.closest("[data-conv]"); if (!b) return;
+    convId = b.dataset.conv; afficherFil(); if (matchMedia("(max-width: 860px)").matches) replierConv(true);
+  });
   $("#form-assistant").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const zone = $("#a-texte"), texte = zone.value.trim(), msg = $("#a-msg"); if (!texte) return;
-    fil.push({ role: "user", content: texte }); zone.value = ""; afficherFil(); msg.textContent = "Claude réfléchit…";
+    let c = convCourante();
+    if (!c) { c = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), titre: "", maj: Date.now(), messages: [] }; conversations.unshift(c); convId = c.id; }
+    c.messages.push({ role: "user", content: texte }); c.titre = c.titre || titreConv(c.messages); c.maj = Date.now();
+    zone.value = ""; afficherFil(); msg.textContent = "L'assistant réfléchit…";
     try {
-      const r = await api("POST", "/assistant", { messages: fil });
-      fil.push({ role: "assistant", content: r.reponse || "(réponse vide)" }); msg.textContent = "";
+      const r = await api("POST", "/assistant", { messages: c.messages.slice(-30) });
+      c.messages.push({ role: "assistant", content: r.reponse || "(réponse vide)" }); msg.textContent = "";
       $("#a-inactif").hidden = true;
     } catch (e) {
-      fil.pop(); zone.value = texte;
+      c.messages.pop(); zone.value = texte;
+      if (!c.messages.length) { conversations = conversations.filter((x) => x !== c); convId = null; }
       if (e.data && (e.data.inactif || (e.data.erreur && e.data.erreur.code === "assistant_inactif"))) { $("#a-inactif").hidden = false; msg.textContent = ""; }
       else msg.textContent = e.message;
     }
-    fil = fil.slice(-30); ecrire("bs-moi-chat", fil); afficherFil();
+    c.maj = Date.now(); garderConversations(); afficherFil();
   });
   $("#a-texte").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("#form-assistant").requestSubmit(); } });
-  $("#a-vider").addEventListener("click", () => { fil = []; ecrire("bs-moi-chat", fil); afficherFil(); });
 
   // ---------- Palette de commandes (⌘K) ----------
   let choix = [], selection = 0, retourFocus = null;

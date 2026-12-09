@@ -464,6 +464,7 @@ function ficheIdee(o) {
     etapes: (Array.isArray(o?.etapes) ? o.etapes : []).slice(0, 10).map((x) => t(x, 240)).filter(Boolean),
   };
   if (o?.notes !== undefined) f.notes = t(o.notes, 4000);
+  if (Number.isFinite(+o?.ordre)) f.ordre = Math.round(+o.ordre);   // place dans sa colonne du kanban
   return f;
 }
 const CONSIGNE_IDEES = `Tu es le directeur créatif du site de jeux et de l'espace privé de Baptiste. Baptiste crée des petits jeux web (navigateur, souvent 3D avec Three.js, souvent multijoueur entre collègues avec un code de salon), un espace privé avec des outils perso (Kickoff du midi pour Rocket League, CHRONOS qui crée des images et des modèles 3D, Courses & repas), et une API Cloudflare (Workers, base D1, IA gratuite Workers AI).
@@ -638,7 +639,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "13", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "14", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
