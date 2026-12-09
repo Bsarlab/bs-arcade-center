@@ -245,7 +245,7 @@ const REGLAGES = {
   vitesse: CALME ? 0 : 0.018,           // rotation lente de la galaxie (radians par seconde)
   couleurs: { coeur: "#FFE7B5", milieu: "#5FE0F2", bras: "#3D7BFF", bord: "#8C6BFF" },
   // la cible est décalée pour laisser la place aux pages en haut de l'écran
-  vueInitiale: MOBILE && innerHeight > innerWidth ? { position: [0, 118, 40], cible: [0, 0, -12] } : { position: [0, 60, 100], cible: [0, 9, 0] },
+  vueInitiale: MOBILE && innerHeight > innerWidth ? { position: [0, 172, 54], cible: [0, 0, -12] } : { position: [0, 78, 132], cible: [0, 4, 6] },
   dureeTransition: CALME ? 0 : 1.7,     // secondes
 };
 
@@ -585,18 +585,21 @@ function creerAstre(d, type, R, graine) {
   cible.userData.astre = a; astres.push(a); return a;
 }
 function placerAstres(liste, parties) {
-  // taille de 2,8 à 4,4 selon la part des parties ; tout le monde à égalité tant qu'il n'y a pas de données
+  // taille de 4,2 à 6,6 selon la part des parties ; tout le monde à égalité tant qu'il n'y a pas de données
   const max = Math.max(0, ...liste.map((p) => parties[p.id] || 0));
   liste.forEach((p, i) => {
     const part = max ? Math.sqrt((parties[p.id] || 0) / max) : .45;
-    const R = 2.8 + part * 1.6;
-    const bras = i % REGLAGES.bras, r = 15 + (i / Math.max(1, liste.length - 1)) * (REGLAGES.rayon - 22);
+    const R = 4.2 + part * 2.4;   // même un jeu jamais ouvert reste une grosse planète
+    const bras = i % REGLAGES.bras, r = 18 + (i / Math.max(1, liste.length - 1)) * (REGLAGES.rayon - 6);   // orbites bien espacées : les grosses planètes ne se touchent pas
     const angle = bras / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement + i * 2.39996;  // réparties tout autour du cœur
     const a = creerAstre({ ...p, planete: p.planete || ORDRE_APPARENCES[i % ORDRE_APPARENCES.length], parties: parties[p.id] || 0 }, "jeu", R, 3.1 + i * 7.77);
     // orbite autour du cœur : plus la planète est lourde, plus elle est lente
     // vitesse propre à chaque planète : plus elle est lourde et loin du cœur, plus elle est lente, plus un petit écart unique
     const unique = 0.75 + ((i * 0.6180339 + 0.31) % 1) * 0.6;
-    a.orbite = { r, angle, y: (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.6), vitesse: 0.16 / Math.pow(R / 2.8, 1.5) * Math.pow(15 / r, 0.6) * unique };
+    // chaque orbite a son sens (certaines tournent à l'envers), son inclinaison et sa vitesse
+    const sens = [1, -1, 1, 1, -1, 1, -1, -1, 1, -1][i % 10];
+    a.orbite = { r, angle, y: (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.6), incl: 0.08 + ((i * 0.381966 + 0.2) % 1) * 0.32, noeud: i * 1.7,
+      vitesse: sens * 0.26 / Math.pow(R / 4.2, 1.2) * Math.pow(18 / r, 0.5) * unique };
   });
 }
 // Les pages en haut de l'écran : grandes, immobiles, elles tournent seulement sur elles-mêmes
@@ -693,7 +696,7 @@ function choisir(a) {
   const versCoeur = new THREE.Vector3(-p.x, 0, -p.z).normalize(); if (!versCoeur.lengthSq()) versCoeur.set(0, 0, 1);
   const cote = new THREE.Vector3(-versCoeur.z, 0, versCoeur.x);
   const dehors = versCoeur.clone().multiplyScalar(0.55).addScaledVector(cote, 0.85).normalize();
-  const recul = 9 + a.R * 7;
+  const recul = 8 + a.R * 6;
   const pos = p.clone().addScaledVector(dehors, recul).add(new THREE.Vector3(0, recul * 0.32, 0));
   // sur ordinateur, on décale la cible pour laisser la place à la carte à droite
   const cible = p.clone();
@@ -762,7 +765,12 @@ function boucle() {
     // orbite autour du cœur (les grosses planètes, plus lourdes, vont moins vite)
     // toutes les planètes restent en mouvement ; seule celle qu'on regarde s'arrête pour la visite
     if (jeu && !CALME && a !== focus) a.orbite.angle += a.orbite.vitesse * dt;
-    if (jeu) a.groupe.position.set(Math.cos(a.orbite.angle) * a.orbite.r, a.orbite.y, Math.sin(a.orbite.angle) * a.orbite.r);
+    if (jeu) {
+      // orbite inclinée : le cercle est penché de « incl » autour d'un axe propre à la planète
+      const o = a.orbite, x = Math.cos(o.angle) * o.r, z = Math.sin(o.angle) * o.r, cn = Math.cos(o.noeud), sn = Math.sin(o.noeud);
+      const u = x * cn + z * sn, w = -x * sn + z * cn, h = w * Math.sin(o.incl);
+      a.groupe.position.set(u * cn - w * Math.cos(o.incl) * sn, o.y + h, u * sn + w * Math.cos(o.incl) * cn);
+    }
     a.groupe.scale.setScalar(a.R * (1 + a.survol * (jeu ? 0.22 : 0.08)));
     // rotation sur elle-même, nuages et lave animés
     if (!CALME) a.pl.corps.rotation.y += a.spin * dt; if (a.pl.nuages && !CALME) a.pl.nuages.rotation.y += a.spin * 1.3 * dt;
