@@ -238,7 +238,7 @@ async function texteIA(env, consigne, contenu, max = 500) {
   let derniere = null;
   for (const modele of MODELES_GRATUITS) {
     try {
-      const r = await env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max });
+      const r = await env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max, chat_template_kwargs: { enable_thinking: false } });
       const t = typeof r?.response === "string" ? r.response : (r?.response && typeof r.response === "object") ? JSON.stringify(r.response) : r?.choices?.[0]?.message?.content || r?.output_text || "";
       if (t && t.trim()) return t.trim();
       derniere = new Error("réponse vide de " + modele);
@@ -524,7 +524,7 @@ async function texteIdee(env, consigne, contenu, max) {
   for (const modele of MODELES_GRATUITS) {
     try {
       const r = await Promise.race([
-        env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max }),
+        env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max, chat_template_kwargs: { enable_thinking: false } }),
         new Promise((_, non) => setTimeout(() => non(new Error("trop long")), 75000)),
       ]);
       const t = typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || r?.output_text || (r?.response ? JSON.stringify(r.response) : "");
@@ -692,7 +692,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "15", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "16", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
@@ -700,7 +700,7 @@ export default {
       if (parts[0] === "public" && parts[1] === "diag-aeccb551529cef0a" && env.AI) {   // TEMPORAIRE : test du générateur d'idées
         const t0 = Date.now(); let brut = "", f = null, err = null;
         const q = new URL(request.url).searchParams, modele = MODELES_GRATUITS[+q.get("m") || 0] || MODELES_GRATUITS[0], maxT = Math.min(3000, +q.get("t") || 300);
-        try { const r = await env.AI.run(modele, { messages: [{ role: "system", content: CONSIGNE_IDEES + "\n" + CONSIGNE_JEU }, { role: "user", content: "Aucune contrainte." }], max_tokens: maxT }); brut = typeof r?.response === "string" ? r.response : JSON.stringify(r).slice(0, 3000); f = lireIdeeIA(brut); } catch (e) { err = String(e); }
+        try { const r = await env.AI.run(modele, { messages: [{ role: "system", content: CONSIGNE_IDEES + "\n" + CONSIGNE_JEU }, { role: "user", content: "Aucune contrainte." }], max_tokens: maxT, chat_template_kwargs: { enable_thinking: false } }); if (!r?.response && r?.choices) r.response = r.choices[0]?.message?.content || ""; brut = typeof r?.response === "string" ? r.response : JSON.stringify(r).slice(0, 3000); f = lireIdeeIA(brut); } catch (e) { err = String(e); }
         return json({ ms: Date.now() - t0, err, lu: !!f, titre: f?.titre, sections: f?.sections?.length, persos: f?.personnages?.length, etapes: f?.etapes?.length, debut: brut.slice(0, 1500) });
       }
       if (parts[0] === "public") return await routesPubliques(request, env, parts);
