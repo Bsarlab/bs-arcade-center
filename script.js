@@ -1443,6 +1443,8 @@ let jeuActuel = null;
 function ouvrirJeu(id) {
   const j = trouverJeu(id);
   if (!j) return;
+  // compte une partie (la galaxie de l'accueil grossit les jeux les plus joués)
+  if (!apercu) try { fetch("https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/public/partie/" + encodeURIComponent(j.id), { method: "POST", keepalive: true }).catch(() => {}); } catch {}
   const ancien = $("scene").querySelector("iframe") ? jeuActuel : null;
   jeuActuel = j;
   ouvrirMenu(false);

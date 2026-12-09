@@ -60,6 +60,10 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .etiquette b{font:500 17px/1.1 "Fraunces",serif;text-shadow:0 2px 12px rgba(0,0,0,.9)}
 .etiquette small{font-size:11.5px;font-weight:700;color:var(--or);text-shadow:0 2px 8px rgba(0,0,0,.9)}
 .etiquette.visible{opacity:1}
+.etiquette.page b{font-size:15px}
+.etiquette.page small{font-size:11px;color:var(--sourd)}
+.etiquette.page.active b{color:var(--or)}
+@media (max-width:700px){.etiquette.page b{font-size:13px}.etiquette.page small{display:none}}
 
 /* ---------- barre de navigation ---------- */
 .barre{position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:6px;border-radius:18px;background:var(--verre);border:1px solid var(--ligne);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 20px 50px rgba(0,0,0,.45)}
@@ -106,7 +110,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .contact-liens a:hover{background:rgba(170,190,255,.06);border-color:var(--ligne-forte)}
 .contact-liens small{display:block;font-size:11.5px;color:var(--pale)}
 @media (max-width:700px){
-  .carte{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));translate:none;max-height:62vh;transform:translateY(30px)}
+  .carte{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));translate:none;max-height:56vh;transform:translateY(30px)}
+  .carte .visuel{aspect-ratio:21/9}
   .carte.ouverte{transform:none}
   .carte .corps{padding:4px 18px 18px}
 }
@@ -145,27 +150,30 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 /* =====================================================================
    1. TES PROJETS : modifie ce tableau pour changer les étoiles
    ---------------------------------------------------------------------
+   id (identifiant du jeu), planete (apparence, voir APPARENCES plus bas),
    titre, tag (genre), accroche, description, technos, joueurs, duree,
-   image (jaquette), lien (adresse du jeu), couleur de l'étoile.
+   image (jaquette), lien (adresse du jeu), couleur du halo.
    Si SYNCHRO_ADMIN est à true, la liste est remplacée par les jeux de
    ton admin (site.json) : un jeu ajouté dans l'admin apparaît tout seul.
    ===================================================================== */
 const SYNCHRO_ADMIN = true;
+// Compteur de parties (public) : les jeux les plus joués deviennent les plus grosses planètes
+const API_PARTIES = "https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/public/parties";
 const projets = [
-  { titre: "Golf with TEC3H", tag: "Mini-golf", accroche: "Un trou, dix potes, zéro excuse.", description: "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 10", duree: "10 à 20 min", image: "images/golf-with-tec3h-jaquette-5g9vp.png", lien: "classique.html#/jeu/jmvgdsi5v", couleur: "#7CE3A0" },
-  { titre: "BRELAN", tag: "Jeux de cartes", accroche: "Dix jeux de cartes, une seule table.", description: "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte et bien d'autres.", technos: ["En ligne", "Solo"], joueurs: "Solo ou en ligne", duree: "15 à 30 min", image: "images/brelan-jaquette-jt8bc.png", lien: "classique.html#/jeu/jmvgplix8", couleur: "#F2CF8A" },
-  { titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.png", lien: "classique.html#/jeu/jmvhuwavm", couleur: "#8C6BFF" },
-  { titre: "ZONE 67", tag: "Casino", accroche: "Tiens le quota, ou les aliens t'embarquent.", description: "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin.", technos: ["3D", "En ligne", "Solo"], joueurs: "Solo ou entre amis", duree: "15 à 40 min", image: "images/zone-67-jaquette-s6x7k.jpg", lien: "classique.html#/jeu/jmw0lc154", couleur: "#9BFF6A" },
-  { titre: "Cul Sec !", tag: "Party game", accroche: "Boire ou courir, il faut choisir.", description: "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 7", duree: "3 à 10 min", image: "images/cul-sec-jaquette-m8tsp.jpg", lien: "classique.html#/jeu/jmw0rvbcc", couleur: "#FFB45C" },
-  { titre: "CARDS CENTER", tag: "Cartes", accroche: "Déchire, collectionne, défie.", description: "Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel.", technos: ["Solo", "Duels"], joueurs: "Solo et duels", duree: "5 min par jour", image: "images/cards-center-jaquette-h3m8q.jpg", lien: "classique.html#/jeu/jmwdr0y57", couleur: "#FF7A8A" },
-  { titre: "Le Petit Bac", tag: "Jeu de mots", accroche: "La lettre tombe, à vos stylos !", description: "Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie, crie STOP, puis corrigez ensemble.", technos: ["En ligne"], joueurs: "À plusieurs, en ligne", duree: "10 à 20 min", image: "images/le-petit-bac-jaquette-k7q2m.jpg", lien: "classique.html#/jeu/jmwk7qbac", couleur: "#5FE0F2" },
-  { titre: "ABYSSES", tag: "Aventure sous-marine", accroche: "Plus on descend, plus le monde s'allume.", description: "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires.", technos: ["3D", "Solo"], joueurs: "Solo", duree: "Aventure de 2 à 4 h", image: "images/abysses-jaquette-d7k2v.jpg", lien: "classique.html#/jeu/jmx7q8d1f", couleur: "#3D9BFF" },
+  { id: "jmvgdsi5v", planete: "ocean_vert", titre: "Golf with TEC3H", tag: "Mini-golf", accroche: "Un trou, dix potes, zéro excuse.", description: "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 10", duree: "10 à 20 min", image: "images/golf-with-tec3h-jaquette-5g9vp.png", lien: "classique.html#/jeu/jmvgdsi5v", couleur: "#7CE3A0" },
+  { id: "jmvgplix8", planete: "gaz_casino", titre: "BRELAN", tag: "Jeux de cartes", accroche: "Dix jeux de cartes, une seule table.", description: "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte et bien d'autres.", technos: ["En ligne", "Solo"], joueurs: "Solo ou en ligne", duree: "15 à 30 min", image: "images/brelan-jaquette-jt8bc.png", lien: "classique.html#/jeu/jmvgplix8", couleur: "#F2CF8A" },
+  { id: "jmvhuwavm", planete: "lune_nuit", titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.png", lien: "classique.html#/jeu/jmvhuwavm", couleur: "#8C6BFF" },
+  { id: "jmw0lc154", planete: "lave_alien", titre: "ZONE 67", tag: "Casino", accroche: "Tiens le quota, ou les aliens t'embarquent.", description: "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin.", technos: ["3D", "En ligne", "Solo"], joueurs: "Solo ou entre amis", duree: "15 à 40 min", image: "images/zone-67-jaquette-s6x7k.jpg", lien: "classique.html#/jeu/jmw0lc154", couleur: "#9BFF6A" },
+  { id: "jmw0rvbcc", planete: "gaz_biere", titre: "Cul Sec !", tag: "Party game", accroche: "Boire ou courir, il faut choisir.", description: "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 7", duree: "3 à 10 min", image: "images/cul-sec-jaquette-m8tsp.jpg", lien: "classique.html#/jeu/jmw0rvbcc", couleur: "#FFB45C" },
+  { id: "jmwdr0y57", planete: "glace_rose", titre: "CARDS CENTER", tag: "Cartes", accroche: "Déchire, collectionne, défie.", description: "Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel.", technos: ["Solo", "Duels"], joueurs: "Solo et duels", duree: "5 min par jour", image: "images/cards-center-jaquette-h3m8q.jpg", lien: "classique.html#/jeu/jmwdr0y57", couleur: "#FF7A8A" },
+  { id: "jmwk7qbac", planete: "desert_ocre", titre: "Le Petit Bac", tag: "Jeu de mots", accroche: "La lettre tombe, à vos stylos !", description: "Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie, crie STOP, puis corrigez ensemble.", technos: ["En ligne"], joueurs: "À plusieurs, en ligne", duree: "10 à 20 min", image: "images/le-petit-bac-jaquette-k7q2m.jpg", lien: "classique.html#/jeu/jmwk7qbac", couleur: "#5FE0F2" },
+  { id: "jmx7q8d1f", planete: "neptune", titre: "ABYSSES", tag: "Aventure sous-marine", accroche: "Plus on descend, plus le monde s'allume.", description: "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires.", technos: ["3D", "Solo"], joueurs: "Solo", duree: "Aventure de 2 à 4 h", image: "images/abysses-jaquette-d7k2v.jpg", lien: "classique.html#/jeu/jmx7q8d1f", couleur: "#3D9BFF" },
 ];
-// Pages du site, affichées comme des astres plus discrets (lunes) près du cœur
+// Pages du site : grandes planètes fixes en haut de l'écran, au-dessus de la galaxie
 const pages = [
-  { id: "contact", titre: "Contact", tag: "Me contacter", couleur: "#EEF1FB" },
-  { id: "compte", titre: "Mon compte", tag: "Profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html#/compte" },
-  { id: "classements", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html#/classements" },
+  { id: "contact", planete: "terre", titre: "Contact", tag: "Me contacter", couleur: "#8FD3FF" },
+  { id: "compte", planete: "glace_anneaux", titre: "Mon compte", tag: "Profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html#/compte" },
+  { id: "classements", planete: "saturne_or", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html#/classements" },
 ];
 
 /* =====================================================================
@@ -182,7 +190,8 @@ const REGLAGES = {
   enroulement: 0.26,                    // plus c'est grand, plus les bras s'enroulent
   vitesse: CALME ? 0 : 0.018,           // rotation lente de la galaxie (radians par seconde)
   couleurs: { coeur: "#FFE7B5", milieu: "#5FE0F2", bras: "#3D7BFF", bord: "#8C6BFF" },
-  vueInitiale: MOBILE && innerHeight > innerWidth ? { position: [0, 118, 52], cible: [0, 0, 6] } : { position: [0, 58, 96], cible: [0, 0, 0] },
+  // la cible est décalée pour laisser la place aux pages en haut de l'écran
+  vueInitiale: MOBILE && innerHeight > innerWidth ? { position: [0, 118, 40], cible: [0, 0, -12] } : { position: [0, 60, 100], cible: [0, 9, 0] },
   dureeTransition: CALME ? 0 : 1.7,     // secondes
 };
 
@@ -196,6 +205,7 @@ catch { document.body.insertAdjacentHTML("beforeend", `<div class="secours"><div
 let ratio = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2);
 renderer.setPixelRatio(ratio);
 renderer.setClearColor(0x02030a, REGLAGES.fondTransparent ? 0 : 1);
+renderer.autoClear = false;
 if (REGLAGES.fondTransparent) document.documentElement.style.setProperty("--fond", "transparent");
 
 const scene = new THREE.Scene();
@@ -294,60 +304,258 @@ const fond = (() => {
 })();
 
 /* =====================================================================
-   5. LES SYSTÈMES STELLAIRES (un par projet) et les pages du site
+   5. PLANÈTES RÉALISTES (océans, géantes gazeuses, lunes, lave, glace, désert)
+   Calculées par shader : relief, nuages animés, atmosphère, anneaux ombrés.
    ===================================================================== */
-const astres = [];            // { donnees, groupe, etoile, halo, anneau, cible, etiquette, echelle, type }
-const geoEtoile = new THREE.SphereGeometry(1, 32, 16);
-const geoPlanete = new THREE.SphereGeometry(1, 20, 12);
-function creerAstre(d, position, type) {
-  const groupe = new THREE.Group(); groupe.position.copy(position); galaxie.add(groupe);
-  const couleur = new THREE.Color(d.couleur || "#F2CF8A"), taille = type === "jeu" ? 1.25 : 0.7;
-  // étoile : cœur blanc brûlant, bord coloré et lueur sur le pourtour (petit shader léger)
-  const etoile = new THREE.Mesh(geoEtoile, new THREE.ShaderMaterial({
-    uniforms: { uCouleur: { value: couleur }, uTemps: { value: 0 } },
-    vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform vec3 uCouleur; uniform float uTemps; varying vec3 vN; varying vec3 vV; varying vec3 vP;
-      void main(){ float f = clamp(dot(vN, vV), 0.0, 1.0); float grain = 0.92 + 0.08 * sin(vP.x*9.0 + uTemps*1.3) * sin(vP.y*11.0 - uTemps) * sin(vP.z*7.0 + uTemps*.7);
-        vec3 c = mix(uCouleur * 1.15, vec3(1.0, .98, .94), pow(f, 2.2)) * grain; c += uCouleur * pow(1.0 - f, 3.0) * 0.9; gl_FragColor = vec4(c, 1.0); }`,
-  }));
-  etoile.scale.setScalar(taille); groupe.add(etoile);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: couleur, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  halo.scale.setScalar(taille * 9); groupe.add(halo);
-  // anneau de sélection (toujours tourné vers la caméra)
-  const anneau = new THREE.Mesh(new THREE.RingGeometry(taille * 2.3, taille * 2.42, 72), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-  groupe.add(anneau);
-  // petites planètes en orbite, pour donner vie au système
-  const orbites = [];
-  for (let k = 0; k < (type === "jeu" ? 2 : 0); k++) {
-    const r = taille * (3.4 + k * 1.9), pivot = new THREE.Group(); pivot.rotation.x = 0.35 + k * 0.4; pivot.rotation.z = (Math.random() - 0.5) * 0.6; groupe.add(pivot);
-    const ligne = new THREE.Mesh(new THREE.RingGeometry(r - 0.02, r + 0.02, 96), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
-    ligne.rotation.x = Math.PI / 2; pivot.add(ligne);
-    const bras = new THREE.Group(); pivot.add(bras);
-    const pl = new THREE.Mesh(geoPlanete, new THREE.MeshBasicMaterial({ color: couleur.clone().multiplyScalar(0.55 + k * 0.2) })); pl.scale.setScalar(taille * (0.26 + k * 0.08)); pl.position.x = r; bras.add(pl);
-    orbites.push({ bras, vitesse: (0.5 + Math.random() * 0.4) * (k ? -0.7 : 1), depart: Math.random() * 6 });
-  }
-  // zone cliquable plus grande que l'étoile (plus facile à toucher sur téléphone)
-  const cible = new THREE.Mesh(geoPlanete, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
-  cible.scale.setScalar(taille * (MOBILE ? 4.2 : 3.2)); groupe.add(cible);
-  const etiquette = document.createElement("div"); etiquette.className = "etiquette"; etiquette.innerHTML = `<b></b><small></small>`;
-  etiquette.querySelector("b").textContent = d.titre; etiquette.querySelector("small").textContent = d.tag || "";
-  document.getElementById("etiquettes").appendChild(etiquette);
-  const a = { donnees: d, groupe, etoile, halo, anneau, cible, etiquette, orbites, echelle: 1, survol: 0, type, couleur: d.couleur || "#F2CF8A" };
-  cible.userData.astre = a; astres.push(a); return a;
+const petit = MOBILE;
+const GLSL_BRUIT = `
+vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 perm(vec4 x){return m289(((x*34.)+10.)*x);}
+vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.); const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=m289(i);
+  vec4 p=perm(perm(perm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.; vec4 s1=floor(b1)*2.+1.; vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 nm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3))); p0*=nm.x; p1*=nm.y; p2*=nm.z; p3*=nm.w;
+  vec4 m=max(.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.); m=m*m;
+  return 105.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }
-// Les jeux sont répartis le long des bras spiraux, du centre vers l'extérieur
-function placerProjets(liste) {
-  liste.forEach((p, i) => {
-    const bras = i % REGLAGES.bras, r = 16 + (i / Math.max(1, liste.length - 1)) * (REGLAGES.rayon - 24);
-    const angle = bras / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement;
-    creerAstre(p, new THREE.Vector3(Math.cos(angle) * r, (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.5), Math.sin(angle) * r), "jeu");
-  });
-  // les pages du site : trois lunes discrètes en bordure de galaxie, un peu au-dessus du disque
-  pages.forEach((p, i) => { const a = i / pages.length * Math.PI * 2 + 0.9; const r = REGLAGES.rayon + 6; creerAstre(p, new THREE.Vector3(Math.cos(a) * r, 5 + i * 1.5, Math.sin(a) * r), "page"); });
+float fbm(vec3 p,int o){float a=.5,s=0.;for(int i=0;i<7;i++){if(i>=o)break;s+=a*snoise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+float ridge(vec3 p,int o){float a=.5,s=0.;for(int i=0;i<6;i++){if(i>=o)break;float n=1.-abs(snoise(p));s+=a*n*n;p=p*2.1+vec3(3.3,1.1,7.7);a*=.5;}return s;}
+vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
+float crateres(vec3 p){
+  vec3 i=floor(p),f=fract(p); float h=0.;
+  for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    vec3 g=vec3(x,y,z); vec3 o=h3(i+g); if(o.z>.62) continue;
+    float d=length(g+.15+o*.7-f); float r=.14+.3*o.x; float u=d/r;
+    h+=(u<1.?(u*u-1.)*.55*r:0.)+exp(-pow((u-1.)*4.5,2.))*.16*r;
+  }
+  return h;
+}`;
+const GLSL_SOMMETS = `
+varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+void main(){ vObj=position; vec4 w=modelMatrix*vec4(position,1.); vPosW=w.xyz; vNorW=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`;
+const SOLEIL = new THREE.Vector3(-.72, .38, .58).normalize();
+const OCT = petit ? 4 : 6;
+const lin = (r, g, b) => new THREE.Vector3(r ** 2.2, g ** 2.2, b ** 2.2);
+
+const matPlanete = () => new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: { uType: { value: 0 }, uSeed: { value: 0 }, uTime: { value: 0 }, uFade: { value: 0 }, uR: { value: 1 }, uSun: { value: SOLEIL },
+    uC1: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() }, uC3: { value: new THREE.Vector3() }, uC4: { value: new THREE.Vector3() }, uAtmo: { value: new THREE.Vector3() }, uAtmoK: { value: 1 } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `
+  uniform int uType; uniform float uSeed,uTime,uFade,uR,uAtmoK; uniform vec3 uSun,uC1,uC2,uC3,uC4,uAtmo;
+  varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  ${GLSL_BRUIT}
+  vec3 relief(vec3 N,vec3 P,float h){ vec3 dx=dFdx(P),dy=dFdy(P); float hx=dFdx(h),hy=dFdy(h); vec3 r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g); }
+  void main(){
+    const int O=${OCT};
+    vec3 p=normalize(vObj); vec3 q=p+uSeed; float lat=p.y;
+    vec3 alb; float h=0.,spec=0.,brill=40.,limbe=0.; vec3 nuit=vec3(0.),feu=vec3(0.);
+    if(uType==0){ // monde océan : continents, reliefs, glaces, villes la nuit
+      vec3 w=q*1.7; w+=.4*vec3(fbm(w+3.1,3),fbm(w+7.7,3),fbm(w+1.3,3));
+      float e=fbm(w,O)+.06; float terre=smoothstep(0.,.025,e);
+      float hum=fbm(q*3.1+5.,4)*.5+.5;
+      vec3 mer=mix(uC1*.45,uC1,smoothstep(-.35,0.,e)); mer=mix(mer,uC2,smoothstep(-.05,0.,e)*.7);
+      vec3 sol=mix(uC3,uC4,smoothstep(.38,.62,hum)); sol=mix(sol,vec3(.18,.15,.12),smoothstep(.18,.34,e)); sol=mix(sol,vec3(.85,.87,.9),smoothstep(.36,.46,e));
+      float glace=smoothstep(.74,.8,abs(lat)+fbm(q*4.,3)*.09);
+      alb=mix(mer,sol,terre); alb=mix(alb,vec3(.86,.9,.94),glace);
+      h=terre*max(e,0.)*.9+fbm(q*14.,3)*.02*terre; spec=(1.-terre)*(1.-glace)*.35; brill=90.;
+      nuit=vec3(1.,.62,.28)*terre*(1.-glace)*smoothstep(.7,.9,fbm(q*30.,3)*.5+.5)*smoothstep(.35,.65,hum)*1.1;
+    } else if(uType==1){ // géante gazeuse : bandes, turbulences, grande tache
+      float tw=fbm(vec3(p.x*2.,lat*7.,p.z*2.)+uSeed+vec3(uTime*.012,0.,0.),O);
+      float yy=lat+tw*.055+fbm(q*1.4,3)*.03;
+      float b=sin(yy*15.+uSeed)*.5+.5, b2=sin(yy*37.+uSeed*2.3)*.5+.5, b3=fbm(vec3(p.x*1.2,yy*55.,p.z*1.2),4)*.5+.5;
+      alb=mix(uC1,uC2,smoothstep(.25,.75,b)); alb=mix(alb,uC3,smoothstep(.55,.95,b2)*.55); alb=mix(alb,uC2*.7,smoothstep(.5,.85,b3)*.3);
+      vec3 sc=normalize(vec3(sin(uSeed)*.8,-.3,cos(uSeed)*.8)); vec3 dv=(p-sc)*vec3(1.,2.1,1.); float d=length(dv);
+      float ang=atan(dv.y,dv.x)+d*18.; float tache=smoothstep(.2,.04,d);
+      alb=mix(alb,uC4*(.85+.25*sin(ang*3.)),tache*.85); alb=mix(alb,uC3,smoothstep(.17,.21,d)*smoothstep(.27,.21,d)*.5);
+      h=b3*.12; limbe=1.;
+    } else if(uType==2){ // lune : cratères sur trois échelles, mers sombres
+      float c=crateres(q*3.)+crateres(q*7.+11.)*.55+crateres(q*16.+3.)*.3;
+      float n=fbm(q*4.,O); float mers=smoothstep(.05,.35,fbm(q*1.3+2.,3));
+      alb=mix(uC1,uC2,n*.5+.5); alb=mix(alb,uC3,mers*.65); alb*=.8+c*.9;
+      h=c*1.4+n*.08;
+    } else if(uType==3){ // lave : croûte fissurée qui rougeoie
+      float n=fbm(q*2.5,O); float r=ridge(q*2.2,4); float fis=smoothstep(.68,.93,r); float c=crateres(q*4.);
+      alb=mix(uC1,uC2,n*.5+.5)*(.8+c*.6); alb*=1.-fis*.85;
+      float pouls=.7+.3*sin(uTime*1.1+n*7.);
+      feu=mix(uC3,uC4,smoothstep(.85,1.,r))*fis*2.6*pouls; h=-fis*.35+n*.12+c*.7;
+    } else if(uType==4){ // glace : banquise striée de failles bleues
+      float n=fbm(q*2.,O); float r=ridge(q*3.,5); float f=smoothstep(.78,.97,r);
+      alb=mix(uC1,uC2,n*.5+.5); alb=mix(alb,uC3,f*.75); alb*=.82; spec=.12; brill=60.; h=n*.18-f*.28;
+    } else { // désert rouille : canyons, cratères, calottes
+      vec3 w=q*1.6; float n=fbm(w+.35*fbm(w*2.,3),O); float can=smoothstep(.8,.97,ridge(q*2.6+5.,4));
+      float c=crateres(q*5.)+crateres(q*11.)*.4;
+      alb=mix(uC1,uC2,smoothstep(-.3,.4,n)); alb=mix(alb,uC3,smoothstep(.2,.6,n)*.5); alb*=1.-can*.45; alb*=.88+c*.5;
+      float cal=smoothstep(.87,.91,abs(lat)+n*.05); alb=mix(alb,vec3(.85,.83,.8),cal);
+      h=n*.35-can*.3+c;
+    }
+    vec3 N0=normalize(vNorW); vec3 N=relief(N0,vPosW,h*uR*.06);
+    vec3 V=normalize(cameraPosition-vPosW); vec3 L=normalize(uSun);
+    float g=dot(N0,L); float jour=smoothstep(-.06,.2,g);
+    float dif=max(dot(N,L),0.)*jour;
+    vec3 col=alb*(dif*1.08*vec3(1.,.96,.9)+vec3(.005,.008,.016));
+    vec3 H=normalize(L+V); col+=spec*pow(max(dot(N,H),0.),brill)*jour*vec3(1.,.9,.75)*.55;
+    col+=nuit*(1.-smoothstep(-.2,.02,g))+feu;
+    if(limbe>0.) col*=mix(.45,1.,pow(max(dot(N0,V),0.),.45));
+    float fr=pow(1.-max(dot(N0,V),0.),2.6);
+    col+=uAtmo*fr*smoothstep(-.35,.45,g)*uAtmoK*.55;
+    gl_FragColor=vec4(col,uFade);
+  }`,
+});
+const matNuages = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uSeed: { value: 0 }, uTime: { value: 0 }, uFade: { value: 0 }, uSun: { value: SOLEIL }, uK: { value: 1 } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `uniform float uSeed,uTime,uFade,uK; uniform vec3 uSun; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  ${GLSL_BRUIT}
+  void main(){
+    vec3 p=normalize(vObj)*2.3+uSeed+vec3(uTime*.006,0.,0.);
+    vec3 w=p+.55*vec3(fbm(p*1.4,3),fbm(p*1.4+4.,3),fbm(p*1.4+9.,3));
+    float c=fbm(w,${Math.min(OCT, 5)})*.5+.5; c+=pow(max(0.,snoise(p*.7+2.)),2.)*.15;
+    float a=smoothstep(.52,.8,c)*uFade*uK;
+    vec3 N=normalize(vNorW); float l=dot(N,normalize(uSun));
+    vec3 col=vec3(.95)*(max(l,0.)*1.0+.008)*smoothstep(-.1,.25,l);
+    gl_FragColor=vec4(col,a*smoothstep(-.35,.1,l)*.95+a*.05);
+  }`,
+});
+const matAtmo = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  uniforms: { uFade: { value: 0 }, uSun: { value: SOLEIL }, uAtmo: { value: new THREE.Vector3() }, uK: { value: 1 } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `uniform float uFade,uK; uniform vec3 uSun,uAtmo; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  void main(){
+    vec3 N=normalize(vNorW); vec3 V=normalize(cameraPosition-vPosW);
+    float i=pow(smoothstep(0.,.3,-dot(N,V)),2.2);
+    float l=smoothstep(-.45,.55,dot(N,normalize(uSun)));
+    gl_FragColor=vec4(uAtmo*i*l*uK*uFade*.85,1.);
+  }`,
+});
+const matAnneau = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { uSeed: { value: 0 }, uFade: { value: 0 }, uSun: { value: SOLEIL }, uIn: { value: 1 }, uOut: { value: 2 }, uR: { value: 1 }, uCentre: { value: new THREE.Vector3() },
+    uC1: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() } },
+  vertexShader: GLSL_SOMMETS,
+  fragmentShader: `uniform float uSeed,uFade,uIn,uOut,uR; uniform vec3 uSun,uCentre,uC1,uC2; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
+  ${GLSL_BRUIT}
+  void main(){
+    float t=(length(vObj.xy)-uIn)/(uOut-uIn);
+    float d=.55+.3*snoise(vec3(t*26.,uSeed,0.))+.15*snoise(vec3(t*90.,uSeed*2.,1.));
+    d*=.75+.25*sin(t*210.+uSeed);
+    d*=smoothstep(.02,.05,abs(t-.63)); d*=mix(.35,1.,smoothstep(.0,.25,t));
+    d*=smoothstep(0.,.03,t)*smoothstep(1.,.93,t);
+    vec3 col=mix(uC1,uC2,snoise(vec3(t*12.,uSeed+5.,2.))*.5+.5);
+    vec3 L=normalize(uSun); vec3 oc=vPosW-uCentre; float b=dot(oc,L); float perp=sqrt(max(dot(oc,oc)-b*b,0.));
+    float ombre=b<0.?smoothstep(uR*.9,uR*1.03,perp):1.;
+    col*=.06+.85*ombre;
+    gl_FragColor=vec4(col,clamp(d,0.,1.)*.92*uFade);
+  }`,
+});
+
+// Familles de planètes et leurs palettes
+
+const sortie = (m, soleil) => { m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, "  #include <colorspace_fragment>\n}"); m.uniforms.uSun = { value: soleil }; return m; };
+// Les apparences : chaque planète est différente (ajoute les tiennes ici)
+const APPARENCES = {
+  ocean_vert:    { type: 0, nuages: 1, atmo: lin(.42, .66, 1), atmoK: 1.1, pal: [lin(.04, .14, .28), lin(.08, .36, .46), lin(.64, .52, .34), lin(.2, .32, .14)] },
+  gaz_casino:    { type: 1, anneau: true, atmo: lin(1, .6, .5), atmoK: .5, pal: [lin(.62, .12, .16), lin(.35, .06, .1), lin(.95, .78, .45), lin(.98, .86, .6)] },
+  lune_nuit:     { type: 2, atmo: lin(.55, .45, 1), atmoK: .4, pal: [lin(.34, .36, .44), lin(.58, .6, .68), lin(.15, .16, .22), lin(0, 0, 0)] },
+  lave_alien:    { type: 3, atmo: lin(.4, 1, .3), atmoK: .55, pal: [lin(.05, .07, .05), lin(.12, .16, .1), lin(.25, 1, .15), lin(.75, 1, .5)] },
+  gaz_biere:     { type: 1, atmo: lin(.95, .8, .6), atmoK: .55, pal: [lin(.8, .68, .52), lin(.56, .37, .24), lin(.94, .88, .78), lin(.72, .3, .16)] },
+  glace_rose:    { type: 4, atmo: lin(1, .7, .85), atmoK: .8, pal: [lin(.86, .72, .8), lin(.98, .9, .95), lin(.62, .28, .48), lin(0, 0, 0)] },
+  desert_ocre:   { type: 5, nuages: .25, atmo: lin(1, .8, .5), atmoK: .45, pal: [lin(.62, .42, .16), lin(.85, .68, .36), lin(.95, .85, .6), lin(0, 0, 0)] },
+  neptune:       { type: 1, atmo: lin(.45, .7, 1), atmoK: .9, pal: [lin(.24, .44, .8), lin(.13, .26, .62), lin(.55, .74, .96), lin(.07, .12, .36)] },
+  terre:         { type: 0, nuages: 1, atmo: lin(.4, .65, 1), atmoK: 1.2, pal: [lin(.03, .17, .18), lin(.1, .44, .4), lin(.58, .42, .32), lin(.32, .36, .18)] },
+  glace_anneaux: { type: 4, anneau: true, atmo: lin(.62, .82, 1), atmoK: .8, pal: [lin(.7, .78, .85), lin(.92, .95, .98), lin(.22, .44, .62), lin(0, 0, 0)] },
+  saturne_or:    { type: 1, anneau: true, atmo: lin(.95, .8, .6), atmoK: .5, pal: [lin(.86, .78, .6), lin(.7, .58, .4), lin(.96, .91, .8), lin(.62, .48, .3)] },
+  mars:          { type: 5, atmo: lin(.95, .58, .38), atmoK: .45, pal: [lin(.5, .22, .12), lin(.74, .44, .26), lin(.86, .64, .44), lin(0, 0, 0)] },
+};
+const ORDRE_APPARENCES = ["ocean_vert", "gaz_casino", "lune_nuit", "lave_alien", "gaz_biere", "glace_rose", "desert_ocre", "neptune", "mars", "terre"];
+const geoSphere = new THREE.SphereGeometry(1, MOBILE ? 64 : 96, MOBILE ? 40 : 64);
+const geoCible = new THREE.SphereGeometry(1, 16, 10);
+function creerPlanete(nom, graine) {
+  const app = APPARENCES[nom] || APPARENCES.terre, soleil = new THREE.Vector3(-.6, .45, .65).normalize();
+  const groupe = new THREE.Group(), incl = new THREE.Group(); groupe.add(incl);
+  const corps = new THREE.Mesh(geoSphere, sortie(matPlanete(), soleil)); incl.add(corps);
+  const u = corps.material.uniforms; u.uType.value = app.type; u.uSeed.value = graine; u.uFade.value = 1; u.uAtmoK.value = app.atmoK; u.uAtmo.value.copy(app.atmo);
+  [u.uC1, u.uC2, u.uC3, u.uC4].forEach((c, i) => c.value.copy(app.pal[i]));
+  let nuages = null;
+  if (app.nuages) { nuages = new THREE.Mesh(geoSphere, sortie(matNuages(), soleil)); nuages.scale.setScalar(1.012); Object.assign(nuages.material.uniforms, {}); nuages.material.uniforms.uSeed.value = graine * 1.7; nuages.material.uniforms.uK.value = app.nuages; nuages.material.uniforms.uFade.value = 1; incl.add(nuages); }
+  const atmo = new THREE.Mesh(geoSphere, sortie(matAtmo(), soleil)); atmo.scale.setScalar(app.type === 1 ? 1.035 : 1.06); atmo.material.uniforms.uAtmo.value.copy(app.atmo); atmo.material.uniforms.uK.value = app.atmoK; atmo.material.uniforms.uFade.value = 1; if (app.atmoK) groupe.add(atmo);
+  let anneau = null;
+  if (app.anneau) { anneau = new THREE.Mesh(new THREE.RingGeometry(1.35, 2.35, 160, 1), sortie(matAnneau(), soleil)); anneau.rotation.x = -Math.PI / 2; const a = anneau.material.uniforms; a.uIn.value = 1.35; a.uOut.value = 2.35; a.uSeed.value = graine; a.uC1.value.copy(app.pal[0]); a.uC2.value.copy(app.pal[2]); a.uFade.value = 1; incl.add(anneau); }
+  incl.rotation.set((graine % 1 - .5) * .7, 0, ((graine * 7.3) % 1 - .5) * .6 + (anneau ? .35 : 0));
+  return { groupe, incl, corps, nuages, atmo, anneau, soleil };
 }
 
 /* =====================================================================
-   6. INTERFACE : barre de navigation, carte, survol
+   6. LES ASTRES : un jeu = une planète en orbite ; les pages = grandes planètes fixes en haut
+   ---------------------------------------------------------------------
+   Taille selon le nombre de parties : les plus jouées sont les plus grosses,
+   donc les plus lourdes, et tournent plus lentement autour du cœur.
+   ===================================================================== */
+const astres = [];
+const sceneHaut = new THREE.Scene();                 // les pages, posées au-dessus de la galaxie
+const camHaut = new THREE.PerspectiveCamera(30, 1, 0.1, 400); camHaut.position.set(0, 0, 40);
+function creerAstre(d, type, R, graine) {
+  const pl = creerPlanete(d.planete, graine);
+  const couleur = new THREE.Color(d.couleur || "#F2CF8A");
+  // halo discret pour retrouver la planète de loin
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: couleur, transparent: true, opacity: type === "jeu" ? .32 : .18, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(5.2); pl.groupe.add(halo); halo.renderOrder = -1;
+  // anneau de sélection, toujours face à la caméra
+  const anneau = new THREE.Mesh(new THREE.RingGeometry(type === "jeu" ? 2.05 : 2.6, type === "jeu" ? 2.13 : 2.66, 96), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+  pl.groupe.add(anneau);
+  // zone cliquable plus large (facile à toucher au doigt)
+  const cible = new THREE.Mesh(geoCible, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+  cible.scale.setScalar(MOBILE ? 2.6 : 2); pl.groupe.add(cible);
+  pl.groupe.scale.setScalar(R);
+  (type === "jeu" ? galaxie : sceneHaut).add(pl.groupe);
+  const etiquette = document.createElement("div"); etiquette.className = "etiquette" + (type === "page" ? " page" : ""); etiquette.innerHTML = `<b></b><small></small>`;
+  etiquette.querySelector("b").textContent = d.titre; etiquette.querySelector("small").textContent = d.tag || "";
+  document.getElementById("etiquettes").appendChild(etiquette);
+  const a = { donnees: d, type, R, groupe: pl.groupe, pl, halo, anneau, cible, etiquette, survol: 0, couleur: d.couleur || "#F2CF8A", spin: (type === "jeu" ? .35 : .12) / Math.sqrt(R) * (graine % 2 > 1 ? -1 : 1) };
+  cible.userData.astre = a; astres.push(a); return a;
+}
+function placerAstres(liste, parties) {
+  // taille de 1 à 2,7 selon la part des parties ; tout le monde à égalité tant qu'il n'y a pas de données
+  const max = Math.max(0, ...liste.map((p) => parties[p.id] || 0));
+  liste.forEach((p, i) => {
+    const part = max ? Math.sqrt((parties[p.id] || 0) / max) : .45;
+    const R = 1 + part * 1.7;
+    const bras = i % REGLAGES.bras, r = 15 + (i / Math.max(1, liste.length - 1)) * (REGLAGES.rayon - 22);
+    const angle = bras / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement;
+    const a = creerAstre({ ...p, planete: p.planete || ORDRE_APPARENCES[i % ORDRE_APPARENCES.length], parties: parties[p.id] || 0 }, "jeu", R, 3.1 + i * 7.77);
+    // orbite autour du cœur : plus la planète est lourde, plus elle est lente
+    a.orbite = { r, angle, y: (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.6), vitesse: 0.055 / Math.pow(R, 1.5) };
+  });
+  pages.forEach((p, i) => { const a = creerAstre(p, "page", 2, 11.3 + i * 5.1); if (a.pl.anneau) a.pl.incl.rotation.set(0.42, 0, -0.32); });
+  placerHaut();
+}
+// Les pages en haut de l'écran : grandes, immobiles, elles tournent seulement sur elles-mêmes
+function placerHaut() {
+  const h = 2 * camHaut.position.z * Math.tan(THREE.MathUtils.degToRad(camHaut.fov / 2)), w = h * camHaut.aspect;
+  const hautes = astres.filter((a) => a.type === "page"), n = hautes.length;
+  const R = Math.min(2.25, w / (MOBILE && camHaut.aspect < 1 ? 9.5 : 16), h * .085);
+  const ecart = Math.min(R * 4.4, w / (n + .4));
+  hautes.forEach((a, i) => { a.R = R; a.groupe.scale.setScalar(R); a.groupe.position.set((i - (n - 1) / 2) * ecart, h / 2 - R * (camHaut.aspect < 1 ? 2.1 : 1.75) - h * .06, 0); });
+}
+
+/* =====================================================================
+   7. INTERFACE : barre de navigation, carte, survol
    ===================================================================== */
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -368,7 +576,7 @@ function ouvrirCarte(a) {
   if (a.type === "jeu") {
     corps = `<div class="visuel">${d.image ? `<img src="${esc(d.image)}" alt="">` : ""}<button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
       <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(d.titre)}</h2>${d.accroche ? `<p class="accroche">${esc(d.accroche)}</p>` : ""}<p>${esc(d.description)}</p>
-      <div class="infos">${d.joueurs ? `<div><small>Joueurs</small><b>${esc(d.joueurs)}</b></div>` : ""}${d.duree ? `<div><small>Durée</small><b>${esc(d.duree)}</b></div>` : ""}</div>
+      <div class="infos">${d.joueurs ? `<div><small>Joueurs</small><b>${esc(d.joueurs)}</b></div>` : ""}${d.duree ? `<div><small>Durée</small><b>${esc(d.duree)}</b></div>` : ""}${d.parties ? `<div><small>Parties lancées</small><b>${d.parties.toLocaleString("fr-FR")}</b></div>` : ""}</div>
       ${d.technos?.length ? `<div class="technos">${d.technos.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
       <div class="actions"><a class="jouer" href="${esc(d.lien)}">${icone.jouer}Jouer</a></div></div>`;
   } else if (d.id === "contact") {
@@ -388,7 +596,7 @@ function fermerCarte() { const c = $("carte"); c.classList.remove("ouverte"); c.
 $("carte").addEventListener("click", (e) => { if (e.target.closest("[data-fermer]")) vueEnsemble(); });
 
 /* =====================================================================
-   7. CAMÉRA : transitions douces vers un astre ou la vue d'ensemble
+   8. CAMÉRA : transitions douces vers un astre ou la vue d'ensemble
    ===================================================================== */
 let transition = null, focus = null, rotationActive = true;
 const facile = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -397,17 +605,21 @@ function voler(versPos, versCible, duree, fin) {
   controls.enabled = false;
 }
 function choisir(a) {
-  focus = a; rotationActive = false; fermerCarte();
   document.querySelectorAll(".nav-astre").forEach((b) => b.classList.toggle("actif", astres[+b.dataset.astre] === a));
+  if (a.type === "page") { focus = a; fermerCarte(); setTimeout(() => ouvrirCarte(a), 120); return; }
+  focus = a; rotationActive = false; fermerCarte();
   const p = a.groupe.getWorldPosition(new THREE.Vector3());
   // la caméra se place un peu en retrait et au-dessus, en gardant le cœur de la galaxie en arrière-plan
-  const dehors = new THREE.Vector3(p.x, 0, p.z).normalize(); if (!dehors.lengthSq()) dehors.set(0, 0, 1);
-  const recul = a.type === "jeu" ? 24 : 15;
-  const pos = p.clone().addScaledVector(dehors, recul).add(new THREE.Vector3(0, recul * 0.42, 0));
+  // la planète est éclairée par le cœur : la caméra se place côté jour, en trois-quarts
+  const versCoeur = new THREE.Vector3(-p.x, 0, -p.z).normalize(); if (!versCoeur.lengthSq()) versCoeur.set(0, 0, 1);
+  const cote = new THREE.Vector3(-versCoeur.z, 0, versCoeur.x);
+  const dehors = versCoeur.clone().multiplyScalar(0.55).addScaledVector(cote, 0.85).normalize();
+  const recul = 9 + a.R * 7;
+  const pos = p.clone().addScaledVector(dehors, recul).add(new THREE.Vector3(0, recul * 0.32, 0));
   // sur ordinateur, on décale la cible pour laisser la place à la carte à droite
   const cible = p.clone();
   if (!MOBILE) { const droite = new THREE.Vector3().subVectors(pos, p).cross(new THREE.Vector3(0, 1, 0)).normalize(); cible.addScaledVector(droite, -recul * 0.32); pos.addScaledVector(droite, -recul * 0.32); }
-  else cible.y -= recul * 0.2;
+  else cible.y -= recul * 0.55;
   voler(pos, cible, REGLAGES.dureeTransition, () => ouvrirCarte(a));
 }
 function vueEnsemble() {
@@ -416,7 +628,7 @@ function vueEnsemble() {
 }
 
 /* =====================================================================
-   8. SURVOL ET CLIC (souris et tactile)
+   9. SURVOL ET CLIC (souris et tactile)
    ===================================================================== */
 const rayon = new THREE.Raycaster(), pointeur = new THREE.Vector2(), appui = { x: 0, y: 0, t: 0 };
 let survole = null, pointeurBouge = false;
@@ -429,19 +641,23 @@ canvas.addEventListener("pointerup", (e) => {
 });
 canvas.addEventListener("pointerleave", () => { pointeurBouge = false; survole = null; });
 function toucher() {
+  rayon.setFromCamera(pointeur, camHaut);
+  let hits = rayon.intersectObjects(astres.filter((a) => a.type === "page").map((a) => a.cible), false);
+  if (hits.length) return hits[0].object.userData.astre;
   rayon.setFromCamera(pointeur, camera);
-  const hits = rayon.intersectObjects(astres.map((a) => a.cible), false);
+  hits = rayon.intersectObjects(astres.filter((a) => a.type === "jeu").map((a) => a.cible), false);
   return hits.length ? hits[0].object.userData.astre : null;
 }
 
 /* =====================================================================
-   9. BOUCLE D'ANIMATION (60 images par seconde)
+   10. BOUCLE D'ANIMATION (60 images par seconde)
    ===================================================================== */
 const horloge = new THREE.Clock(), v = new THREE.Vector3(), demi = { l: 0, h: 0 };
-let tempsTotal = 0, moyenne = 16, mesures = 0;
+let tempsTotal = 0, moyenne = 16, mesures = 0, opaciteHaut = 1;
 function taille() {
   const l = innerWidth, h = innerHeight; renderer.setSize(l, h, false); camera.aspect = l / h; camera.updateProjectionMatrix(); demi.l = l / 2; demi.h = h / 2;
   camera.fov = l < h ? 66 : MOBILE ? 60 : 52; camera.updateProjectionMatrix();
+  camHaut.aspect = l / h; camHaut.updateProjectionMatrix(); if (astres.length) placerHaut();
 }
 addEventListener("resize", taille); taille();
 
@@ -463,28 +679,40 @@ function boucle() {
 
   // survol (une fois par image au maximum)
   if (pointeurBouge && !transition && matchMedia("(hover: hover)").matches) { survole = toucher(); canvas.classList.toggle("survol", !!survole); }
+  const enMouvement = !focus || focus.type === "page";
   for (const a of astres) {
-    const actif = a === survole || a === focus;
+    const actif = a === survole || a === focus, jeu = a.type === "jeu";
     a.survol += ((actif ? 1 : 0) - a.survol) * Math.min(1, dt * 8);
-    a.groupe.scale.setScalar(1 + a.survol * 0.28);
-    a.anneau.material.opacity = a.survol * 0.9; a.anneau.quaternion.copy(camera.quaternion);
-    a.anneau.rotation.z += dt * 0.6;
-    a.etoile.material.uniforms.uTemps.value = tempsTotal;
-    a.halo.material.opacity = 0.75 + 0.2 * Math.sin(tempsTotal * 1.6 + a.groupe.position.x) + a.survol * 0.2;
-    for (const o of a.orbites) o.bras.rotation.y = o.depart + tempsTotal * o.vitesse * (CALME ? 0 : 1);
-    // étiquette HTML positionnée au-dessus de l'astre
-    a.groupe.getWorldPosition(v); v.y += a.type === "jeu" ? 3.6 : 2.4; v.project(camera);
-    const visible = v.z < 1 && actif;
-    a.etiquette.classList.toggle("visible", visible);
-    if (visible) a.etiquette.style.transform = `translate(${(v.x * demi.l + demi.l).toFixed(1)}px, ${(-v.y * demi.h + demi.h).toFixed(1)}px) translate(-50%, -100%)`;
+    // orbite autour du cœur (les grosses planètes, plus lourdes, vont moins vite)
+    if (jeu && enMouvement && !CALME) a.orbite.angle += a.orbite.vitesse * dt;
+    if (jeu) a.groupe.position.set(Math.cos(a.orbite.angle) * a.orbite.r, a.orbite.y, Math.sin(a.orbite.angle) * a.orbite.r);
+    a.groupe.scale.setScalar(a.R * (1 + a.survol * (jeu ? 0.22 : 0.08)));
+    // rotation sur elle-même, nuages et lave animés
+    if (!CALME) a.pl.corps.rotation.y += a.spin * dt; if (a.pl.nuages && !CALME) a.pl.nuages.rotation.y += a.spin * 1.3 * dt;
+    a.pl.corps.material.uniforms.uTime.value = tempsTotal; if (a.pl.nuages) a.pl.nuages.material.uniforms.uTime.value = tempsTotal;
+    // lumière : les jeux sont éclairés par le cœur de la galaxie, les pages par une étoile lointaine
+    a.groupe.getWorldPosition(v);
+    if (jeu) a.pl.soleil.copy(v).negate().normalize();
+    if (a.pl.anneau) a.pl.anneau.material.uniforms.uCentre.value.copy(v), a.pl.anneau.material.uniforms.uR.value = a.groupe.scale.x;
+    a.pl.corps.material.uniforms.uR.value = a.groupe.scale.x;
+    a.anneau.material.opacity = a.survol * 0.9; a.anneau.quaternion.copy((jeu ? camera : camHaut).quaternion).premultiply(a.groupe.getWorldQuaternion(new THREE.Quaternion()).invert());
+    if (jeu) a.halo.material.opacity = 0.28 + a.survol * 0.25;
+    // étiquette HTML : au survol pour les jeux, toujours sous les pages
+    v.y += jeu ? a.groupe.scale.x * 1.9 + 0.6 : -a.groupe.scale.x * 1.25; v.project(jeu ? camera : camHaut);
+    const visible = v.z < 1 && (jeu ? actif : opaciteHaut > 0.5);
+    a.etiquette.classList.toggle("visible", visible); a.etiquette.classList.toggle("active", actif);
+    if (visible) a.etiquette.style.transform = `translate(${(v.x * demi.l + demi.l).toFixed(1)}px, ${(-v.y * demi.h + demi.h).toFixed(1)}px) translate(-50%, ${jeu ? "-100%" : "0"})`;
   }
-  renderer.render(scene, camera);
+  renderer.clear(); renderer.render(scene, camera);
+  // les pages du haut s'effacent pendant la visite d'un jeu
+  const cible = focus && focus.type === "jeu" ? 0 : 1; opaciteHaut += (cible - opaciteHaut) * Math.min(1, dt * 6);
+  if (opaciteHaut > 0.02) { sceneHaut.traverse((o) => { if (o.material?.uniforms?.uFade) o.material.uniforms.uFade.value = opaciteHaut; else if (o.isSprite) o.material.opacity = 0.14 * opaciteHaut; }); renderer.clearDepth(); renderer.render(sceneHaut, camHaut); }
 }
 renderer.setAnimationLoop(boucle);
 document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden ? null : boucle));
 
 /* =====================================================================
-   10. DÉMARRAGE : jeux de l'admin (site.json), sinon le tableau ci-dessus
+   11. DÉMARRAGE : jeux de l'admin (site.json), sinon le tableau ci-dessus
    ===================================================================== */
 const COULEURS = ["#7CE3A0", "#F2CF8A", "#8C6BFF", "#9BFF6A", "#FFB45C", "#FF7A8A", "#5FE0F2", "#3D9BFF", "#E9795A", "#C9B8FF"];
 async function demarrer() {
@@ -500,11 +728,13 @@ async function demarrer() {
       if (jeux.length) liste = jeux.map((j, i) => {
         const p = j.profil || {}, deja = projets.find((x) => x.titre === j.titre);
         const technos = deja?.technos || [/3d/i.test(j.description || "") ? "3D" : null, j.enLigne ? "En ligne" : null, j.solo ? "Solo" : null].filter(Boolean);
-        return { titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html#/jeu/" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
+        return { id: j.id, planete: deja?.planete, titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html#/jeu/" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
       });
     }
   } catch {}
-  placerProjets(liste); remplirBarre();
+  let parties = {};
+  try { const r = await fetch(API_PARTIES, { cache: "no-store" }); if (r.ok) parties = (await r.json()).parties || {}; } catch {}
+  placerAstres(liste, parties); remplirBarre();
   $("chargement").classList.add("fini");
   voler(vueDepart.pos.clone(), vueDepart.cible.clone(), CALME ? 0 : 3.2, () => {});
 }

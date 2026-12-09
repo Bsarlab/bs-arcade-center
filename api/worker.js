@@ -405,6 +405,42 @@ async function chronos(request, env, quoi, id) {
   throw new Refus("Adresse inconnue", 404);
 }
 
+// Compteur public de parties : la galaxie du site grossit les planètes les plus jouées.
+// Une même personne ne compte qu'une partie par jeu toutes les 30 minutes (adresse IP hachée, jamais stockée en clair).
+let tableParties = false;
+async function routesPubliques(request, env, parts) {
+  if (!tableParties) {
+    await env.DB.batch([
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS jeux_parties (jeu TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS parties_recentes (cle TEXT PRIMARY KEY, t INTEGER NOT NULL)"),
+    ]);
+    tableParties = true;
+  }
+  if (parts[1] === "parties" && request.method === "GET") {
+    const r = await env.DB.prepare("SELECT jeu, n FROM jeux_parties").all(), o = {};
+    r.results.forEach((x) => { o[x.jeu] = x.n; });
+    return json({ parties: o });
+  }
+  if (parts[1] === "partie" && parts[2] && request.method === "POST") {
+    const jeu = parts[2];
+    if (!/^[a-z0-9_-]{3,40}$/i.test(jeu)) throw new Refus("Jeu inconnu");
+    if (!origineOk(origineDemande)) throw new Refus("Origine refusée", 403);
+    const ip = request.headers.get("CF-Connecting-IP") || "";
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + jeu));
+    const cle = [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const maintenant = Date.now();
+    const deja = await env.DB.prepare("SELECT t FROM parties_recentes WHERE cle = ?").bind(cle).first();
+    if (deja && maintenant - deja.t < 30 * 60e3) return json({ ok: true, compte: false });
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO parties_recentes (cle, t) VALUES (?, ?) ON CONFLICT(cle) DO UPDATE SET t = excluded.t").bind(cle, maintenant),
+      env.DB.prepare("INSERT INTO jeux_parties (jeu, n) VALUES (?, 1) ON CONFLICT(jeu) DO UPDATE SET n = n + 1").bind(jeu),
+      env.DB.prepare("DELETE FROM parties_recentes WHERE t < ?").bind(maintenant - 86400e3),
+    ]);
+    return json({ ok: true, compte: true });
+  }
+  throw new Refus("Adresse inconnue", 404);
+}
+
 async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
@@ -499,12 +535,14 @@ export default {
     try { parts = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent); }
     catch { return erreur("Adresse mal formée", 400); }
 
-    // Seule adresse publique : pour vérifier que l'API répond
+    // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "11", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "12", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
+      // Compteur de parties : public (lu par la galaxie du site)
+      if (parts[0] === "public") return await routesPubliques(request, env, parts);
       // Tout le reste demande la clé secrète
       const ip = request.headers.get("CF-Connecting-IP") || "";
       if (!isAuthorized(request, env)) {
