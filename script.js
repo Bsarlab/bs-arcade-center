@@ -9,6 +9,9 @@ const apercu = new URLSearchParams(location.search).has("apercu");
 // Ouvert depuis la galaxie : « jeu » = le jeu seul en plein écran, « panneau » = le contenu seul dans le volet de droite
 const immersion = new URLSearchParams(location.search).get("mode") || "";
 if (immersion) document.documentElement.dataset.mode = immersion;
+// « #/outil/reglages » ou « #/outil/objectifs » : seulement la fenêtre de l'outil, dans le volet de la galaxie
+const outilPanneau = immersion === "panneau" ? (location.hash.match(/^#\/outil\/(\w+)/) || [])[1] : "";
+if (outilPanneau) document.documentElement.dataset.outil = outilPanneau;
 const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let donnees = null;
 let fichiersApercu = {}; // fichiers pas encore publiés, montrés dans l'aperçu de l'admin
@@ -1777,3 +1780,9 @@ if (immersion === "panneau") document.addEventListener("click", (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   try { parent.postMessage(msg, location.origin); } catch {}
 }, true);
+if (outilPanneau) addEventListener("load", () => setTimeout(() => {
+  const fin = () => { try { parent.postMessage({ type: "bs-galaxie", fermer: true }, location.origin); } catch {} };
+  if (outilPanneau === "reglages") window.BS_REGLAGES?.ouvrir();
+  else if (outilPanneau === "objectifs") window.BS_PLATEFORME?.ouvrirObjectifs?.();
+  document.getElementById(outilPanneau === "reglages" ? "reglages" : "tableauObjectifs")?.addEventListener("close", fin);
+}, 300));

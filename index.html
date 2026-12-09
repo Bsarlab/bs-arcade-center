@@ -63,6 +63,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .b-planete[aria-expanded="true"] .anneau{rotate:168deg}
 .menu-pages{position:absolute;right:0;top:60px;min-width:230px;padding:8px;border-radius:20px;background:linear-gradient(165deg,rgba(18,22,46,.92),rgba(7,9,20,.95));border:1px solid var(--ligne-forte);backdrop-filter:blur(18px);box-shadow:0 30px 70px rgba(0,0,0,.55);display:grid;gap:2px;transform-origin:top right;animation:ouvreMenu .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes ouvreMenu{from{opacity:0;transform:scale(.92) translateY(-6px)}}
+.menu-pages{min-width:270px;max-height:calc(100dvh - 190px);overflow:auto}
+.menu-recherche{display:flex;align-items:center;gap:8px;margin:2px 2px 6px;padding:0 12px;height:42px;border-radius:14px;background:rgba(170,190,255,.06);border:1px solid var(--ligne)}
+.menu-recherche:focus-within{border-color:var(--or)}
+.menu-recherche svg{width:16px;height:16px;color:var(--pale);flex:none}
+.menu-recherche input{flex:1;min-width:0;background:none;border:0;outline:none;color:inherit;font:inherit;font-size:14px}
+.resultats{display:grid;gap:2px}
+.resultats:not(:empty){padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--ligne)}
+.resultats .vide{margin:4px 12px 8px;font-size:13px;color:var(--pale)}
 .menu-pages button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;text-align:left;transition:background .2s}
 .menu-pages button:hover,.menu-pages button:focus-visible{background:rgba(170,190,255,.08);outline:none}
 .menu-pages i{width:12px;height:12px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,#05060E);box-shadow:0 0 10px var(--c)}
@@ -124,6 +132,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .volet-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--ligne)}
 .volet-tete>div{display:grid;gap:8px}
 .carte.volet .fermer{position:static}
+.carte.sans-tete .volet-tete{display:none}
 .volet-cadre{position:relative;flex:1;min-height:0}
 .volet-cadre iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .4s}
 .volet-cadre iframe.pret{opacity:1}
@@ -209,11 +218,17 @@ const projets = [
   { id: "jmx7q8d1f", planete: "neptune", titre: "ABYSSES", tag: "Aventure sous-marine", accroche: "Plus on descend, plus le monde s'allume.", description: "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires.", technos: ["3D", "Solo"], joueurs: "Solo", duree: "Aventure de 2 à 4 h", image: "images/abysses-jaquette-d7k2v.jpg", lien: "classique.html?mode=jeu#jouer-jmx7q8d1f", couleur: "#3D9BFF" },
 ];
 // Pages du site : grandes planètes fixes en haut de l'écran, au-dessus de la galaxie
+// Tout ce qu'il y avait dans l'ancien site, rangé dans le menu planète (en haut à droite)
 const pages = [
-  { id: "contact", planete: "terre", titre: "Contact", tag: "Me contacter", couleur: "#8FD3FF" },
-  { id: "compte", planete: "glace_anneaux", titre: "Mon compte", tag: "Profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html?mode=panneau#/compte" },
-  { id: "classements", planete: "saturne_or", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html?mode=panneau#/classements" },
+  { id: "compte", titre: "Mon compte", tag: "Connexion, profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html?mode=panneau#/compte" },
+  { id: "classements", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html?mode=panneau#/classements" },
+  { id: "amis", titre: "Amis", tag: "Tes amis et leurs parties", couleur: "#7CE3A0", lien: "classique.html?mode=panneau#/amis" },
+  { id: "objectifs", titre: "Objectifs", tag: "Défis du jour et de la semaine", couleur: "#FFB45C", lien: "classique.html?mode=panneau#/outil/objectifs" },
+  { id: "reglages", titre: "Réglages", tag: "Sons, animations, accessibilité", couleur: "#5FE0F2", lien: "classique.html?mode=panneau#/outil/reglages" },
+  { id: "a-propos", titre: "À propos", tag: "L'histoire du site", couleur: "#8C6BFF", lien: "classique.html?mode=panneau#/a-propos" },
+  { id: "contact", titre: "Contact", tag: "Me contacter", couleur: "#8FD3FF" },
 ];
+const pagesMenu = pages.map((p) => ({ donnees: p, type: "page", couleur: p.couleur }));
 
 /* =====================================================================
    2. RÉGLAGES DE LA GALAXIE
@@ -581,8 +596,6 @@ function placerAstres(liste, parties) {
     // orbite autour du cœur : plus la planète est lourde, plus elle est lente
     a.orbite = { r, angle, y: (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.6), vitesse: 0.055 / Math.pow(R, 1.5) };
   });
-  pages.forEach((p, i) => { const a = creerAstre(p, "page", 2, 11.3 + i * 5.1); if (a.pl.anneau) a.pl.incl.rotation.set(0.42, 0, -0.32); });
-  placerHaut();
 }
 // Les pages en haut de l'écran : grandes, immobiles, elles tournent seulement sur elles-mêmes
 function placerHaut() {
@@ -600,14 +613,23 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let contact = { email: "", telephone: "", reseaux: "" };
 function remplirBarre() {
-  const jeux = astres.filter((a) => a.type === "jeu"), sites = astres.filter((a) => a.type === "page");
+  const jeux = astres.filter((a) => a.type === "jeu");
   // La barre du bas ne montre que les jeux ; les pages sont dans le menu planète en haut à droite
   $("liste").innerHTML = jeux.map((a) => `<button class="nav-astre" type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i>${esc(a.donnees.titre)}</button>`).join("");
-  $("menu-pages").innerHTML = sites.map((a) => `<button type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i><span><b>${esc(a.donnees.titre)}</b><small>${esc(a.donnees.tag)}</small></span></button>`).join("");
+  $("menu-pages").innerHTML = `<label class="menu-recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Chercher un jeu" autocomplete="off" aria-label="Chercher un jeu"></label><div id="resultats" class="resultats"></div>`
+    + pagesMenu.map((a, i) => `<button type="button" data-page="${i}" style="--c:${a.couleur}"><i></i><span><b>${esc(a.donnees.titre)}</b><small>${esc(a.donnees.tag)}</small></span></button>`).join("");
+  $("recherche").addEventListener("input", (e) => {
+    const t = e.target.value.trim().toLowerCase();
+    $("resultats").innerHTML = !t ? "" : jeux.filter((a) => (a.donnees.titre + " " + a.donnees.tag).toLowerCase().includes(t)).slice(0, 5)
+      .map((a) => `<button type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i><span><b>${esc(a.donnees.titre)}</b><small>${esc(a.donnees.tag)}</small></span></button>`).join("") || `<p class="vide">Aucun jeu ne correspond</p>`;
+  });
 }
 function menuPages(ouvrir) { $("menu-pages").hidden = !ouvrir; $("b-planete").setAttribute("aria-expanded", String(ouvrir)); }
 $("b-planete").addEventListener("click", (e) => { e.stopPropagation(); menuPages($("menu-pages").hidden); });
-$("menu-pages").addEventListener("click", (e) => { const b = e.target.closest("[data-astre]"); if (b) { menuPages(false); choisir(astres[+b.dataset.astre]); } });
+$("menu-pages").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-astre], [data-page]"); if (!b) return;
+  menuPages(false); choisir(b.dataset.page !== undefined ? pagesMenu[+b.dataset.page] : astres[+b.dataset.astre]);
+});
 addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu-planete")) menuPages(false); });
 $("liste").addEventListener("click", (e) => { const b = e.target.closest("[data-astre]"); if (b) choisir(astres[+b.dataset.astre]); });
 $("b-ensemble").addEventListener("click", () => vueEnsemble());
@@ -634,6 +656,7 @@ function ouvrirCarte(a) {
       <div class="volet-cadre"><span class="volet-attente">Chargement…</span><iframe title="${esc(d.titre)}" src="${esc(d.lien)}" onload="this.classList.add('pret')"></iframe></div>`;
   }
   carte.classList.toggle("volet", a.type === "page" && d.id !== "contact");
+  carte.classList.toggle("sans-tete", d.id === "reglages" || d.id === "objectifs");
   carte.innerHTML = corps; carte.classList.add("ouverte"); carte.setAttribute("aria-hidden", "false");
   carte.querySelector(".jouer, [data-fermer]")?.focus({ preventScroll: true });
 }
@@ -695,11 +718,8 @@ canvas.addEventListener("pointerup", (e) => {
 });
 canvas.addEventListener("pointerleave", () => { pointeurBouge = false; survole = null; });
 function toucher() {
-  rayon.setFromCamera(pointeur, camHaut);
-  let hits = rayon.intersectObjects(astres.filter((a) => a.type === "page").map((a) => a.cible), false);
-  if (hits.length) return hits[0].object.userData.astre;
   rayon.setFromCamera(pointeur, camera);
-  hits = rayon.intersectObjects(astres.filter((a) => a.type === "jeu").map((a) => a.cible), false);
+  const hits = rayon.intersectObjects(astres.filter((a) => a.type === "jeu").map((a) => a.cible), false);
   return hits.length ? hits[0].object.userData.astre : null;
 }
 
@@ -711,7 +731,7 @@ let tempsTotal = 0, moyenne = 16, mesures = 0, opaciteHaut = 1;
 function taille() {
   const l = innerWidth, h = innerHeight; renderer.setSize(l, h, false); camera.aspect = l / h; camera.updateProjectionMatrix(); demi.l = l / 2; demi.h = h / 2;
   camera.fov = l < h ? 66 : MOBILE ? 60 : 52; camera.updateProjectionMatrix();
-  camHaut.aspect = l / h; camHaut.updateProjectionMatrix(); if (astres.length) placerHaut();
+  camHaut.aspect = l / h; camHaut.updateProjectionMatrix(); 
 }
 addEventListener("resize", taille); taille();
 
@@ -758,9 +778,6 @@ function boucle() {
     if (visible) a.etiquette.style.transform = `translate(${(v.x * demi.l + demi.l).toFixed(1)}px, ${(-v.y * demi.h + demi.h).toFixed(1)}px) translate(-50%, ${jeu ? "-100%" : "0"})`;
   }
   renderer.clear(); renderer.render(scene, camera);
-  // les pages du haut s'effacent pendant la visite d'un jeu
-  const cible = focus && focus.type === "jeu" ? 0 : 1; opaciteHaut += (cible - opaciteHaut) * Math.min(1, dt * 6);
-  if (opaciteHaut > 0.02) { sceneHaut.traverse((o) => { if (o.material?.uniforms?.uFade) o.material.uniforms.uFade.value = opaciteHaut; else if (o.isSprite) o.material.opacity = 0.14 * opaciteHaut; }); renderer.clearDepth(); renderer.render(sceneHaut, camHaut); }
 }
 renderer.setAnimationLoop(boucle);
 document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden || enPartie ? null : boucle));
