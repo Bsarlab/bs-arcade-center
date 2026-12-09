@@ -745,7 +745,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 
   <section class="step" id="fichesBox">
     <div class="sh"><span class="num">⭐</span><h2>Fiches joueurs</h2></div>
-    <p class="sd">La carte de chaque joueur, façon FIFA : une note sur 100 et six stats, calculées toutes seules ou réglées par toi avec ✏️. Bronze, argent, or, et la carte Icône à partir de 85. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
+    <p class="sd">La carte de chaque joueur, façon FIFA. Les six notes viennent du classement, converties sur 100 (le meilleur du groupe dans une stat a 99), et la note générale est leur moyenne. Tu peux en corriger une avec ✏️. Bronze, argent, or, et la carte Icône à partir de 85. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
     <div class="fiches" id="fiches"></div>
   </section>
 
@@ -2016,25 +2016,34 @@ function renderTournoi(){
    Tant qu'un joueur n'a pas de stats en jeu, ses stats suivent son rank. */
 const SURNOMS_ROLE={TIR:"BUT",PAS:"MEN",ARR:"GAR",DÉM:"DÉM",VIC:"GAG",MVP:"MVP"};
 const NOMS_ROLE={BUT:"Buteur",MEN:"Meneur",GAR:"Gardien",DÉM:"Démolisseur",GAG:"Gagneur",MVP:"Homme du match"};
+/* Notes des fiches, tirées du classement du midi et converties sur 100 :
+   TIR = buts par match · PAS = passes par match · ARR = arrêts par match · DÉM = démos par match · MVP = part des matchs où il est MVP
+     → 40 + 59 × (sa valeur ÷ la meilleure valeur du classement) : le meilleur du groupe a 99, celui qui n'a rien a 40.
+   VIC = % de victoires → 40 + 59 × (% ÷ 100) : 50 % de victoires = 70, 100 % = 99.
+   Avec peu de matchs, la note part du rank RL et rejoint peu à peu les vrais chiffres (à 5 matchs, 60 % vient du classement).
+   NOTE GÉNÉRALE = (TIR + PAS + ARR + DÉM + VIC + MVP) ÷ 6. */
+const STATS_FICHE=["TIR","PAS","ARR","DÉM","VIC","MVP"];
 function fichesJoueurs(){
-  apprendre();const S=computeStats();
-  const par=(s,k)=>s.sm?s[k]/s.sm:0;
-  const brut=state.players.map(p=>{const s=S[p.id];return {p,s,tir:par(s,"g"),pas:par(s,"pa"),arr:par(s,"ar"),dem:par(s,"de"),vic:s.j?s.v/s.j:0,mvp:s.j?(s.mvp/s.j)+(s.sm?s.pts/s.sm/1000:0):0};});
-  const max=k=>Math.max(0.0001,...brut.map(b=>b[k]));
+  const S=computeStats();
+  const brut=state.players.map(p=>{const s=S[p.id],n=s.sm||0;
+    return {p,s,TIR:n?s.g/n:null,PAS:n?s.pa/n:null,ARR:n?s.ar/n:null,"DÉM":n?s.de/n:null,VIC:s.j?s.v/s.j:null,MVP:s.j?s.mvp/s.j:null};});
+  const meilleur=k=>Math.max(0,...brut.map(b=>b[k]??0));
+  const M={};STATS_FICHE.forEach(k=>M[k]=meilleur(k));
   return brut.map(b=>{
-    const p=b.p,s=b.s,note=NIVEAU[p.id]?NIVEAU[p.id].note:rankOf(p.rank).mmr;
-    let ovr=40+(note-MMR_MIN)/(MMR_MAX-MMR_MIN)*55;if(s.j>=5)ovr+=(b.vic-.5)*12;ovr=Math.round(Math.max(40,Math.min(99,ovr)));
-    const alea=seeded(p.id*7+3),base=k=>Math.round(Math.max(35,Math.min(97,ovr-6+alea()*12)));
-    const stat=(k,val,conf)=>{const r=base(k);if(!conf)return r;const v=40+59*(val/max(k==="TIR"?"tir":k==="PAS"?"pas":k==="ARR"?"arr":k==="DÉM"?"dem":k==="VIC"?"vic":"mvp"));return Math.round(Math.max(30,Math.min(99,r*.45+v*.55)));};
-    const conf=s.sm>=3,confJ=s.j>=3;
-    const st={TIR:stat("TIR",b.tir,conf),PAS:stat("PAS",b.pas,conf),ARR:stat("ARR",b.arr,conf),DÉM:stat("DÉM",b.dem,conf),VIC:stat("VIC",b.vic,confJ),MVP:stat("MVP",b.mvp,confJ)};
-    const top=Object.entries(st).filter(([k])=>k!=="VIC").sort((a,b)=>b[1]-a[1])[0][0];
-    // Valeurs fixées à la main dans l'éditeur de fiche : elles remplacent le calcul automatique
+    const p=b.p,s=b.s,depuisRank=Math.round(40+(rankOf(p.rank).mmr-MMR_MIN)/(MMR_MAX-MMR_MIN)*55);
+    const st={};
+    STATS_FICHE.forEach(k=>{
+      const v=b[k];if(v==null){st[k]=depuisRank;return;}
+      const conv=k==="VIC"?40+59*v:40+59*(M[k]>0?v/M[k]:0);
+      const nb=k==="VIC"||k==="MVP"?s.j:s.sm,poids=nb/(nb+3);
+      st[k]=Math.round(Math.max(1,Math.min(99,depuisRank*(1-poids)+conv*poids)));
+    });
     const m=p.fut||{};
-    if(m.ovr!=null)ovr=m.ovr;
-    Object.keys(st).forEach(k=>{if(m.st&&m.st[k]!=null)st[k]=m.st[k];});
+    STATS_FICHE.forEach(k=>{if(m.st&&m.st[k]!=null)st[k]=m.st[k];});
+    const ovr=Math.round(STATS_FICHE.reduce((t,k)=>t+st[k],0)/6);
+    const top=STATS_FICHE.filter(k=>k!=="VIC").sort((x,y)=>st[y]-st[x])[0];
     const tier=m.tier||(ovr>=85?"icone":ovr>=75?"or":ovr>=65?"argent":"bronze");
-    return {p,s,ovr,st,role:m.role||SURNOMS_ROLE[top],tier,forme:s.streak>=3,manuel:!!(p.fut&&Object.keys(p.fut).length)};
+    return {p,s,ovr,st,role:m.role||SURNOMS_ROLE[top],tier,forme:s.streak>=3,manuel:!!(m.st&&Object.keys(m.st).length)||!!m.role||!!m.tier};
   }).sort((a,b)=>b.ovr-a.ovr);
 }
 function ficheHTML(f){
@@ -2056,8 +2065,7 @@ function editerFiche(id){
   let d=$("ficheDlg");if(!d){d=document.createElement("dialog");d.id="ficheDlg";d.className="fdlg";document.body.appendChild(d);}
   d.innerHTML=`<form method="dialog" class="fform">
     <div class="fhead"><h3>Fiche de ${esc(p.name)}</h3><button value="annuler" class="x" aria-label="Fermer">✕</button></div>
-    <p class="fnote">Laisse une case vide pour garder le calcul automatique (valeur grisée).</p>
-    <label class="fbig">Note générale<input type="number" name="ovr" min="1" max="99" value="${m.ovr??""}" placeholder="${auto.ovr}"></label>
+    <p class="fnote">Les notes viennent du classement. Laisse une case vide pour garder la valeur calculée (en gris). La note générale est la moyenne des six : <b id="fOvr">${auto.ovr}</b>.</p>
     <div class="fgrid">${Object.keys(auto.st).map(k=>`<label>${k}<input type="number" name="st_${k}" min="1" max="99" value="${val(k)}" placeholder="${auto.st[k]}"></label>`).join("")}</div>
     <div class="frow"><label>Rôle<select name="role"><option value="">Auto (${auto.role})</option>${Object.entries(NOMS_ROLE).map(([k,v])=>`<option value="${k}" ${m.role===k?"selected":""}>${k} · ${v}</option>`).join("")}</select></label>
     <label>Carte<select name="tier"><option value="">Auto (selon la note)</option>${[["bronze","Bronze"],["argent","Argent"],["or","Or"],["icone","Icône"]].map(([k,v])=>`<option value="${k}" ${m.tier===k?"selected":""}>${v}</option>`).join("")}</select></label></div>
@@ -2067,14 +2075,16 @@ function editerFiche(id){
     if(d.returnValue==="auto"){delete p.fut;}
     else if(d.returnValue==="ok"){
       const f=new FormData(d.querySelector("form")),n=v=>{v=String(v||"").trim();if(v==="")return null;return Math.max(1,Math.min(99,Math.round(+v)||1));};
-      const fut={};const o=n(f.get("ovr"));if(o!=null)fut.ovr=o;
+      const fut={};
       const st={};Object.keys(auto.st).forEach(k=>{const v=n(f.get("st_"+k));if(v!=null)st[k]=v;});if(Object.keys(st).length)fut.st=st;
       if(f.get("role"))fut.role=f.get("role");if(f.get("tier"))fut.tier=f.get("tier");
       if(Object.keys(fut).length)p.fut=fut;else delete p.fut;
     }else return;
     save();renderFiches();toast(d.returnValue==="auto"?`↺ Fiche de ${p.name} remise en automatique`:`✅ Fiche de ${p.name} enregistrée`);
   };
-  d.returnValue="";d.showModal();d.querySelector("[name=ovr]").focus();
+  // la note générale se recalcule pendant la saisie
+  d.querySelectorAll(".fgrid input").forEach(i=>i.oninput=()=>{const t=Object.keys(auto.st).reduce((s,k)=>{const v=d.querySelector(`[name="st_${k}"]`).value;return s+(v===""?auto.st[k]:Math.max(1,Math.min(99,+v||1)));},0);$("fOvr").textContent=Math.round(t/6);});
+  d.returnValue="";d.showModal();d.querySelector(".fgrid input").focus();
 }
 function renderFiches(){
   const box=$("fiches");if(!box)return;
