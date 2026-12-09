@@ -1,10 +1,10 @@
 // BS arcade center : petit service qui permet d'installer le site comme une appli.
 // Il va toujours chercher la dernière version sur internet, et ne sert la copie
 // gardée sur l'appareil que si la connexion est coupée. Rien à régler.
-const CACHE = "bs-arcade-v2";
+const CACHE = "bs-arcade-v3";
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html"])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "classique.html"])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => {

@@ -1,197 +1,514 @@
 <!doctype html>
-<html lang="fr" class="design-neo observatoire theme-sombre">
+<html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>BS arcade center</title>
-  <meta name="description" content="Des jeux faits maison, à lancer en un clic, sans compte et gratuitement.">
-  <meta name="theme-color" content="#07051a">
-  <!-- Installer le site comme une appli (écran d'accueil) -->
-  <link rel="manifest" href="manifest.webmanifest">
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-  <script type="module" src="espace/scene3d.js?v=5"></script>
-  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="BS arcade">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='ff' cx='.3' cy='.2' r='1.1'%3E%3Cstop offset='0' stop-color='%231F2330'/%3E%3Cstop offset='1' stop-color='%2307080B'/%3E%3C/radialGradient%3E%3CradialGradient id='fn' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFE7B8'/%3E%3Cstop offset='.45' stop-color='%23E8B86A'/%3E%3Cstop offset='1' stop-color='%23C9733F'/%3E%3C/radialGradient%3E%3CradialGradient id='fh'%3E%3Cstop offset='0' stop-color='%23E8B86A' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23E8B86A' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='92' height='92' rx='26' fill='url%28%23ff%29'/%3E%3Crect x='4.6' y='4.6' width='90.8' height='90.8' rx='25.4' fill='none' stroke='%23D9B26F' stroke-opacity='.45' stroke-width='1.2'/%3E%3Ccircle cx='50' cy='50' r='22' fill='url%28%23fh%29'/%3E%3Cg fill='none' stroke-width='3.4' stroke-linecap='round'%3E%3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%238FD3E0'/%3E%3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23D9B26F' transform='rotate%2860 50 50%29'/%3E%3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23E9795A' transform='rotate%28-60 50 50%29'/%3E%3C/g%3E%3Cg transform='rotate%280 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23F3EEE6'/%3E%3C/g%3E%3Cg transform='rotate%2860 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23F3EEE6'/%3E%3C/g%3E%3Cg transform='rotate%28-60 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23F3EEE6'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='8.6' fill='url%28%23fn%29'/%3E%3Ccircle cx='47.4' cy='47.2' r='2.6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E">
-  <!-- Aperçu quand le lien est partagé (WhatsApp, Instagram, Discord…) -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="BS arcade center">
-  <meta property="og:description" content="Des jeux faits maison, à lancer en un clic. Gratuits et sans compte.">
-  <meta name="twitter:card" content="summary">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="polices" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <!-- Icônes officielles des réseaux sociaux (Font Awesome) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
-  <link rel="stylesheet" href="style.css?v=46">
-  <link rel="stylesheet" href="design.css?v=19">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02030A">
+<title>BS arcade center · la galaxie des jeux</title>
+<meta name="description" content="Des jeux faits maison, à lancer en un clic. Explore la galaxie et choisis ton prochain jeu.">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BS arcade center">
+<meta property="og:description" content="Des jeux faits maison, à lancer en un clic. Explore la galaxie et choisis ton prochain jeu.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap">
+<!-- Three.js via CDN (aucune installation) -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<style>
+/* =====================================================================
+   CHARTE GRAPHIQUE : modifie ces variables pour adapter la galaxie
+   ===================================================================== */
+:root{
+  --fond:#02030A;            /* noir profond (mets "transparent" si la galaxie est posée sur ton propre fond) */
+  --texte:#EEF1FB;
+  --sourd:#9EA6C4;
+  --pale:#6F7694;
+  --or:#F2CF8A;              /* cœur de la galaxie, boutons */
+  --or-fonce:#C9935A;
+  --bleu:#3D7BFF;            /* bras de la galaxie */
+  --cyan:#5FE0F2;
+  --violet:#8C6BFF;
+  --verre:rgba(9,12,28,.66);
+  --ligne:rgba(170,190,255,.16);
+  --ligne-forte:rgba(170,190,255,.32);
+  --rayon:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fond);color:var(--texte);font:15px/1.55 "Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px;border-radius:10px}
+[hidden]{display:none!important}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#scene.survol{cursor:pointer}
+
+/* ---------- en-tête discret ---------- */
+.entete{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:max(18px,env(safe-area-inset-top)) 22px 0;pointer-events:none}
+.marque{pointer-events:auto;display:grid;gap:2px;text-decoration:none}
+.marque b{font:500 clamp(22px,2.6vw,30px)/1 "Fraunces",Georgia,serif;letter-spacing:-.01em}
+.marque span{font-size:13px;color:var(--sourd);max-width:34ch}
+.aide{pointer-events:none;font-size:12.5px;color:var(--pale);text-align:right;transition:opacity .6s}
+@media (max-width:700px){.aide{display:none}.marque span{display:none}}
+
+/* ---------- noms des astres au survol ---------- */
+#etiquettes{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.etiquette{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:2px;transform:translate(-50%,-50%);opacity:0;transition:opacity .25s;white-space:nowrap;will-change:transform}
+.etiquette b{font:500 17px/1.1 "Fraunces",serif;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.etiquette small{font-size:11.5px;font-weight:700;color:var(--or);text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.etiquette.visible{opacity:1}
+
+/* ---------- barre de navigation ---------- */
+.barre{position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:6px;border-radius:18px;background:var(--verre);border:1px solid var(--ligne);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.barre .liste{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.barre .liste::-webkit-scrollbar{display:none}
+.nav-astre{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:600;color:#D6DBF0;white-space:nowrap;transition:background .2s,color .2s}
+.nav-astre i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.nav-astre:hover{background:rgba(170,190,255,.08);color:var(--texte)}
+.nav-astre.actif{background:rgba(242,207,138,.14);color:var(--or)}
+.separateur{flex:none;width:1px;height:22px;background:var(--ligne-forte);margin:0 4px}
+.nav-astre.site{color:var(--sourd)}
+.vue-ensemble{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:12px;font-size:13.5px;font-weight:800;color:#1A1408;background:linear-gradient(135deg,var(--or),var(--or-fonce));box-shadow:0 8px 20px rgba(242,207,138,.25);transition:transform .2s,opacity .3s}
+.vue-ensemble:hover{transform:translateY(-1px)}
+.vue-ensemble svg{width:16px;height:16px}
+@media (max-width:700px){.barre{left:12px;right:12px;translate:none;max-width:none}.vue-ensemble span{display:none}.vue-ensemble{padding:0 11px}}
+
+/* ---------- carte d'un projet ---------- */
+.carte{position:fixed;z-index:8;right:max(22px,env(safe-area-inset-right));top:50%;width:min(420px,calc(100% - 44px));max-height:calc(100% - 150px);overflow:auto;translate:0 -50%;border-radius:24px;background:linear-gradient(165deg,rgba(18,22,46,.86),rgba(7,9,20,.9));border:1px solid var(--ligne-forte);backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;opacity:0;transform:translateX(24px) scale(.98);pointer-events:none;transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin}
+.carte.ouverte{opacity:1;transform:none;pointer-events:auto}
+.carte .visuel{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:24px 24px 0 0;background:radial-gradient(circle at 50% 60%,var(--c,#3D7BFF),#05060E 75%)}
+.carte .visuel img{width:100%;height:100%;object-fit:cover;display:block}
+.carte .visuel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(7,9,20,.95))}
+.carte .fermer{position:absolute;z-index:2;top:12px;right:12px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(5,6,14,.6);border:1px solid var(--ligne);backdrop-filter:blur(8px)}
+.carte .fermer svg{width:16px;height:16px}
+.carte .corps{padding:4px 24px 24px;display:grid;gap:14px;margin-top:-34px;position:relative}
+.carte .tag{justify-self:start;font-size:12px;font-weight:800;color:var(--c,#F2CF8A);padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c,#F2CF8A) 14%,transparent);border:1px solid color-mix(in srgb,var(--c,#F2CF8A) 40%,transparent)}
+.carte h2{margin:0;font:500 clamp(28px,3vw,36px)/1.05 "Fraunces",serif;letter-spacing:-.015em}
+.carte .accroche{margin:-6px 0 0;font:italic 400 17px/1.4 "Fraunces",serif;color:#D9DDF0}
+.carte p{margin:0;color:var(--sourd)}
+.carte .infos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.carte .infos div{padding:10px 12px;border-radius:14px;background:rgba(170,190,255,.05);border:1px solid var(--ligne)}
+.carte .infos small{display:block;font-size:11.5px;color:var(--pale)}
+.carte .infos b{font-size:14px;font-weight:700}
+.carte .technos{display:flex;flex-wrap:wrap;gap:6px}
+.carte .technos span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ligne);color:#C9CFEA}
+.carte .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.jouer{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:16px;text-decoration:none;font-weight:800;font-size:15.5px;color:#1A1408;background:linear-gradient(135deg,var(--or),var(--or-fonce));box-shadow:0 14px 30px rgba(242,207,138,.28),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s}
+.jouer:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(242,207,138,.36)}
+.jouer svg{width:18px;height:18px}
+.secondaire{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--ligne-forte);font-weight:700;font-size:14px;text-decoration:none}
+.secondaire:hover{background:rgba(170,190,255,.08)}
+.contact-liens{display:grid;gap:8px}
+.contact-liens a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--ligne);text-decoration:none;transition:background .2s,border-color .2s}
+.contact-liens a:hover{background:rgba(170,190,255,.06);border-color:var(--ligne-forte)}
+.contact-liens small{display:block;font-size:11.5px;color:var(--pale)}
+@media (max-width:700px){
+  .carte{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));translate:none;max-height:62vh;transform:translateY(30px)}
+  .carte.ouverte{transform:none}
+  .carte .corps{padding:4px 18px 18px}
+}
+
+/* ---------- écran de chargement ---------- */
+.chargement{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--fond);transition:opacity .9s ease .2s}
+.chargement.fini{opacity:0;pointer-events:none}
+.chargement div{display:grid;justify-items:center;gap:14px;color:var(--sourd);font-size:13px}
+.chargement i{width:46px;height:46px;border-radius:50%;border:2px solid rgba(170,190,255,.15);border-top-color:var(--or);animation:tourne 1s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.secours{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--sourd)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
-  <div class="progression" id="progression" aria-hidden="true" hidden></div>
+<canvas id="scene" aria-label="Galaxie interactive des jeux"></canvas>
+<div id="etiquettes" aria-hidden="true"></div>
 
-  <!-- ===== Décor de fond : formes grises floutées + taches de couleur douces ===== -->
-  <div class="moquette" aria-hidden="true"></div>
-  <div class="decor" aria-hidden="true">
-    <span class="tache tache-1"></span><span class="tache tache-2"></span><span class="tache tache-3"></span>
-    <span class="sphere-deco s1" data-vitesse=".12"></span><span class="sphere-deco s2" data-vitesse=".2"></span>
-    <span class="deco" data-vitesse="0.1" style="left:6%;top:14%;--taille:150px;--flou:1.5px;--rot:-12deg;--delai:-0.0s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.6" transform="rotate(-20 12 12)"/></svg></span>
-    <span class="deco" data-vitesse="0.22" style="left:88%;top:10%;--taille:70px;--flou:1px;--rot:14deg;--delai:-1.7s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.06" style="left:80%;top:46%;--taille:170px;--flou:2px;--rot:-8deg;--delai:-3.4s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12a8 8 0 0 1 16 0v8z"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.18" style="left:3%;top:62%;--taille:80px;--flou:1.5px;--rot:-10deg;--delai:-5.1s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5c-2.3 4.6-9.3 9-9.3 9z"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.08" style="left:46%;top:84%;--taille:110px;--flou:2px;--rot:6deg;--delai:-6.8s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/></svg></span>
-    <span class="deco" data-vitesse="0.16" style="left:92%;top:78%;--taille:90px;--flou:1.5px;--rot:10deg;--delai:-8.5s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.26" style="left:30%;top:6%;--taille:60px;--flou:1px;--rot:18deg;--delai:-10.2s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.3" style="left:64%;top:22%;--taille:40px;--flou:0.5px;--rot:0deg;--delai:-11.9s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.2" style="left:18%;top:36%;--taille:56px;--flou:1px;--rot:0deg;--delai:-13.6s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.14" style="left:58%;top:64%;--taille:64px;--flou:1.5px;--rot:-6deg;--delai:-15.3s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>
-    <span class="deco" data-vitesse="0.24" style="left:12%;top:90%;--taille:34px;--flou:0.5px;--rot:0deg;--delai:-17.0s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
-    <span class="deco bureau" data-vitesse="0.32" style="left:40%;top:40%;--taille:36px;--flou:0.8px;--rot:-20deg;--delai:-18.7s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
-  </div>
+<header class="entete">
+  <a class="marque" href="./" aria-label="BS arcade center, accueil"><b>BS arcade center</b><span id="accroche-site">Des jeux faits maison, à lancer en un clic.</span></a>
+  <p class="aide" id="aide">Glisse pour tourner · molette ou pincement pour zoomer<br>Clique sur une étoile pour découvrir un jeu</p>
+</header>
 
+<nav class="barre" aria-label="Jeux et pages">
+  <div class="liste" id="liste"></div>
+  <button class="vue-ensemble" type="button" id="b-ensemble" aria-label="Vue d'ensemble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/></svg><span>Vue d'ensemble</span></button>
+</nav>
 
-  <!-- ===== En-tête ===== -->
-  <header class="entete" id="entete">
-    <div class="entete-int">
-      <a class="marque" href="#/" aria-label="Accueil">
-        <img id="logoEntete" class="marque-logo" alt="" hidden>
-        <span id="initialesEntete" class="marque-initiales" aria-hidden="true">BS</span>
-        <span id="nomEntete" class="marque-nom">BS arcade center</span>
-      </a>
+<article class="carte" id="carte" aria-live="polite" aria-hidden="true"></article>
+<div class="chargement" id="chargement"><div><i></i><span>La galaxie s'allume…</span></div></div>
 
-      <!-- Navigation principale (grand écran) : la pastille suit la page active -->
-      <nav class="nav" aria-label="Navigation principale">
-        <span class="nav-pastille" id="navPastille" aria-hidden="true"></span>
-        <a href="#/" data-page="accueil">Accueil</a>
-        <a href="#/jeux" data-page="jeux">Jeux</a>
-        <a href="#/classements" data-page="classements" hidden>Classements</a>
-        <a href="#/amis" data-page="amis" hidden>Amis</a>
-        <a href="#/a-propos" data-page="a-propos">À propos</a>
-        <a href="#/contact" data-page="contact">Contact</a>
-      </nav>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-      <div class="entete-actions">
-        <button class="bouton-rond" type="button" id="btnTheme" aria-label="Passer en mode sombre"></button>
-        <button class="bouton-rond" type="button" id="btnRecherche" aria-label="Rechercher (raccourci : /)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        </button>
-        <a class="btn plein petit entete-cta" href="#/jeux">Jouer</a>
-        <div class="notifs" id="zoneNotifs" hidden>
-          <button class="bouton-rond" type="button" id="btnNotifs" aria-label="Notifications" aria-expanded="false" aria-controls="panneauNotifs">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
-            <span class="notifs-nb" id="notifsNb" hidden></span>
-          </button>
-          <div class="panneau-notifs" id="panneauNotifs" hidden></div>
-        </div>
-        <a class="bouton-compte" id="btnCompte" href="#/compte" hidden></a>
-        <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
-          <span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </header>
+/* =====================================================================
+   1. TES PROJETS : modifie ce tableau pour changer les étoiles
+   ---------------------------------------------------------------------
+   titre, tag (genre), accroche, description, technos, joueurs, duree,
+   image (jaquette), lien (adresse du jeu), couleur de l'étoile.
+   Si SYNCHRO_ADMIN est à true, la liste est remplacée par les jeux de
+   ton admin (site.json) : un jeu ajouté dans l'admin apparaît tout seul.
+   ===================================================================== */
+const SYNCHRO_ADMIN = true;
+const projets = [
+  { titre: "Golf with TEC3H", tag: "Mini-golf", accroche: "Un trou, dix potes, zéro excuse.", description: "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 10", duree: "10 à 20 min", image: "images/golf-with-tec3h-jaquette-5g9vp.png", lien: "classique.html#/jeu/jmvgdsi5v", couleur: "#7CE3A0" },
+  { titre: "BRELAN", tag: "Jeux de cartes", accroche: "Dix jeux de cartes, une seule table.", description: "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte et bien d'autres.", technos: ["En ligne", "Solo"], joueurs: "Solo ou en ligne", duree: "15 à 30 min", image: "images/brelan-jaquette-jt8bc.png", lien: "classique.html#/jeu/jmvgplix8", couleur: "#F2CF8A" },
+  { titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.png", lien: "classique.html#/jeu/jmvhuwavm", couleur: "#8C6BFF" },
+  { titre: "ZONE 67", tag: "Casino", accroche: "Tiens le quota, ou les aliens t'embarquent.", description: "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin.", technos: ["3D", "En ligne", "Solo"], joueurs: "Solo ou entre amis", duree: "15 à 40 min", image: "images/zone-67-jaquette-s6x7k.jpg", lien: "classique.html#/jeu/jmw0lc154", couleur: "#9BFF6A" },
+  { titre: "Cul Sec !", tag: "Party game", accroche: "Boire ou courir, il faut choisir.", description: "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 7", duree: "3 à 10 min", image: "images/cul-sec-jaquette-m8tsp.jpg", lien: "classique.html#/jeu/jmw0rvbcc", couleur: "#FFB45C" },
+  { titre: "CARDS CENTER", tag: "Cartes", accroche: "Déchire, collectionne, défie.", description: "Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel.", technos: ["Solo", "Duels"], joueurs: "Solo et duels", duree: "5 min par jour", image: "images/cards-center-jaquette-h3m8q.jpg", lien: "classique.html#/jeu/jmwdr0y57", couleur: "#FF7A8A" },
+  { titre: "Le Petit Bac", tag: "Jeu de mots", accroche: "La lettre tombe, à vos stylos !", description: "Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie, crie STOP, puis corrigez ensemble.", technos: ["En ligne"], joueurs: "À plusieurs, en ligne", duree: "10 à 20 min", image: "images/le-petit-bac-jaquette-k7q2m.jpg", lien: "classique.html#/jeu/jmwk7qbac", couleur: "#5FE0F2" },
+  { titre: "ABYSSES", tag: "Aventure sous-marine", accroche: "Plus on descend, plus le monde s'allume.", description: "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires.", technos: ["3D", "Solo"], joueurs: "Solo", duree: "Aventure de 2 à 4 h", image: "images/abysses-jaquette-d7k2v.jpg", lien: "classique.html#/jeu/jmx7q8d1f", couleur: "#3D9BFF" },
+];
+// Pages du site, affichées comme des astres plus discrets (lunes) près du cœur
+const pages = [
+  { id: "contact", titre: "Contact", tag: "Me contacter", couleur: "#EEF1FB" },
+  { id: "compte", titre: "Mon compte", tag: "Profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html#/compte" },
+  { id: "classements", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html#/classements" },
+];
 
-  <!-- ===== Menu à droite ===== -->
-  <div class="voile" id="voile" hidden></div>
-  <nav class="menu" id="menu" aria-label="Menu" inert>
-    <div>
-      <p class="etiquette">Menu</p>
-      <ul class="menu-liens" id="menuLiens"></ul>
-    </div>
-    <div class="menu-bas">
-      <p class="etiquette">Derniers jeux</p>
-      <div class="menu-jeux" id="menuJeux"></div>
-      <div class="menu-reseaux" id="menuReseaux"></div>
-      <div class="menu-installer" id="menuInstaller" hidden></div>
-    </div>
-  </nav>
+/* =====================================================================
+   2. RÉGLAGES DE LA GALAXIE
+   ===================================================================== */
+const MOBILE = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+const CALME = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REGLAGES = {
+  fondTransparent: false,               // true : la galaxie se pose sur le fond de ta page (variable --fond)
+  etoilesFond: 10000,                   // étoiles lointaines tout autour
+  etoilesGalaxie: MOBILE ? 26000 : 60000,
+  bras: 4,                              // nombre de bras spiraux
+  rayon: 62,                            // taille de la galaxie
+  enroulement: 0.26,                    // plus c'est grand, plus les bras s'enroulent
+  vitesse: CALME ? 0 : 0.018,           // rotation lente de la galaxie (radians par seconde)
+  couleurs: { coeur: "#FFE7B5", milieu: "#5FE0F2", bras: "#3D7BFF", bord: "#8C6BFF" },
+  vueInitiale: MOBILE && innerHeight > innerWidth ? { position: [0, 118, 52], cible: [0, 0, 6] } : { position: [0, 58, 96], cible: [0, 0, 0] },
+  dureeTransition: CALME ? 0 : 1.7,     // secondes
+};
 
-  <!-- ===== Contenu : chaque page s'affiche ici ===== -->
-  <main id="contenu" tabindex="-1">
-    <div class="vue" id="vue" aria-live="polite"></div>
-  </main>
+/* =====================================================================
+   3. MISE EN PLACE (rendu, caméra, contrôles)
+   ===================================================================== */
+const canvas = document.getElementById("scene");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: REGLAGES.fondTransparent, powerPreference: "high-performance" }); }
+catch { document.body.insertAdjacentHTML("beforeend", `<div class="secours"><div><h2>BS arcade center</h2><p>Ton navigateur ne peut pas afficher la galaxie en 3D.</p><a class="jouer" href="classique.html">Voir les jeux</a></div></div>`); document.getElementById("chargement").classList.add("fini"); throw new Error("WebGL indisponible"); }
+let ratio = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2);
+renderer.setPixelRatio(ratio);
+renderer.setClearColor(0x02030a, REGLAGES.fondTransparent ? 0 : 1);
+if (REGLAGES.fondTransparent) document.documentElement.style.setProperty("--fond", "transparent");
 
-  <!-- ===== Pied de page ===== -->
-  <footer class="pied">
-    <div class="conteneur">
-      <div class="pied-haut">
-        <div class="pied-marque">
-          <p class="pied-nom" id="piedNom">BS arcade center</p>
-          <p class="pied-texte" id="piedAccroche"></p>
-        </div>
-        <div class="pied-colonnes">
-          <div><p class="pied-titre">Le site</p><ul class="pied-liste" id="piedNav"></ul></div>
-          <div><p class="pied-titre">Jeux</p><ul class="pied-liste" id="piedJeux"></ul></div>
-          <div id="piedReseauxCol" hidden><p class="pied-titre">Réseaux</p><ul class="pied-liste" id="piedReseaux"></ul></div>
-        </div>
-      </div>
-      <div class="pied-bas">
-        <p id="pied"></p>
-        <button class="lien-haut" type="button" id="btnHaut">Revenir en haut
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-      </div>
-    </div>
-  </footer>
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(MOBILE ? 62 : 52, 1, 0.1, 3000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.enablePan = false;
+controls.minDistance = 6; controls.maxDistance = 220;
+controls.minPolarAngle = 0.12; controls.maxPolarAngle = Math.PI * 0.62;
+controls.rotateSpeed = MOBILE ? 0.55 : 0.6; controls.zoomSpeed = 0.8;
+const vueDepart = { pos: new THREE.Vector3(...REGLAGES.vueInitiale.position), cible: new THREE.Vector3(...REGLAGES.vueInitiale.cible) };
+// Entrée : la caméra arrive de loin et plonge vers la galaxie (une seule fois)
+camera.position.set(0, 300, 420); controls.target.copy(vueDepart.cible);
 
-  <!-- ===== Recherche rapide ===== -->
-  <dialog class="palette" id="palette" aria-label="Recherche">
-    <label class="palette-champ">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="paletteTexte" placeholder="Chercher un jeu ou une page…" autocomplete="off" aria-label="Rechercher">
-      <kbd>Échap</kbd>
-    </label>
-    <ul class="palette-liste" id="paletteListe" role="listbox"></ul>
-  </dialog>
+// Texture ronde et douce pour les halos (dessinée une fois, sans image à charger)
+function textureHalo(interieur = "rgba(255,255,255,1)", milieu = "rgba(255,255,255,.25)") {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, interieur); g.addColorStop(0.22, milieu); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const HALO = textureHalo();
 
-  <!-- ===== Lecteur de jeu ===== -->
-  <dialog class="lecteur" id="lecteur" aria-labelledby="lecteurTitre">
-    <div class="lecteur-barre">
-      <button class="btn petit" type="button" id="btnFermer">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>Retour</button>
-      <div class="lecteur-info"><h2 id="lecteurTitre"></h2><p id="lecteurGenre"></p></div>
-      <span class="lecteur-profil" id="lecteurProfil" hidden></span>
-      <div class="lecteur-joueurs" id="lecteurJoueurs" hidden aria-label="Joueurs dans ce jeu"></div>
-      <div class="lecteur-actions">
-        <button class="btn petit" type="button" id="btnRejouer">Recommencer</button>
-        <button class="btn petit masque-mobile" type="button" id="btnPartager">Partager</button>
-        <button class="btn petit" type="button" id="btnSuivant">Jeu suivant</button>
-        <button class="bouton-rond" type="button" id="btnPleinEcran" aria-label="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      </div>
-    </div>
-    <div class="lecteur-scene" id="scene"><p class="chargement" id="chargement"><span></span>Chargement du jeu…</p></div>
-  </dialog>
+/* =====================================================================
+   4. LA GALAXIE : particules calculées une fois, tournées par le GPU
+   ===================================================================== */
+const galaxie = new THREE.Group(); scene.add(galaxie);
+const matPoints = (taille) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
+  uniforms: { uTaille: { value: taille * ratio }, uTemps: { value: 0 } },
+  vertexShader: `
+    attribute float aTaille; attribute float aPhase; uniform float uTaille; uniform float uTemps; varying vec3 vCouleur; varying float vScint;
+    void main(){
+      vCouleur = color; vScint = 0.75 + 0.25 * sin(uTemps * (0.6 + aPhase) + aPhase * 30.0);
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = uTaille * aTaille * (60.0 / -mv.z);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    varying vec3 vCouleur; varying float vScint;
+    void main(){
+      float d = length(gl_PointCoord - 0.5);
+      float a = smoothstep(0.5, 0.0, d); a *= a;
+      gl_FragColor = vec4(vCouleur * vScint, a);
+    }`,
+});
+function galaxieSpirale() {
+  const n = REGLAGES.etoilesGalaxie, R = REGLAGES.rayon, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), tai = new Float32Array(n), pha = new Float32Array(n);
+  const cC = new THREE.Color(REGLAGES.couleurs.coeur), cM = new THREE.Color(REGLAGES.couleurs.milieu), cB = new THREE.Color(REGLAGES.couleurs.bras), cE = new THREE.Color(REGLAGES.couleurs.bord), c = new THREE.Color();
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  for (let i = 0; i < n; i++) {
+    const r = Math.pow(Math.random(), 1.45) * R, t = r / R;
+    const bras = (i % REGLAGES.bras) / REGLAGES.bras * Math.PI * 2;
+    const angle = bras + r * REGLAGES.enroulement;
+    const ecart = Math.pow(Math.random(), 2.2) * (1.4 + r * 0.22);
+    const a2 = Math.random() * Math.PI * 2;
+    pos[i * 3] = Math.cos(angle) * r + Math.cos(a2) * ecart;
+    pos[i * 3 + 1] = gauss() * (2.6 * (1 - t) + 0.35);
+    pos[i * 3 + 2] = Math.sin(angle) * r + Math.sin(a2) * ecart;
+    // couleur : cœur doré, puis cyan, bleu électrique, et touches de violet sur les bords
+    if (t < 0.18) c.copy(cC).lerp(cM, t / 0.18); else if (t < 0.55) c.copy(cM).lerp(cB, (t - 0.18) / 0.37); else c.copy(cB).lerp(cE, Math.min(1, (t - 0.55) / 0.45) * (0.4 + Math.random() * 0.6));
+    if (Math.random() < 0.03) c.set("#FFFFFF");
+    const lum = 0.55 + Math.random() * 0.45; col[i * 3] = c.r * lum; col[i * 3 + 1] = c.g * lum; col[i * 3 + 2] = c.b * lum;
+    tai[i] = (Math.random() < 0.02 ? 2.6 : 0.7 + Math.random() * 0.9) * (1.25 - t * 0.5); pha[i] = Math.random();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("aTaille", new THREE.BufferAttribute(tai, 1)); g.setAttribute("aPhase", new THREE.BufferAttribute(pha, 1));
+  return new THREE.Points(g, matPoints(MOBILE ? 4.6 : 4.2));
+}
+const spirale = galaxieSpirale(); galaxie.add(spirale);
 
-  <!-- ===== Visionneuse d'images ===== -->
-  <dialog class="visionneuse" id="visionneuse" aria-label="Image en grand">
-    <div class="vision-scene"><img id="visionImage" alt=""></div>
-    <div class="vision-barre">
-      <span id="visionCompte"></span><p id="visionLegende"></p>
-      <button class="bouton-rond" type="button" id="visionPrec" aria-label="Image précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg></button>
-      <button class="bouton-rond" type="button" id="visionSuiv" aria-label="Image suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="bouton-rond" type="button" id="visionFermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    </div>
-  </dialog>
+// Cœur lumineux : plusieurs halos superposés
+[[34, "#FFE7B5", 0.85], [70, "#FFC98A", 0.35], [140, "#5FE0F2", 0.12]].forEach(([s, couleur, o]) => {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: couleur, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }));
+  sp.scale.set(s, s, 1); galaxie.add(sp);
+});
+// Nébuleuses : grands voiles colorés le long des bras
+for (let i = 0; i < 9; i++) {
+  const r = 14 + Math.random() * 40, a = (i % REGLAGES.bras) / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: [REGLAGES.couleurs.bras, REGLAGES.couleurs.bord, REGLAGES.couleurs.milieu][i % 3], transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false }));
+  sp.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); const s = 26 + Math.random() * 30; sp.scale.set(s, s * 0.7, 1); galaxie.add(sp);
+}
+// 10 000 étoiles d'arrière-plan sur une grande sphère
+const fond = (() => {
+  const n = REGLAGES.etoilesFond, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), tai = new Float32Array(n), pha = new Float32Array(n), c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = 600 + Math.random() * 900, s = Math.sqrt(1 - u * u);
+    pos[i * 3] = Math.cos(th) * s * r; pos[i * 3 + 1] = u * r; pos[i * 3 + 2] = Math.sin(th) * s * r;
+    c.set(["#FFFFFF", "#CFE0FF", "#A9C4FF", "#FFE7C9", "#C9B8FF"][Math.floor(Math.random() * 5)]); const l = 0.35 + Math.random() * 0.65;
+    col[i * 3] = c.r * l; col[i * 3 + 1] = c.g * l; col[i * 3 + 2] = c.b * l; tai[i] = 10 + Math.random() * 22; pha[i] = Math.random();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("aTaille", new THREE.BufferAttribute(tai, 1)); g.setAttribute("aPhase", new THREE.BufferAttribute(pha, 1));
+  const p = new THREE.Points(g, matPoints(1)); scene.add(p); return p;
+})();
 
-  <!-- Bouton flottant pour remonter, avec l'anneau de progression -->
-  <button class="haut-flottant" id="hautFlottant" type="button" aria-label="Revenir en haut">
-    <svg class="anneau" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="anneau-plein" cx="24" cy="24" r="21"/></svg>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
+/* =====================================================================
+   5. LES SYSTÈMES STELLAIRES (un par projet) et les pages du site
+   ===================================================================== */
+const astres = [];            // { donnees, groupe, etoile, halo, anneau, cible, etiquette, echelle, type }
+const geoEtoile = new THREE.SphereGeometry(1, 32, 16);
+const geoPlanete = new THREE.SphereGeometry(1, 20, 12);
+function creerAstre(d, position, type) {
+  const groupe = new THREE.Group(); groupe.position.copy(position); galaxie.add(groupe);
+  const couleur = new THREE.Color(d.couleur || "#F2CF8A"), taille = type === "jeu" ? 1.25 : 0.7;
+  // étoile : cœur blanc brûlant, bord coloré et lueur sur le pourtour (petit shader léger)
+  const etoile = new THREE.Mesh(geoEtoile, new THREE.ShaderMaterial({
+    uniforms: { uCouleur: { value: couleur }, uTemps: { value: 0 } },
+    vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uCouleur; uniform float uTemps; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+      void main(){ float f = clamp(dot(vN, vV), 0.0, 1.0); float grain = 0.92 + 0.08 * sin(vP.x*9.0 + uTemps*1.3) * sin(vP.y*11.0 - uTemps) * sin(vP.z*7.0 + uTemps*.7);
+        vec3 c = mix(uCouleur * 1.15, vec3(1.0, .98, .94), pow(f, 2.2)) * grain; c += uCouleur * pow(1.0 - f, 3.0) * 0.9; gl_FragColor = vec4(c, 1.0); }`,
+  }));
+  etoile.scale.setScalar(taille); groupe.add(etoile);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: couleur, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(taille * 9); groupe.add(halo);
+  // anneau de sélection (toujours tourné vers la caméra)
+  const anneau = new THREE.Mesh(new THREE.RingGeometry(taille * 2.3, taille * 2.42, 72), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+  groupe.add(anneau);
+  // petites planètes en orbite, pour donner vie au système
+  const orbites = [];
+  for (let k = 0; k < (type === "jeu" ? 2 : 0); k++) {
+    const r = taille * (3.4 + k * 1.9), pivot = new THREE.Group(); pivot.rotation.x = 0.35 + k * 0.4; pivot.rotation.z = (Math.random() - 0.5) * 0.6; groupe.add(pivot);
+    const ligne = new THREE.Mesh(new THREE.RingGeometry(r - 0.02, r + 0.02, 96), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+    ligne.rotation.x = Math.PI / 2; pivot.add(ligne);
+    const bras = new THREE.Group(); pivot.add(bras);
+    const pl = new THREE.Mesh(geoPlanete, new THREE.MeshBasicMaterial({ color: couleur.clone().multiplyScalar(0.55 + k * 0.2) })); pl.scale.setScalar(taille * (0.26 + k * 0.08)); pl.position.x = r; bras.add(pl);
+    orbites.push({ bras, vitesse: (0.5 + Math.random() * 0.4) * (k ? -0.7 : 1), depart: Math.random() * 6 });
+  }
+  // zone cliquable plus grande que l'étoile (plus facile à toucher sur téléphone)
+  const cible = new THREE.Mesh(geoPlanete, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+  cible.scale.setScalar(taille * (MOBILE ? 4.2 : 3.2)); groupe.add(cible);
+  const etiquette = document.createElement("div"); etiquette.className = "etiquette"; etiquette.innerHTML = `<b></b><small></small>`;
+  etiquette.querySelector("b").textContent = d.titre; etiquette.querySelector("small").textContent = d.tag || "";
+  document.getElementById("etiquettes").appendChild(etiquette);
+  const a = { donnees: d, groupe, etoile, halo, anneau, cible, etiquette, orbites, echelle: 1, survol: 0, type, couleur: d.couleur || "#F2CF8A" };
+  cible.userData.astre = a; astres.push(a); return a;
+}
+// Les jeux sont répartis le long des bras spiraux, du centre vers l'extérieur
+function placerProjets(liste) {
+  liste.forEach((p, i) => {
+    const bras = i % REGLAGES.bras, r = 16 + (i / Math.max(1, liste.length - 1)) * (REGLAGES.rayon - 24);
+    const angle = bras / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement;
+    creerAstre(p, new THREE.Vector3(Math.cos(angle) * r, (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.5), Math.sin(angle) * r), "jeu");
+  });
+  // les pages du site : trois lunes discrètes en bordure de galaxie, un peu au-dessus du disque
+  pages.forEach((p, i) => { const a = i / pages.length * Math.PI * 2 + 0.9; const r = REGLAGES.rayon + 6; creerAstre(p, new THREE.Vector3(Math.cos(a) * r, 5 + i * 1.5, Math.sin(a) * r), "page"); });
+}
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+/* =====================================================================
+   6. INTERFACE : barre de navigation, carte, survol
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let contact = { email: "", telephone: "", reseaux: "" };
+function remplirBarre() {
+  const jeux = astres.filter((a) => a.type === "jeu"), sites = astres.filter((a) => a.type === "page");
+  $("liste").innerHTML = jeux.map((a) => `<button class="nav-astre" type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i>${esc(a.donnees.titre)}</button>`).join("")
+    + `<span class="separateur" aria-hidden="true"></span>` + sites.map((a) => `<button class="nav-astre site" type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i>${esc(a.donnees.titre)}</button>`).join("");
+}
+$("liste").addEventListener("click", (e) => { const b = e.target.closest("[data-astre]"); if (b) choisir(astres[+b.dataset.astre]); });
+$("b-ensemble").addEventListener("click", () => vueEnsemble());
+addEventListener("keydown", (e) => { if (e.key === "Escape") vueEnsemble(); });
 
-  <script src="textes.js?v=41"></script>
-  <script src="illustrations.js?v=31"></script>
-  <script src="cadres.js?v=8"></script>
-  <script src="script.js?v=58"></script>
-  <script src="comptes.js?v=67"></script>
-  <script src="design.js?v=8"></script>
-  <script>window.BS_DEFILEMENT = { sections: "main .vue > section, main .vue > .defilant", parallaxe: "main .dessin, main .section-tete, main .vitrine-poster, main .defi-jour-fond, main .jeu-ambiance img, main .tuile-images", grilles: "main .grille-jeux, main .grille-genres" };</script>
-  <script src="espace/defilement.js?v=1" defer></script>
-  <script src="gta6.js?v=4"></script>
+const icone = { jouer: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`, fermer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>` };
+function ouvrirCarte(a) {
+  const d = a.donnees, carte = $("carte"); carte.style.setProperty("--c", a.couleur);
+  let corps;
+  if (a.type === "jeu") {
+    corps = `<div class="visuel">${d.image ? `<img src="${esc(d.image)}" alt="">` : ""}<button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
+      <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(d.titre)}</h2>${d.accroche ? `<p class="accroche">${esc(d.accroche)}</p>` : ""}<p>${esc(d.description)}</p>
+      <div class="infos">${d.joueurs ? `<div><small>Joueurs</small><b>${esc(d.joueurs)}</b></div>` : ""}${d.duree ? `<div><small>Durée</small><b>${esc(d.duree)}</b></div>` : ""}</div>
+      ${d.technos?.length ? `<div class="technos">${d.technos.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+      <div class="actions"><a class="jouer" href="${esc(d.lien)}">${icone.jouer}Jouer</a></div></div>`;
+  } else if (d.id === "contact") {
+    const res = String(contact.reseaux || "").split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[1]);
+    corps = `<div class="visuel" style="aspect-ratio:3/1"><button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
+      <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(contact.titre || "Restons en contact")}</h2><p>${esc(contact.texte || "Une idée de jeu, un bug, un record ? Écris-moi.")}</p>
+      <div class="contact-liens">${contact.email ? `<a href="mailto:${esc(contact.email)}"><div><small>E-mail</small><b>${esc(contact.email)}</b></div></a>` : ""}${res.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><div><small>Réseau</small><b>${esc(n)}</b></div></a>`).join("")}</div></div>`;
+  } else {
+    corps = `<div class="visuel" style="aspect-ratio:3/1"><button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
+      <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(d.titre)}</h2><p>${d.id === "compte" ? "Connecte-toi pour garder tes sauvegardes, ton pseudo et ton avatar dans tous les jeux." : "Les meilleurs scores de chaque jeu, entre toi et tes amis."}</p>
+      <div class="actions"><a class="jouer" href="${esc(d.lien)}">${d.id === "compte" ? "Ouvrir mon compte" : "Voir les classements"}</a></div></div>`;
+  }
+  carte.innerHTML = corps; carte.classList.add("ouverte"); carte.setAttribute("aria-hidden", "false");
+  carte.querySelector(".jouer, [data-fermer]")?.focus({ preventScroll: true });
+}
+function fermerCarte() { const c = $("carte"); c.classList.remove("ouverte"); c.setAttribute("aria-hidden", "true"); }
+$("carte").addEventListener("click", (e) => { if (e.target.closest("[data-fermer]")) vueEnsemble(); });
+
+/* =====================================================================
+   7. CAMÉRA : transitions douces vers un astre ou la vue d'ensemble
+   ===================================================================== */
+let transition = null, focus = null, rotationActive = true;
+const facile = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function voler(versPos, versCible, duree, fin) {
+  transition = { dePos: camera.position.clone(), deCible: controls.target.clone(), versPos, versCible, t: 0, duree: Math.max(0.001, duree), fin };
+  controls.enabled = false;
+}
+function choisir(a) {
+  focus = a; rotationActive = false; fermerCarte();
+  document.querySelectorAll(".nav-astre").forEach((b) => b.classList.toggle("actif", astres[+b.dataset.astre] === a));
+  const p = a.groupe.getWorldPosition(new THREE.Vector3());
+  // la caméra se place un peu en retrait et au-dessus, en gardant le cœur de la galaxie en arrière-plan
+  const dehors = new THREE.Vector3(p.x, 0, p.z).normalize(); if (!dehors.lengthSq()) dehors.set(0, 0, 1);
+  const recul = a.type === "jeu" ? 24 : 15;
+  const pos = p.clone().addScaledVector(dehors, recul).add(new THREE.Vector3(0, recul * 0.42, 0));
+  // sur ordinateur, on décale la cible pour laisser la place à la carte à droite
+  const cible = p.clone();
+  if (!MOBILE) { const droite = new THREE.Vector3().subVectors(pos, p).cross(new THREE.Vector3(0, 1, 0)).normalize(); cible.addScaledVector(droite, -recul * 0.32); pos.addScaledVector(droite, -recul * 0.32); }
+  else cible.y -= recul * 0.2;
+  voler(pos, cible, REGLAGES.dureeTransition, () => ouvrirCarte(a));
+}
+function vueEnsemble() {
+  focus = null; fermerCarte(); document.querySelectorAll(".nav-astre").forEach((b) => b.classList.remove("actif"));
+  voler(vueDepart.pos.clone(), vueDepart.cible.clone(), REGLAGES.dureeTransition, () => { rotationActive = true; });
+}
+
+/* =====================================================================
+   8. SURVOL ET CLIC (souris et tactile)
+   ===================================================================== */
+const rayon = new THREE.Raycaster(), pointeur = new THREE.Vector2(), appui = { x: 0, y: 0, t: 0 };
+let survole = null, pointeurBouge = false;
+canvas.addEventListener("pointermove", (e) => { pointeur.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointeurBouge = true; });
+canvas.addEventListener("pointerdown", (e) => { appui.x = e.clientX; appui.y = e.clientY; appui.t = performance.now(); $("aide").style.opacity = 0; });
+canvas.addEventListener("pointerup", (e) => {
+  if (Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || performance.now() - appui.t > 600) return;
+  pointeur.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  const a = toucher(); if (a) choisir(a); else if (focus) vueEnsemble();
+});
+canvas.addEventListener("pointerleave", () => { pointeurBouge = false; survole = null; });
+function toucher() {
+  rayon.setFromCamera(pointeur, camera);
+  const hits = rayon.intersectObjects(astres.map((a) => a.cible), false);
+  return hits.length ? hits[0].object.userData.astre : null;
+}
+
+/* =====================================================================
+   9. BOUCLE D'ANIMATION (60 images par seconde)
+   ===================================================================== */
+const horloge = new THREE.Clock(), v = new THREE.Vector3(), demi = { l: 0, h: 0 };
+let tempsTotal = 0, moyenne = 16, mesures = 0;
+function taille() {
+  const l = innerWidth, h = innerHeight; renderer.setSize(l, h, false); camera.aspect = l / h; camera.updateProjectionMatrix(); demi.l = l / 2; demi.h = h / 2;
+  camera.fov = l < h ? 66 : MOBILE ? 60 : 52; camera.updateProjectionMatrix();
+}
+addEventListener("resize", taille); taille();
+
+function boucle() {
+  const dt = Math.min(horloge.getDelta(), 0.05); tempsTotal += dt;
+  // performances : si l'appareil peine, on baisse la résolution une fois pour rester fluide
+  moyenne = moyenne * 0.95 + dt * 1000 * 0.05; mesures++;
+  if (mesures > 120 && moyenne > 24 && ratio > 1) { ratio = 1; renderer.setPixelRatio(1); taille(); spirale.material.uniforms.uTaille.value = (MOBILE ? 4.6 : 4.2); mesures = 0; }
+  if (rotationActive) galaxie.rotation.y += REGLAGES.vitesse * dt;
+  fond.rotation.y += REGLAGES.vitesse * 0.15 * dt;
+  spirale.material.uniforms.uTemps.value = tempsTotal; fond.material.uniforms.uTemps.value = tempsTotal;
+
+  if (transition) {
+    transition.t += dt / transition.duree; const k = facile(Math.min(1, transition.t));
+    camera.position.lerpVectors(transition.dePos, transition.versPos, k); controls.target.lerpVectors(transition.deCible, transition.versCible, k);
+    if (transition.t >= 1) { const f = transition.fin; transition = null; controls.enabled = true; f && f(); }
+  }
+  controls.update();
+
+  // survol (une fois par image au maximum)
+  if (pointeurBouge && !transition && matchMedia("(hover: hover)").matches) { survole = toucher(); canvas.classList.toggle("survol", !!survole); }
+  for (const a of astres) {
+    const actif = a === survole || a === focus;
+    a.survol += ((actif ? 1 : 0) - a.survol) * Math.min(1, dt * 8);
+    a.groupe.scale.setScalar(1 + a.survol * 0.28);
+    a.anneau.material.opacity = a.survol * 0.9; a.anneau.quaternion.copy(camera.quaternion);
+    a.anneau.rotation.z += dt * 0.6;
+    a.etoile.material.uniforms.uTemps.value = tempsTotal;
+    a.halo.material.opacity = 0.75 + 0.2 * Math.sin(tempsTotal * 1.6 + a.groupe.position.x) + a.survol * 0.2;
+    for (const o of a.orbites) o.bras.rotation.y = o.depart + tempsTotal * o.vitesse * (CALME ? 0 : 1);
+    // étiquette HTML positionnée au-dessus de l'astre
+    a.groupe.getWorldPosition(v); v.y += a.type === "jeu" ? 3.6 : 2.4; v.project(camera);
+    const visible = v.z < 1 && actif;
+    a.etiquette.classList.toggle("visible", visible);
+    if (visible) a.etiquette.style.transform = `translate(${(v.x * demi.l + demi.l).toFixed(1)}px, ${(-v.y * demi.h + demi.h).toFixed(1)}px) translate(-50%, -100%)`;
+  }
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(boucle);
+document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden ? null : boucle));
+
+/* =====================================================================
+   10. DÉMARRAGE : jeux de l'admin (site.json), sinon le tableau ci-dessus
+   ===================================================================== */
+const COULEURS = ["#7CE3A0", "#F2CF8A", "#8C6BFF", "#9BFF6A", "#FFB45C", "#FF7A8A", "#5FE0F2", "#3D9BFF", "#E9795A", "#C9B8FF"];
+async function demarrer() {
+  let liste = projets;
+  if (SYNCHRO_ADMIN) try {
+    const r = await fetch("site.json", { cache: "no-store" });
+    if (r.ok) {
+      const s = await r.json();
+      if (s.site?.accroche) $("accroche-site").textContent = s.site.accroche;
+      if (s.site?.nom) document.querySelector(".marque b").textContent = s.site.nom;
+      contact = s.contact || contact;
+      const jeux = (s.jeux || []).filter((j) => j && j.titre && j.fichier && !j.masque);
+      if (jeux.length) liste = jeux.map((j, i) => {
+        const p = j.profil || {}, deja = projets.find((x) => x.titre === j.titre);
+        const technos = deja?.technos || [/3d/i.test(j.description || "") ? "3D" : null, j.enLigne ? "En ligne" : null, j.solo ? "Solo" : null].filter(Boolean);
+        return { titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html#/jeu/" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
+      });
+    }
+  } catch {}
+  placerProjets(liste); remplirBarre();
+  $("chargement").classList.add("fini");
+  voler(vueDepart.pos.clone(), vueDepart.cible.clone(), CALME ? 0 : 3.2, () => {});
+}
+demarrer();
+</script>
 </body>
 </html>

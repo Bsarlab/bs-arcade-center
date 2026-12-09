@@ -1804,7 +1804,7 @@ grant execute on function public.tcg_repondre(bigint, boolean) to authenticated;
   function rechargerApercu() {
     apercuPret = false;
     $("vuePanne").hidden = true;
-    $("apercu").src = baseApercu + "index.html?apercu=1&t=" + Date.now() + pageApercu;
+    $("apercu").src = baseApercu + "classique.html?apercu=1&t=" + Date.now() + pageApercu;
     clearTimeout(surveillance);
     surveillance = setTimeout(() => { if (!apercuPret) $("vuePanne").hidden = false; }, 7000);
   }
