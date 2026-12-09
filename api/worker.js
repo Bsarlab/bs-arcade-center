@@ -598,6 +598,192 @@ async function idees(request, env, id) {
   throw new Refus("Méthode non gérée", 405);
 }
 
+// =========================================================
+// MEMO-SYNTH : une liste de mots → recherche sur Wikipédia et le Wiktionnaire → une fiche claire par mot (IA gratuite).
+// Les fiches sont gardées (modifiables, supprimables). Chaque jour, un « mot du jour » arrive sur l'accueil de l'espace.
+// =========================================================
+let tablesMemo = false;
+async function preparerMemo(env) {
+  if (tablesMemo) return;
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS memo_fiches (id TEXT PRIMARY KEY, mot TEXT NOT NULL, json TEXT NOT NULL, cree INTEGER NOT NULL, maj INTEGER NOT NULL)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS memo_jour (date TEXT PRIMARY KEY, json TEXT NOT NULL, ferme INTEGER NOT NULL DEFAULT 0, fiche TEXT)"),
+  ]);
+  tablesMemo = true;
+}
+const UA_WIKI = { "User-Agent": "baptsrlbt-api/1.0 (espace perso de baptsrlbt.fr)", "Accept": "application/json" };
+async function wiki(hote, params) {
+  const u = `https://${hote}/w/api.php?` + new URLSearchParams({ format: "json", formatversion: "2", ...params });
+  const r = await Promise.race([fetch(u, { headers: UA_WIKI }), new Promise((_, non) => setTimeout(() => non(new Error("délai")), 9000))]);
+  if (!r.ok) throw new Error("Wikipédia " + r.status);
+  return r.json();
+}
+// Ce que le web dit d'un mot : les meilleurs articles Wikipédia (début de l'article principal) + la définition du Wiktionnaire
+async function chercherSurLeWeb(mot) {
+  const sources = [], textes = [];
+  try {
+    const rech = await wiki("fr.wikipedia.org", { action: "query", list: "search", srsearch: mot, srlimit: "3" });
+    const titres = (rech.query?.search || []).map((x) => x.title);
+    if (titres.length) {
+      const pr = await wiki("fr.wikipedia.org", { action: "query", prop: "extracts", explaintext: "1", exchars: "5000", titles: titres[0] });
+      const p0 = pr.query?.pages?.[0];
+      if (p0?.extract) { textes.push(`[Wikipédia : ${p0.title}]\n${p0.extract}`); sources.push({ titre: "Wikipédia : " + p0.title, url: "https://fr.wikipedia.org/wiki/" + encodeURIComponent(p0.title.replace(/ /g, "_")) }); }
+      if (titres.length > 1) {
+        const au = await wiki("fr.wikipedia.org", { action: "query", prop: "extracts", exintro: "1", explaintext: "1", exlimit: "2", titles: titres.slice(1).join("|") });
+        for (const p of au.query?.pages || []) if (p.extract) { textes.push(`[Wikipédia : ${p.title}]\n${p.extract.slice(0, 1500)}`); sources.push({ titre: "Wikipédia : " + p.title, url: "https://fr.wikipedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")) }); }
+      }
+    }
+  } catch {}
+  try {
+    const wk = await wiki("fr.wiktionary.org", { action: "query", prop: "extracts", explaintext: "1", exchars: "1800", titles: mot.toLowerCase() });
+    const p = wk.query?.pages?.[0];
+    if (p?.extract) { textes.push(`[Wiktionnaire : ${p.title}]\n${p.extract}`); sources.push({ titre: "Wiktionnaire : " + p.title, url: "https://fr.wiktionary.org/wiki/" + encodeURIComponent(p.title) }); }
+  } catch {}
+  return { contexte: textes.join("\n\n").slice(0, 9000), sources };
+}
+const CONSIGNE_MEMO = `Tu écris des fiches de connaissance pour Baptiste, curieux, qui veut comprendre vite et retenir. On te donne un mot ou un sujet, et des extraits trouvés sur le web (Wikipédia, Wiktionnaire). Appuie-toi d'abord sur ces extraits ; n'invente aucun fait, aucun chiffre, aucune date. Si les extraits sont vides ou hors sujet, dis seulement ce qui est sûr et général.
+Réponds en français, tutoie Baptiste, phrases claires. Pas de JSON, pas de gras. Respecte EXACTEMENT ce format, chaque balise au début d'une ligne :
+TITRE: le mot ou le sujet, bien orthographié
+RESUME: 2 ou 3 phrases : ce que c'est, dit simplement
+## Ce que c'est
+explication claire, avec le sens précis (et l'origine du mot si elle est connue)
+## L'essentiel à savoir
+4 à 6 points, chacun sur une ligne commençant par "- "
+## Exemples
+2 ou 3 exemples concrets ou phrases d'usage, chacun sur une ligne commençant par "- "
+## À retenir
+une seule phrase facile à mémoriser
+TAG: un à trois mots-clés de thème (ex. science, histoire, langue, tech, culture), séparés par des virgules`;
+function lireFicheMemo(t, mot, sources) {
+  t = String(t || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/\*\*/g, "").trim();
+  const o = { mot, titre: "", resume: "", sections: [], tags: [], sources: sources || [] }; let section = null;
+  for (const brute of t.split(/\r?\n/)) {
+    const l = brute.trim(); if (!l) continue; let m;
+    if ((m = /^TITRE\s*:\s*(.+)/i.exec(l))) { o.titre = m[1]; section = null; }
+    else if ((m = /^R[ÉE]SUM[ÉE]\s*:\s*(.+)/i.exec(l))) { o.resume = m[1]; section = "resume"; }
+    else if ((m = /^#{1,4}\s*(.+)/.exec(l))) { section = { titre: m[1].replace(/[:#]+$/, "").trim(), texte: "" }; o.sections.push(section); }
+    else if ((m = /^TAGS?\s*:\s*(.+)/i.exec(l))) { o.tags = m[1].split(/[,;]/).map((x) => x.trim().toLowerCase()).filter(Boolean).slice(0, 3); section = null; }
+    else if (section === "resume") o.resume += " " + l;
+    else if (section) section.texte += (section.texte ? "\n" : "") + l.replace(/^[-•*]\s+/, "• ");
+  }
+  return o.titre && (o.resume || o.sections.length) ? ficheMemo(o) : null;
+}
+function ficheMemo(o) {
+  const t = (v, n) => String(v ?? "").trim().slice(0, n);
+  return {
+    mot: t(o?.mot || o?.titre, 80), titre: t(o?.titre || o?.mot, 100) || "Sans titre", resume: t(o?.resume, 900),
+    sections: (Array.isArray(o?.sections) ? o.sections : []).slice(0, 10).map((x) => ({ titre: t(x?.titre, 60), texte: t(x?.texte, 3000) })).filter((x) => x.titre && x.texte),
+    tags: (Array.isArray(o?.tags) ? o.tags : []).slice(0, 5).map((x) => t(x, 30).toLowerCase()).filter(Boolean),
+    sources: (Array.isArray(o?.sources) ? o.sources : []).slice(0, 6).filter((x) => /^https:\/\/fr\.(wikipedia|wiktionary)\.org\//.test(x?.url || "")).map((x) => ({ titre: t(x.titre, 120), url: t(x.url, 400) })),
+    notes: t(o?.notes, 4000),
+  };
+}
+async function ecrireFicheMemo(env, mot) {
+  const { contexte, sources } = await chercherSurLeWeb(mot);
+  let derniere = null;
+  for (const modele of MODELES_GRATUITS) {
+    try {
+      const r = await Promise.race([
+        env.AI.run(modele, { messages: [{ role: "system", content: CONSIGNE_MEMO }, { role: "user", content: `Mot ou sujet : « ${mot} »\n\nExtraits trouvés sur le web :\n${contexte || "(aucun extrait trouvé)"}` }], max_tokens: 1600, chat_template_kwargs: { enable_thinking: false } }),
+        new Promise((_, non) => setTimeout(() => non(new Error("trop long")), 60000)),
+      ]);
+      const texte = typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || "";
+      const f = lireFicheMemo(texte, mot, sources);
+      if (f) return f;
+      derniere = new Error("réponse illisible");
+    } catch (e) { derniere = e; }
+  }
+  throw derniere || new Error("vide");
+}
+const dateParis = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
+const THEMES_JOUR = ["un mot rare de la langue française", "une notion de science (physique, biologie, astronomie)", "un événement ou un personnage historique méconnu", "un concept d'informatique ou du web", "une expression française et son origine", "un phénomène psychologique ou un biais cognitif", "une notion d'économie ou de finance du quotidien", "un concept de design ou d'art", "un fait de géographie ou une curiosité d'un pays", "une notion de jeu vidéo ou de game design", "un concept de philosophie", "un mot technique de l'automobile"];
+async function motDuJour(env) {
+  const date = dateParis();
+  const deja = await env.DB.prepare("SELECT date FROM memo_jour WHERE date = ?").bind(date).first();
+  if (deja) return;
+  const passes = (await env.DB.prepare("SELECT json FROM memo_jour ORDER BY date DESC LIMIT 60").all()).results.map((r) => { try { return JSON.parse(r.json).mot; } catch { return ""; } }).filter(Boolean);
+  const mes = (await env.DB.prepare("SELECT mot FROM memo_fiches ORDER BY maj DESC LIMIT 60").all()).results.map((r) => r.mot);
+  const theme = THEMES_JOUR[(Number(date.replace(/-/g, "")) + passes.length) % THEMES_JOUR.length];
+  let mot = "";
+  try {
+    const r = await env.AI.run(MODELES_GRATUITS[0], { messages: [
+      { role: "system", content: "Tu choisis UN mot ou UN sujet précis qu'un adulte curieux ne connaît probablement pas encore, et qui a un article sur Wikipédia en français. Réponds uniquement par ce mot ou ce sujet, sans phrase, sans guillemets." },
+      { role: "user", content: `Thème du jour : ${theme}.\nDéjà proposés, à éviter : ${[...passes, ...mes].slice(0, 80).join(", ") || "aucun"}.\nGraine : ${Math.random().toString(36).slice(2, 8)}` }], max_tokens: 30, chat_template_kwargs: { enable_thinking: false } });
+    mot = String(r?.response || r?.choices?.[0]?.message?.content || "").split("\n")[0].replace(/^["«\s]+|["»\s.]+$/g, "").slice(0, 80);
+  } catch {}
+  if (!mot) return;
+  const f = await ecrireFicheMemo(env, mot).catch(() => null);
+  if (!f) return;
+  await env.DB.prepare("INSERT OR IGNORE INTO memo_jour (date, json, ferme) VALUES (?, ?, 0)").bind(date, JSON.stringify({ ...f, theme })).run();
+}
+async function memo(request, env, id, sous) {
+  if (!env.DB) throw new Refus("Base de données non reliée", 500);
+  await preparerMemo(env);
+  const m = request.method;
+  const ligne = (r) => ({ id: r.id, cree: r.cree, maj: r.maj, ...JSON.parse(r.json || "{}") });
+  const enregistrer = async (f) => {
+    const nid = nouvelId(), t = Date.now();
+    await env.DB.prepare("INSERT INTO memo_fiches (id, mot, json, cree, maj) VALUES (?, ?, ?, ?, ?)").bind(nid, f.mot || f.titre, JSON.stringify(f), t, t).run();
+    return { id: nid, cree: t, maj: t, ...f };
+  };
+
+  // mots du jour : celui d'aujourd'hui est écrit au premier passage, les anciens restent tant qu'ils ne sont pas fermés
+  if (id === "jour") {
+    if (m === "GET") {
+      if (env.AI) { try { await motDuJour(env); } catch {} }
+      const l = (await env.DB.prepare("SELECT date, json, fiche FROM memo_jour WHERE ferme = 0 ORDER BY date DESC LIMIT 7").all()).results;
+      return json({ jours: l.map((r) => ({ date: r.date, fiche: r.fiche, ...JSON.parse(r.json) })) });
+    }
+    if (m === "POST" && /^\d{4}-\d{2}-\d{2}$/.test(sous || "")) {
+      const c = await lireCorps(request), r = await env.DB.prepare("SELECT json, fiche FROM memo_jour WHERE date = ?").bind(sous).first();
+      if (!r) throw new Refus("Mot du jour introuvable", 404);
+      if (c.action === "garder") {
+        if (r.fiche) return json({ ok: true, fiche: r.fiche });
+        const f = await enregistrer(ficheMemo(JSON.parse(r.json)));
+        await env.DB.prepare("UPDATE memo_jour SET fiche = ? WHERE date = ?").bind(f.id, sous).run();
+        return json({ ok: true, fiche: f.id, enregistree: f });
+      }
+      await env.DB.prepare("UPDATE memo_jour SET ferme = 1 WHERE date = ?").bind(sous).run();
+      return json({ ok: true });
+    }
+    throw new Refus("Méthode non gérée", 405);
+  }
+
+  if (id === "chercher") {
+    if (m !== "POST") throw new Refus("Méthode non gérée", 405);
+    if (!env.AI) throw new Refus("L'IA gratuite n'est pas reliée à l'API", 503);
+    const c = await lireCorps(request);
+    const mots = [...new Set(String(c.mots || "").split(/[\n,;]+/).map((x) => x.trim().replace(/\s+/g, " ")).filter((x) => x.length > 1).map((x) => x.slice(0, 80)))].slice(0, 6);
+    if (!mots.length) throw new Refus("Écris au moins un mot");
+    const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM memo_fiches").first();
+    if (n + mots.length > 500) throw new Refus("500 fiches maximum : fais un peu de tri");
+    const res = await Promise.all(mots.map(async (mot) => { try { return { mot, fiche: await enregistrer(await ecrireFicheMemo(env, mot)) }; } catch (e) { return { mot, erreur: "Pas de fiche pour « " + mot + " » : réessaie." }; } }));
+    return json({ resultats: res });
+  }
+
+  if (!id) {
+    if (m === "GET") return json({ fiches: (await env.DB.prepare("SELECT * FROM memo_fiches ORDER BY maj DESC LIMIT 500").all()).results.map(ligne) });
+    throw new Refus("Méthode non gérée", 405);
+  }
+  const r = await env.DB.prepare("SELECT * FROM memo_fiches WHERE id = ?").bind(id).first();
+  if (!r) throw new Refus("Fiche introuvable", 404);
+  if (m === "GET") return json(ligne(r));
+  if (m === "PUT") {
+    const c = await lireCorps(request), f = ficheMemo({ ...JSON.parse(r.json || "{}"), ...c }), t = Date.now();
+    await env.DB.prepare("UPDATE memo_fiches SET mot = ?, json = ?, maj = ? WHERE id = ?").bind(f.mot || f.titre, JSON.stringify(f), t, id).run();
+    return json(ligne({ ...r, json: JSON.stringify(f), maj: t }));
+  }
+  if (m === "POST" && sous === "actualiser") {
+    // relance la recherche web et réécrit la fiche (les notes sont gardées)
+    const avant = JSON.parse(r.json || "{}"), f = await ecrireFicheMemo(env, avant.mot || r.mot), t = Date.now();
+    f.notes = avant.notes || "";
+    await env.DB.prepare("UPDATE memo_fiches SET json = ?, maj = ? WHERE id = ?").bind(JSON.stringify(f), t, id).run();
+    return json(ligne({ ...r, json: JSON.stringify(f), maj: t }));
+  }
+  if (m === "DELETE") { await env.DB.prepare("DELETE FROM memo_fiches WHERE id = ?").bind(id).run(); return json({ ok: true }); }
+  throw new Refus("Méthode non gérée", 405);
+}
+
 async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
@@ -608,6 +794,7 @@ async function router(request, env, parts) {
   if (racine === "atelier") return atelier(request, env, idOutil);
   if (racine === "chronos") return chronos(request, env, idOutil, sous);
   if (racine === "idees") return idees(request, env, idOutil);
+  if (racine === "memo") return memo(request, env, idOutil, sous);
   if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
 
   // /outils
@@ -695,7 +882,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "18", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "19", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

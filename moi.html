@@ -762,6 +762,20 @@
     .pioche-img img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #E9ECEE; }
     .pioche-img span { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pioche-img[aria-pressed="true"] { border-color: var(--signal); background: #FBEDE9; }
+
+    /* ---------- Mot du jour sur l'accueil ---------- */
+    .notifs { display: grid; gap: 10px; width: min(860px, 100%); margin: 0 auto 8px; }
+    .notifs:empty { display: none; }
+    .notif-jour { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 16px; background: var(--carte); border: 1px solid var(--bord); box-shadow: inset 4px 0 0 var(--signal), 0 14px 30px -24px rgba(31,35,40,.5); text-align: left; }
+    .notif-ico { width: 44px; height: 44px; border-radius: 12px; background: #FBEDE9; color: var(--signal); display: grid; place-items: center; }
+    .notif-ico svg { width: 22px; height: 22px; }
+    .notif-texte { display: grid; gap: 2px; min-width: 0; }
+    .notif-texte .aide { font-size: 12.5px; text-transform: none; }
+    .notif-texte strong { font: 400 22px/1.15 "DM Serif Display", serif; }
+    .notif-texte p { margin: 2px 0 0; font-size: 14px; color: var(--doux); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .notif-actions { display: flex; align-items: center; gap: 8px; }
+    .notif-actions .icone-btn { width: 36px; height: 36px; border: 1px solid var(--bord); }
+    @media (max-width: 760px) { .notif-jour { grid-template-columns: auto minmax(0, 1fr); } .notif-actions { grid-column: 1 / -1; flex-wrap: wrap; } }
     /* ---------- Assistant façon Claude ---------- */
     .assistant { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0; min-height: calc(100vh - 116px); border: 1px solid var(--bord); border-radius: 18px; overflow: hidden; background: var(--carte); }
     .assistant.replie { grid-template-columns: 0 minmax(0, 1fr); }
@@ -939,6 +953,9 @@
         </div>
         <div class="orbites" id="orbites" hidden></div>
       </section>
+
+      <!-- Mot du jour de MEMO-SYNTH : reste affiché tant qu'il n'est pas fermé -->
+      <section class="notifs" id="notifs-jour" aria-label="Le mot du jour" aria-live="polite"></section>
 
       <div class="chiffres" hidden>
         <div class="chiffre"><span class="aide">Jeux en ligne</span><div class="valeur"><span id="v-jeux">0</span><small>jeux</small></div></div>
@@ -1739,6 +1756,44 @@
       return;
     }
   });
+
+  // ---------- Le mot du jour (MEMO-SYNTH) sur l'accueil ----------
+  let motsDuJour = null, motsCharges = 0;
+  async function chargerMotsDuJour(forcer) {
+    if (!forcer && motsDuJour && Date.now() - motsCharges < 10 * 60e3) return dessinerMotsDuJour();
+    try { motsDuJour = (await api("GET", "/memo/jour")).jours || []; motsCharges = Date.now(); } catch { motsDuJour = motsDuJour || []; }
+    dessinerMotsDuJour();
+  }
+  function dessinerMotsDuJour() {
+    const z = $("#notifs-jour"); if (!z) return;
+    const dateFr = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    z.innerHTML = (motsDuJour || []).map((j) => `
+      <article class="notif-jour">
+        <span class="notif-ico"><svg><use href="#t-livre"/></svg></span>
+        <div class="notif-texte"><span class="aide">Le mot du jour · ${esc(dateFr(j.date))}</span><strong>${esc(j.titre)}</strong><p>${esc(j.resume)}</p></div>
+        <div class="notif-actions">
+          <button class="btn plein petit" type="button" data-jour-lire="${esc(j.date)}">Lire la fiche</button>
+          ${j.fiche ? "" : `<button class="btn petit" type="button" data-jour-garder="${esc(j.date)}">Garder</button>`}
+          <button class="icone-btn" type="button" data-jour-fermer="${esc(j.date)}" aria-label="Fermer le mot du jour"><svg><use href="#i-croix"/></svg></button>
+        </div>
+      </article>`).join("");
+  }
+  $("#notifs-jour").addEventListener("click", async (e) => {
+    const l = e.target.closest("[data-jour-lire]"), g = e.target.closest("[data-jour-garder]"), f = e.target.closest("[data-jour-fermer]");
+    if (l) {
+      try { localStorage.setItem("memo-ouvrir", JSON.stringify({ jour: l.dataset.jourLire })); } catch {}
+      aller("outils", "memo");
+      setTimeout(() => { try { document.querySelector('#outils-zone iframe')?.contentWindow?.postMessage({ type: "memo-ouvrir" }, location.origin); } catch {} }, 800);
+    }
+    if (g) {
+      try { const r = await api("POST", "/memo/jour/" + g.dataset.jourGarder, { action: "garder" }); motsDuJour = motsDuJour.map((x) => x.date === g.dataset.jourGarder ? { ...x, fiche: r.fiche } : x); dessinerMotsDuJour(); toast("Gardé dans MEMO-SYNTH", "ok"); }
+      catch (er) { toast(er.message, "erreur"); }
+    }
+    if (f) {
+      try { await api("POST", "/memo/jour/" + f.dataset.jourFermer, { action: "fermer" }); motsDuJour = motsDuJour.filter((x) => x.date !== f.dataset.jourFermer); dessinerMotsDuJour(); }
+      catch (er) { toast(er.message, "erreur"); }
+    }
+  });
   // ---------- Menu : groupes repliables (l'état est gardé sur l'appareil) ----------
   const groupesRanges = lire("bs-moi-groupes") || {};
   document.querySelectorAll(".groupe-tete").forEach((b) => {
@@ -1789,6 +1844,7 @@
     document.title = (titreOutil || { accueil: "Mon espace", idees: "Idées", jeux: "Jeux", fichiers: "Fichiers", outils: "Outils", assistant: "Assistant", admin: "Admin du site" }[vue]) + " – BS";
     const precedente = vueActuelle;
     vueActuelle = vue;
+    if (vue === "accueil") chargerMotsDuJour();
     if (vue === "accueil") { if (precedente !== "accueil" || !$("#orbites").childElementCount) { dessinerOrbites(true); echelonner($(".chiffres")); echelonner($(".raccourcis")); $("#hub").dataset.sig = ""; } dessinerHub(); resume(); }
     if (vue === "jeux") dessinerJeux();
     if (vue === "outils") {
@@ -1913,6 +1969,7 @@
   const INTEGRES = [
     { id: "kickoff", nom: "Kickoff du midi", description: "Équipes équilibrées pour Rocket League, score en direct et stats du midi.", icone: "ballon", couleur: "#4DA3FF", page: "espace/kickoff.html", integre: true },
     { id: "chronos", nom: "CHRONOS", description: "Ton IA de création d'images : décris, joins un design, CHRONOS le crée et te propose des pistes. Gratuit, en 4B et 9B.", icone: "chronos", couleur: "#D9B26F", page: "espace/chronos.html", integre: true },
+    { id: "memo", nom: "MEMO-SYNTH", description: "Une liste de mots, et une fiche claire pour chacun, cherchée sur Wikipédia. Un mot nouveau chaque jour sur l'accueil.", icone: "livre", couleur: "#B8492C", page: "espace/memo.html", integre: true },
     { id: "courses", nom: "Courses & repas", description: "Recettes simples et équilibrées, ta semaine prévue et la liste de courses qui se fait toute seule.", icone: "repas", couleur: "#8BE15A", page: "espace/courses.html", integre: true },
   ];
   const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) || nom === "ballon" || nom === "chronos" ? nom : "etoile"}"/></svg>`;

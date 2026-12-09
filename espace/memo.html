@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#E4E7EA">
+<title>MEMO-SYNTH – Mon espace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+  /* Style Ardoise, le même que Mon espace */
+  :root {
+    --fond: #E4E7EA; --surface: #F2F4F5; --carte: #FFFFFF; --bord: #D3D8DC; --bord-fort: #B9C0C6;
+    --texte: #1F2328; --doux: #4B5158; --accent: #B8492C; color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--fond); color: var(--texte); font: 15.5px/1.55 "DM Sans", system-ui, sans-serif; }
+  button, input, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1, h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.1; }
+  h3 { font-size: 13.5px; font-weight: 600; color: var(--accent); margin: 0 0 6px; }
+  .page { width: min(1120px, 100%); margin: 0 auto; padding: 28px 24px 80px; display: grid; gap: 22px; }
+  @media (max-width: 640px) { .page { padding: 16px 14px 60px; } }
+  .aide { color: var(--doux); font-size: 14px; margin: 0; }
+  .tete h1 { font-size: clamp(32px, 5vw, 46px); }
+  .dans-espace .tete h1 { display: none; }
+  .dans-espace .page { padding-top: 18px; }
+  .tete p { margin: 6px 0 0; max-width: 62ch; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--bord-fort); background: var(--carte); color: var(--texte); font-weight: 600; font-size: 14.5px; cursor: pointer; }
+  .btn:hover { border-color: var(--texte); }
+  .btn.plein { background: var(--texte); color: #fff; border: 0; }
+  .btn.plein:hover { background: #000; }
+  .btn.danger { color: #A3301A; border-color: #E2B4A8; }
+  .btn.danger:hover { background: #FBEDE9; border-color: #A3301A; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn svg, .ico { width: 17px; height: 17px; flex: none; }
+  .icone-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--bord); background: var(--carte); cursor: pointer; color: var(--texte); }
+  .icone-btn:hover { border-color: var(--texte); }
+  input[type=text], input[type=search], textarea { width: 100%; background: var(--carte); border: 1px solid var(--bord-fort); border-radius: 10px; padding: 11px 13px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--texte); box-shadow: 0 0 0 3px rgba(31,35,40,.08); }
+  input::placeholder, textarea::placeholder { color: #6B7178; }
+
+  /* Recherche */
+  .chercheur { display: grid; gap: 12px; padding: 18px; border-radius: 16px; background: var(--carte); border: 1px solid var(--bord); }
+  .chercheur label { font-weight: 600; font-size: 14px; }
+  .chercheur textarea { min-height: 76px; resize: vertical; font-size: 16px; }
+  .chercheur .ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .progres { display: flex; flex-wrap: wrap; gap: 8px; }
+  .progres span { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--bord); font-size: 13.5px; }
+  .progres span i { width: 8px; height: 8px; border-radius: 50%; background: var(--bord-fort); }
+  .progres span.encours i { background: var(--accent); animation: battre 1s ease-in-out infinite; }
+  .progres span.ok i { background: #2E7D4F; } .progres span.ko i { background: #A3301A; }
+  @keyframes battre { 50% { opacity: .3; } }
+
+  /* Mot du jour */
+  .jour { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 16px; background: var(--carte); border: 1px solid var(--bord); box-shadow: inset 4px 0 0 var(--accent); }
+  .jour .badge-jour { width: 46px; height: 46px; border-radius: 12px; background: #FBEDE9; color: var(--accent); display: grid; place-items: center; }
+  .jour strong { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 22px; }
+  .jour p { margin: 2px 0 0; font-size: 14px; color: var(--doux); }
+  .jour .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 640px) { .jour { grid-template-columns: minmax(0, 1fr); } .jour .badge-jour { display: none; } }
+
+  /* Filtres et fiches */
+  .barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .barre input { flex: 1; min-width: 200px; height: 44px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bord); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--doux); cursor: pointer; }
+  .tag[aria-pressed="true"] { background: var(--texte); color: #fff; border-color: var(--texte); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .fiche-mini { display: grid; gap: 8px; align-content: start; padding: 16px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord); cursor: pointer; text-align: left; min-height: 150px; }
+  .fiche-mini:hover { border-color: var(--bord-fort); box-shadow: 0 10px 24px -18px rgba(31,35,40,.5); }
+  .fiche-mini strong { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 21px; line-height: 1.15; }
+  .fiche-mini p { margin: 0; font-size: 13.5px; color: var(--doux); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .fiche-mini .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: auto; font-size: 12px; color: var(--doux); }
+  .puce { padding: 2px 8px; border-radius: 999px; background: var(--surface); font-weight: 600; font-size: 11.5px; }
+  .vide { padding: 34px 20px; text-align: center; border: 1px dashed var(--bord-fort); border-radius: 16px; color: var(--doux); }
+
+  /* Fiche ouverte */
+  .volet { position: fixed; inset: 0; z-index: 20; display: grid; justify-items: end; background: rgba(31,35,40,.35); }
+  .volet-corps { width: min(720px, 100%); height: 100%; overflow-y: auto; background: var(--carte); padding: 26px 28px 40px; display: grid; gap: 18px; align-content: start; box-shadow: -20px 0 60px -30px rgba(31,35,40,.6); animation: glisse .25s ease-out; }
+  @keyframes glisse { from { transform: translateX(30px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .volet-corps { animation: none; } }
+  @media (max-width: 640px) { .volet-corps { padding: 18px 16px 30px; } }
+  .volet-tete { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+  .volet-tete h2 { font-size: clamp(28px, 4vw, 38px); }
+  .resume { font-size: 16.5px; line-height: 1.6; margin: 0; }
+  .bloc p { margin: 0; white-space: pre-wrap; font-size: 15px; line-height: 1.65; }
+  .sources { display: grid; gap: 4px; font-size: 13.5px; }
+  .sources a { color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .edition { display: grid; gap: 12px; }
+  .edition label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--doux); }
+  .edition textarea { min-height: 90px; resize: vertical; }
+  .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 16px; opacity: 0; z-index: 40; padding: 12px 18px; border-radius: 12px; background: var(--texte); color: #fff; font-weight: 600; font-size: 14px; transition: opacity .2s, translate .2s; pointer-events: none; max-width: calc(100vw - 32px); }
+  .toast.vu { opacity: 1; translate: -50% 0; }
+  .toast.erreur { background: #A3301A; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-livre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-etoile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="tete">
+    <h1>MEMO-SYNTH</h1>
+    <p class="aide">Écris une liste de mots : je cherche sur Wikipédia et le Wiktionnaire, puis j'en fais une fiche claire pour chacun. Tes fiches restent ici, tu peux les ouvrir, les modifier ou les supprimer.</p>
+  </header>
+
+  <div id="jour"></div>
+
+  <form class="chercheur" id="form">
+    <label for="mots">Les mots ou sujets à découvrir</label>
+    <textarea id="mots" placeholder="Par exemple : sérendipité, effet Dunning-Kruger, Cloudflare Workers, Lagrange" maxlength="600"></textarea>
+    <div class="ligne">
+      <p class="aide">Sépare-les par des virgules ou des retours à la ligne · 6 mots maximum à la fois.</p>
+      <button class="btn plein" type="submit" id="go"><svg class="ico"><use href="#i-loupe"/></svg>Chercher et créer les fiches</button>
+    </div>
+    <div class="progres" id="progres" aria-live="polite"></div>
+  </form>
+
+  <section aria-labelledby="titre-fiches" style="display:grid;gap:14px">
+    <div class="barre">
+      <h2 id="titre-fiches" style="font-size:26px;margin-right:auto">Mes fiches</h2>
+      <input type="search" id="filtre" placeholder="Filtrer : tape quelques lettres" aria-label="Filtrer les fiches">
+    </div>
+    <div class="tags" id="tags"></div>
+    <div class="grille" id="grille"><p class="aide">Chargement…</p></div>
+  </section>
+</div>
+
+<div class="volet" id="volet" hidden><div class="volet-corps" id="volet-corps" role="dialog" aria-modal="true" aria-labelledby="volet-titre"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  if (self !== top) document.documentElement.classList.add("dans-espace");   // dans l'espace, le titre est déjà au-dessus
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MOI = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
+  async function api(methode, chemin, corps) {
+    if (!MOI) throw new Error("Ouvre d'abord ton espace pour te connecter");
+    const r = await fetch(MOI.api.replace(/\/$/, "") + chemin, { method: methode, cache: "no-store", headers: { Authorization: "Bearer " + MOI.cle, ...(corps ? { "Content-Type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((d.erreur && d.erreur.message) || d.error || "Erreur " + r.status);
+    return d;
+  }
+  function toast(t, type) { const z = $("#toast"); z.textContent = t; z.className = "toast vu" + (type === "erreur" ? " erreur" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => { z.className = "toast"; }, 3200); }
+  const dateFr = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+  let fiches = [], jours = [], tagActif = "", ouverte = null, edition = false;
+
+  // ----- Fiches -----
+  async function charger() {
+    try { fiches = (await api("GET", "/memo")).fiches || []; } catch (e) { $("#grille").innerHTML = `<p class="vide">${esc(e.message)}</p>`; return; }
+    dessiner(); ouvrirDemandee();
+  }
+  function dessiner() {
+    const q = $("#filtre").value.trim().toLowerCase();
+    const tous = [...new Set(fiches.flatMap((f) => f.tags || []))].sort((a, b) => a.localeCompare(b, "fr"));
+    $("#tags").innerHTML = tous.length ? [`<button type="button" class="tag" data-tag="" aria-pressed="${!tagActif}">Toutes</button>`, ...tous.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}" aria-pressed="${tagActif === t}">${esc(t)}</button>`)].join("") : "";
+    const l = fiches.filter((f) => (!tagActif || (f.tags || []).includes(tagActif)) && (!q || (f.titre + " " + f.mot + " " + f.resume + " " + (f.tags || []).join(" ")).toLowerCase().includes(q)));
+    $("#grille").innerHTML = l.length ? l.map((f) => `<button type="button" class="fiche-mini" data-fiche="${esc(f.id)}">
+        <strong>${esc(f.titre)}</strong><p>${esc(f.resume)}</p>
+        <span class="meta">${(f.tags || []).map((t) => `<span class="puce">${esc(t)}</span>`).join("")}<span>${new Date(f.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></span></button>`).join("")
+      : `<p class="vide">${fiches.length ? "Aucune fiche ne correspond." : "Pas encore de fiche. Écris quelques mots ci-dessus pour commencer."}</p>`;
+  }
+  $("#filtre").addEventListener("input", dessiner);
+  $("#tags").addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) { tagActif = b.dataset.tag; dessiner(); } });
+  $("#grille").addEventListener("click", (e) => { const b = e.target.closest("[data-fiche]"); if (b) ouvrir(fiches.find((f) => f.id === b.dataset.fiche)); });
+
+  // ----- Recherche d'une liste de mots -----
+  $("#form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const mots = [...new Set($("#mots").value.split(/[\n,;]+/).map((x) => x.trim()).filter((x) => x.length > 1))].slice(0, 6);
+    if (!mots.length) { toast("Écris au moins un mot", "erreur"); return; }
+    $("#go").disabled = true;
+    $("#progres").innerHTML = mots.map((m) => `<span class="encours"><i></i>${esc(m)}</span>`).join("");
+    try {
+      const r = await Promise.race([api("POST", "/memo/chercher", { mots: mots.join("\n") }), new Promise((_, non) => setTimeout(() => non(new Error("La recherche prend trop de temps : réessaie avec moins de mots.")), 150000))]);
+      const ok = r.resultats.filter((x) => x.fiche);
+      $("#progres").innerHTML = r.resultats.map((x) => `<span class="${x.fiche ? "ok" : "ko"}"><i></i>${esc(x.mot)}${x.fiche ? "" : " : échec"}</span>`).join("");
+      fiches = [...ok.map((x) => x.fiche), ...fiches]; dessiner(); $("#mots").value = "";
+      toast(ok.length ? `${ok.length} fiche${ok.length > 1 ? "s" : ""} créée${ok.length > 1 ? "s" : ""}` : "Aucune fiche créée : réessaie", ok.length ? "" : "erreur");
+      if (ok.length === 1) ouvrir(ok[0].fiche);
+    } catch (er) { $("#progres").innerHTML = ""; toast(er.message, "erreur"); }
+    finally { $("#go").disabled = false; }
+  });
+
+  // ----- Fiche ouverte : lire, modifier, actualiser, copier, supprimer -----
+  function texteFiche(f) {
+    return [`# ${f.titre}`, f.resume, ...(f.sections || []).flatMap((s) => [`## ${s.titre}`, s.texte]), f.notes ? `## Mes notes\n${f.notes}` : "", (f.sources || []).length ? "Sources : " + f.sources.map((s) => s.url).join(" ") : ""].filter(Boolean).join("\n\n");
+  }
+  function ouvrir(f, duJour) {
+    if (!f) return;
+    ouverte = { ...f, duJour: !!duJour }; edition = false; dessinerVolet();
+    $("#volet").hidden = false; document.body.style.overflow = "hidden";
+    setTimeout(() => $("#volet-corps [data-fermer]")?.focus(), 30);
+  }
+  function fermer() { $("#volet").hidden = true; document.body.style.overflow = ""; ouverte = null; }
+  function dessinerVolet() {
+    const f = ouverte, z = $("#volet-corps");
+    if (edition) {
+      z.innerHTML = `<div class="volet-tete"><h2 id="volet-titre">Modifier la fiche</h2><button class="icone-btn" type="button" data-fermer aria-label="Fermer"><svg class="ico"><use href="#i-croix"/></svg></button></div>
+        <form class="edition" id="f-edition">
+          <label>Titre<input type="text" name="titre" value="${esc(f.titre)}" maxlength="100"></label>
+          <label>Résumé<textarea name="resume">${esc(f.resume)}</textarea></label>
+          ${(f.sections || []).map((s, k) => `<label>${esc(s.titre)}<textarea name="s${k}" rows="5">${esc(s.texte)}</textarea></label>`).join("")}
+          <label>Thèmes (séparés par des virgules)<input type="text" name="tags" value="${esc((f.tags || []).join(", "))}"></label>
+          <label>Mes notes<textarea name="notes" placeholder="Ce que tu veux ajouter pour toi">${esc(f.notes || "")}</textarea></label>
+          <div class="actions"><button class="btn plein" type="submit">Enregistrer</button><button class="btn" type="button" data-annuler>Annuler</button></div>
+        </form>`;
+      return;
+    }
+    z.innerHTML = `<div class="volet-tete"><div><p class="aide">${f.duJour ? "Le mot du jour · " + esc(dateFr(f.date)) : (f.tags || []).map(esc).join(" · ")}</p><h2 id="volet-titre">${esc(f.titre)}</h2></div><button class="icone-btn" type="button" data-fermer aria-label="Fermer"><svg class="ico"><use href="#i-croix"/></svg></button></div>
+      ${f.resume ? `<p class="resume">${esc(f.resume)}</p>` : ""}
+      ${(f.sections || []).map((s) => `<section class="bloc"><h3>${esc(s.titre)}</h3><p>${esc(s.texte)}</p></section>`).join("")}
+      ${f.notes ? `<section class="bloc"><h3>Mes notes</h3><p>${esc(f.notes)}</p></section>` : ""}
+      ${(f.sources || []).length ? `<section class="sources"><h3>Sources</h3>${f.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>`).join("")}</section>` : ""}
+      <div class="actions">
+        ${f.duJour ? `<button class="btn plein" type="button" data-garder-jour>Garder dans mes fiches</button>`
+          : `<button class="btn plein" type="button" data-modifier>Modifier</button><button class="btn" type="button" data-actualiser>Refaire la recherche</button>`}
+        <button class="btn" type="button" data-copier>Copier la fiche</button>
+        ${f.duJour ? "" : `<button class="btn danger" type="button" data-supprimer>Supprimer</button>`}
+      </div>`;
+  }
+  $("#volet").addEventListener("click", async (e) => {
+    if (e.target === $("#volet") || e.target.closest("[data-fermer]")) return fermer();
+    const f = ouverte; if (!f) return;
+    if (e.target.closest("[data-modifier]")) { edition = true; dessinerVolet(); return; }
+    if (e.target.closest("[data-annuler]")) { edition = false; dessinerVolet(); return; }
+    if (e.target.closest("[data-copier]")) { try { await navigator.clipboard.writeText(texteFiche(f)); toast("Fiche copiée"); } catch { prompt("Copie la fiche :", texteFiche(f)); } return; }
+    if (e.target.closest("[data-supprimer]")) {
+      if (!confirm(`Supprimer la fiche « ${f.titre} » ?`)) return;
+      try { await api("DELETE", "/memo/" + f.id); fiches = fiches.filter((x) => x.id !== f.id); fermer(); dessiner(); toast("Fiche supprimée"); } catch (er) { toast(er.message, "erreur"); }
+      return;
+    }
+    const act = e.target.closest("[data-actualiser]");
+    if (act) {
+      act.disabled = true; act.textContent = "Recherche en cours…";
+      try { const m = await api("POST", `/memo/${f.id}/actualiser`); fiches = fiches.map((x) => x.id === m.id ? m : x); ouverte = m; dessinerVolet(); dessiner(); toast("Fiche refaite"); }
+      catch (er) { toast(er.message, "erreur"); act.disabled = false; act.textContent = "Refaire la recherche"; }
+      return;
+    }
+    if (e.target.closest("[data-garder-jour]")) return garderJour(f.date);
+  });
+  $("#volet").addEventListener("submit", async (e) => {
+    if (e.target.id !== "f-edition") return; e.preventDefault();
+    const d = new FormData(e.target), f = ouverte;
+    const maj = { titre: d.get("titre"), resume: d.get("resume"), notes: d.get("notes"), tags: String(d.get("tags") || "").split(",").map((x) => x.trim()).filter(Boolean),
+      sections: (f.sections || []).map((s, k) => ({ titre: s.titre, texte: d.get("s" + k) })) };
+    try { const m = await api("PUT", "/memo/" + f.id, maj); fiches = fiches.map((x) => x.id === m.id ? m : x); ouverte = m; edition = false; dessinerVolet(); dessiner(); toast("Fiche enregistrée"); }
+    catch (er) { toast(er.message, "erreur"); }
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#volet").hidden) fermer(); });
+
+  // ----- Mot du jour -----
+  async function chargerJours() {
+    try { jours = (await api("GET", "/memo/jour")).jours || []; } catch { jours = []; }
+    const j = jours[0];
+    $("#jour").innerHTML = j ? `<div class="jour"><span class="badge-jour"><svg class="ico" style="width:22px;height:22px"><use href="#i-etoile"/></svg></span>
+      <div><span class="aide">Le mot du jour · ${esc(dateFr(j.date))}</span><br><strong>${esc(j.titre)}</strong><p>${esc(j.resume)}</p></div>
+      <div class="actions"><button class="btn plein" type="button" data-lire-jour="${esc(j.date)}">Lire la fiche</button>${j.fiche ? "" : `<button class="btn" type="button" data-garder="${esc(j.date)}">Garder</button>`}</div></div>` : "";
+    ouvrirDemandee();
+  }
+  async function garderJour(date) {
+    try {
+      const r = await api("POST", "/memo/jour/" + date, { action: "garder" });
+      if (r.enregistree) fiches = [r.enregistree, ...fiches];
+      jours = jours.map((x) => x.date === date ? { ...x, fiche: r.fiche } : x);
+      dessiner(); chargerJours(); toast("Ajouté à tes fiches");
+      if (ouverte?.duJour) { const f = fiches.find((x) => x.id === r.fiche); if (f) ouvrir(f); }
+    } catch (er) { toast(er.message, "erreur"); }
+  }
+  $("#jour").addEventListener("click", (e) => {
+    const l = e.target.closest("[data-lire-jour]"), g = e.target.closest("[data-garder]");
+    if (l) { const j = jours.find((x) => x.date === l.dataset.lireJour); if (j) j.fiche && fiches.some((f) => f.id === j.fiche) ? ouvrir(fiches.find((f) => f.id === j.fiche)) : ouvrir(j, true); }
+    if (g) garderJour(g.dataset.garder);
+  });
+  // Ouvert depuis l'accueil de l'espace : une fiche ou le mot du jour à afficher tout de suite
+  function ouvrirDemandee() {
+    let d = null; try { d = JSON.parse(localStorage.getItem("memo-ouvrir") || "null"); } catch {}
+    if (!d) return;
+    if (d.jour) { const j = jours.find((x) => x.date === d.jour); if (!j) return; localStorage.removeItem("memo-ouvrir"); ouvrir(j, true); }
+    else if (d.fiche) { const f = fiches.find((x) => x.id === d.fiche); if (!f) return; localStorage.removeItem("memo-ouvrir"); ouvrir(f); }
+  }
+  addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.type === "memo-ouvrir") ouvrirDemandee(); });
+
+  charger(); chargerJours();
+})();
+</script>
+</body>
+</html>
