@@ -617,11 +617,17 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 .fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px;perspective:900px}
 .fut{--bg1:#8a5a34;--bg2:#3a2213;--or:#f3c58f;--txt:#2a1608;position:relative;aspect-ratio:3/4.3;padding:14px 14px 12px;color:var(--txt);
   clip-path:polygon(50% 0,100% 5%,100% 88%,50% 100%,0 88%,0 5%);
-  background:radial-gradient(120% 80% at var(--mx,50%) 0%,rgba(255,255,255,.55),transparent 55%),linear-gradient(160deg,var(--or),var(--bg1) 55%,var(--bg2));
+  background:radial-gradient(120% 80% at var(--mx,50%) 0%,rgba(255,255,255,var(--brille,.55)),transparent 55%),linear-gradient(160deg,var(--or),var(--bg1) 55%,var(--bg2));
   display:grid;grid-template-rows:auto 1fr auto auto auto;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .25s ease-out;outline:none}
 .fut:focus-visible{filter:drop-shadow(0 0 6px var(--ok))}
 .fut.argent{--bg1:#9aa3ad;--bg2:#3c434b;--or:#eef2f6;--txt:#1d232a}
 .fut.or{--bg1:#c99a34;--bg2:#5a3e0b;--or:#fff0b8;--txt:#2b1d02}
+.fut.platine{--bg1:#2fb9c6;--bg2:#0c3d47;--or:#d8fbff;--txt:#06262c}
+.fut.diamant{--brille:.18;--bg1:#3d74e0;--bg2:#0b1d4f;--or:#7fa8f5;--txt:#f2f6ff}
+.fut.champion{--brille:.18;--bg1:#8a45d8;--bg2:#2a0d4f;--or:#b78af0;--txt:#fbf4ff}
+.fut.gc{--brille:.18;--bg1:#d6283f;--bg2:#3d0610;--or:#f2788a;--txt:#fff5f6}
+.fut.ssl{--txt:#1b1733;background:radial-gradient(120% 80% at var(--mx,50%) 0%,rgba(255,255,255,.7),transparent 55%),conic-gradient(from 200deg at 50% 45%,#ff9ff3,#8EC5FF,#7CE3A0,#FFE08A,#ff9ff3)}
+.fut.ssl::before{content:"";position:absolute;inset:5px;clip-path:inherit;background:linear-gradient(160deg,#ffffff,#e6e9f8 45%,#bcc3e6)}
 .fut.icone{--bg1:#3b2f8f;--bg2:#0c0a22;--or:#f6e7b4;--txt:#fbf3d6;background:radial-gradient(120% 80% at var(--mx,50%) 0%,rgba(255,240,200,.45),transparent 55%),conic-gradient(from 210deg at 50% 40%,#f6e7b4,#8C6BFF,#5FE0F2,#F2CF8A,#f6e7b4) border-box,linear-gradient(160deg,#2a1f6b,#0c0a22)}
 .fut.icone::before{content:"";position:absolute;inset:5px;clip-path:inherit;background:linear-gradient(160deg,#2c2275,#0d0b26 70%)}
 .fut>*{position:relative}
@@ -745,7 +751,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 
   <section class="step" id="fichesBox">
     <div class="sh"><span class="num">⭐</span><h2>Fiches joueurs</h2></div>
-    <p class="sd">La carte de chaque joueur, façon FIFA. Les six notes viennent du classement, converties sur 100 (le meilleur du groupe dans une stat a 99), et la note générale est leur moyenne. Tu peux en corriger une avec ✏️. Bronze, argent, or, et la carte Icône à partir de 85. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
+    <p class="sd">La carte de chaque joueur, façon FIFA. Les six notes viennent du classement, converties sur 100 (le meilleur du groupe dans une stat a 99), et la note générale est leur moyenne. Tu peux en corriger une avec ✏️. La couleur de la carte suit le rank du joueur, de Bronze à Supersonic Legend. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
     <div class="fiches" id="fiches"></div>
   </section>
 
@@ -2023,6 +2029,8 @@ const NOMS_ROLE={BUT:"Buteur",MEN:"Meneur",GAR:"Gardien",DÉM:"Démolisseur",GAG
    Avec peu de matchs, la note part du rank RL et rejoint peu à peu les vrais chiffres (à 5 matchs, 60 % vient du classement).
    NOTE GÉNÉRALE = (TIR + PAS + ARR + DÉM + VIC + MVP) ÷ 6. */
 const STATS_FICHE=["TIR","PAS","ARR","DÉM","VIC","MVP"];
+const CARTES_RANK=["bronze","argent","or","platine","diamant","champion","gc","ssl"];
+const NOMS_CARTES={bronze:"Bronze",argent:"Argent",or:"Or",platine:"Platine",diamant:"Diamant",champion:"Champion",gc:"Grand Champion",ssl:"Supersonic Legend"};
 function fichesJoueurs(){
   const S=computeStats();
   const brut=state.players.map(p=>{const s=S[p.id],n=s.sm||0;
@@ -2042,7 +2050,8 @@ function fichesJoueurs(){
     STATS_FICHE.forEach(k=>{if(m.st&&m.st[k]!=null)st[k]=m.st[k];});
     const ovr=Math.round(STATS_FICHE.reduce((t,k)=>t+st[k],0)/6);
     const top=STATS_FICHE.filter(k=>k!=="VIC").sort((x,y)=>st[y]-st[x])[0];
-    const tier=m.tier||(ovr>=85?"icone":ovr>=75?"or":ovr>=65?"argent":"bronze");
+    // la couleur de la carte suit le rank Rocket League du joueur
+    const tier=m.tier||CARTES_RANK[rankOf(p.rank).tier];
     return {p,s,ovr,st,role:m.role||SURNOMS_ROLE[top],tier,forme:s.streak>=3,manuel:!!(m.st&&Object.keys(m.st).length)||!!m.role||!!m.tier};
   }).sort((a,b)=>b.ovr-a.ovr);
 }
@@ -2068,7 +2077,7 @@ function editerFiche(id){
     <p class="fnote">Les notes viennent du classement. Laisse une case vide pour garder la valeur calculée (en gris). La note générale est la moyenne des six : <b id="fOvr">${auto.ovr}</b>.</p>
     <div class="fgrid">${Object.keys(auto.st).map(k=>`<label>${k}<input type="number" name="st_${k}" min="1" max="99" value="${val(k)}" placeholder="${auto.st[k]}"></label>`).join("")}</div>
     <div class="frow"><label>Rôle<select name="role"><option value="">Auto (${auto.role})</option>${Object.entries(NOMS_ROLE).map(([k,v])=>`<option value="${k}" ${m.role===k?"selected":""}>${k} · ${v}</option>`).join("")}</select></label>
-    <label>Carte<select name="tier"><option value="">Auto (selon la note)</option>${[["bronze","Bronze"],["argent","Argent"],["or","Or"],["icone","Icône"]].map(([k,v])=>`<option value="${k}" ${m.tier===k?"selected":""}>${v}</option>`).join("")}</select></label></div>
+    <label>Carte<select name="tier"><option value="">Auto (selon le rank)</option>${Object.entries(NOMS_CARTES).map(([k,v])=>`<option value="${k}" ${m.tier===k?"selected":""}>${v}</option>`).join("")}</select></label></div>
     <div class="fact"><button value="auto" class="btn">↺ Tout remettre en auto</button><button value="ok" class="btn primary">Enregistrer</button></div>
   </form>`;
   d.onclose=()=>{
