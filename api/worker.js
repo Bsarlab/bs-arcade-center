@@ -378,6 +378,14 @@ async function chronos(request, env, quoi, id) {
     const [d, f] = await Promise.all([env.DB.prepare("SELECT id, dossier, titre, maj, json FROM chronos_disc").all(), env.DB.prepare("SELECT id, nom, cree FROM chronos_dossiers").all()]);
     return json({ discussions: d.results.map((r) => ({ id: r.id, dossier: r.dossier, titre: r.titre, maj: r.maj, messages: JSON.parse(r.json) })), dossiers: f.results });
   }
+  // Liste légère des créations (images finies) pour les autres outils, comme Idées
+  if (quoi === "creations" && m === "GET") {
+    const d = await env.DB.prepare("SELECT id, titre, maj, json FROM chronos_disc ORDER BY maj DESC LIMIT 80").all(), l = [];
+    for (const r of d.results) { let ms = []; try { ms = JSON.parse(r.json); } catch {}
+      for (const x of ms) if (x && x.role === "chronos" && x.etat === "fini" && x.aImage && x.id) l.push({ id: x.id, disc: r.id, titre: r.titre || "", prompt: court(x.prompt, 300), maj: x.debut || r.maj }); }
+    l.sort((a, b) => b.maj - a.maj);
+    return json({ creations: l.slice(0, 120) });
+  }
   if (quoi === "disc" && id) {
     if (m === "PUT") {
       const t = await request.text(); if (t.length > 1800000) throw new Refus("Création trop lourde à synchroniser", 413);
@@ -465,23 +473,68 @@ function ficheIdee(o) {
   };
   if (o?.notes !== undefined) f.notes = t(o.notes, 4000);
   if (Number.isFinite(+o?.ordre)) f.ordre = Math.round(+o.ordre);   // place dans sa colonne du kanban
+  // créations CHRONOS rattachées à l'idée (seulement leur identifiant et leur titre)
+  if (Array.isArray(o?.visuels)) f.visuels = o.visuels.slice(0, 16).filter((v) => /^[a-z0-9]{4,40}$/i.test(v?.id || "")).map((v) => ({ id: v.id, titre: t(v.titre, 120) }));
   return f;
 }
 const CONSIGNE_IDEES = `Tu es le directeur créatif du site de jeux et de l'espace privé de Baptiste. Baptiste crée des petits jeux web (navigateur, souvent 3D avec Three.js, souvent multijoueur entre collègues avec un code de salon), un espace privé avec des outils perso (Kickoff du midi pour Rocket League, CHRONOS qui crée des images et des modèles 3D, Courses & repas), et une API Cloudflare (Workers, base D1, IA gratuite Workers AI).
 Tu proposes UNE idée originale, concrète et réalisable par une seule personne aidée par une IA. Pas de lieux communs : donne des détails précis, des exemples de situations, des chiffres de jeu (durée, nombre de joueurs, points).
-Réponds en français, tutoie Baptiste, en JSON strict et rien d'autre, avec exactement ces clés :
-{"titre": "nom court et accrocheur",
- "resume": "3 ou 4 phrases qui donnent envie",
- "fiche": "une ligne : type · joueurs · durée · style",
- "sections": [{"titre": "…", "texte": "…"}],
- "personnages": [{"nom": "…", "description": "une phrase", "prompt": "description visuelle détaillée en français pour CHRONOS : apparence, tenue, pose, style de rendu, fond"}],
- "etapes": ["étape concrète pour le construire", "…"]}`;
-const CONSIGNE_JEU = `Type demandé : un NOUVEAU JEU. Sections, dans cet ordre : "Comment on joue" (boucle de jeu détaillée, contrôles, objectif, comment on gagne), "Modes" (solo, multijoueur, variantes), "Ce qui le rend unique", "Ambiance et direction artistique", "Ce qu'on pourrait ajouter ensuite" (au moins 4 idées), "Pour le mettre sur le site" (fichiers, multijoueur, planète dans la galaxie, taille du chantier). Donne 3 à 5 personnages ou éléments visuels à créer avec CHRONOS. 6 à 9 étapes.`;
-const CONSIGNE_API = `Type demandé : une AMÉLIORATION de l'espace privé ou de l'API (nouvel outil, nouvelle fonction, automatisation…). Sections, dans cet ordre : "Le problème qu'elle règle", "Comment ça marche" (détaillé, avec un exemple d'utilisation), "Ce qu'on voit à l'écran", "Côté API" (routes, données gardées, IA gratuite si utile), "Ce qu'on pourrait ajouter ensuite" (au moins 3 idées), "Taille du chantier". Personnages : seulement si des visuels à créer avec CHRONOS sont utiles (icônes, illustrations, mascotte), sinon liste vide. 5 à 8 étapes.`;
-const CONSIGNE_DETAIL = `On te donne une idée déjà écrite. Garde le même titre et la même idée, mais rends la fiche beaucoup plus complète : développe chaque section (au moins 5 phrases chacune, avec des exemples précis, des chiffres, des cas particuliers), ajoute les sections utiles qui manquent (équilibrage, progression, sons, interface, risques…), donne 4 à 6 personnages ou visuels pour CHRONOS avec un prompt très détaillé, et 8 à 12 étapes. Même format JSON strict.`;
+Réponds en français, tutoie Baptiste. Pas de JSON, pas de markdown en gras. Respecte EXACTEMENT ce format, chaque balise au début d'une ligne :
+TITRE: nom court et accrocheur
+FICHE: type · joueurs · durée · style (une seule ligne)
+RESUME: 3 ou 4 phrases qui donnent envie
+## Titre de section
+Texte de la section (plusieurs phrases)
+## Titre de section suivante
+Texte…
+PERSONNAGE: nom | une phrase de description | description visuelle détaillée pour CHRONOS (apparence, tenue, pose, style de rendu, fond)
+ETAPE: une étape concrète pour le construire
+(une ligne PERSONNAGE par personnage, une ligne ETAPE par étape)`;
+const CONSIGNE_JEU = `Type demandé : un NOUVEAU JEU. Sections, dans cet ordre : "Comment on joue" (boucle de jeu, contrôles, objectif, comment on gagne), "Modes", "Ce qui le rend unique", "Ambiance et direction artistique", "Ce qu'on pourrait ajouter ensuite" (au moins 4 idées), "Pour le mettre sur le site" (fichiers, multijoueur, planète dans la galaxie, taille du chantier). 3 à 5 lignes PERSONNAGE. 6 à 8 lignes ETAPE.`;
+const CONSIGNE_API = `Type demandé : une AMÉLIORATION de l'espace privé ou de l'API (nouvel outil, nouvelle fonction, automatisation…). Sections, dans cet ordre : "Le problème qu'elle règle", "Comment ça marche" (avec un exemple d'utilisation), "Ce qu'on voit à l'écran", "Côté API" (routes, données gardées, IA gratuite si utile), "Ce qu'on pourrait ajouter ensuite" (au moins 3 idées), "Taille du chantier". Lignes PERSONNAGE seulement si des visuels à créer avec CHRONOS sont utiles (icônes, illustrations, mascotte). 5 à 7 lignes ETAPE.`;
+const CONSIGNE_DETAIL = `On te donne une idée déjà écrite. Garde le même titre et la même idée, mais rends la fiche beaucoup plus complète : développe chaque section (au moins 5 phrases chacune, avec des exemples précis, des chiffres, des cas particuliers), ajoute les sections utiles qui manquent (équilibrage, progression, sons, interface, risques…), 4 à 6 lignes PERSONNAGE avec une description visuelle très détaillée, et 8 à 12 lignes ETAPE. Même format exact.`;
+// Lit la réponse balisée de l'IA (accepte aussi un JSON, au cas où le modèle en renvoie un)
 function lireIdeeIA(t) {
-  const m = /\{[\s\S]*\}/.exec(t || ""); if (!m) return null;
-  try { const o = JSON.parse(m[0]); return o && (o.titre || o.resume) ? ficheIdee(o) : null; } catch { return null; }
+  t = String(t || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/\*\*/g, "").trim();
+  if (/^\s*[{`]/.test(t)) { const m = /\{[\s\S]*\}/.exec(t); if (m) try { const o = JSON.parse(m[0]); if (o && (o.titre || o.resume)) return ficheIdee(o); } catch {} }
+  const o = { sections: [], personnages: [], etapes: [] }; let section = null;
+  for (const brute of t.split(/\r?\n/)) {
+    const l = brute.trim(); if (!l) { if (section) section.texte += "\n"; continue; }
+    let m;
+    if ((m = /^TITRE\s*:\s*(.+)/i.exec(l))) { o.titre = m[1]; section = null; }
+    else if ((m = /^FICHE\s*:\s*(.+)/i.exec(l))) { o.fiche = m[1]; section = null; }
+    else if ((m = /^R[ÉE]SUM[ÉE]\s*:\s*(.+)/i.exec(l))) { o.resume = m[1]; section = { titre: "", texte: "" }; section.resume = true; }
+    else if ((m = /^#{1,4}\s*(.+)/.exec(l))) { section = { titre: m[1].replace(/[:#]+$/, "").trim(), texte: "" }; o.sections.push(section); }
+    else if ((m = /^PERSONNAGE\s*:\s*(.+)/i.exec(l))) { const [nom, description, prompt] = m[1].split("|").map((x) => x.trim()); o.personnages.push({ nom, description: description || "", prompt: prompt || description || "" }); section = null; }
+    else if ((m = /^[ÉE]TAPE\s*:\s*(.+)/i.exec(l))) { o.etapes.push(m[1]); section = null; }
+    else if (section && section.resume) o.resume += " " + l;
+    else if (section) section.texte += /^[-•*]\s+/.test(l) ? (section.texte ? "\n" : "") + l.replace(/^[-•*]\s+/, "• ") : (section.texte && !section.texte.endsWith("\n") ? " " : "") + l;
+  }
+  o.sections.forEach((x) => { x.texte = x.texte.replace(/\n{2,}/g, "\n").trim(); });
+  return o.titre && (o.resume || o.sections.length) ? ficheIdee(o) : null;
+}
+// Une idée déjà écrite, remise dans le même format texte (pour « Plus de détails »)
+function ideeEnTexte(f) {
+  return [`TITRE: ${f.titre}`, `FICHE: ${f.fiche || ""}`, `RESUME: ${f.resume || ""}`, ...(f.sections || []).flatMap((x) => [`## ${x.titre}`, x.texte]),
+    ...(f.personnages || []).map((x) => `PERSONNAGE: ${x.nom} | ${x.description} | ${x.prompt}`), ...(f.etapes || []).map((x) => `ETAPE: ${x}`)].join("\n");
+}
+// Appel à l'IA avec une limite de temps, pour ne jamais faire attendre sans fin
+async function texteIdee(env, consigne, contenu, max) {
+  let derniere = null;
+  for (const modele of MODELES_GRATUITS) {
+    try {
+      const r = await Promise.race([
+        env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max }),
+        new Promise((_, non) => setTimeout(() => non(new Error("trop long")), 75000)),
+      ]);
+      const t = typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || r?.output_text || (r?.response ? JSON.stringify(r.response) : "");
+      const f = lireIdeeIA(t);
+      if (f) return f;
+      derniere = new Error("réponse illisible de " + modele + " : " + String(t).slice(0, 120));
+    } catch (e) { derniere = e; }
+  }
+  console.error("Idées", String(derniere));
+  throw derniere || new Error("vide");
 }
 async function idees(request, env, id) {
   if (!env.DB) throw new Refus("Base de données non reliée", 500);
@@ -500,7 +553,7 @@ async function idees(request, env, id) {
     let consigne = CONSIGNE_IDEES + "\n" + (type === "api" ? CONSIGNE_API : CONSIGNE_JEU), contenu;
     if (c.detailler) {
       consigne = CONSIGNE_IDEES + "\n" + CONSIGNE_DETAIL;
-      contenu = "Idée à développer :\n" + JSON.stringify(ficheIdee(c.detailler)).slice(0, 9000);
+      contenu = "Idée à développer :\n" + ideeEnTexte(ficheIdee(c.detailler)).slice(0, 9000);
     } else {
       contenu = [
         envie ? `Envie de Baptiste : ${envie}` : "Aucune contrainte : surprends-le.",
@@ -509,8 +562,8 @@ async function idees(request, env, id) {
         `Graine de variété : ${Math.random().toString(36).slice(2, 8)}`,
       ].filter(Boolean).join("\n");
     }
-    let fiche = null, essai = 0;
-    while (!fiche && essai < 2) { essai++; try { fiche = lireIdeeIA(await texteIA(env, consigne, contenu, c.detailler ? 3800 : 2600)); } catch {} }
+    let fiche = null;
+    try { fiche = await texteIdee(env, consigne, contenu, c.detailler ? 2600 : 1700); } catch {}
     if (!fiche) throw new Refus("L'IA n'a pas réussi à écrire l'idée : réessaie dans un instant.", 502);
     return json({ ok: true, type, idee: fiche });
   }
@@ -639,11 +692,16 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "14", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "15", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
       // Compteur de parties : public (lu par la galaxie du site)
+      if (parts[0] === "public" && parts[1] === "diag-aeccb551529cef0a" && env.AI) {   // TEMPORAIRE : test du générateur d'idées
+        const t0 = Date.now(); let brut = "", f = null, err = null;
+        try { const r = await env.AI.run(MODELES_GRATUITS[0], { messages: [{ role: "system", content: CONSIGNE_IDEES + "\n" + CONSIGNE_JEU }, { role: "user", content: "Aucune contrainte." }], max_tokens: 1700 }); brut = typeof r?.response === "string" ? r.response : JSON.stringify(r).slice(0, 3000); f = lireIdeeIA(brut); } catch (e) { err = String(e); }
+        return json({ ms: Date.now() - t0, err, lu: !!f, titre: f?.titre, sections: f?.sections?.length, persos: f?.personnages?.length, etapes: f?.etapes?.length, debut: brut.slice(0, 1500) });
+      }
       if (parts[0] === "public") return await routesPubliques(request, env, parts);
       // Tout le reste demande la clé secrète
       const ip = request.headers.get("CF-Connecting-IP") || "";
