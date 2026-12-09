@@ -306,10 +306,19 @@ textarea:focus-visible{outline:none}
 .toast.erreur{border-color:rgba(233,121,90,.6);color:#F4C2B2}
 @keyframes toast{from{opacity:0;translate:-50% 14px;scale:.94}}
 .connexion{display:grid;place-items:center;height:100%;text-align:center;padding:30px;color:var(--sourd)}
+
+  /* Idées dans CHRONOS */
+  .idee-ligne { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .idee-ligne span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .idee-ligne small { font-size: 11px; opacity: .7; }
+  .vide-idees { margin: 2px 10px 8px; font-size: 12.5px; opacity: .65; }
+  #mini-toast { position: fixed; left: 50%; bottom: 28px; translate: -50% 20px; opacity: 0; z-index: 90; padding: 11px 16px; border-radius: 12px; background: #F4EEDC; color: #17140E; font: 600 13.5px Manrope, sans-serif; box-shadow: 0 16px 40px -14px rgba(0,0,0,.6); transition: opacity .2s, translate .2s; pointer-events: none; }
+  #mini-toast.vu { opacity: 1; translate: -50% 0; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-idee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-volet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
   <symbol id="i-volet-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></symbol>
@@ -350,6 +359,8 @@ textarea:focus-visible{outline:none}
     <div class="g-defile">
       <div class="s-tete"><span>Dossiers</span><button type="button" id="b-dossier" title="Nouveau dossier" aria-label="Nouveau dossier"><svg class="ico" style="width:16px;height:16px"><use href="#i-dossier-plus"/></svg></button></div>
       <div id="dossiers"></div>
+      <div class="s-tete"><span>Mes idées</span></div>
+      <div id="idees-chronos"></div>
       <div class="s-tete"><span>Récents</span></div>
       <div id="recents"></div>
     </div>
@@ -990,7 +1001,7 @@ textarea:focus-visible{outline:none}
     $("#d-sous").textContent = `${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""} · ${new Date(m.debut || Date.now()).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
     arreter3D();
     $("#d-corps").innerHTML = `<div class="scene${m.detoure || apercu ? " detoure" : ""}" id="scene">${apercu ? "" : `<img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}">`}<i class="rep a"></i><i class="rep b"></i><i class="rep c"></i><i class="rep d"></i></div>
-      <div class="actions"><button class="action principale" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger<svg style="width:13px;height:13px"><use href="#i-bas"/></svg></button><button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button><button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button><button class="action" type="button" data-apercu3d="${m.id}"><svg><use href="#i-cube"/></svg>${apercu ? "Voir l'image" : "Aperçu 3D"}</button><button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le brief</button></div>
+      <div class="actions"><button class="action principale" type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger<svg style="width:13px;height:13px"><use href="#i-bas"/></svg></button><button class="action" type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button class="action" type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button><button class="action" type="button" data-detour="${m.id}"><svg><use href="#i-detour"/></svg>${m.detoure ? "Fond retiré" : "Fond transparent"}</button><button class="action" type="button" data-apercu3d="${m.id}"><svg><use href="#i-cube"/></svg>${apercu ? "Voir l'image" : "Aperçu 3D"}</button><button class="action" type="button" data-copier="${m.id}"><svg><use href="#i-copier"/></svg>Copier le brief</button><button class="action" type="button" data-versidee="${m.id}"><svg><use href="#i-idee"/></svg>Ajouter à une idée</button></div>
       <div class="infos">
         <div class="grille-infos"><div><small>Direction</small><b>${esc(STYLES[m.style]?.[0] || "Libre")}</b></div><div><small>Format</small><b>${FORMATS[m.format]?.[0] || ""}</b></div><div><small>Coût</small><b>Gratuit</b></div></div>
         <div><h3>Ton brief</h3><p>${esc(m.prompt)}</p></div>
@@ -1230,6 +1241,55 @@ textarea:focus-visible{outline:none}
     dessinerListes(); dessinerFil(); synchroniser();
   }).catch(() => { dessinerFil(); toast("Historique indisponible sur ce navigateur", "erreur"); });
   chargerQuota(); majChoix(); majEnvoyer();
+
+  // ---------- Lien avec Idées : piocher un personnage d'une idée, ou ranger une image dans une idée ----------
+  let ideesListe = null;
+  async function chargerIdeesChronos(forcer) {
+    if (ideesListe && !forcer) return ideesListe;
+    try { ideesListe = (await api("GET", "/idees")).idees || []; } catch { ideesListe = ideesListe || []; }
+    dessinerIdeesChronos(); return ideesListe;
+  }
+  function dessinerIdeesChronos() {
+    const z = $("#idees-chronos"); if (!z) return;
+    const l = (ideesListe || []).filter((i) => i.statut !== "fait").slice(0, 12);
+    z.innerHTML = !ideesListe ? "" : l.length ? l.map((i) => `<button type="button" class="ligne idee-ligne" data-idee-chronos="${esc(i.id)}"><svg class="ico" style="width:15px;height:15px"><use href="#i-idee"/></svg><span>${esc(i.titre)}</span>${(i.personnages || []).length ? `<small>${i.personnages.length}</small>` : ""}</button>`).join("")
+      : `<p class="vide-idees">Tes idées du kanban apparaîtront ici.</p>`;
+  }
+  $("#idees-chronos").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-idee-chronos]"); if (!b) return;
+    const i = (ideesListe || []).find((x) => x.id === b.dataset.ideeChronos); if (!i) return;
+    const persos = i.personnages || [];
+    const html = `<div class="titre-menu">${esc(i.titre)}</div>` + (persos.length ? persos.map((x, k) => `<button type="button" data-v="${k}"><svg class="coche ico"><use href="#i-fleche"/></svg><span class="t">${esc(x.nom)}<small>${esc(x.description || "")}</small></span></button>`).join("")
+      : `<button type="button" data-v="resume"><svg class="coche ico"><use href="#i-fleche"/></svg><span class="t">Partir du résumé de l'idée<small>Aucun personnage n'est listé dans cette idée</small></span></button>`);
+    ouvrirMenu(b, html, (v) => {
+      const x = persos[+v], texte = v === "resume" ? `${i.titre} : ${i.resume || ""}` : (x.prompt || `${x.nom}, ${x.description}`);
+      champ.value = texte.slice(0, 2000); ajuster(); majEnvoyer(); champ.focus();
+      if (matchMedia("(max-width: 860px)").matches) document.body.classList.remove("menu-ouvert");
+    }, false);
+  });
+  async function rangerDansIdee(ancre, m) {
+    const l = await chargerIdeesChronos(true);
+    if (!l.length) { alert("Tu n'as pas encore d'idée : crée-en une dans Idées, depuis ton espace."); return; }
+    const html = `<div class="titre-menu">Ajouter cette image à…</div>` + l.slice(0, 20).map((i) => `<button type="button" data-v="${esc(i.id)}"><svg class="coche ico"><use href="#i-idee"/></svg><span class="t">${esc(i.titre)}<small>${(i.visuels || []).length} visuel${(i.visuels || []).length > 1 ? "s" : ""}</small></span></button>`).join("");
+    ouvrirMenu(ancre, html, (v) => {
+      (async () => {
+        const i = l.find((x) => x.id === v); if (!i) return;
+        try {
+          if (m.image && !m.imgSynchro) await envoyerImage(disc, m);   // l'image doit être dans l'API pour qu'Idées la voie
+          const visuels = [...(i.visuels || []).filter((x) => x.id !== m.id), { id: m.id, titre: disc?.titre || m.prompt?.slice(0, 80) || "Création CHRONOS" }];
+          const maj = await api("PUT", `/idees/${i.id}`, { visuels });
+          ideesListe = ideesListe.map((x) => x.id === maj.id ? maj : x);
+          prevenirCourt(`Image ajoutée à « ${i.titre} »`);
+        } catch (er) { prevenirCourt("Impossible d'ajouter l'image : " + er.message); }
+      })();
+    });
+  }
+  function prevenirCourt(t) {
+    let z = $("#mini-toast"); if (!z) { z = document.createElement("div"); z.id = "mini-toast"; z.setAttribute("role", "status"); document.body.appendChild(z); }
+    z.textContent = t; z.classList.add("vu"); clearTimeout(prevenirCourt.t); prevenirCourt.t = setTimeout(() => z.classList.remove("vu"), 3200);
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-versidee]"); if (!b) return; const m = trouver(b.dataset.versidee); if (m) rangerDansIdee(b, m); });
+  chargerIdeesChronos();
   // Venu de la page Idées : la description du personnage est déjà écrite dans le champ
   const preremplir = (texte) => { if (!texte) return; champ.value = String(texte).slice(0, 2000); ajuster(); majEnvoyer(); champ.focus(); };
   try { const t = localStorage.getItem("chronos-prompt-attente"); if (t) { localStorage.removeItem("chronos-prompt-attente"); preremplir(t); } } catch {}

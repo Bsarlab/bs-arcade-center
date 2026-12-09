@@ -699,7 +699,8 @@ export default {
       // Compteur de parties : public (lu par la galaxie du site)
       if (parts[0] === "public" && parts[1] === "diag-aeccb551529cef0a" && env.AI) {   // TEMPORAIRE : test du générateur d'idées
         const t0 = Date.now(); let brut = "", f = null, err = null;
-        try { const r = await env.AI.run(MODELES_GRATUITS[0], { messages: [{ role: "system", content: CONSIGNE_IDEES + "\n" + CONSIGNE_JEU }, { role: "user", content: "Aucune contrainte." }], max_tokens: 1700 }); brut = typeof r?.response === "string" ? r.response : JSON.stringify(r).slice(0, 3000); f = lireIdeeIA(brut); } catch (e) { err = String(e); }
+        const q = new URL(request.url).searchParams, modele = MODELES_GRATUITS[+q.get("m") || 0] || MODELES_GRATUITS[0], maxT = Math.min(3000, +q.get("t") || 300);
+        try { const r = await env.AI.run(modele, { messages: [{ role: "system", content: CONSIGNE_IDEES + "\n" + CONSIGNE_JEU }, { role: "user", content: "Aucune contrainte." }], max_tokens: maxT }); brut = typeof r?.response === "string" ? r.response : JSON.stringify(r).slice(0, 3000); f = lireIdeeIA(brut); } catch (e) { err = String(e); }
         return json({ ms: Date.now() - t0, err, lu: !!f, titre: f?.titre, sections: f?.sections?.length, persos: f?.personnages?.length, etapes: f?.etapes?.length, debut: brut.slice(0, 1500) });
       }
       if (parts[0] === "public") return await routesPubliques(request, env, parts);

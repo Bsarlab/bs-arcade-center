@@ -736,6 +736,27 @@
     .ajout-carte .icone-btn { width: 38px; height: 38px; border: 1px solid var(--bord); background: var(--carte); color: var(--texte); }
     .fiche-statut { max-width: 420px; }
 
+
+    .fiche-visuels { border-top: 1px solid var(--bord); padding-top: 16px; display: grid; gap: 10px; }
+    .visuels-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .visuels-tete h3 { margin: 0; color: var(--signal); font-size: 13.5px; font-weight: 600; }
+    .visuels { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .visuel { position: relative; margin: 0; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--bord); }
+    .visuel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .visuel .icone-btn { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; background: rgba(255,255,255,.9); border: 1px solid var(--bord); color: var(--texte); }
+    .visuel.manquant::after { content: "Image introuvable"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--doux); }
+    .carte-vignette { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface); pointer-events: none; }
+    .carte-vignette:not([src]) { visibility: hidden; height: 0; aspect-ratio: auto; }
+    .pioche { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); border: 1px solid var(--bord); border-radius: 18px; padding: 22px; background: var(--carte); color: var(--texte); display: grid; gap: 16px; }
+    .pioche:not([open]) { display: none; }
+    .pioche::backdrop { background: rgba(31,35,40,.4); backdrop-filter: blur(3px); }
+    .pioche-tete { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .pioche-tete h2 { margin: 0 0 4px; font-size: 24px; }
+    .pioche-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; overflow-y: auto; max-height: 60vh; padding: 2px; }
+    .pioche-img { display: grid; gap: 6px; padding: 6px; border-radius: 12px; border: 2px solid transparent; background: var(--surface); cursor: pointer; text-align: left; color: var(--texte); }
+    .pioche-img img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #E9ECEE; }
+    .pioche-img span { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pioche-img[aria-pressed="true"] { border-color: var(--signal); background: #FBEDE9; }
     /* ---------- Assistant façon Claude ---------- */
     .assistant { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0; min-height: calc(100vh - 116px); border: 1px solid var(--bord); border-radius: 18px; overflow: hidden; background: var(--carte); }
     .assistant.replie { grid-template-columns: 0 minmax(0, 1fr); }
@@ -1442,8 +1463,18 @@
     dessinerKanban(); dessinerFiche(ideeVue);
   }
   const colonne = (st) => idees.filter((i) => (i.statut || "a-creuser") === st).sort((a, b) => (a.ordre ?? 1e12) - (b.ordre ?? 1e12) || b.maj - a.maj);
+  // Vignettes des créations CHRONOS (chargées une fois, gardées en mémoire)
+  const vignettes = new Map();
+  function chargerVignettes(racine) {
+    racine.querySelectorAll("img[data-vignette]").forEach((img) => {
+      const id = img.dataset.vignette;
+      if (!vignettes.has(id)) vignettes.set(id, api("GET", "/chronos/img/" + id).then((r) => `data:${r.type};base64,${r.data}`).catch(() => ""));
+      vignettes.get(id).then((u) => { if (u) img.src = u; else img.closest(".visuel, .carte-vignette")?.classList.add("manquant"); });
+    });
+  }
   function dessinerKanban() {
     const z = $("#kanban"); if (!z) return;
+    setTimeout(() => chargerVignettes(z), 0);
     if (!idees) { z.innerHTML = COLONNES.map(() => `<div class="colonne"><div class="squelettes"><i></i><i></i></div></div>`).join(""); return; }
     z.innerHTML = COLONNES.map(([st, nom]) => {
       const l = colonne(st);
@@ -1454,6 +1485,7 @@
             <span class="carte-type t-${esc(i.type)}">${esc(NOMS_TYPE[i.type] || "Idée")}</span>
             <strong>${esc(i.titre)}</strong>
             ${i.resume ? `<p>${esc(i.resume.length > 130 ? i.resume.slice(0, 127) + "…" : i.resume)}</p>` : ""}
+            ${(i.visuels || []).length ? `<img class="carte-vignette" data-vignette="${esc(i.visuels[0].id)}" alt="">` : ""}
             ${(i.personnages || []).length ? `<small>${i.personnages.length} personnage${i.personnages.length > 1 ? "s" : ""} pour CHRONOS</small>` : ""}
           </article>`).join("")}</div>
         <form class="ajout-carte" data-ajout="${st}">
@@ -1467,6 +1499,7 @@
   function dessinerFiche(i) {
     const z = $("#idee-fiche"); if (!z) return;
     z.classList.toggle("vide-fiche", !i && !generation);
+    setTimeout(() => chargerVignettes(z), 0);
     if (generation) { z.innerHTML = `<div class="fiche-attente"><div class="squelettes"><i></i><i></i><i></i></div><p class="aide">L'IA écrit une fiche complète : 20 à 40 secondes.</p></div>`; return; }
     if (!i) { z.innerHTML = `<div class="fiche-vide"><svg aria-hidden="true"><use href="#t-idee"/></svg><p><strong>Génère une idée, ou ouvre une carte du tableau.</strong> La fiche décrit comment ça marche, ce qu'on pourrait ajouter, les personnages à créer avec CHRONOS et les étapes pour le construire.</p></div>`; return; }
     const sections = (i.sections || []).map((x) => `<section class="fiche-bloc"><h3>${esc(x.titre)}</h3><p>${esc(x.texte)}</p></section>`).join("");
@@ -1482,11 +1515,17 @@
       ${i.resume ? `<p class="fiche-resume">${esc(i.resume)}</p>` : ""}
       ${gardee ? `<div class="fiche-statut" role="group" aria-label="Colonne de l'idée">${COLONNES.map(([k, v]) => `<button type="button" data-statut="${k}" aria-pressed="${(i.statut || "a-creuser") === k}">${v}</button>`).join("")}</div>` : ""}
       ${sections ? `<div class="fiche-grille">${sections}</div>` : ""}
-      ${persos}${etapes}
+      ${persos}
+      <section class="fiche-visuels"><div class="visuels-tete"><h3>Visuels CHRONOS</h3><button type="button" class="lien-action" data-idee-action="piocher">Piocher dans mes créations</button></div>
+        ${(i.visuels || []).length ? `<div class="visuels">${i.visuels.map((v) => `<figure class="visuel"><img data-vignette="${esc(v.id)}" alt="${esc(v.titre)}"><button type="button" class="icone-btn" data-retirer-visuel="${esc(v.id)}" aria-label="Retirer ce visuel"><svg><use href="#i-croix"/></svg></button></figure>`).join("")}</div>`
+          : `<p class="aide">Aucun visuel pour l'instant. Pioche une création, ou ajoute une image depuis CHRONOS avec « Ajouter à une idée ».</p>`}
+      </section>
+      ${etapes}
       ${gardee ? `<label class="fiche-notes"><span>Mes notes</span><textarea id="idee-notes" rows="3" placeholder="Ce que tu en penses, ce que tu changerais…">${esc(i.notes || "")}</textarea></label>` : ""}
       <div class="actions fiche-actions">
-        ${gardee ? `<button class="btn plein" type="button" data-idee-action="detailler">${sections ? "Plus de détails" : "Écrire la fiche complète"}</button><button class="btn danger" type="button" data-idee-action="supprimer">Supprimer</button>`
-          : `<button class="btn plein" type="button" data-idee-action="garder">Garder dans « À creuser »</button><button class="btn" type="button" data-idee-action="autre">Une autre</button><button class="btn" type="button" data-idee-action="detailler">Plus de détails</button>`}
+        <button class="btn plein" type="button" data-idee-action="detailler">${sections ? "Plus de détails" : "Écrire la fiche complète"}</button>
+        <button class="btn" type="button" data-idee-action="autre">Une autre idée</button>
+        <button class="btn danger" type="button" data-idee-action="supprimer">Supprimer</button>
       </div>`;
   }
   async function genererIdee(detailler) {
@@ -1495,10 +1534,18 @@
     try {
       const existants = [...(await chargerJeux()).map((j) => j.titre), ...INTEGRES.map((o) => o.nom), ...outils().map((o) => o.nom)];
       const avant = ideeVue;
-      const r = await api("POST", "/idees/generer", detailler ? { type: avant.type === "api" ? "api" : "jeu", detailler: avant } : { type: typeIdee, envie: $("#idee-envie").value.trim(), existants });
-      ideeVue = detailler && avant?.gardee ? { ...avant, ...r.idee, gardee: true } : { ...r.idee, type: r.type };
-      // une idée gardée et détaillée est enregistrée tout de suite
-      if (detailler && avant?.gardee) { const m = await api("PUT", "/idees/" + avant.id, ideeVue); remplacerIdee(m); ideeVue = { ...m, gardee: true }; toast("Fiche complétée et enregistrée", "ok"); }
+      const demande = api("POST", "/idees/generer", detailler ? { type: avant.type === "api" ? "api" : "jeu", detailler: avant } : { type: typeIdee, envie: $("#idee-envie").value.trim(), existants });
+      const r = await Promise.race([demande, new Promise((_, non) => setTimeout(() => non(new Error("L'IA met trop de temps à répondre : réessaie dans un instant.")), 120000))]);
+      await chargerIdees();
+      if (detailler && avant?.gardee) {
+        // fiche complétée : elle remplace l'ancienne, à la même place du kanban
+        const m = await api("PUT", "/idees/" + avant.id, { ...r.idee, statut: avant.statut, ordre: avant.ordre, visuels: avant.visuels, notes: avant.notes });
+        remplacerIdee(m); ideeVue = { ...m, gardee: true }; toast("Fiche complétée et enregistrée", "ok");
+      } else {
+        // chaque idée générée arrive directement en haut de « À creuser » : on peut la déplacer ou la supprimer
+        const m = await ajouterIdee({ ...r.idee, type: r.type }, "a-creuser");
+        ideeVue = { ...m, gardee: true }; history.replaceState(null, "", "#idees/" + m.id); toast("Nouvelle idée ajoutée dans « À creuser »", "ok");
+      }
     } catch (e) { toast(e.message, "erreur"); }
     finally { generation = false; $("#idee-go").disabled = false; dessinerFiche(ideeVue); dessinerKanban(); }
   }
@@ -1536,6 +1583,35 @@
   }
   $("#kanban").addEventListener("keydown", (e) => { const c = e.target.closest(".carte-idee"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirCarte(c.dataset.idee); } });
 
+
+  // ----- Pioche : choisir des créations CHRONOS pour l'idée ouverte -----
+  async function ouvrirPioche() {
+    if (!ideeVue?.gardee) return;
+    let d = $("#pioche"); if (!d) { d = document.createElement("dialog"); d.id = "pioche"; d.className = "pioche"; document.body.appendChild(d); }
+    const choisis = new Set((ideeVue.visuels || []).map((v) => v.id));
+    d.innerHTML = `<div class="pioche-tete"><div><h2>Mes créations CHRONOS</h2><p class="aide">Touche une image pour l'ajouter à « ${esc(ideeVue.titre)} » ou l'en retirer.</p></div><button class="icone-btn" type="button" data-fermer-pioche aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
+      <div class="pioche-grille" id="pioche-grille"><div class="squelettes"><i></i><i></i></div></div>
+      <div class="actions"><button class="btn plein" type="button" data-valider-pioche>Valider</button></div>`;
+    d.showModal();
+    let creations = [];
+    try { creations = (await api("GET", "/chronos/creations")).creations || []; } catch (e) { $("#pioche-grille").innerHTML = `<p class="erreur">${esc(e.message)}</p>`; }
+    if (!creations.length && !$("#pioche-grille .erreur")) $("#pioche-grille").innerHTML = `<p class="aide">Pas encore de création synchronisée. Crée une image dans CHRONOS, elle apparaîtra ici.</p>`;
+    else if (creations.length) {
+      $("#pioche-grille").innerHTML = creations.map((c) => `<button type="button" class="pioche-img" data-pioche="${esc(c.id)}" aria-pressed="${choisis.has(c.id)}" title="${esc(c.prompt || c.titre)}"><img data-vignette="${esc(c.id)}" alt="${esc(c.titre)}" loading="lazy"><span>${esc(c.titre || "Création")}</span></button>`).join("");
+      chargerVignettes(d);
+    }
+    d.onclick = async (e) => {
+      const b = e.target.closest("[data-pioche]");
+      if (b) { const id = b.dataset.pioche; choisis.has(id) ? choisis.delete(id) : choisis.add(id); b.setAttribute("aria-pressed", String(choisis.has(id))); return; }
+      if (e.target.closest("[data-fermer-pioche]") || e.target === d) { d.close(); return; }
+      if (e.target.closest("[data-valider-pioche]")) {
+        const anciens = new Map((ideeVue.visuels || []).map((v) => [v.id, v]));
+        const visuels = [...choisis].map((id) => anciens.get(id) || { id, titre: (creations.find((c) => c.id === id) || {}).titre || "Création CHRONOS" });
+        try { const m = await api("PUT", "/idees/" + ideeVue.id, { visuels }); remplacerIdee(m); ideeVue = { ...m, gardee: true }; d.close(); dessinerFiche(ideeVue); dessinerKanban(); toast("Visuels mis à jour", "ok"); }
+        catch (er) { toast(er.message, "erreur"); }
+      }
+    };
+  }
   // ----- Glisser-déposer (souris et doigt) -----
   let glisse = null;
   $("#kanban").addEventListener("pointerdown", (e) => {
@@ -1613,8 +1689,15 @@
       setTimeout(() => { try { $("#studio-cadre iframe")?.contentWindow?.postMessage({ type: "chronos-prompt", texte }, location.origin); } catch {} }, 600);
       return;
     }
+    const ret = e.target.closest("[data-retirer-visuel]");
+    if (ret && ideeVue?.gardee) {
+      try { const m = await api("PUT", "/idees/" + ideeVue.id, { visuels: (ideeVue.visuels || []).filter((v) => v.id !== ret.dataset.retirerVisuel) }); remplacerIdee(m); ideeVue = { ...m, gardee: true }; dessinerFiche(ideeVue); dessinerKanban(); }
+      catch (er) { toast(er.message, "erreur"); }
+      return;
+    }
     if (!act) return;
     const a = act.dataset.ideeAction;
+    if (a === "piocher") return ouvrirPioche();
     if (a === "fermer") { ideeVue = null; history.replaceState(null, "", "#idees"); dessinerFiche(null); dessinerKanban(); return; }
     if (a === "autre") return genererIdee(false);
     if (a === "detailler") return genererIdee(true);
