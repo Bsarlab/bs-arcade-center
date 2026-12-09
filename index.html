@@ -581,20 +581,22 @@ function creerAstre(d, type, R, graine) {
   const etiquette = document.createElement("div"); etiquette.className = "etiquette" + (type === "page" ? " page" : ""); etiquette.innerHTML = `<b></b><small></small>`;
   etiquette.querySelector("b").textContent = d.titre; etiquette.querySelector("small").textContent = d.tag || "";
   document.getElementById("etiquettes").appendChild(etiquette);
-  const a = { donnees: d, type, R, groupe: pl.groupe, pl, halo, anneau, cible, etiquette, survol: 0, couleur: d.couleur || "#F2CF8A", spin: (type === "jeu" ? .35 : .12) / Math.sqrt(R) * (graine % 2 > 1 ? -1 : 1) };
+  const a = { donnees: d, type, R, groupe: pl.groupe, pl, halo, anneau, cible, etiquette, survol: 0, couleur: d.couleur || "#F2CF8A", spin: (0.18 + ((graine * 0.6180339) % 1) * 0.55) / Math.sqrt(R) * (graine % 2 > 1 ? -1 : 1) };  // chaque planète tourne sur elle-même à sa propre vitesse
   cible.userData.astre = a; astres.push(a); return a;
 }
 function placerAstres(liste, parties) {
-  // taille de 1 à 2,7 selon la part des parties ; tout le monde à égalité tant qu'il n'y a pas de données
+  // taille de 2,8 à 4,4 selon la part des parties ; tout le monde à égalité tant qu'il n'y a pas de données
   const max = Math.max(0, ...liste.map((p) => parties[p.id] || 0));
   liste.forEach((p, i) => {
     const part = max ? Math.sqrt((parties[p.id] || 0) / max) : .45;
-    const R = 1 + part * 1.7;
+    const R = 2.8 + part * 1.6;
     const bras = i % REGLAGES.bras, r = 15 + (i / Math.max(1, liste.length - 1)) * (REGLAGES.rayon - 22);
-    const angle = bras / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement;
+    const angle = bras / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement + i * 2.39996;  // réparties tout autour du cœur
     const a = creerAstre({ ...p, planete: p.planete || ORDRE_APPARENCES[i % ORDRE_APPARENCES.length], parties: parties[p.id] || 0 }, "jeu", R, 3.1 + i * 7.77);
     // orbite autour du cœur : plus la planète est lourde, plus elle est lente
-    a.orbite = { r, angle, y: (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.6), vitesse: 0.055 / Math.pow(R, 1.5) };
+    // vitesse propre à chaque planète : plus elle est lourde et loin du cœur, plus elle est lente, plus un petit écart unique
+    const unique = 0.75 + ((i * 0.6180339 + 0.31) % 1) * 0.6;
+    a.orbite = { r, angle, y: (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.6), vitesse: 0.16 / Math.pow(R / 2.8, 1.5) * Math.pow(15 / r, 0.6) * unique };
   });
 }
 // Les pages en haut de l'écran : grandes, immobiles, elles tournent seulement sur elles-mêmes
@@ -758,7 +760,8 @@ function boucle() {
     const actif = a === survole || a === focus, jeu = a.type === "jeu";
     a.survol += ((actif ? 1 : 0) - a.survol) * Math.min(1, dt * 8);
     // orbite autour du cœur (les grosses planètes, plus lourdes, vont moins vite)
-    if (jeu && enMouvement && !CALME) a.orbite.angle += a.orbite.vitesse * dt;
+    // toutes les planètes restent en mouvement ; seule celle qu'on regarde s'arrête pour la visite
+    if (jeu && !CALME && a !== focus) a.orbite.angle += a.orbite.vitesse * dt;
     if (jeu) a.groupe.position.set(Math.cos(a.orbite.angle) * a.orbite.r, a.orbite.y, Math.sin(a.orbite.angle) * a.orbite.r);
     a.groupe.scale.setScalar(a.R * (1 + a.survol * (jeu ? 0.22 : 0.08)));
     // rotation sur elle-même, nuages et lave animés
