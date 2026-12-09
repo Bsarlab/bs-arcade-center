@@ -639,6 +639,24 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 .fut-stats div{display:flex;align-items:baseline;justify-content:center;gap:4px}
 .fut-stats b{font-family:var(--display);font-size:18px;font-weight:700}
 .fut-stats span{font-size:11px;font-weight:800;opacity:.8}
+.fut-edit{position:absolute;top:10px;right:50%;translate:50% 0;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:13px;cursor:pointer;opacity:0;transition:opacity .2s}
+.fut:hover .fut-edit,.fut:focus-within .fut-edit,.fut-edit:focus-visible{opacity:1}
+@media (hover:none){.fut-edit{opacity:1}}
+.fut-main{position:absolute;bottom:22px;right:20px;font-size:12px;opacity:.7}
+.fdlg{margin:auto;border:1px solid var(--line2);border-radius:20px;background:#14161c;color:var(--text);padding:0;width:min(440px,calc(100vw - 24px))}
+.fdlg::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.fform{display:grid;gap:14px;padding:20px}
+.fhead{display:flex;align-items:center;justify-content:space-between}.fhead h3{font-family:var(--display);font-weight:500;font-size:22px}
+.fhead .x{background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer}
+.fnote{font-size:12.5px;color:var(--mute)}
+.fform label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--mute)}
+.fform input,.fform select{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:9px 10px;font:inherit;font-size:15px}
+.fform input::placeholder{color:rgba(239,233,222,.35)}
+.fform input:focus,.fform select:focus{outline:2px solid var(--ok);outline-offset:1px}
+.fbig input{font-family:var(--display);font-size:28px;padding:6px 12px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fact{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.fact .btn.primary{margin-top:0}
 .fut-pied{grid-row:5;text-align:center;font-size:10.5px;font-weight:700;opacity:.75;padding-bottom:12px}
 </style>
 </head>
@@ -727,7 +745,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 
   <section class="step" id="fichesBox">
     <div class="sh"><span class="num">⭐</span><h2>Fiches joueurs</h2></div>
-    <p class="sd">La carte de chaque joueur, façon FIFA : une note sur 100 (rank + résultats du midi) et six stats tirées de ses matchs. Bronze, argent, or, et la carte Icône à partir de 85. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
+    <p class="sd">La carte de chaque joueur, façon FIFA : une note sur 100 et six stats, calculées toutes seules ou réglées par toi avec ✏️. Bronze, argent, or, et la carte Icône à partir de 85. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
     <div class="fiches" id="fiches"></div>
   </section>
 
@@ -2011,8 +2029,12 @@ function fichesJoueurs(){
     const conf=s.sm>=3,confJ=s.j>=3;
     const st={TIR:stat("TIR",b.tir,conf),PAS:stat("PAS",b.pas,conf),ARR:stat("ARR",b.arr,conf),DÉM:stat("DÉM",b.dem,conf),VIC:stat("VIC",b.vic,confJ),MVP:stat("MVP",b.mvp,confJ)};
     const top=Object.entries(st).filter(([k])=>k!=="VIC").sort((a,b)=>b[1]-a[1])[0][0];
-    const tier=ovr>=85?"icone":ovr>=75?"or":ovr>=65?"argent":"bronze";
-    return {p,s,ovr,st,role:SURNOMS_ROLE[top],tier,forme:s.streak>=3};
+    // Valeurs fixées à la main dans l'éditeur de fiche : elles remplacent le calcul automatique
+    const m=p.fut||{};
+    if(m.ovr!=null)ovr=m.ovr;
+    Object.keys(st).forEach(k=>{if(m.st&&m.st[k]!=null)st[k]=m.st[k];});
+    const tier=m.tier||(ovr>=85?"icone":ovr>=75?"or":ovr>=65?"argent":"bronze");
+    return {p,s,ovr,st,role:m.role||SURNOMS_ROLE[top],tier,forme:s.streak>=3,manuel:!!(p.fut&&Object.keys(p.fut).length)};
   }).sort((a,b)=>b.ovr-a.ovr);
 }
 function ficheHTML(f){
@@ -2023,11 +2045,41 @@ function ficheHTML(f){
     <div class="fut-nom">${esc(p.name)}</div>
     <div class="fut-stats">${Object.entries(f.st).map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>
     <div class="fut-pied">${f.s.j?`${f.s.j} match${f.s.j>1?"s":""} · ${Math.round(f.s.v/f.s.j*100)} % de victoires`:"Pas encore de match"}</div>
+    <button class="fut-edit" type="button" data-fiche="${p.id}" aria-label="Modifier la fiche de ${esc(p.name)}" title="Modifier la fiche">✏️</button>${f.manuel?`<span class="fut-main" title="Notes réglées à la main">✍️</span>`:""}
   </article>`;
+}
+/* Éditeur de fiche : note générale, six stats, rôle et couleur de carte, réglés à la main */
+function editerFiche(id){
+  const p=state.players.find(x=>x.id===id);if(!p)return;
+  const auto=(()=>{const sauve=p.fut;p.fut=null;const f=fichesJoueurs().find(x=>x.p.id===id);p.fut=sauve;return f;})();
+  const m=p.fut||{},val=(k)=>m.st&&m.st[k]!=null?m.st[k]:"";
+  let d=$("ficheDlg");if(!d){d=document.createElement("dialog");d.id="ficheDlg";d.className="fdlg";document.body.appendChild(d);}
+  d.innerHTML=`<form method="dialog" class="fform">
+    <div class="fhead"><h3>Fiche de ${esc(p.name)}</h3><button value="annuler" class="x" aria-label="Fermer">✕</button></div>
+    <p class="fnote">Laisse une case vide pour garder le calcul automatique (valeur grisée).</p>
+    <label class="fbig">Note générale<input type="number" name="ovr" min="1" max="99" value="${m.ovr??""}" placeholder="${auto.ovr}"></label>
+    <div class="fgrid">${Object.keys(auto.st).map(k=>`<label>${k}<input type="number" name="st_${k}" min="1" max="99" value="${val(k)}" placeholder="${auto.st[k]}"></label>`).join("")}</div>
+    <div class="frow"><label>Rôle<select name="role"><option value="">Auto (${auto.role})</option>${Object.entries(NOMS_ROLE).map(([k,v])=>`<option value="${k}" ${m.role===k?"selected":""}>${k} · ${v}</option>`).join("")}</select></label>
+    <label>Carte<select name="tier"><option value="">Auto (selon la note)</option>${[["bronze","Bronze"],["argent","Argent"],["or","Or"],["icone","Icône"]].map(([k,v])=>`<option value="${k}" ${m.tier===k?"selected":""}>${v}</option>`).join("")}</select></label></div>
+    <div class="fact"><button value="auto" class="btn">↺ Tout remettre en auto</button><button value="ok" class="btn primary">Enregistrer</button></div>
+  </form>`;
+  d.onclose=()=>{
+    if(d.returnValue==="auto"){delete p.fut;}
+    else if(d.returnValue==="ok"){
+      const f=new FormData(d.querySelector("form")),n=v=>{v=String(v||"").trim();if(v==="")return null;return Math.max(1,Math.min(99,Math.round(+v)||1));};
+      const fut={};const o=n(f.get("ovr"));if(o!=null)fut.ovr=o;
+      const st={};Object.keys(auto.st).forEach(k=>{const v=n(f.get("st_"+k));if(v!=null)st[k]=v;});if(Object.keys(st).length)fut.st=st;
+      if(f.get("role"))fut.role=f.get("role");if(f.get("tier"))fut.tier=f.get("tier");
+      if(Object.keys(fut).length)p.fut=fut;else delete p.fut;
+    }else return;
+    save();renderFiches();toast(d.returnValue==="auto"?`↺ Fiche de ${p.name} remise en automatique`:`✅ Fiche de ${p.name} enregistrée`);
+  };
+  d.returnValue="";d.showModal();d.querySelector("[name=ovr]").focus();
 }
 function renderFiches(){
   const box=$("fiches");if(!box)return;
   box.innerHTML=state.players.length?fichesJoueurs().map(ficheHTML).join(""):`<div class="empty">Ajoute des joueurs pour voir leurs fiches.</div>`;
+  box.querySelectorAll("[data-fiche]").forEach(b=>b.onclick=e=>{e.stopPropagation();editerFiche(+b.dataset.fiche);});
   if(!reduceMotion&&matchMedia("(hover: hover)").matches)box.querySelectorAll(".fut").forEach(el=>{
     el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
       el.style.setProperty("--rx",(-y*14)+"deg");el.style.setProperty("--ry",(x*16)+"deg");el.style.setProperty("--mx",(x*100+50)+"%");};
