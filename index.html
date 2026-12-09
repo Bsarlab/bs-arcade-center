@@ -47,10 +47,27 @@ button{cursor:pointer;background:none;border:0;padding:0}
 #scene.survol{cursor:pointer}
 
 /* ---------- en-tête discret ---------- */
-.entete{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:max(18px,env(safe-area-inset-top)) 22px 0;pointer-events:none}
+.entete{position:fixed;z-index:9;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:max(18px,env(safe-area-inset-top)) 22px 0;pointer-events:none}
 .marque{pointer-events:auto;display:grid;gap:2px;text-decoration:none}
 .marque b{font:500 clamp(22px,2.6vw,30px)/1 "Fraunces",Georgia,serif;letter-spacing:-.01em}
 .marque span{font-size:13px;color:var(--sourd);max-width:34ch}
+.droite{display:flex;align-items:flex-start;gap:16px}
+.menu-planete{position:relative;pointer-events:auto}
+.b-planete{position:relative;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.b-planete:hover{transform:scale(1.07)}
+.b-planete:focus-visible{outline:2px solid var(--or);outline-offset:4px}
+.b-planete .globe{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#FFE9BE,#E2A85A 38%,#7A3F22 72%,#1A0D0A);box-shadow:inset -6px -5px 10px rgba(0,0,0,.55),0 0 22px rgba(242,207,138,.28);clip-path:polygon(0 0,100% 0,100% 42%,0 58%);transition:clip-path .35s}
+.b-planete::before{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#C9D3FF,#5F78D8 40%,#1D2560 75%,#05060E);box-shadow:inset -6px -5px 10px rgba(0,0,0,.55);clip-path:polygon(0 62%,100% 46%,100% 100%,0 100%);transition:clip-path .35s,translate .35s}
+.b-planete .anneau{position:absolute;inset:0;margin:auto;width:50px;height:14px;border-radius:50%;border:1.5px solid rgba(242,207,138,.85);rotate:-12deg;transition:rotate .45s cubic-bezier(.2,.8,.2,1)}
+.b-planete[aria-expanded="true"]::before{translate:0 4px}
+.b-planete[aria-expanded="true"] .anneau{rotate:168deg}
+.menu-pages{position:absolute;right:0;top:60px;min-width:230px;padding:8px;border-radius:20px;background:linear-gradient(165deg,rgba(18,22,46,.92),rgba(7,9,20,.95));border:1px solid var(--ligne-forte);backdrop-filter:blur(18px);box-shadow:0 30px 70px rgba(0,0,0,.55);display:grid;gap:2px;transform-origin:top right;animation:ouvreMenu .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes ouvreMenu{from{opacity:0;transform:scale(.92) translateY(-6px)}}
+.menu-pages button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;text-align:left;transition:background .2s}
+.menu-pages button:hover,.menu-pages button:focus-visible{background:rgba(170,190,255,.08);outline:none}
+.menu-pages i{width:12px;height:12px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,#05060E);box-shadow:0 0 10px var(--c)}
+.menu-pages b{display:block;font:500 16px/1.2 "Fraunces",serif}
+.menu-pages small{display:block;font-size:12px;color:var(--pale)}
 .aide{pointer-events:none;font-size:12.5px;color:var(--pale);text-align:right;transition:opacity .6s}
 @media (max-width:700px){.aide{display:none}.marque span{display:none}}
 
@@ -99,7 +116,11 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .carte .infos b{font-size:14px;font-weight:700}
 .carte .technos{display:flex;flex-wrap:wrap;gap:6px}
 .carte .technos span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ligne);color:#C9CFEA}
-.carte.volet{top:22px;bottom:calc(90px + env(safe-area-inset-bottom));translate:none;width:min(520px,calc(100% - 44px));max-height:none;display:flex;flex-direction:column;overflow:hidden}
+/* Le jeu s'ouvre par-dessus la galaxie, en plein écran, sans quitter la page */
+.partie{position:fixed;inset:0;z-index:50;background:#02030A;opacity:0;transition:opacity .35s}
+.partie.visible{opacity:1}
+.partie iframe{width:100%;height:100%;border:0;display:block}
+.carte.volet{top:84px;bottom:calc(90px + env(safe-area-inset-bottom));translate:none;width:min(520px,calc(100% - 44px));max-height:none;display:flex;flex-direction:column;overflow:hidden}
 .volet-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--ligne)}
 .volet-tete>div{display:grid;gap:8px}
 .carte.volet .fermer{position:static}
@@ -122,7 +143,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .carte{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));translate:none;max-height:56vh;transform:translateY(30px)}
   .carte .visuel{aspect-ratio:21/9}
   .carte.ouverte{transform:none}
-  .carte.volet{top:12px;left:12px;right:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
+  .carte.volet{top:76px;left:12px;right:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
   .carte .corps{padding:4px 18px 18px}
 }
 
@@ -142,7 +163,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 
 <header class="entete">
   <a class="marque" href="./" aria-label="BS arcade center, accueil"><b>BS arcade center</b><span id="accroche-site">Des jeux faits maison, à lancer en un clic.</span></a>
-  <p class="aide" id="aide">Glisse pour tourner · molette ou pincement pour zoomer<br>Clique sur une étoile pour découvrir un jeu</p>
+  <div class="droite">
+    <p class="aide" id="aide">Glisse pour tourner · molette ou pincement pour zoomer<br>Clique sur une planète pour découvrir un jeu</p>
+    <!-- Menu en forme de planète coupée par son anneau : Contact, Mon compte, Classements -->
+    <div class="menu-planete">
+      <button class="b-planete" type="button" id="b-planete" aria-label="Menu" aria-expanded="false" aria-controls="menu-pages"><i class="globe"></i><i class="anneau"></i></button>
+      <div class="menu-pages" id="menu-pages" hidden></div>
+    </div>
+  </div>
 </header>
 
 <nav class="barre" aria-label="Jeux et pages">
@@ -151,6 +179,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </nav>
 
 <article class="carte" id="carte" aria-live="polite" aria-hidden="true"></article>
+<div class="partie" id="partie" hidden></div>
 <div class="chargement" id="chargement"><div><i></i><span>La galaxie s'allume…</span></div></div>
 
 <script type="module">
@@ -572,12 +601,17 @@ const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 let contact = { email: "", telephone: "", reseaux: "" };
 function remplirBarre() {
   const jeux = astres.filter((a) => a.type === "jeu"), sites = astres.filter((a) => a.type === "page");
-  $("liste").innerHTML = jeux.map((a) => `<button class="nav-astre" type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i>${esc(a.donnees.titre)}</button>`).join("")
-    + `<span class="separateur" aria-hidden="true"></span>` + sites.map((a) => `<button class="nav-astre site" type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i>${esc(a.donnees.titre)}</button>`).join("");
+  // La barre du bas ne montre que les jeux ; les pages sont dans le menu planète en haut à droite
+  $("liste").innerHTML = jeux.map((a) => `<button class="nav-astre" type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i>${esc(a.donnees.titre)}</button>`).join("");
+  $("menu-pages").innerHTML = sites.map((a) => `<button type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i><span><b>${esc(a.donnees.titre)}</b><small>${esc(a.donnees.tag)}</small></span></button>`).join("");
 }
+function menuPages(ouvrir) { $("menu-pages").hidden = !ouvrir; $("b-planete").setAttribute("aria-expanded", String(ouvrir)); }
+$("b-planete").addEventListener("click", (e) => { e.stopPropagation(); menuPages($("menu-pages").hidden); });
+$("menu-pages").addEventListener("click", (e) => { const b = e.target.closest("[data-astre]"); if (b) { menuPages(false); choisir(astres[+b.dataset.astre]); } });
+addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu-planete")) menuPages(false); });
 $("liste").addEventListener("click", (e) => { const b = e.target.closest("[data-astre]"); if (b) choisir(astres[+b.dataset.astre]); });
 $("b-ensemble").addEventListener("click", () => vueEnsemble());
-addEventListener("keydown", (e) => { if (e.key === "Escape") vueEnsemble(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") { menuPages(false); vueEnsemble(); } });
 
 const icone = { jouer: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`, fermer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>` };
 function ouvrirCarte(a) {
@@ -609,7 +643,8 @@ $("carte").addEventListener("click", (e) => { if (e.target.closest("[data-fermer
 addEventListener("message", (e) => {
   if (e.origin !== location.origin || e.data?.type !== "bs-galaxie") return;
   const jeu = (id) => astres.find((x) => x.type === "jeu" && x.donnees.id === id);
-  if (e.data.jouer) { const a = jeu(e.data.jouer); location.href = a ? a.donnees.lien : "classique.html?mode=jeu#jouer-" + encodeURIComponent(e.data.jouer); }
+  if (e.data.quitter) quitterJeu();
+  else if (e.data.jouer) { const a = jeu(e.data.jouer); lancerJeu(a ? a.donnees.lien : "classique.html?mode=jeu#jouer-" + encodeURIComponent(e.data.jouer)); }
   else if (e.data.astre && jeu(e.data.astre)) choisir(jeu(e.data.astre));
   else vueEnsemble();
 });
@@ -728,7 +763,24 @@ function boucle() {
   if (opaciteHaut > 0.02) { sceneHaut.traverse((o) => { if (o.material?.uniforms?.uFade) o.material.uniforms.uFade.value = opaciteHaut; else if (o.isSprite) o.material.opacity = 0.14 * opaciteHaut; }); renderer.clearDepth(); renderer.render(sceneHaut, camHaut); }
 }
 renderer.setAnimationLoop(boucle);
-document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden ? null : boucle));
+document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden || enPartie ? null : boucle));
+
+/* Lancer un jeu : il s'ouvre en plein écran par-dessus la galaxie (la 3D se met en pause pendant la partie) */
+let enPartie = false;
+function lancerJeu(lienJeu) {
+  const z = $("partie"); if (enPartie) return;
+  enPartie = true; renderer.setAnimationLoop(null);
+  z.innerHTML = `<iframe title="Jeu" src="${esc(lienJeu)}" allow="fullscreen; autoplay; gamepad; clipboard-write; local-network-access" allowfullscreen></iframe>`;
+  z.hidden = false; requestAnimationFrame(() => z.classList.add("visible"));
+  z.querySelector("iframe").focus();
+}
+function quitterJeu() {
+  const z = $("partie"); if (!enPartie) return;
+  enPartie = false; z.classList.remove("visible");
+  setTimeout(() => { z.hidden = true; z.innerHTML = ""; }, 350);
+  renderer.setAnimationLoop(boucle);
+}
+$("carte").addEventListener("click", (e) => { const j = e.target.closest("a.jouer[href*='mode=jeu']"); if (j) { e.preventDefault(); lancerJeu(j.getAttribute("href")); } });
 
 /* =====================================================================
    11. DÉMARRAGE : jeux de l'admin (site.json), sinon le tableau ci-dessus

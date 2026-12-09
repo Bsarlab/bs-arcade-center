@@ -1480,7 +1480,11 @@ $("lecteur").addEventListener("close", () => {
   if (jeuActuel) window.BS_PLATEFORME?.apresJeu?.(jeuActuel.id);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   // Depuis la galaxie : fermer le jeu ramène dans la galaxie, sur la planète du jeu
-  if (immersion === "jeu") { location.replace("index.html?jeu=" + encodeURIComponent(jeuActuel?.id || "")); return; }
+  if (immersion === "jeu") {
+    if (parent !== window) { try { parent.postMessage({ type: "bs-galaxie", quitter: true }, location.origin); } catch {} }
+    else location.replace("index.html?jeu=" + encodeURIComponent(jeuActuel?.id || ""));
+    return;
+  }
   if (location.hash.startsWith("#jouer-") && jeuActuel) history.replaceState(null, "", "#/jeu/" + jeuActuel.id);
   jeuActuel = null;
   if (pageActuelle === "jeux") majListeJeux();
