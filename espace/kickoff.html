@@ -585,6 +585,61 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:30px;letter
 body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain-o 1.2s steps(6) infinite}
 @keyframes grain-o{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(3%,3%)}}
 @media (prefers-reduced-motion:reduce){body::after{animation:none}}
+
+/* ---------- Tournoi ---------- */
+.tsetup{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px}
+.tsetup .btn.primary{margin-top:0}
+.tlab{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:8px}
+.tinfo{font-size:14px;line-height:1.5;color:var(--text)}.tinfo span{color:var(--mute);font-size:13px}
+.teqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.teq{padding:12px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.02))}
+.teq.champ{box-shadow:0 0 0 2px var(--laiton),0 0 40px -8px var(--laiton)}
+.ten{font-family:var(--display);font-size:18px;color:var(--c)}.ten small{font-family:var(--body);font-size:11px;color:var(--mute);margin-left:6px}
+.tej{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.tef{font-size:12px;color:var(--mute)}
+.ttabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+.tms{display:grid;gap:8px}
+.tm2{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.tm2.encours{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.tm2.fini{opacity:.75}
+.tph{font-size:12px;color:var(--mute)}.tph b{color:var(--ok)}
+.tsc{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+.tn{flex:1;text-align:right;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn.d{text-align:left}
+.tin{display:flex;align-items:center;gap:6px}.tin b{font-family:var(--display);font-size:24px;min-width:26px;text-align:center}.tin i{color:var(--mute);font-style:normal}
+.tin button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--text);cursor:pointer;font-size:16px}
+.tin button:hover{border-color:var(--ok)}
+.tres{font-family:var(--display);font-size:22px}.tres b{font-weight:400;color:var(--mute)}.tres b.w{color:var(--text);font-weight:700}
+.tedit{background:none;border:0;color:var(--mute);font-size:12px;cursor:pointer;text-decoration:underline}
+.tchamp{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:16px 18px;margin-bottom:16px;border-radius:16px;font-size:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 25%,transparent),rgba(217,178,111,.18));border:1px solid var(--laiton)}
+.tchamp b{font-family:var(--display);font-size:24px}.tchamp span{font-size:13px;color:var(--mute);flex-basis:100%}
+@media (max-width:640px){.tm2{grid-template-columns:1fr;text-align:center}.tm2 .btn,.tedit{justify-self:center}}
+
+/* ---------- Fiches façon FIFA ---------- */
+.fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px;perspective:900px}
+.fut{--bg1:#8a5a34;--bg2:#3a2213;--or:#f3c58f;--txt:#2a1608;position:relative;aspect-ratio:3/4.3;padding:14px 14px 12px;color:var(--txt);
+  clip-path:polygon(50% 0,100% 5%,100% 88%,50% 100%,0 88%,0 5%);
+  background:radial-gradient(120% 80% at var(--mx,50%) 0%,rgba(255,255,255,.55),transparent 55%),linear-gradient(160deg,var(--or),var(--bg1) 55%,var(--bg2));
+  display:grid;grid-template-rows:auto 1fr auto auto auto;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .25s ease-out;outline:none}
+.fut:focus-visible{filter:drop-shadow(0 0 6px var(--ok))}
+.fut.argent{--bg1:#9aa3ad;--bg2:#3c434b;--or:#eef2f6;--txt:#1d232a}
+.fut.or{--bg1:#c99a34;--bg2:#5a3e0b;--or:#fff0b8;--txt:#2b1d02}
+.fut.icone{--bg1:#3b2f8f;--bg2:#0c0a22;--or:#f6e7b4;--txt:#fbf3d6;background:radial-gradient(120% 80% at var(--mx,50%) 0%,rgba(255,240,200,.45),transparent 55%),conic-gradient(from 210deg at 50% 40%,#f6e7b4,#8C6BFF,#5FE0F2,#F2CF8A,#f6e7b4) border-box,linear-gradient(160deg,#2a1f6b,#0c0a22)}
+.fut.icone::before{content:"";position:absolute;inset:5px;clip-path:inherit;background:linear-gradient(160deg,#2c2275,#0d0b26 70%)}
+.fut>*{position:relative}
+.fut-haut{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;justify-items:center;width:46px;gap:2px;margin:8px 0 0 6px}
+.fut-ovr{font-family:var(--display);font-weight:700;font-size:38px;line-height:.9}
+.fut-role{font-weight:800;font-size:13px;letter-spacing:.04em}
+.fut-rk{margin-top:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.fut-forme{font-size:16px}
+.fut-photo{position:absolute;top:22px;right:12px;width:62%;aspect-ratio:1;display:grid;place-items:center;border-radius:50% 50% 18% 18%;overflow:hidden;
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%)}
+.fut-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.fut-init{font-family:var(--display);font-size:44px;font-weight:600;opacity:.55}
+.fut-nom{grid-row:3;text-align:center;font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.01em;padding:6px 0 4px;border-bottom:1px solid color-mix(in srgb,var(--txt) 30%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fut-stats{grid-row:4;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;padding:8px 4px 4px}
+.fut-stats div{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.fut-stats b{font-family:var(--display);font-size:18px;font-weight:700}
+.fut-stats span{font-size:11px;font-weight:800;opacity:.8}
+.fut-pied{grid-row:5;text-align:center;font-size:10.5px;font-weight:700;opacity:.75;padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -646,6 +701,12 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
     <div class="scorebox" id="scoreBox"></div>
   </section>
 
+  <section class="step" id="tournoiBox">
+    <div class="sh"><span class="num">🏆</span><h2>Tournoi express</h2></div>
+    <p class="sd">Quand vous êtes nombreux : le bot forme des équipes équilibrées avec les présents, prépare tous les matchs et le tableau, puis la finale. Note chaque score, le classement du tournoi se met à jour tout seul.</p>
+    <div id="tournoi"></div>
+  </section>
+
   <section class="step" id="liveBox">
     <div class="sh"><span class="num">03</span><h2>Score en direct</h2>
       <div class="aside"><span class="lstat" id="lstat"><i></i><span>Désactivé</span></span><button class="btn" id="liveBtn">⚡ Activer le direct</button><a class="btn" id="openTab" target="_blank" rel="noopener" hidden title="Le direct est plus fiable quand la page est ouverte seule">↗ Plein onglet</a></div>
@@ -662,6 +723,12 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
     </div>
     <p class="sd">Qui gagne le plus, qui marque, qui fait les passes et les arrêts. Les records en haut, puis le classement complet (victoires, % de victoire, points moyens, MVP, série et forme sur les 5 derniers matchs).</p>
     <div id="standings"></div>
+  </section>
+
+  <section class="step" id="fichesBox">
+    <div class="sh"><span class="num">⭐</span><h2>Fiches joueurs</h2></div>
+    <p class="sd">La carte de chaque joueur, façon FIFA : une note sur 100 (rank + résultats du midi) et six stats tirées de ses matchs. Bronze, argent, or, et la carte Icône à partir de 85. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
+    <div class="fiches" id="fiches"></div>
   </section>
 
   <section class="step" id="histBox">
@@ -870,7 +937,7 @@ function renderPlayers(){
   box.querySelectorAll(".pc").forEach(el=>{
     el.onclick=()=>{const id=+el.dataset.id;
       state.present=state.present.includes(id)?state.present.filter(x=>x!==id):[...state.present,id];
-      state.format=null;save();renderPlayers();renderFormats();autoDraft();};
+      state.format=null;save();renderPlayers();renderFormats();autoDraft();if(!state.tournoi)renderTournoi();};
     if(!reduceMotion){
       el.onpointermove=e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
         el.style.setProperty("--ry",((x-.5)*16)+"deg");el.style.setProperty("--rx",((.5-y)*16)+"deg");
@@ -1797,6 +1864,177 @@ async function copyVisual(btn){
   reset();
 }
 
+
+/* ================= 🏆 Tournoi express =================
+   Les présents sont répartis en équipes équilibrées (même note que le bot : rank + classement all-time + duos).
+   2 équipes : finale en 2 manches gagnantes. 3 à 5 équipes : championnat puis finale entre les 2 premiers.
+   6 équipes et plus : 2 poules, demi-finales croisées, puis finale. */
+const NOMS_EQUIPES=["Les Turbos","Flip Reset","Les Aériens","Ceiling Shot","Les Démolisseurs","Air Dribble","Team Boost","Les Kickoffeurs"];
+const COULEURS_EQUIPES=["#4DA3FF","#FF9F43","#7CE3A0","#C9B8FF","#FF7A8A","#5FE0F2","#F2CF8A","#E9795A"];
+const eqJoueurs=e=>e.ids.map(id=>state.players.find(p=>p.id===id)).filter(Boolean);
+function formerEquipes(joueurs,taille){
+  apprendre();FORM=formMap();
+  const T=Math.max(2,Math.floor(joueurs.length/taille)),eq=Array.from({length:T},()=>[]);
+  const tri=joueurs.slice().sort((a,b)=>effMMR(b)-effMMR(a));
+  tri.forEach((p,i)=>{const tour=Math.floor(i/T),pos=i%T;(i<T*taille?eq[tour%2?T-1-pos:pos]:null)?.push(p);});
+  // joueurs en trop : dans les équipes les plus faibles
+  tri.slice(T*taille).forEach(p=>eq.slice().sort((a,b)=>strength(a)-strength(b))[0].push(p));
+  // échanges pour rapprocher au maximum la force de toutes les équipes
+  const ecart=()=>{const f=eq.map(strength);return Math.max(...f)-Math.min(...f);};
+  for(let tour=0;tour<60;tour++){
+    let mieux=null,base=ecart();
+    for(let a=0;a<T;a++)for(let b=a+1;b<T;b++)for(let i=0;i<eq[a].length;i++)for(let j=0;j<eq[b].length;j++){
+      [eq[a][i],eq[b][j]]=[eq[b][j],eq[a][i]];const e=ecart();if(e<base-1&&(!mieux||e<mieux.e))mieux={a,b,i,j,e};[eq[a][i],eq[b][j]]=[eq[b][j],eq[a][i]];}
+    if(!mieux)break;const {a,b,i,j}=mieux;[eq[a][i],eq[b][j]]=[eq[b][j],eq[a][i]];
+  }
+  return eq;
+}
+function lancerTournoi(){
+  const joueurs=present(),taille=state.tTaille||2;
+  if(joueurs.length<taille*2){toast(`Il faut au moins ${taille*2} présents pour un tournoi en ${taille}c${taille}`);return;}
+  const eq=formerEquipes(joueurs,taille).map((t,i)=>({n:i,nom:NOMS_EQUIPES[i%8],c:COULEURS_EQUIPES[i%8],ids:t.map(p=>p.id),force:Math.round(strength(t))}));
+  const T=eq.length,matchs=[];let id=1;
+  const rr=(liste,phase)=>{for(let i=0;i<liste.length;i++)for(let j=i+1;j<liste.length;j++)matchs.push({id:id++,a:liste[i],b:liste[j],sa:0,sb:0,fini:false,phase});};
+  if(T===2){for(let k=0;k<3;k++)matchs.push({id:id++,a:0,b:1,sa:0,sb:0,fini:false,phase:"Finale · manche "+(k+1)});}
+  else if(T<=5)rr(eq.map(e=>e.n),"Championnat");
+  else{const fort=eq.slice().sort((a,b)=>b.force-a.force).map(e=>e.n),A=[],B=[];fort.forEach((n,i)=>((i%4===0||i%4===3)?A:B).push(n));
+    eq.forEach(e=>e.poule=A.includes(e.n)?"A":"B");rr(A,"Poule A");rr(B,"Poule B");}
+  // ordre de passage : on évite qu'une équipe joue deux fois de suite
+  const ordre=[],reste=matchs.slice();let derniers=[];
+  while(reste.length){let k=reste.findIndex(m=>!derniers.includes(m.a)&&!derniers.includes(m.b));if(k<0)k=0;const m=reste.splice(k,1)[0];ordre.push(m);derniers=[m.a,m.b];}
+  state.tournoi={id:Date.now(),taille,equipes:eq,matchs:ordre,champion:null,compter:state.tCompter!==false,t:Date.now()};
+  save();renderTournoi();toast(`🏆 Tournoi lancé : ${T} équipes`);
+  $("tournoiBox").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
+}
+function classementPoule(phase){
+  const t=state.tournoi,L={};
+  t.matchs.filter(m=>m.phase===phase&&m.fini).forEach(m=>{
+    [[m.a,m.sa,m.sb],[m.b,m.sb,m.sa]].forEach(([e,p,c])=>{const x=L[e]=L[e]||{e,j:0,v:0,pts:0,bp:0,bc:0};x.j++;x.bp+=p;x.bc+=c;if(p>c){x.v++;x.pts+=3;}});
+  });
+  const ids=[...new Set(t.matchs.filter(m=>m.phase===phase).flatMap(m=>[m.a,m.b]))];
+  return ids.map(e=>L[e]||{e,j:0,v:0,pts:0,bp:0,bc:0}).sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp);
+}
+function avancerTournoi(){
+  const t=state.tournoi,fini=ph=>t.matchs.filter(m=>m.phase===ph).every(m=>m.fini),existe=ph=>t.matchs.some(m=>m.phase===ph);
+  let id=Math.max(...t.matchs.map(m=>m.id))+1;
+  if(t.equipes.length===2){
+    const man=t.matchs.filter(m=>m.fini),va=man.filter(m=>m.sa>m.sb).length,vb=man.length-va;
+    if(va>=2||vb>=2){t.matchs=t.matchs.filter(m=>m.fini);t.champion=va>vb?0:1;}
+  }else if(t.equipes.length<=5){
+    if(fini("Championnat")&&!existe("Finale")){const c=classementPoule("Championnat");t.matchs.push({id:id++,a:c[0].e,b:c[1].e,sa:0,sb:0,fini:false,phase:"Finale"});}
+  }else{
+    if(fini("Poule A")&&fini("Poule B")&&!existe("Demi-finale")){const A=classementPoule("Poule A"),B=classementPoule("Poule B");
+      t.matchs.push({id:id++,a:A[0].e,b:B[1].e,sa:0,sb:0,fini:false,phase:"Demi-finale"},{id:id++,a:B[0].e,b:A[1].e,sa:0,sb:0,fini:false,phase:"Demi-finale"});}
+    if(existe("Demi-finale")&&fini("Demi-finale")&&!existe("Finale")){const d=t.matchs.filter(m=>m.phase==="Demi-finale").map(m=>m.sa>m.sb?m.a:m.b);
+      t.matchs.push({id:id++,a:d[0],b:d[1],sa:0,sb:0,fini:false,phase:"Finale"});}
+  }
+  const f=t.matchs.find(m=>m.phase==="Finale"&&m.fini);if(f)t.champion=f.sa>f.sb?f.a:f.b;
+  if(t.champion!=null&&!t.fete){t.fete=true;const e=t.equipes[t.champion];
+    setTimeout(()=>burst({blue:eqJoueurs(e),orange:[]},[e.c,"#F2CF8A","#ffffff"]),300);toast(`🏆 ${e.nom} remporte le tournoi !`);}
+}
+function validerMatchTournoi(id){
+  const t=state.tournoi,m=t.matchs.find(x=>x.id===id);if(!m||m.sa===m.sb)return;
+  m.fini=true;
+  if(t.compter){
+    const A=t.equipes[m.a].ids,B=t.equipes[m.b].ids,meme=(x,y)=>x.slice().sort().join()===y.slice().sort().join();
+    // déjà enregistré par l'agent PC ou le direct ? on ne le compte pas deux fois
+    const deja=state.matches.some(x=>Date.now()-x.t<25*60000&&((meme(x.blue||[],A)&&meme(x.orange||[],B)&&x.sb===m.sa&&x.so===m.sb)||(meme(x.blue||[],B)&&meme(x.orange||[],A)&&x.sb===m.sb&&x.so===m.sa)));
+    if(!deja)recordMatch({blue:A,orange:B,sb:m.sa,so:m.sb,src:"tournoi"},false);
+  }
+  avancerTournoi();save();renderTournoi();
+}
+function texteTournoi(){
+  const t=state.tournoi;if(!t)return "";
+  const nomE=n=>t.equipes[n].nom,lignes=[`🏆 TOURNOI KICKOFF · ${t.taille}c${t.taille}`,""];
+  t.equipes.forEach(e=>lignes.push(`${e.nom} : ${eqJoueurs(e).map(p=>p.name).join(", ")}`));lignes.push("");
+  t.matchs.forEach(m=>lignes.push(`${m.phase} · ${nomE(m.a)} ${m.fini?m.sa+" - "+m.sb:"vs"} ${nomE(m.b)}`));
+  if(t.champion!=null)lignes.push("",`👑 Champion : ${nomE(t.champion)} (${eqJoueurs(t.equipes[t.champion]).map(p=>p.name).join(", ")})`);
+  return lignes.join("\n");
+}
+function renderTournoi(){
+  const box=$("tournoi"),t=state.tournoi;if(!box)return;
+  if(!t){
+    const n=present().length,taille=state.tTaille||2,T=Math.floor(n/taille);
+    box.innerHTML=`<div class="tsetup">
+      <div><div class="tlab">Format des équipes</div><div class="seg" id="tTaille">${[1,2,3].map(k=>`<button data-k="${k}" class="${k===taille?"on":""}">${k}c${k}</button>`).join("")}</div></div>
+      <div class="tinfo">${T>=2?`<b>${n}</b> présents → <b>${T}</b> équipes ${n%taille?`(${n%taille} équipe${n%taille>1?"s":""} avec un joueur de plus)`:""}<br><span>${T===2?"Finale en 2 manches gagnantes":T<=5?`Championnat (${T*(T-1)/2} matchs) puis finale`:"2 poules, demi-finales puis finale"}</span>`:`Coche au moins <b>${taille*2}</b> présents en haut pour un tournoi en ${taille}c${taille}.`}</div>
+      <label class="formtgl"><input type="checkbox" id="tCompter" ${state.tCompter!==false?"checked":""}> Compter les matchs dans le classement</label>
+      <button class="btn primary" id="tGo" ${T<2?"disabled":""}>🏆 Lancer le tournoi</button></div>`;
+    box.querySelectorAll("#tTaille button").forEach(b=>b.onclick=()=>{state.tTaille=+b.dataset.k;save();renderTournoi();});
+    $("tCompter").onchange=e=>{state.tCompter=e.target.checked;save();};
+    $("tGo").onclick=lancerTournoi;return;
+  }
+  const eqHTML=e=>`<div class="teq${t.champion===e.n?" champ":""}" style="--c:${e.c}"><div class="ten">${t.champion===e.n?"👑 ":""}${esc(e.nom)}${e.poule?` <small>Poule ${e.poule}</small>`:""}</div>
+    <div class="tej">${eqJoueurs(e).map(p=>`<span class="chip" style="--c:${colorOf(p)}">${avatar(p,"sm")}${esc(p.name)}</span>`).join("")}</div><div class="tef">Force ${e.force}</div></div>`;
+  const prochain=t.matchs.find(m=>!m.fini);
+  const mHTML=m=>{const A=t.equipes[m.a],B=t.equipes[m.b],enCours=prochain&&prochain.id===m.id;
+    return `<div class="tm2${m.fini?" fini":""}${enCours?" encours":""}" data-m="${m.id}"><div class="tph">${esc(m.phase)}${enCours?" · <b>à jouer</b>":""}</div>
+      <div class="tsc"><span class="tn" style="color:${A.c}">${esc(A.nom)}</span>
+      ${m.fini?`<span class="tres"><b class="${m.sa>m.sb?"w":""}">${m.sa}</b> - <b class="${m.sb>m.sa?"w":""}">${m.sb}</b></span>`
+        :`<span class="tin"><button data-c="a" data-d="-1" aria-label="Retirer un but">−</button><b>${m.sa}</b><button data-c="a" data-d="1" aria-label="Ajouter un but">+</button><i>-</i><button data-c="b" data-d="-1" aria-label="Retirer un but">−</button><b>${m.sb}</b><button data-c="b" data-d="1" aria-label="Ajouter un but">+</button></span>`}
+      <span class="tn d" style="color:${B.c}">${esc(B.nom)}</span></div>
+      ${m.fini?`<button class="tedit" data-edit="${m.id}">Corriger</button>`:`<button class="btn" data-ok="${m.id}" ${m.sa===m.sb?"disabled":""}>✅ Valider</button>`}</div>`;};
+  const phases=[...new Set(t.matchs.map(m=>m.phase.startsWith("Poule")||m.phase==="Championnat"?m.phase:null).filter(Boolean))];
+  const tab=ph=>{const c=classementPoule(ph);return `<div class="ttab"><div class="tlab">${esc(ph)}</div><table class="tbl"><thead><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>Pts</th><th>Diff</th></tr></thead><tbody>
+    ${c.map((x,i)=>`<tr><td>${i+1}</td><td style="color:${t.equipes[x.e].c};font-weight:700">${esc(t.equipes[x.e].nom)}</td><td>${x.j}</td><td>${x.v}</td><td><b>${x.pts}</b></td><td>${x.bp-x.bc>0?"+":""}${x.bp-x.bc}</td></tr>`).join("")}</tbody></table></div>`;};
+  box.innerHTML=`${t.champion!=null?`<div class="tchamp" style="--c:${t.equipes[t.champion].c}">👑 <b>${esc(t.equipes[t.champion].nom)}</b> remporte le tournoi !<span>${eqJoueurs(t.equipes[t.champion]).map(p=>esc(p.name)).join(" · ")}</span></div>`:""}
+    <div class="teqs">${t.equipes.map(eqHTML).join("")}</div>
+    ${phases.length?`<div class="ttabs">${phases.map(tab).join("")}</div>`:""}
+    <div class="tms">${t.matchs.map(mHTML).join("")}</div>
+    <div class="actions"><button class="btn share" id="tCopie">📋 Copier le tableau pour Discord</button><button class="btn" id="tFin">${t.champion!=null?"🆕 Nouveau tournoi":"✕ Arrêter le tournoi"}</button></div>`;
+  box.querySelectorAll(".tin button").forEach(b=>b.onclick=()=>{const m=t.matchs.find(x=>x.id===+b.closest(".tm2").dataset.m);const k=b.dataset.c==="a"?"sa":"sb";m[k]=Math.max(0,Math.min(99,m[k]+(+b.dataset.d)));save();renderTournoi();});
+  box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>validerMatchTournoi(+b.dataset.ok));
+  box.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const m=t.matchs.find(x=>x.id===+b.dataset.edit);
+    // on ne peut corriger que si la phase suivante n'a pas commencé
+    if(t.matchs.some(x=>x.fini&&x.id>m.id&&x.phase!==m.phase)){toast("La phase suivante a déjà commencé : ce score ne peut plus changer");return;}
+    m.fini=false;if(t.champion!=null){t.champion=null;t.fete=false;}save();renderTournoi();});
+  $("tCopie").onclick=()=>{navigator.clipboard?.writeText(texteTournoi()).then(()=>toast("📋 Tableau copié : colle-le dans Discord"),()=>toast("Copie impossible"));};
+  $("tFin").onclick=()=>{if(t.champion==null&&!confirm("Arrêter le tournoi en cours ? Les matchs déjà validés restent dans le classement."))return;state.tournoi=null;save();renderTournoi();};
+}
+
+/* ================= ⭐ Fiches joueurs façon FIFA =================
+   Note générale sur 100 : la note du bot (rank + classement all-time), ajustée par le % de victoires.
+   Six stats : TIR (buts), PAS (passes), ARR (arrêts), DÉM (démos), VIC (% de victoires), MVP (impact).
+   Tant qu'un joueur n'a pas de stats en jeu, ses stats suivent son rank. */
+const SURNOMS_ROLE={TIR:"BUT",PAS:"MEN",ARR:"GAR",DÉM:"DÉM",VIC:"GAG",MVP:"MVP"};
+const NOMS_ROLE={BUT:"Buteur",MEN:"Meneur",GAR:"Gardien",DÉM:"Démolisseur",GAG:"Gagneur",MVP:"Homme du match"};
+function fichesJoueurs(){
+  apprendre();const S=computeStats();
+  const par=(s,k)=>s.sm?s[k]/s.sm:0;
+  const brut=state.players.map(p=>{const s=S[p.id];return {p,s,tir:par(s,"g"),pas:par(s,"pa"),arr:par(s,"ar"),dem:par(s,"de"),vic:s.j?s.v/s.j:0,mvp:s.j?(s.mvp/s.j)+(s.sm?s.pts/s.sm/1000:0):0};});
+  const max=k=>Math.max(0.0001,...brut.map(b=>b[k]));
+  return brut.map(b=>{
+    const p=b.p,s=b.s,note=NIVEAU[p.id]?NIVEAU[p.id].note:rankOf(p.rank).mmr;
+    let ovr=40+(note-MMR_MIN)/(MMR_MAX-MMR_MIN)*55;if(s.j>=5)ovr+=(b.vic-.5)*12;ovr=Math.round(Math.max(40,Math.min(99,ovr)));
+    const alea=seeded(p.id*7+3),base=k=>Math.round(Math.max(35,Math.min(97,ovr-6+alea()*12)));
+    const stat=(k,val,conf)=>{const r=base(k);if(!conf)return r;const v=40+59*(val/max(k==="TIR"?"tir":k==="PAS"?"pas":k==="ARR"?"arr":k==="DÉM"?"dem":k==="VIC"?"vic":"mvp"));return Math.round(Math.max(30,Math.min(99,r*.45+v*.55)));};
+    const conf=s.sm>=3,confJ=s.j>=3;
+    const st={TIR:stat("TIR",b.tir,conf),PAS:stat("PAS",b.pas,conf),ARR:stat("ARR",b.arr,conf),DÉM:stat("DÉM",b.dem,conf),VIC:stat("VIC",b.vic,confJ),MVP:stat("MVP",b.mvp,confJ)};
+    const top=Object.entries(st).filter(([k])=>k!=="VIC").sort((a,b)=>b[1]-a[1])[0][0];
+    const tier=ovr>=85?"icone":ovr>=75?"or":ovr>=65?"argent":"bronze";
+    return {p,s,ovr,st,role:SURNOMS_ROLE[top],tier,forme:s.streak>=3};
+  }).sort((a,b)=>b.ovr-a.ovr);
+}
+function ficheHTML(f){
+  const p=f.p,photo=p.photo?`<img src="${String(p.photo).replace(/"/g,"%22")}" alt="" onerror="this.remove()">`:"";
+  return `<article class="fut ${f.tier}" style="--c:${colorOf(p)}" tabindex="0" aria-label="${esc(p.name)}, note ${f.ovr}">
+    <div class="fut-haut"><div class="fut-ovr">${f.ovr}</div><div class="fut-role" title="${NOMS_ROLE[f.role]}">${f.role}</div><div class="fut-rk" title="${rankOf(p.rank).name}">${emblem(p.rank,30)}</div>${f.forme?`<div class="fut-forme" title="Série de ${f.s.streak} victoires">🔥</div>`:""}</div>
+    <div class="fut-photo"><span class="fut-init">${esc(initials(p.name))}</span>${photo}</div>
+    <div class="fut-nom">${esc(p.name)}</div>
+    <div class="fut-stats">${Object.entries(f.st).map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+    <div class="fut-pied">${f.s.j?`${f.s.j} match${f.s.j>1?"s":""} · ${Math.round(f.s.v/f.s.j*100)} % de victoires`:"Pas encore de match"}</div>
+  </article>`;
+}
+function renderFiches(){
+  const box=$("fiches");if(!box)return;
+  box.innerHTML=state.players.length?fichesJoueurs().map(ficheHTML).join(""):`<div class="empty">Ajoute des joueurs pour voir leurs fiches.</div>`;
+  if(!reduceMotion&&matchMedia("(hover: hover)").matches)box.querySelectorAll(".fut").forEach(el=>{
+    el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      el.style.setProperty("--rx",(-y*14)+"deg");el.style.setProperty("--ry",(x*16)+"deg");el.style.setProperty("--mx",(x*100+50)+"%");};
+    el.onpointerleave=()=>{el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg");};
+  });
+}
+
 /* ================= Gestion des joueurs ================= */
 const rankOptions=sel=>RANKS.map(r=>`<option value="${r.id}" ${r.id===+sel?"selected":""}>${r.name}</option>`).join("");
 function renderRoster(){
@@ -1902,7 +2140,7 @@ function clock(){
 }
 clock();setInterval(clock,20000);
 function renderSeg(){document.querySelectorAll('#colorSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===state.colorMode);b.onclick=()=>{state.colorMode=b.dataset.m;save();renderAll();if(lastResult)renderResult(lastResult);};});}
-function renderAll(){renderSeg();renderPlayers();renderFormats();renderRoster();renderStandings();renderHistory();}
+function renderAll(){renderSeg();renderPlayers();renderFormats();renderRoster();renderStandings();renderHistory();renderTournoi();renderFiches();}
 $("heroArt").innerHTML=heroSVG(reduceMotion);
 if(window.self!==window.top){const a=$("openTab");a.hidden=false;a.href=location.href.split("?")[0]+"?v="+Date.now();}
 const cochesEquilibrage=()=>{$("useForm").checked=$("useForm2").checked=state.useForm;$("useHist").checked=state.useHist;$("useDuos").checked=state.useDuos;
