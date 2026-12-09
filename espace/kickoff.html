@@ -278,6 +278,17 @@ a.btn{text-decoration:none;white-space:nowrap}
 .hm .sc{font-family:var(--display);font-size:20px;white-space:nowrap}
 .hm .sc .b{color:var(--blue2)}.hm .sc .o{color:var(--orange2)}
 .hm .x{background:none;border:none;color:var(--mute);cursor:pointer;font-size:14px}.hm .x:hover{color:var(--bad)}
+.ingredients{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.ig-t{font-size:13px;color:var(--mute);margin-right:2px}
+.ig{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);font-size:13px;color:var(--mute);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.ig input{position:absolute;opacity:0;pointer-events:none}
+.ig.on{color:var(--text);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ig.fixe{cursor:default}
+.ig:focus-within{outline:2px solid var(--ok);outline-offset:2px}
+.duos{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.duo{font-size:12.5px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
+.duo.up{color:#9BFFB0}.duo.down{color:#9EC9FF}
+.duo small{opacity:.7;margin-left:4px}
 .formtgl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);cursor:pointer}
 .formtgl input{width:18px;height:18px;accent-color:var(--ok)}
 .subh{font-family:var(--display);font-size:13px;letter-spacing:.02em;color:var(--mute);margin:22px 0 4px}
@@ -593,7 +604,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
     <div class="sh"><span class="num">01</span><h2>Qui est sur le terrain ?</h2>
       <div class="aside"><div class="seg" id="colorSeg"><button data-m="rank">🎨 Couleur du rank</button><button data-m="player">Couleur perso</button></div><span class="pill" id="count"></span><button class="btn" id="allBtn">Tous</button><button class="btn" id="noneBtn">Aucun</button></div>
     </div>
-    <p class="sd">Clique sur les collègues présents ce midi. Chaque joueur coché rejoint aussitôt une équipe, et les équipes se rééquilibrent toutes seules selon les ranks. L'étiquette sous chaque carte te dit où il joue.</p>
+    <p class="sd">Clique sur les collègues présents ce midi. Chaque joueur coché rejoint aussitôt une équipe, et les équipes se rééquilibrent toutes seules selon les ranks, le classement all-time et les duos qui marchent. L'étiquette sous chaque carte te dit où il joue.</p>
     <div class="grid" id="players"></div>
     <div class="mini" id="miniTeams"></div>
   </section>
@@ -602,6 +613,13 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
     <div class="sh"><span class="num">02</span><h2>Format du match</h2></div>
     <p class="sd">Le nombre de joueurs par équipe. Il se règle tout seul selon les présents ; change-le d'un clic si besoin. Avec trop de monde, les joueurs en trop passent sur le banc à tour de rôle.</p>
     <div class="formats" id="formats"></div>
+    <div class="ingredients" role="group" aria-label="Ce que le bot prend en compte pour faire les équipes">
+      <span class="ig-t">Le bot équilibre avec :</span>
+      <span class="ig on fixe" title="Toujours pris en compte">🏅 Rank RL</span>
+      <label class="ig"><input type="checkbox" id="useHist"> 📈 Classement all-time</label>
+      <label class="ig"><input type="checkbox" id="useDuos"> 🤝 Duos qui marchent</label>
+      <label class="ig"><input type="checkbox" id="useForm2"> 🔥 Forme du moment</label>
+    </div>
   </section>
 
   <button class="boost" id="goBtn" hidden><span class="fill"></span><span class="lbl">🚀 C'est parti : lancer le match <small>BOOST</small></span></button>
@@ -716,7 +734,7 @@ const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let state={players:JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),present:DEFAULT_PLAYERS.map(p=>p.id),format:null,bench:{},colorMode:"rank"};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.players))state=Object.assign(state,s);}catch(e){}
-state.bench=state.bench||{};state.matches=Array.isArray(state.matches)?state.matches:[];state.useForm=!!state.useForm;state.live=!!state.live;
+state.bench=state.bench||{};state.matches=Array.isArray(state.matches)?state.matches:[];state.useForm=!!state.useForm;state.useHist=state.useHist!==false;state.useDuos=state.useDuos!==false;state.live=!!state.live;
 state.filtres=Object.assign({prive:true,midi:true,debut:"11:30",fin:"14:30",min2:true,autoAdd:true},state.filtres||{});
 state.ignoredNames=Array.isArray(state.ignoredNames)?state.ignoredNames:[];
 state.vus=Array.isArray(state.vus)?state.vus:[];state.ignores=state.ignores||{n:0,dernier:""};state.colorMode=state.colorMode||"rank";
@@ -892,18 +910,62 @@ function renderFormats(){
 }
 
 /* ================= Équilibrage ================= */
+/* Le bot note chaque joueur avec 4 ingrédients :
+   1. son rank Rocket League (MMR) : le point de départ ;
+   2. le classement all-time du midi : tout l'historique est rejoué dans l'ordre, et chaque victoire ou défaite
+      fait monter ou descendre sa note selon la force des adversaires (façon Elo). Plus il a joué, plus ça compte ;
+   3. les duos : deux joueurs qui gagnent plus souvent ensemble que prévu font une équipe plus forte (et l'inverse) ;
+   4. la forme du moment (option) : sa série sur les 8 derniers matchs.
+   Le bot cherche ensuite la répartition où les deux équipes ont la force la plus proche, en évitant de refaire
+   les mêmes équipes que les derniers matchs. */
 const SIZE_BONUS=[0,1,1.45,1.75,2.0];   // un joueur de plus = gros avantage
-let FORM={};
-const effMMR=p=>rankOf(p.rank).mmr+(state.useForm?(FORM[p.id]||0):0);
-const avgMMR=t=>t.reduce((s,p)=>s+effMMR(p),0)/t.length;
-const strength=t=>t.length?avgMMR(t)*SIZE_BONUS[t.length]:0;
 const winProb=(a,b)=>1/(1+Math.pow(10,(b-a)/350));
+let FORM={},NIVEAU={},DUOS={};
+const cleDuo=(a,b)=>a<b?a+"-"+b:b+"-"+a;
+function apprendre(){
+  const elo={},nb={},duo={};
+  state.players.forEach(p=>{elo[p.id]=rankOf(p.rank).mmr;nb[p.id]=0;});
+  const force=ids=>ids.reduce((s,id)=>s+elo[id],0)/ids.length*SIZE_BONUS[Math.min(4,ids.length)];
+  state.matches.slice().sort((a,b)=>a.t-b.t).forEach(m=>{
+    const B=(m.blue||[]).filter(id=>id in elo),O=(m.orange||[]).filter(id=>id in elo);
+    if(!B.length||!O.length||m.sb===m.so)return;
+    const attenduB=winProb(force(B),force(O)),gagneB=m.sb>m.so?1:0;
+    const K=32*(1+0.12*(Math.min(4,Math.abs(m.sb-m.so))-1));   // une large victoire compte un peu plus
+    [[B,gagneB-attenduB],[O,attenduB-gagneB]].forEach(([T,d])=>{
+      T.forEach(id=>{elo[id]+=K*d;nb[id]++;});
+      for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const k=cleDuo(T[i],T[j]);duo[k]=duo[k]||{n:0,v:0,d:0};duo[k].n++;duo[k].d+=d;if(d>0)duo[k].v++;}
+    });
+  });
+  NIVEAU={};
+  state.players.forEach(p=>{
+    const r=rankOf(p.rank).mmr,j=nb[p.id],conf=j/(j+6);
+    const ecart=Math.max(-260,Math.min(260,elo[p.id]-r));
+    NIVEAU[p.id]={rank:r,j,ecart:Math.round(ecart*conf),note:Math.round(r+ecart*conf)};
+  });
+  DUOS={};
+  Object.entries(duo).forEach(([k,x])=>{if(x.n<2)return;DUOS[k]={n:x.n,v:x.v,bonus:Math.round(Math.max(-90,Math.min(90,x.d/x.n*320*x.n/(x.n+4))))};});
+}
+const effMMR=p=>(state.useHist&&NIVEAU[p.id]?NIVEAU[p.id].note:rankOf(p.rank).mmr)+(state.useForm?(FORM[p.id]||0):0);
+const avgMMR=t=>t.reduce((s,p)=>s+effMMR(p),0)/t.length;
+function bonusDuos(t){
+  if(!state.useDuos||t.length<2)return 0;let s=0;
+  for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++)s+=(DUOS[cleDuo(t[i].id,t[j].id)]||{bonus:0}).bonus;
+  return s/(t.length-1);
+}
+const strength=t=>t.length?avgMMR(t)*SIZE_BONUS[t.length]+bonusDuos(t):0;
+// Équipes déjà jouées récemment : petite pénalité pour varier les compositions
+function dejaJoue(A,B){
+  const k=t=>t.map(p=>p.id).sort((x,y)=>x-y).join("-"),a=k(A),b=k(B);let pen=0;
+  state.matches.slice(0,6).forEach((m,i)=>{const mb=(m.blue||[]).slice().sort((x,y)=>x-y).join("-"),mo=(m.orange||[]).slice().sort((x,y)=>x-y).join("-");
+    if((a===mb&&b===mo)||(a===mo&&b===mb))pen+=30-i*4;else if(a===mb||a===mo||b===mb||b===mo)pen+=12-i*2;});
+  return Math.max(0,pen);
+}
 function combos(arr,k){const out=[];const rec=(s,cur)=>{if(cur.length===k){out.push(cur.slice());return;}for(let i=s;i<arr.length;i++){cur.push(arr[i]);rec(i+1,cur);cur.pop();}};rec(0,[]);return out;}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 let lastKey=null,lastBench=null,lastResult=null;
 function computeTeams(newMatch,countBench=true,stable=false){
-  FORM=formMap();
+  FORM=formMap();apprendre();
   let pool=present();const [a,b]=state.format,nb=pool.length-a-b;let benched=[];
   if(nb>0){
     const keep=!newMatch&&lastBench&&lastBench.length===nb&&lastBench.every(id=>pool.some(p=>p.id===id));
@@ -920,7 +982,7 @@ function computeTeams(newMatch,countBench=true,stable=false){
     const kA=A.map(p=>p.id).sort().join("-"),kB=B.map(p=>p.id).sort().join("-");
     const k=a===b?[kA,kB].sort().join("|"):kA+"|"+kB;
     if(seen.has(k))return;seen.add(k);
-    const sA=strength(A),sB=strength(B);cands.push({A,B,sA,sB,diff:Math.abs(sA-sB),k});
+    const sA=strength(A),sB=strength(B);cands.push({A,B,sA,sB,diff:Math.abs(sA-sB)+dejaJoue(A,B),ecart:Math.abs(sA-sB),k});
   });
   cands.sort((x,y)=>x.diff-y.diff);
   const tol=Math.max(25,cands[0].diff*1.25+15);
@@ -943,10 +1005,11 @@ function computeTeams(newMatch,countBench=true,stable=false){
 
 /* ================= Résultat ================= */
 function memberHTML(p,i,ord,moved){if(ord&&ord.has(p.id))i=ord.get(p.id);
-  const r=rankOf(p.rank);
+  const n=NIVEAU[p.id],note=Math.round(effMMR(p)),d=n&&state.useHist?n.ecart:0;
+  const titre=`Rank : ${rankOf(p.rank).mmr} MMR`+(n&&state.useHist?` · classement du midi : ${d>=0?"+":""}${d} (${n.j} match${n.j>1?"s":""})`:"")+(state.useForm&&FORM[p.id]?` · forme : ${FORM[p.id]>0?"+":""}${FORM[p.id]}`:"");
   return `<div class="m${moved?" moved":""}" style="--c:${colorOf(p)};--i:${i}">${avatar(p,"md")}
     <div class="info"><div class="nm">${esc(p.name)}</div><div>${rankTag(p.rank,22)}</div></div>
-    <div class="pts">${r.mmr}<small>MMR</small></div></div>`;
+    <div class="pts" title="${titre}">${note}<small>${d>=15?"▲ ":d<=-15?"▼ ":""}NOTE</small></div></div>`;
 }
 function renderResult(r){
   const prev=new Map();if(lastResult){lastResult.blue.forEach(p=>prev.set(p.id,"b"));lastResult.orange.forEach(p=>prev.set(p.id,"o"));}
@@ -971,7 +1034,11 @@ function renderResult(r){
   if(gap<=8){tag="MATCH SERRÉ";col="var(--ok)";txt="Ça va se jouer au mental 🔥";}
   else if(gap<=20){tag="LÉGER AVANTAGE";col="var(--orange2)";txt="Le meilleur équilibre possible avec ce groupe";}
   else{tag="DÉSÉQUILIBRÉ";col="var(--bad)";txt="Trop d'écart pour ce format, essaie-en un autre";}
-  $("verdict").innerHTML=`<span class="tagv" style="background:${col}">${tag}</span><span>${txt}</span>`;
+  // Ce qui a pesé : les duos qui gagnent (ou coincent) ensemble dans chaque équipe
+  const duosDe=t=>{const l=[];for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const x=DUOS[cleDuo(t[i].id,t[j].id)];if(x&&Math.abs(x.bonus)>=15)l.push({a:t[i],b:t[j],x});}return l;};
+  const notes=state.useDuos?duosDe(r.blue).concat(duosDe(r.orange)).sort((a,b)=>Math.abs(b.x.bonus)-Math.abs(a.x.bonus)).slice(0,3)
+    .map(d=>`<span class="duo ${d.x.bonus>0?"up":"down"}">${d.x.bonus>0?"🤝 Duo qui marche":"🧊 Duo qui coince"} : <b>${esc(d.a.name)}</b> + <b>${esc(d.b.name)}</b> <small>${d.x.v}/${d.x.n} victoires</small></span>`):[];
+  $("verdict").innerHTML=`<span class="tagv" style="background:${col}">${tag}</span><span>${txt}</span>`+(notes.length?`<div class="duos">${notes.join("")}</div>`:"");
   $("bench").innerHTML=r.benched.length?`🪑 Sur le banc : ${r.benched.map(p=>avatar(p,"sm")+" <b style='color:"+colorOf(p)+"'>"+esc(p.name)+"</b>").join(" ")} <span>· il passe en priorité au match suivant</span>`:"";
 }
 function renderMini(r,prev){
@@ -1363,6 +1430,7 @@ function formMap(){
   return F;
 }
 function renderStandings(){
+  apprendre();
   const S=computeStats(),rows=Object.values(S).sort((a,b)=>(b.v-a.v)||((b.j?b.v/b.j:0)-(a.j?a.v/a.j:0))||(b.j-a.j));
   const box=$("standings");
   if(!state.matches.length){
@@ -1374,10 +1442,10 @@ function renderStandings(){
     return best?`<div class="rec" style="--c:${colorOf(best.p)}"><span class="em">${em}</span>${avatar(best.p,"sm")}<div style="min-width:0"><div class="rt">${titre}</div><div class="rn">${esc(best.p.name)}</div><div class="rv">${best[key]} ${unit}${best[key]>1?"s":""}</div></div></div>`
       :`<div class="rec"><span class="em">${em}</span><div><div class="rt">${titre}</div><div class="rv" style="color:var(--mute)">Pas encore de stats</div></div></div>`;};
   const records=`<div class="records">${recCard("⭐","Plus de MVP","mvp","MVP")}${recCard("⚽","Meilleur buteur","g","but")}${recCard("🎯","Meilleur passeur","pa","passe")}${recCard("🧤","Meilleur gardien","ar","arrêt")}${recCard("💥","Roi de la démo","de","démo")}</div>`;
-  const table=records+`<div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>Joueur</th><th>J</th><th>V</th><th>%</th><th class="hide-s" title="Points de score en jeu, moyenne par match">Pts/m</th><th class="hide-s">Buts</th><th class="hide-s">Passes</th><th class="hide-s">Arrêts</th><th>MVP</th><th class="hide-s">Série</th><th>Forme</th></tr></thead><tbody>
+  const table=records+`<div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>Joueur</th><th>J</th><th>V</th><th>%</th><th title="La note utilisée par le bot pour faire les équipes : rank RL corrigé par les résultats du midi">Note</th><th class="hide-s" title="Points de score en jeu, moyenne par match">Pts/m</th><th class="hide-s">Buts</th><th class="hide-s">Passes</th><th class="hide-s">Arrêts</th><th>MVP</th><th class="hide-s">Série</th><th>Forme</th></tr></thead><tbody>
     ${rows.map((s,i)=>{const pc=s.j?Math.round(s.v/s.j*100):0,last=s.form.slice(-5);
       return `<tr class="top${i+1}"><td>${i+1}</td><td><div class="who">${avatar(s.p,"sm")}<span style="color:${colorOf(s.p)}">${esc(s.p.name)}</span></div></td>
-      <td>${s.j}</td><td>${s.v}</td><td class="pc100">${s.j?pc+"%":"—"}</td><td class="hide-s">${s.sm?Math.round(s.pts/s.sm):"—"}</td><td class="hide-s">${s.g||"—"}</td><td class="hide-s">${s.pa||"—"}</td><td class="hide-s">${s.ar||"—"}</td><td>${s.mvp?"⭐ "+s.mvp:"—"}</td><td class="hide-s">${fmtStreak(s.streak)}</td>
+      <td>${s.j}</td><td>${s.v}</td><td class="pc100">${s.j?pc+"%":"—"}</td><td>${(()=>{const n=NIVEAU[s.p.id];if(!n)return "—";return `<b>${n.note}</b>${n.ecart>=15?' <span style="color:#9BFFB0">▲</span>':n.ecart<=-15?' <span style="color:#E9795A">▼</span>':""}`;})()}</td><td class="hide-s">${s.sm?Math.round(s.pts/s.sm):"—"}</td><td class="hide-s">${s.g||"—"}</td><td class="hide-s">${s.pa||"—"}</td><td class="hide-s">${s.ar||"—"}</td><td>${s.mvp?"⭐ "+s.mvp:"—"}</td><td class="hide-s">${fmtStreak(s.streak)}</td>
       <td><span class="dots5">${Array.from({length:5},(_,k)=>{const v=last[last.length-5+k];return `<i class="${v===true?"w":v===false?"l":""}"></i>`;}).join("")}</span></td></tr>`;}).join("")}
     </tbody></table></div>`;
   const nameOf=(id)=>{const p=state.players.find(x=>x.id===id);return p?esc(p.name):"?";};
@@ -1837,8 +1905,10 @@ function renderSeg(){document.querySelectorAll('#colorSeg button').forEach(b=>{b
 function renderAll(){renderSeg();renderPlayers();renderFormats();renderRoster();renderStandings();renderHistory();}
 $("heroArt").innerHTML=heroSVG(reduceMotion);
 if(window.self!==window.top){const a=$("openTab");a.hidden=false;a.href=location.href.split("?")[0]+"?v="+Date.now();}
-$("useForm").checked=state.useForm;
-$("useForm").onchange=e=>{state.useForm=e.target.checked;save();};
+const cochesEquilibrage=()=>{$("useForm").checked=$("useForm2").checked=state.useForm;$("useHist").checked=state.useHist;$("useDuos").checked=state.useDuos;
+  document.querySelectorAll(".ig input").forEach(i=>i.closest(".ig").classList.toggle("on",i.checked));};
+[["useForm","useForm"],["useForm2","useForm"],["useHist","useHist"],["useDuos","useDuos"]].forEach(([id,cle])=>$(id).onchange=e=>{state[cle]=e.target.checked;save();cochesEquilibrage();autoDraft();});
+cochesEquilibrage();
 $("liveBtn").onclick=()=>{if(state.live)liveStop();else{state.live=true;save();liveConnect();}};
 $("gx").onclick=()=>$("gx").classList.remove("show");
 renderAll();renderFiltres();renderAgent();autoDraft();
