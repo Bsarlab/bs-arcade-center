@@ -723,6 +723,11 @@
     .carte-idee strong { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
     .carte-idee p { margin: 0; font-size: 13px; color: var(--doux); line-height: 1.45; }
     .carte-idee small { font-size: 12px; color: var(--doux); }
+    .carte-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .carte-suppr { width: 28px; height: 28px; margin: -4px -6px -4px 0; color: var(--doux); opacity: 0; }
+    .carte-idee:hover .carte-suppr, .carte-idee:focus-within .carte-suppr, .carte-suppr:focus-visible { opacity: 1; }
+    .carte-suppr:hover { color: #A3301A; background: #FBEDE9; }
+    @media (hover: none) { .carte-suppr { opacity: 1; } }
     .carte-type { justify-self: start; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--doux); }
     .carte-type.t-jeu { background: #F7E9E5; color: #8F3820; }
     .carte-type.t-api { background: #E6EEF6; color: #2B5376; }
@@ -1482,7 +1487,7 @@
         <header class="colonne-tete"><h3>${nom}</h3><span class="compte">${l.length}</span></header>
         <div class="cartes" data-cartes="${st}">${l.map((i) => `
           <article class="carte-idee${ideeVue && ideeVue.id === i.id ? " actif" : ""}" data-idee="${esc(i.id)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(i.titre)}">
-            <span class="carte-type t-${esc(i.type)}">${esc(NOMS_TYPE[i.type] || "Idée")}</span>
+            <div class="carte-haut"><span class="carte-type t-${esc(i.type)}">${esc(NOMS_TYPE[i.type] || "Idée")}</span><button type="button" class="icone-btn carte-suppr" data-suppr-carte="${esc(i.id)}" aria-label="Supprimer l'idée ${esc(i.titre)}"><svg><use href="#i-croix"/></svg></button></div>
             <strong>${esc(i.titre)}</strong>
             ${i.resume ? `<p>${esc(i.resume.length > 130 ? i.resume.slice(0, 127) + "…" : i.resume)}</p>` : ""}
             ${(i.visuels || []).length ? `<img class="carte-vignette" data-vignette="${esc(i.visuels[0].id)}" alt="">` : ""}
@@ -1524,6 +1529,7 @@
       ${gardee ? `<label class="fiche-notes"><span>Mes notes</span><textarea id="idee-notes" rows="3" placeholder="Ce que tu en penses, ce que tu changerais…">${esc(i.notes || "")}</textarea></label>` : ""}
       <div class="actions fiche-actions">
         <button class="btn plein" type="button" data-idee-action="detailler">${sections ? "Plus de détails" : "Écrire la fiche complète"}</button>
+        <button class="btn" type="button" data-idee-action="copier">Copier la fiche</button>
         <button class="btn" type="button" data-idee-action="autre">Une autre idée</button>
         <button class="btn danger" type="button" data-idee-action="supprimer">Supprimer</button>
       </div>`;
@@ -1556,6 +1562,12 @@
     idees = [m, ...(idees || [])]; return m;
   }
   $("#idee-generer").addEventListener("submit", (e) => { e.preventDefault(); genererIdee(false); });
+  // ce que tu écris choisit le type d'idée : « un outil pour l'API » passe tout seul sur « Amélioration de l'API »
+  $("#idee-envie").addEventListener("input", (e) => {
+    const t = e.target.value, outil = /\b(outil|api|espace|back-?office|admin|améliorer|amélioration|fonction|automatis|tableau de bord|appli)/i.test(t), jeu = /\b(jeu|jeux|game|multijoueur|joueurs?)\b/i.test(t);
+    const type = outil && !jeu ? "api" : jeu && !outil ? "jeu" : null;
+    if (type && type !== typeIdee) { typeIdee = type; $("#idee-generer").querySelectorAll("[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.type === type))); }
+  });
   $("#idee-generer").addEventListener("click", (e) => {
     const b = e.target.closest("[data-type]"); if (!b) return;
     typeIdee = b.dataset.type; $("#idee-generer").querySelectorAll("[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
@@ -1581,6 +1593,15 @@
     ideeVue = { ...i, gardee: true }; history.replaceState(null, "", "#idees/" + i.id); dessinerKanban(); dessinerFiche(ideeVue);
     $("#idee-fiche").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
   }
+  async function supprimerIdee(id) {
+    const i = idees.find((x) => x.id === id); if (!i || !confirm(`Supprimer l'idée « ${i.titre} » ?`)) return;
+    try {
+      await api("DELETE", "/idees/" + id); idees = idees.filter((x) => x.id !== id);
+      if (ideeVue?.id === id) { ideeVue = null; history.replaceState(null, "", "#idees"); dessinerFiche(null); }
+      dessinerKanban(); toast("Idée supprimée", "ok");
+    } catch (er) { toast(er.message, "erreur"); }
+  }
+  $("#kanban").addEventListener("click", (e) => { const b = e.target.closest("[data-suppr-carte]"); if (b) { e.stopPropagation(); supprimerIdee(b.dataset.supprCarte); } });
   $("#kanban").addEventListener("keydown", (e) => { const c = e.target.closest(".carte-idee"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirCarte(c.dataset.idee); } });
 
 
@@ -1615,7 +1636,7 @@
   // ----- Glisser-déposer (souris et doigt) -----
   let glisse = null;
   $("#kanban").addEventListener("pointerdown", (e) => {
-    const c = e.target.closest(".carte-idee"); if (!c || e.button > 0) return;
+    const c = e.target.closest(".carte-idee"); if (!c || e.button > 0 || e.target.closest("[data-suppr-carte]")) return;
     glisse = { carte: c, id: c.dataset.idee, x: e.clientX, y: e.clientY, parti: false, fantome: null, repere: null, pointeur: e.pointerId };
   });
   addEventListener("pointermove", (e) => {
@@ -1705,9 +1726,17 @@
       try { const m = await ajouterIdee({ ...ideeVue, type: ideeVue.type || typeIdee }, "a-creuser"); ideeVue = { ...m, gardee: true }; history.replaceState(null, "", "#idees/" + m.id); dessinerKanban(); dessinerFiche(ideeVue); toast("Idée gardée dans « À creuser »", "ok"); }
       catch (er) { toast(er.message, "erreur"); }
     }
-    if (a === "supprimer" && ideeVue?.gardee && confirm(`Supprimer l'idée « ${ideeVue.titre} » ?`)) {
-      try { await api("DELETE", "/idees/" + ideeVue.id); idees = idees.filter((x) => x.id !== ideeVue.id); ideeVue = null; history.replaceState(null, "", "#idees"); dessinerKanban(); dessinerFiche(null); toast("Idée supprimée", "ok"); }
-      catch (er) { toast(er.message, "erreur"); }
+    if (a === "supprimer" && ideeVue?.gardee) return supprimerIdee(ideeVue.id);
+    if (a === "copier") {
+      // la fiche entière en texte, prête à coller dans une conversation avec Claude
+      const i = ideeVue, t = [`# ${i.titre}`, i.fiche ? `_${i.fiche}_` : "", i.resume || "",
+        ...(i.sections || []).flatMap((x) => [`## ${x.titre}`, x.texte]),
+        ...((i.personnages || []).length ? ["## Personnages et visuels à créer avec CHRONOS", ...i.personnages.map((x) => `- **${x.nom}** : ${x.description}${x.prompt ? `\n  Prompt CHRONOS : ${x.prompt}` : ""}`)] : []),
+        ...((i.etapes || []).length ? ["## Étapes pour le construire", ...i.etapes.map((x, k) => `${k + 1}. ${x}`)] : []),
+        i.notes ? `## Mes notes\n${i.notes}` : ""].filter(Boolean).join("\n\n");
+      try { await navigator.clipboard.writeText(t); toast("Fiche copiée : colle-la dans ta conversation avec Claude", "ok"); }
+      catch { prompt("Copie la fiche :", t); }
+      return;
     }
   });
   // ---------- Menu : groupes repliables (l'état est gardé sur l'appareil) ----------

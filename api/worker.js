@@ -546,8 +546,11 @@ async function idees(request, env, id) {
     if (m !== "POST") throw new Refus("Méthode non gérée", 405);
     if (!env.AI) throw new Refus("L'IA gratuite n'est pas reliée à l'API", 503);
     const c = await lireCorps(request);
-    const type = c.type === "api" ? "api" : "jeu";
     const envie = court(c.envie, 400);
+    // La demande écrite passe avant le bouton : « un outil pour l'API » donne une amélioration, même si « Nouveau jeu » était choisi
+    const veutOutil = /\b(outil|api|espace|back-?office|admin|améliorer|amélioration|fonction|automatis|tableau de bord|appli)/i.test(envie);
+    const veutJeu = /\b(jeu|jeux|game|multijoueur|joueurs?)\b/i.test(envie);
+    const type = c.detailler ? (c.type === "api" ? "api" : "jeu") : veutOutil && !veutJeu ? "api" : veutJeu && !veutOutil ? "jeu" : c.type === "api" ? "api" : "jeu";
     const existants = (Array.isArray(c.existants) ? c.existants : []).slice(0, 40).map((x) => court(x, 60)).filter(Boolean);
     const dejaGardees = (await env.DB.prepare("SELECT titre FROM idees ORDER BY maj DESC LIMIT 30").all()).results.map((r) => r.titre);
     let consigne = CONSIGNE_IDEES + "\n" + (type === "api" ? CONSIGNE_API : CONSIGNE_JEU), contenu;
@@ -556,7 +559,7 @@ async function idees(request, env, id) {
       contenu = "Idée à développer :\n" + ideeEnTexte(ficheIdee(c.detailler)).slice(0, 9000);
     } else {
       contenu = [
-        envie ? `Envie de Baptiste : ${envie}` : "Aucune contrainte : surprends-le.",
+        envie ? `DEMANDE DE BAPTISTE, À RESPECTER EN PRIORITÉ (le sujet, le type d'idée et chaque contrainte qu'elle contient) : « ${envie} »` : "Aucune contrainte : surprends-le.",
         existants.length ? `Ce qui existe déjà (ne le repropose pas, mais tu peux t'en servir) : ${existants.join(", ")}` : "",
         dejaGardees.length ? `Idées déjà gardées (propose autre chose) : ${dejaGardees.join(", ")}` : "",
         `Graine de variété : ${Math.random().toString(36).slice(2, 8)}`,
@@ -692,7 +695,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "17", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "18", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
