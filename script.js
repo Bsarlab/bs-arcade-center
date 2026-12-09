@@ -6,6 +6,9 @@
 
 const $ = (id) => document.getElementById(id);
 const apercu = new URLSearchParams(location.search).has("apercu");
+// Ouvert depuis la galaxie : « jeu » = le jeu seul en plein écran, « panneau » = le contenu seul dans le volet de droite
+const immersion = new URLSearchParams(location.search).get("mode") || "";
+if (immersion) document.documentElement.dataset.mode = immersion;
 const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let donnees = null;
 let fichiersApercu = {}; // fichiers pas encore publiés, montrés dans l'aperçu de l'admin
@@ -200,7 +203,7 @@ function appliquerApparence(a = {}) {
   if (bt) { bt.innerHTML = sombre ? I.soleil : I.lune; bt.setAttribute("aria-label", sombre ? "Passer en mode clair" : "Passer en mode sombre"); bt.title = bt.getAttribute("aria-label"); }
 }
 // Bouton lune / soleil : le choix du visiteur est retenu sur son appareil
-function themeVisiteur() { try { return localStorage.getItem("bs-theme") || ""; } catch { return ""; } }
+function themeVisiteur() { if (immersion) return "sombre"; try { return localStorage.getItem("bs-theme") || ""; } catch { return ""; } }
 function basculerTheme() {
   const sombre = !document.documentElement.classList.contains("theme-sombre");
   try { localStorage.setItem("bs-theme", sombre ? "sombre" : "clair"); } catch {}
@@ -1476,6 +1479,8 @@ $("lecteur").addEventListener("close", () => {
   $("scene").querySelector("iframe")?.remove();
   if (jeuActuel) window.BS_PLATEFORME?.apresJeu?.(jeuActuel.id);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  // Depuis la galaxie : fermer le jeu ramène dans la galaxie, sur la planète du jeu
+  if (immersion === "jeu") { location.replace("index.html?jeu=" + encodeURIComponent(jeuActuel?.id || "")); return; }
   if (location.hash.startsWith("#jouer-") && jeuActuel) history.replaceState(null, "", "#/jeu/" + jeuActuel.id);
   jeuActuel = null;
   if (pageActuelle === "jeux") majListeJeux();
@@ -1749,3 +1754,22 @@ if (apercu) {
       $("vue").innerHTML = `<section class="entete-page centre"><div class="conteneur"><h1>Le site n'a pas pu se charger</h1><p class="accroche">Recharge la page dans quelques instants (Ctrl + F5).</p></div></section>`;
     });
 }
+
+// =========================================================
+// Volet de la galaxie : les liens qui mèneraient vers une page du site sont renvoyés à la galaxie
+// =========================================================
+if (immersion === "panneau") document.addEventListener("click", (e) => {
+  const jouer = e.target.closest("[data-jouer]");
+  const a = e.target.closest("a[href^='#']");
+  let msg = null;
+  if (jouer) msg = { type: "bs-galaxie", jouer: jouer.dataset.jouer };
+  else if (a) {
+    const h = a.getAttribute("href");
+    if (/^#\/(compte|classements|joueur|amis)/.test(h) || h === "#contenu") return;
+    const m = h.match(/^#\/jeu\/([^?]+)/);
+    msg = m ? { type: "bs-galaxie", astre: decodeURIComponent(m[1]) } : { type: "bs-galaxie", fermer: true };
+  }
+  if (!msg) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  try { parent.postMessage(msg, location.origin); } catch {}
+}, true);

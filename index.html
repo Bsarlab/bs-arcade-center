@@ -99,6 +99,15 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .carte .infos b{font-size:14px;font-weight:700}
 .carte .technos{display:flex;flex-wrap:wrap;gap:6px}
 .carte .technos span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ligne);color:#C9CFEA}
+.carte.volet{top:22px;bottom:calc(90px + env(safe-area-inset-bottom));translate:none;width:min(520px,calc(100% - 44px));max-height:none;display:flex;flex-direction:column;overflow:hidden}
+.volet-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--ligne)}
+.volet-tete>div{display:grid;gap:8px}
+.carte.volet .fermer{position:static}
+.volet-cadre{position:relative;flex:1;min-height:0}
+.volet-cadre iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .4s}
+.volet-cadre iframe.pret{opacity:1}
+.volet-cadre:has(iframe.pret) .volet-attente{display:none}
+.volet-attente{position:absolute;inset:0;display:grid;place-items:center;color:var(--pale);font-size:13px}
 .carte .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .jouer{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:16px;text-decoration:none;font-weight:800;font-size:15.5px;color:#1A1408;background:linear-gradient(135deg,var(--or),var(--or-fonce));box-shadow:0 14px 30px rgba(242,207,138,.28),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s}
 .jouer:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(242,207,138,.36)}
@@ -113,6 +122,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .carte{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));translate:none;max-height:56vh;transform:translateY(30px)}
   .carte .visuel{aspect-ratio:21/9}
   .carte.ouverte{transform:none}
+  .carte.volet{top:12px;left:12px;right:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
   .carte .corps{padding:4px 18px 18px}
 }
 
@@ -160,20 +170,20 @@ const SYNCHRO_ADMIN = true;
 // Compteur de parties (public) : les jeux les plus joués deviennent les plus grosses planètes
 const API_PARTIES = "https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/public/parties";
 const projets = [
-  { id: "jmvgdsi5v", planete: "ocean_vert", titre: "Golf with TEC3H", tag: "Mini-golf", accroche: "Un trou, dix potes, zéro excuse.", description: "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 10", duree: "10 à 20 min", image: "images/golf-with-tec3h-jaquette-5g9vp.png", lien: "classique.html#/jeu/jmvgdsi5v", couleur: "#7CE3A0" },
-  { id: "jmvgplix8", planete: "gaz_casino", titre: "BRELAN", tag: "Jeux de cartes", accroche: "Dix jeux de cartes, une seule table.", description: "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte et bien d'autres.", technos: ["En ligne", "Solo"], joueurs: "Solo ou en ligne", duree: "15 à 30 min", image: "images/brelan-jaquette-jt8bc.png", lien: "classique.html#/jeu/jmvgplix8", couleur: "#F2CF8A" },
-  { id: "jmvhuwavm", planete: "lune_nuit", titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.png", lien: "classique.html#/jeu/jmvhuwavm", couleur: "#8C6BFF" },
-  { id: "jmw0lc154", planete: "lave_alien", titre: "ZONE 67", tag: "Casino", accroche: "Tiens le quota, ou les aliens t'embarquent.", description: "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin.", technos: ["3D", "En ligne", "Solo"], joueurs: "Solo ou entre amis", duree: "15 à 40 min", image: "images/zone-67-jaquette-s6x7k.jpg", lien: "classique.html#/jeu/jmw0lc154", couleur: "#9BFF6A" },
-  { id: "jmw0rvbcc", planete: "gaz_biere", titre: "Cul Sec !", tag: "Party game", accroche: "Boire ou courir, il faut choisir.", description: "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 7", duree: "3 à 10 min", image: "images/cul-sec-jaquette-m8tsp.jpg", lien: "classique.html#/jeu/jmw0rvbcc", couleur: "#FFB45C" },
-  { id: "jmwdr0y57", planete: "glace_rose", titre: "CARDS CENTER", tag: "Cartes", accroche: "Déchire, collectionne, défie.", description: "Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel.", technos: ["Solo", "Duels"], joueurs: "Solo et duels", duree: "5 min par jour", image: "images/cards-center-jaquette-h3m8q.jpg", lien: "classique.html#/jeu/jmwdr0y57", couleur: "#FF7A8A" },
-  { id: "jmwk7qbac", planete: "desert_ocre", titre: "Le Petit Bac", tag: "Jeu de mots", accroche: "La lettre tombe, à vos stylos !", description: "Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie, crie STOP, puis corrigez ensemble.", technos: ["En ligne"], joueurs: "À plusieurs, en ligne", duree: "10 à 20 min", image: "images/le-petit-bac-jaquette-k7q2m.jpg", lien: "classique.html#/jeu/jmwk7qbac", couleur: "#5FE0F2" },
-  { id: "jmx7q8d1f", planete: "neptune", titre: "ABYSSES", tag: "Aventure sous-marine", accroche: "Plus on descend, plus le monde s'allume.", description: "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires.", technos: ["3D", "Solo"], joueurs: "Solo", duree: "Aventure de 2 à 4 h", image: "images/abysses-jaquette-d7k2v.jpg", lien: "classique.html#/jeu/jmx7q8d1f", couleur: "#3D9BFF" },
+  { id: "jmvgdsi5v", planete: "ocean_vert", titre: "Golf with TEC3H", tag: "Mini-golf", accroche: "Un trou, dix potes, zéro excuse.", description: "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 10", duree: "10 à 20 min", image: "images/golf-with-tec3h-jaquette-5g9vp.png", lien: "classique.html?mode=jeu#jouer-jmvgdsi5v", couleur: "#7CE3A0" },
+  { id: "jmvgplix8", planete: "gaz_casino", titre: "BRELAN", tag: "Jeux de cartes", accroche: "Dix jeux de cartes, une seule table.", description: "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte et bien d'autres.", technos: ["En ligne", "Solo"], joueurs: "Solo ou en ligne", duree: "15 à 30 min", image: "images/brelan-jaquette-jt8bc.png", lien: "classique.html?mode=jeu#jouer-jmvgplix8", couleur: "#F2CF8A" },
+  { id: "jmvhuwavm", planete: "lune_nuit", titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.png", lien: "classique.html?mode=jeu#jouer-jmvhuwavm", couleur: "#8C6BFF" },
+  { id: "jmw0lc154", planete: "lave_alien", titre: "ZONE 67", tag: "Casino", accroche: "Tiens le quota, ou les aliens t'embarquent.", description: "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin.", technos: ["3D", "En ligne", "Solo"], joueurs: "Solo ou entre amis", duree: "15 à 40 min", image: "images/zone-67-jaquette-s6x7k.jpg", lien: "classique.html?mode=jeu#jouer-jmw0lc154", couleur: "#9BFF6A" },
+  { id: "jmw0rvbcc", planete: "gaz_biere", titre: "Cul Sec !", tag: "Party game", accroche: "Boire ou courir, il faut choisir.", description: "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 7", duree: "3 à 10 min", image: "images/cul-sec-jaquette-m8tsp.jpg", lien: "classique.html?mode=jeu#jouer-jmw0rvbcc", couleur: "#FFB45C" },
+  { id: "jmwdr0y57", planete: "glace_rose", titre: "CARDS CENTER", tag: "Cartes", accroche: "Déchire, collectionne, défie.", description: "Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel.", technos: ["Solo", "Duels"], joueurs: "Solo et duels", duree: "5 min par jour", image: "images/cards-center-jaquette-h3m8q.jpg", lien: "classique.html?mode=jeu#jouer-jmwdr0y57", couleur: "#FF7A8A" },
+  { id: "jmwk7qbac", planete: "desert_ocre", titre: "Le Petit Bac", tag: "Jeu de mots", accroche: "La lettre tombe, à vos stylos !", description: "Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie, crie STOP, puis corrigez ensemble.", technos: ["En ligne"], joueurs: "À plusieurs, en ligne", duree: "10 à 20 min", image: "images/le-petit-bac-jaquette-k7q2m.jpg", lien: "classique.html?mode=jeu#jouer-jmwk7qbac", couleur: "#5FE0F2" },
+  { id: "jmx7q8d1f", planete: "neptune", titre: "ABYSSES", tag: "Aventure sous-marine", accroche: "Plus on descend, plus le monde s'allume.", description: "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires.", technos: ["3D", "Solo"], joueurs: "Solo", duree: "Aventure de 2 à 4 h", image: "images/abysses-jaquette-d7k2v.jpg", lien: "classique.html?mode=jeu#jouer-jmx7q8d1f", couleur: "#3D9BFF" },
 ];
 // Pages du site : grandes planètes fixes en haut de l'écran, au-dessus de la galaxie
 const pages = [
   { id: "contact", planete: "terre", titre: "Contact", tag: "Me contacter", couleur: "#8FD3FF" },
-  { id: "compte", planete: "glace_anneaux", titre: "Mon compte", tag: "Profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html#/compte" },
-  { id: "classements", planete: "saturne_or", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html#/classements" },
+  { id: "compte", planete: "glace_anneaux", titre: "Mon compte", tag: "Profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html?mode=panneau#/compte" },
+  { id: "classements", planete: "saturne_or", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html?mode=panneau#/classements" },
 ];
 
 /* =====================================================================
@@ -585,15 +595,24 @@ function ouvrirCarte(a) {
       <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(contact.titre || "Restons en contact")}</h2><p>${esc(contact.texte || "Une idée de jeu, un bug, un record ? Écris-moi.")}</p>
       <div class="contact-liens">${contact.email ? `<a href="mailto:${esc(contact.email)}"><div><small>E-mail</small><b>${esc(contact.email)}</b></div></a>` : ""}${res.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><div><small>Réseau</small><b>${esc(n)}</b></div></a>`).join("")}</div></div>`;
   } else {
-    corps = `<div class="visuel" style="aspect-ratio:3/1"><button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
-      <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(d.titre)}</h2><p>${d.id === "compte" ? "Connecte-toi pour garder tes sauvegardes, ton pseudo et ton avatar dans tous les jeux." : "Les meilleurs scores de chaque jeu, entre toi et tes amis."}</p>
-      <div class="actions"><a class="jouer" href="${esc(d.lien)}">${d.id === "compte" ? "Ouvrir mon compte" : "Voir les classements"}</a></div></div>`;
+    // Compte et classements : le contenu s'affiche directement dans le volet, sans quitter la galaxie
+    corps = `<div class="volet-tete"><div><span class="tag">${esc(d.tag)}</span><h2>${esc(d.titre)}</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
+      <div class="volet-cadre"><span class="volet-attente">Chargement…</span><iframe title="${esc(d.titre)}" src="${esc(d.lien)}" onload="this.classList.add('pret')"></iframe></div>`;
   }
+  carte.classList.toggle("volet", a.type === "page" && d.id !== "contact");
   carte.innerHTML = corps; carte.classList.add("ouverte"); carte.setAttribute("aria-hidden", "false");
   carte.querySelector(".jouer, [data-fermer]")?.focus({ preventScroll: true });
 }
 function fermerCarte() { const c = $("carte"); c.classList.remove("ouverte"); c.setAttribute("aria-hidden", "true"); }
 $("carte").addEventListener("click", (e) => { if (e.target.closest("[data-fermer]")) vueEnsemble(); });
+// Messages du volet (compte, classements) : un jeu à lancer, une planète à montrer, ou retour à la galaxie
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || e.data?.type !== "bs-galaxie") return;
+  const jeu = (id) => astres.find((x) => x.type === "jeu" && x.donnees.id === id);
+  if (e.data.jouer) { const a = jeu(e.data.jouer); location.href = a ? a.donnees.lien : "classique.html?mode=jeu#jouer-" + encodeURIComponent(e.data.jouer); }
+  else if (e.data.astre && jeu(e.data.astre)) choisir(jeu(e.data.astre));
+  else vueEnsemble();
+});
 
 /* =====================================================================
    8. CAMÉRA : transitions douces vers un astre ou la vue d'ensemble
@@ -728,7 +747,7 @@ async function demarrer() {
       if (jeux.length) liste = jeux.map((j, i) => {
         const p = j.profil || {}, deja = projets.find((x) => x.titre === j.titre);
         const technos = deja?.technos || [/3d/i.test(j.description || "") ? "3D" : null, j.enLigne ? "En ligne" : null, j.solo ? "Solo" : null].filter(Boolean);
-        return { id: j.id, planete: deja?.planete, titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html#/jeu/" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
+        return { id: j.id, planete: deja?.planete, titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html?mode=jeu#jouer-" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
       });
     }
   } catch {}
@@ -736,6 +755,9 @@ async function demarrer() {
   try { const r = await fetch(API_PARTIES, { cache: "no-store" }); if (r.ok) parties = (await r.json()).parties || {}; } catch {}
   placerAstres(liste, parties); remplirBarre();
   $("chargement").classList.add("fini");
+  // Retour d'une partie : la caméra revient sur la planète du jeu
+  const retour = new URLSearchParams(location.search).get("jeu"), depuis = retour && astres.find((x) => x.type === "jeu" && x.donnees.id === retour);
+  if (depuis) { history.replaceState(null, "", location.pathname); choisir(depuis); return; }
   voler(vueDepart.pos.clone(), vueDepart.cible.clone(), CALME ? 0 : 3.2, () => {});
 }
 demarrer();

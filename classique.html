@@ -9,7 +9,25 @@
   <!-- Installer le site comme une appli (écran d'accueil) -->
   <link rel="manifest" href="manifest.webmanifest">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-  <script type="module" src="espace/scene3d.js?v=5"></script>
+  <script type="module">if (!new URLSearchParams(location.search).get("mode")) import("./espace/scene3d.js?v=5");</script>
+  <style>
+    /* Ouvert depuis la galaxie : aucun habillage de site, seulement le contenu utile */
+    html[data-mode] .entete, html[data-mode] .pied, html[data-mode] .decor, html[data-mode] .moquette, html[data-mode] .menu,
+    html[data-mode] .haut-flottant, html[data-mode] .lien-evitement, html[data-mode] .progression, html[data-mode] #scene3d,
+    html[data-mode] .barre-mobile, html[data-mode] .flash-camera, html[data-mode] .ciel, html[data-mode] .voile, html[data-mode] .lueur-souris,
+    html[data-mode] .souris-anneau, html[data-mode] .souris-trainee, html[data-mode] .dfl-barre { display: none !important }
+    html[data-mode="panneau"] .entete-page .etiquette, html[data-mode="panneau"] .entete-page h1 { display: none !important }
+    html[data-mode="jeu"], html[data-mode="jeu"] body { background: #02030A !important; overflow: hidden }
+    html[data-mode="jeu"] main { display: none }
+    html[data-mode="jeu"] .lecteur { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; inset: 0 }
+    html[data-mode="jeu"] #btnSuivant, html[data-mode="jeu"] #btnPartager { display: none !important }
+    html[data-mode="panneau"], html[data-mode="panneau"] body { background: transparent !important; color-scheme: normal !important }
+    html[data-mode="panneau"] body::before, html[data-mode="panneau"] body::after { display: none !important }
+    html[data-mode="panneau"] main { padding: 0 !important; margin: 0 !important }
+    html[data-mode="panneau"] .conteneur { width: 100% !important; max-width: none !important; padding-inline: 20px !important }
+    html[data-mode="panneau"] .vue > section, html[data-mode="panneau"] .entete-page { padding-block: 18px !important; margin: 0 !important; background: none !important; border: 0 !important; min-height: 0 !important }
+        html[data-mode="panneau"] .dessin, html[data-mode="panneau"] [class*="dessin-"], html[data-mode="panneau"] .section-tete .etiquette { display: none !important }
+  </style>
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -187,7 +205,7 @@
   <script src="textes.js?v=41"></script>
   <script src="illustrations.js?v=31"></script>
   <script src="cadres.js?v=8"></script>
-  <script src="script.js?v=59"></script>
+  <script src="script.js?v=60"></script>
   <script src="comptes.js?v=67"></script>
   <script src="design.js?v=8"></script>
   <script>window.BS_DEFILEMENT = { sections: "main .vue > section, main .vue > .defilant", parallaxe: "main .dessin, main .section-tete, main .vitrine-poster, main .defi-jour-fond, main .jeu-ambiance img, main .tuile-images", grilles: "main .grille-jeux, main .grille-genres" };</script>
