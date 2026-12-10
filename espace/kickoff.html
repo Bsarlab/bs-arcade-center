@@ -908,7 +908,8 @@ async function publicCharger(){
     if(v&&Array.isArray(v.players)&&v.players.length){
       const avant=JSON.stringify(state),ids=new Set(v.players.map(p=>p.id));
       const nouveaux=v.players.filter(p=>!state.players.some(x=>x.id===p.id)).map(p=>p.id);
-      state.players=v.players;state.matches=Array.isArray(v.matches)?v.matches:[];
+      // une photo présente seulement sur cet appareil n'est jamais effacée par la version en ligne
+      state.players=v.players.map(p=>{const l=state.players.find(x=>x.id===p.id||(x.name||"").toLowerCase()===(p.name||"").toLowerCase());return !p.photo&&l&&l.photo?Object.assign({},p,{photo:l.photo}):p;});state.matches=Array.isArray(v.matches)?v.matches:[];
       if(v.tournoi!==undefined)state.tournoi=v.tournoi;if(v.colorMode)state.colorMode=v.colorMode;
       state.present=(state.present||[]).filter(id=>ids.has(id)).concat(nouveaux);
       Object.keys(state.bench||{}).forEach(id=>{if(!ids.has(id))delete state.bench[id];});
