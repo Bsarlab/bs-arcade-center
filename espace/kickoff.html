@@ -893,7 +893,32 @@ async function cloudCharger(){
   }catch(e){cloudEtat("☁️ Sauvegarde en ligne indisponible : "+e.message,false);}
   cloudEnCours=false;
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloudPret)cloudCharger();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloudPret)cloudCharger();if(!document.hidden&&!CLOUD)publicCharger();});
+
+/* ================= Visiteurs du site : ils voient les joueurs, photos, stats et matchs de Baptiste ================= */
+/* Lecture seule : ce qu'un visiteur change reste sur son appareil et est remplacé par la version de Baptiste au prochain chargement. */
+const API_PUBLIQUE="https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/public/kickoff";
+let publicEnCours=false;
+async function publicCharger(){
+  if(CLOUD||publicEnCours)return;
+  publicEnCours=true;
+  try{
+    const r=await fetch(API_PUBLIQUE,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+    const d=await r.json(),v=d.valeur;
+    if(v&&Array.isArray(v.players)&&v.players.length){
+      const avant=JSON.stringify(state),ids=new Set(v.players.map(p=>p.id));
+      const nouveaux=v.players.filter(p=>!state.players.some(x=>x.id===p.id)).map(p=>p.id);
+      state.players=v.players;state.matches=Array.isArray(v.matches)?v.matches:[];
+      if(v.tournoi!==undefined)state.tournoi=v.tournoi;if(v.colorMode)state.colorMode=v.colorMode;
+      state.present=(state.present||[]).filter(id=>ids.has(id)).concat(nouveaux);
+      Object.keys(state.bench||{}).forEach(id=>{if(!ids.has(id))delete state.bench[id];});
+      if(JSON.stringify(state)!==avant){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}renderAll();if(typeof autoDraft==="function")autoDraft();}
+      cloudEtat("👀 Joueurs et classement de Baptiste, à jour",true);
+    }
+  }catch(e){cloudEtat("👀 Classement en ligne indisponible pour le moment",false);}
+  publicEnCours=false;
+}
+if(!CLOUD)setInterval(()=>{if(!document.hidden)publicCharger();},60000);
 
 /* ================= Visuels réutilisables ================= */
 /* Emblèmes originaux : plaque hexagonale, un symbole par palier, chevrons = division */
@@ -2223,7 +2248,7 @@ cochesEquilibrage();
 $("liveBtn").onclick=()=>{if(state.live)liveStop();else{state.live=true;save();liveConnect();}};
 $("gx").onclick=()=>$("gx").classList.remove("show");
 renderAll();renderFiltres();renderAgent();autoDraft();
-pretSauver=true;cloudCharger();
+pretSauver=true;cloudCharger();publicCharger();
 function runReconcile(){const r=reconcileHistory();
   const parts=[];if(r.learned.length)parts.push(r.learned.length===1?"🔗 "+r.learned[0]:`🔗 ${r.learned.length} pseudos reconnus`);
   if(r.added.length)parts.push(`🆕 ${r.added.length} nouveau${r.added.length>1?"x":""} joueur${r.added.length>1?"s":""} : ${r.added.map(p=>p.name).join(", ")}`);

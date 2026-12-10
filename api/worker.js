@@ -446,6 +446,17 @@ async function routesPubliques(request, env, parts) {
     ]);
     return json({ ok: true, compte: true });
   }
+  // Kickoff du midi : tout ce qui concerne les joueurs (fiches, photos, matchs, tournoi) est visible par tous les visiteurs, en lecture seule
+  if (parts[1] === "kickoff" && request.method === "GET") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS sauvegardes (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj INTEGER NOT NULL)").run();
+    const r = await env.DB.prepare("SELECT valeur, maj FROM sauvegardes WHERE cle = 'kickoff'").first();
+    if (!r) return json({ maj: 0, valeur: null });
+    const v = JSON.parse(r.valeur), pub = {};
+    for (const k of ["players", "matches", "tournoi", "colorMode", "supprimes", "t"]) if (v[k] !== undefined) pub[k] = v[k];
+    const rep = json({ maj: r.maj, valeur: pub });
+    rep.headers.set("Cache-Control", "public, max-age=20");
+    return rep;
+  }
   if (parts[1] === "ttb" && request.method === "POST") return tickTockBoom(request, env, parts[2]);
   throw new Refus("Adresse inconnue", 404);
 }
@@ -952,7 +963,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "21", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "22", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
