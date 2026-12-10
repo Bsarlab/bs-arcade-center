@@ -486,16 +486,20 @@ async function tickTockBoom(request, env, action) {
   const sansAcc = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (action === "manche") {
     const deja = (Array.isArray(c.deja) ? c.deja : []).slice(-20).map((x) => court(x, 60));
-    const libres = THEMES_TTB.filter((t) => !deja.includes(t)), theme = (libres.length ? libres : THEMES_TTB)[Math.floor(Math.random() * (libres.length || THEMES_TTB.length))];
-    // le bot vérifie qu'il existe assez de réponses connues avant de proposer la lettre
+    // garder: "theme" (nouvelle lettre, même thème) ou "lettre" (nouveau thème, même lettre) : le défi change à chaque joueur
+    const garderTheme = c.garder === "theme" && c.theme ? court(c.theme, 60) : "", garderLettre = c.garder === "lettre" && /^[A-Z]$/i.test(c.lettre || "") ? String(c.lettre).toUpperCase() : "";
+    const tirerTheme = () => { const libres = THEMES_TTB.filter((t) => !deja.includes(t)); return (libres.length ? libres : THEMES_TTB)[Math.floor(Math.random() * (libres.length || THEMES_TTB.length))]; };
+    const lettresDeja = (Array.isArray(c.lettres) ? c.lettres : []).map((x) => String(x).toUpperCase());
+    const tirerLettre = () => { const l = LETTRES_TTB.filter((x) => !lettresDeja.includes(x)); return (l.length ? l : LETTRES_TTB)[Math.floor(Math.random() * (l.length || LETTRES_TTB.length))]; };
+    // le bot vérifie qu'il existe assez de réponses connues avant de proposer le défi
     for (let essai = 0; essai < 3; essai++) {
-      const lettre = LETTRES_TTB[Math.floor(Math.random() * LETTRES_TTB.length)];
+      const theme = garderTheme || tirerTheme(), lettre = garderLettre || tirerLettre();
       if (!env.AI) return json({ theme, lettre, exemples: [] });
       const t = await iaCourte(env, "Tu es l'arbitre d'un jeu de mots français. Donne jusqu'à 8 réponses très connues du grand public en France, qui correspondent au thème et commencent par la lettre donnée (on accepte un nom de famille ou un nom connu). Réponds uniquement par la liste, séparée par des virgules, sans phrase. Si tu en connais moins de 3, réponds AUCUNE.", `Thème : ${theme}\nLettre : ${lettre}`, 120);
       const exemples = /AUCUNE/i.test(t) ? [] : t.split(/[,\n]/).map((x) => x.replace(/^[-•*\d.\s]+/, "").trim()).filter((x) => x && sansAcc(x)[0]?.toUpperCase() === lettre).slice(0, 8);
       if (exemples.length >= 3) return json({ theme, lettre, exemples });
     }
-    return json({ theme, lettre: "M", exemples: [] });
+    return json({ theme: garderTheme || tirerTheme(), lettre: garderLettre || "M", exemples: [] });
   }
   if (action === "valider") {
     const theme = court(c.theme, 60), lettre = String(c.lettre || "").toUpperCase().slice(0, 1), mot = court(c.mot, 60);
@@ -948,7 +952,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "20", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "21", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

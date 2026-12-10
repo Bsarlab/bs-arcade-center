@@ -94,6 +94,8 @@
   .consigne .theme small { font-size: 11.5px; font-weight: 800; color: var(--doux); letter-spacing: .06em; }
   .consigne .theme strong { font-size: clamp(18px, 4.4vw, 24px); font-weight: 800; line-height: 1.15; }
   .consigne .lettre { display: grid; place-items: center; min-width: 84px; padding: 0 14px; background: var(--ambre); color: var(--ambre-fonce); font-family: var(--titre); font-weight: 900; font-size: 56px; line-height: 1; }
+  #consigne .neuf { animation: neuf .9s ease-out; }
+  @keyframes neuf { 0% { background: #FFF2D6; color: #2A1A05; transform: scale(1.08); } 100% { transform: none; } }
   .info { padding: 7px 14px; border-radius: 999px; background: rgba(7,7,10,.78); border: 1px solid var(--trait); font-weight: 700; font-size: 14px; text-align: center; }
   .info.alerte { border-color: var(--rouge); color: #FFD4CF; }
   .info.bravo { border-color: var(--vert); color: #D8FFE2; }
@@ -140,7 +142,7 @@
     <div class="regles">
       <span><b>La roulette</b> désigne le premier joueur.</span>
       <span><b>Le bot</b> donne un thème et une lettre : trouve une réponse qui colle (CR7 pour un sportif en R, GOT pour une série en G…).</span>
-      <span><b>Mot validé</b> : la bombe passe au voisin. <b>Temps écoulé</b> : elle t'explose dessus et tu perds un cœur.</span>
+      <span><b>Mot validé</b> : la bombe passe au voisin, avec un nouveau défi (le thème ou la lettre change). <b>Temps écoulé</b> : elle t'explose dessus et tu perds un cœur.</span>
       <span>Le dernier joueur encore en vie gagne.</span>
     </div>
     <p class="note" id="msg-accueil" role="status"></p>
@@ -556,9 +558,15 @@ async function appelBot(action, corps) {
   if (!r.ok) throw new Error("bot " + r.status);
   return r.json();
 }
-async function nouvelleManche(themesJoues) {
-  try { const r = await appelBot("manche", { deja: themesJoues }); if (r && r.theme && r.lettre) return r; } catch {}
-  return { theme: hasard(THEMES_SECOURS.filter((t) => !themesJoues.includes(t)).concat(THEMES_SECOURS).slice(0, 15)), lettre: hasard("ABCDEFGLMPRST".split("")), exemples: [] };
+// garder : "theme" -> nouvelle lettre, même thème ; "lettre" -> nouveau thème, même lettre ; rien -> tout change
+async function nouvelleManche(themesJoues, garder, actuel = {}, lettresJouees = []) {
+  try { const r = await appelBot("manche", { deja: themesJoues, garder, theme: actuel.theme, lettre: actuel.lettre, lettres: lettresJouees }); if (r && r.theme && r.lettre) return r; } catch {}
+  const autresLettres = "ABCDEFGLMPRST".split("").filter((l) => l !== actuel.lettre && !lettresJouees.includes(l));
+  return {
+    theme: garder === "theme" ? actuel.theme : hasard(THEMES_SECOURS.filter((t) => t !== actuel.theme && !themesJoues.includes(t)).concat(THEMES_SECOURS.filter((t) => t !== actuel.theme)).slice(0, 14)),
+    lettre: garder === "lettre" ? actuel.lettre : hasard(autresLettres.length ? autresLettres : "ABCDEFGLMPRST".split("")),
+    exemples: [],
+  };
 }
 async function validerMot(theme, lettre, mot, deja) {
   const local = () => {
@@ -643,11 +651,31 @@ const Jeu = {
     const m = await nouvelleManche(e.themes);
     if (!this.E || !this.estHote()) return;
     e.theme = m.theme; e.lettre = m.lettre; e.ex = m.exemples || []; e.themes = [...e.themes, m.theme].slice(-20);
-    e.sens = Math.random() < .5 ? 1 : -1; e.passes = 0; e.mots = [];
+    e.sens = Math.random() < .5 ? 1 : -1; e.passes = 0; e.mots = []; e.lettres = [m.lettre];
     e.phase = "tour"; e.finTour = Date.now() + this.dureeTour();
+    this.preparerSuivant();
     // on oublie les réponses envoyées avant cette manche
     for (const [, p] of Net.presences) if (p.rep) this.repTraitee[p.id] = p.rep.k;
     Net.publierEtat(); this.afficher();
+  },
+  // le défi du joueur suivant (thème OU lettre qui change) est demandé au bot à l'avance
+  preparerSuivant() {
+    const e = this.E; if (!e) return;
+    const garder = Math.random() < .5 ? "theme" : "lettre", actuel = { theme: e.theme, lettre: e.lettre };
+    this.prochain = { cle: e.theme + "|" + e.lettre, promesse: nouvelleManche(e.themes, garder, actuel, e.lettres || []) };
+  },
+  async changerDefi() {
+    const e = this.E, cle = e.theme + "|" + e.lettre;
+    if (!this.prochain || this.prochain.cle !== cle) this.preparerSuivant();
+    let m = await this.prochain.promesse;
+    if (!this.E || !this.estHote() || e.phase !== "change") return;
+    if (m.theme === e.theme && m.lettre === e.lettre) m = await nouvelleManche(e.themes, "theme", { theme: e.theme, lettre: e.lettre }, e.lettres || []);
+    if (m.theme === e.theme && m.lettre === e.lettre) { const l = "ABCDEFGLMPRST".split("").filter((x) => x !== e.lettre && !(e.lettres || []).includes(x)); m = { theme: e.theme, lettre: hasard(l.length ? l : ["B", "C", "P"].filter((x) => x !== e.lettre)), exemples: [] }; }
+    if (m.theme !== e.theme) e.themes = [...e.themes, m.theme].slice(-20);
+    e.theme = m.theme; e.lettre = m.lettre; e.ex = m.exemples || []; e.lettres = [...(e.lettres || []), m.lettre].slice(-8);
+    e.phase = "tour"; e.finTour = Date.now() + this.dureeTour() + 400;
+    Net.publierEtat(); this.surEtat(e);
+    this.preparerSuivant();
   },
   async lireReponse() {
     const e = this.E; if (!e || e.phase !== "tour" || this.enValidation) return;
@@ -663,7 +691,10 @@ const Jeu = {
       e.mots.push({ id: p.id, mot, forme: r.forme || mot }); e.passes++;
       const vers = this.suivant(p.id, e.sens);
       e.dernier = { type: "passe", de: p.id, vers, mot: r.forme || mot, t: Date.now() };
-      e.porteur = vers; e.finTour = Date.now() + this.dureeTour() + 700;
+      // le chrono s'arrête le temps que le bot donne le nouveau défi au joueur suivant
+      e.porteur = vers; e.phase = "change";
+      Net.publierEtat(); this.surEtat(e);
+      return this.changerDefi();
     } else e.dernier = { type: "refus", de: p.id, mot, raison: r.raison || "", t: Date.now() };
     Net.publierEtat(); this.surEtat(e);
   },
@@ -694,7 +725,7 @@ const Jeu = {
     if (e.phase === "salon") { afficherEcran("salon"); majSalon(); }
     else if (e.phase === "fin") { afficherEcran("fin"); majFin(); }
     else afficherEcran(null);
-    if (e.phase === "tour" || e.phase === "prepa" || e.phase === "boom") { if (Anim.mode !== "vol" && Anim.mode !== "roue") tenirBombe(e.porteur); }
+    if (["tour", "prepa", "change", "boom"].includes(e.phase)) { if (Anim.mode !== "vol" && Anim.mode !== "roue") tenirBombe(e.porteur); }
     if (e.phase === "salon" || e.phase === "fin") Anim.mode = "table";
     majHud();
   },
@@ -724,11 +755,18 @@ function majFin() {
   if (!majFin.fait || majFin.fait !== e.dernier?.t) { majFin.fait = e.dernier?.t; if (g === Moi.id) { Son.victoire(); try { BS.victoire(); } catch {} } }
 }
 function majHud(effacerInfo) {
-  const e = Jeu.E, enJeu = e && ["roulette", "prepa", "tour", "boom"].includes(e.phase);
+  const e = Jeu.E, enJeu = e && ["roulette", "prepa", "tour", "change", "boom"].includes(e.phase);
   $("#hud").hidden = !enJeu; $("#chrono").hidden = !(enJeu && e.phase === "tour"); $("#sens").hidden = !(enJeu && e.phase === "tour");
   if (!enJeu) { $("#saisie").hidden = true; return; }
-  $("#h-theme").textContent = e.phase === "roulette" ? "La roulette tourne…" : e.phase === "prepa" ? "Le bot réfléchit…" : e.theme;
-  $("#h-lettre").textContent = e.lettre || "?";
+  const theme = e.phase === "roulette" ? "La roulette tourne…" : e.phase === "prepa" ? "Le bot réfléchit…" : e.phase === "change" ? "Nouveau défi…" : e.theme;
+  const lettre = e.phase === "change" ? "?" : e.lettre || "?";
+  // le défi change : on fait clignoter ce qui a changé (thème ou lettre)
+  if (e.phase === "tour" && majHud.avant && majHud.avant.cle !== e.theme + "|" + e.lettre) {
+    const z = $(majHud.avant.theme !== e.theme ? "#consigne .theme" : "#consigne .lettre"); z.classList.remove("neuf"); void z.offsetWidth; z.classList.add("neuf");
+    Son.note(880, .08, "square", .05); Son.note(1320, .1, "square", .04, .08);
+  }
+  if (e.phase === "tour") majHud.avant = { cle: e.theme + "|" + e.lettre, theme: e.theme };
+  $("#h-theme").textContent = theme; $("#h-lettre").textContent = lettre;
   $("#sens").textContent = e.sens === 1 ? "La bombe tourne ⟳" : "La bombe tourne ⟲";
   const monTour = e.phase === "tour" && e.porteur === Moi.id && (e.vies[Moi.id] || 0) > 0;
   const avant = $("#saisie").hidden; $("#saisie").hidden = !monTour;
@@ -810,7 +848,7 @@ function boucle(t) {
 
   // personnages : respiration, porteur nerveux, lancer, choc de l'explosion
   persos.forEach((p) => {
-    const porteur = e && e.porteur === p.id && ["tour", "prepa"].includes(e.phase);
+    const porteur = e && e.porteur === p.id && ["tour", "prepa", "change"].includes(e.phase);
     p.groupe.position.y = Math.sin(t / 700 + p.angle * 3) * .015;
     p.tete.rotation.z = porteur && !reduit ? Math.sin(t / 90) * .05 : 0;
     p.bras[1].epaule.rotation.x = THREE.MathUtils.lerp(p.bras[1].epaule.rotation.x, porteur ? -1.25 : -.5, 1 - Math.exp(-dt * 8));
@@ -849,7 +887,7 @@ function boucle(t) {
   // l'étincelle de la mèche et le compte à rebours
   const vite = e && e.phase === "tour" ? (urgent ? 30 : 12) : 6;
   etincelle.scale.setScalar(.7 + Math.random() * .8); feuBombe.position.copy(bombe.position).add(new THREE.Vector3(.2, .45, 0));
-  feuBombe.intensity = e && ["tour", "prepa", "roulette"].includes(e.phase) ? 1.2 + Math.random() * (urgent ? 2.5 : 1) : .4;
+  feuBombe.intensity = e && ["tour", "prepa", "change", "roulette"].includes(e.phase) ? 1.2 + Math.random() * (urgent ? 2.5 : 1) : .4;
   corpsBombe.scale.setScalar(urgent && !reduit ? 1 + Math.sin(t / 1000 * vite) * .04 : 1);
   if (e && e.phase === "tour") {
     if (sec !== dernierTic) { dernierTic = sec; dessinerEcran(sec, urgent); if (sec > 0) Son.tic(urgent); }
