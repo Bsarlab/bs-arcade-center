@@ -128,6 +128,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .partie{position:fixed;inset:0;z-index:50;background:#02030A;opacity:0;transition:opacity .35s}
 .partie.visible{opacity:1}
 .partie iframe{width:100%;height:100%;border:0;display:block}
+.retour-galaxie{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(2,3,10,.72);color:#fff;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.retour-galaxie:hover{background:rgba(2,3,10,.9)}
 .carte.volet{top:84px;bottom:calc(90px + env(safe-area-inset-bottom));translate:none;width:min(520px,calc(100% - 44px));max-height:none;display:flex;flex-direction:column;overflow:hidden}
 .volet-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--ligne)}
 .volet-tete>div{display:grid;gap:8px}
@@ -237,6 +239,7 @@ const pages = [
   { id: "classements", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html?mode=panneau#/classements" },
   { id: "amis", titre: "Amis", tag: "Tes amis et leurs parties", couleur: "#7CE3A0", lien: "classique.html?mode=panneau#/amis" },
   { id: "objectifs", titre: "Objectifs", tag: "Défis du jour et de la semaine", couleur: "#FFB45C", lien: "classique.html?mode=panneau#/outil/objectifs" },
+  { id: "kickoff", titre: "Kickoff du midi", tag: "Rocket League : équipes, score et stats", couleur: "#FF8A3D", lien: "espace/kickoff.html", pleinEcran: true },
   { id: "reglages", titre: "Réglages", tag: "Mouvement, noms, caméra, qualité", couleur: "#5FE0F2" },
   { id: "a-propos", titre: "À propos", tag: "L'histoire du site", couleur: "#8C6BFF", lien: "classique.html?mode=panneau#/a-propos" },
   { id: "contact", titre: "Contact", tag: "Me contacter", couleur: "#8FD3FF" },
@@ -652,7 +655,11 @@ function menuPages(ouvrir) { $("menu-pages").hidden = !ouvrir; $("b-planete").se
 $("b-planete").addEventListener("click", (e) => { e.stopPropagation(); menuPages($("menu-pages").hidden); });
 $("menu-pages").addEventListener("click", (e) => {
   const b = e.target.closest("[data-astre], [data-page]"); if (!b) return;
-  menuPages(false); choisir(b.dataset.page !== undefined ? pagesMenu[+b.dataset.page] : astres[+b.dataset.astre]);
+  menuPages(false);
+  const pg = b.dataset.page !== undefined ? pagesMenu[+b.dataset.page] : null;
+  // les outils (Kickoff du midi) s'ouvrent en plein écran, avec un bouton pour revenir à la galaxie
+  if (pg && pg.donnees.pleinEcran) { lancerJeu(pg.donnees.lien, true); return; }
+  choisir(pg || astres[+b.dataset.astre]);
 });
 addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu-planete")) menuPages(false); });
 $("liste").addEventListener("click", (e) => { const b = e.target.closest("[data-astre]"); if (b) choisir(astres[+b.dataset.astre]); });
@@ -839,10 +846,12 @@ document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(do
 
 /* Lancer un jeu : il s'ouvre en plein écran par-dessus la galaxie (la 3D se met en pause pendant la partie) */
 let enPartie = false;
-function lancerJeu(lienJeu) {
+function lancerJeu(lienJeu, boutonRetour) {
   const z = $("partie"); if (enPartie) return;
   enPartie = true; renderer.setAnimationLoop(null);
-  z.innerHTML = `<iframe title="Jeu" src="${esc(lienJeu)}" allow="fullscreen; autoplay; gamepad; clipboard-write; local-network-access" allowfullscreen></iframe>`;
+  z.innerHTML = `<iframe title="Jeu" src="${esc(lienJeu)}" allow="fullscreen; autoplay; gamepad; clipboard-write; local-network-access" allowfullscreen></iframe>`
+    + (boutonRetour ? `<button type="button" class="retour-galaxie" aria-label="Revenir à la galaxie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : "");
+  const rg = z.querySelector(".retour-galaxie"); if (rg) rg.addEventListener("click", quitterJeu);
   z.hidden = false; requestAnimationFrame(() => z.classList.add("visible"));
   z.querySelector("iframe").focus();
 }
