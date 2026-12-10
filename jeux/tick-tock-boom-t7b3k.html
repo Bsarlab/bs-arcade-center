@@ -71,7 +71,7 @@
   .liste-joueurs img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--c); }
   .choix-perso { display: grid; gap: 8px; }
   .choix-perso > span { font-size: 13px; font-weight: 700; color: var(--doux); }
-  #s-persos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  #s-persos { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }
   #s-persos button { position: relative; aspect-ratio: 1; padding: 0; border-radius: 14px; overflow: hidden; border: 2px solid transparent; background: #1a1a1e; cursor: pointer; transition: transform .15s, border-color .15s; }
   #s-persos button img { width: 100%; height: 100%; object-fit: cover; display: block; }
   #s-persos button:hover { transform: translateY(-2px); }
@@ -206,21 +206,22 @@ const hasard = (t) => t[Math.floor(Math.random() * t.length)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TEST = /[?&]test=1/.test(location.search);
-// Les 10 personnages dessinés par Baptiste (planche CHRONOS) : haut, pantalon, chaussures, tête
+// Les personnages de Baptiste, modélisés avec CHRONOS (figurines en relief, modeles/ttb/perso-N.glb).
+// Le reste (couleurs, tête) sert au personnage de secours si le modèle ne se charge pas.
 const PERSOS = [
-  { nom: "Casquette verte", haut: "#3F7A45", type: "veste", bas: "#3B6E40", pied: "#5E6650", tete: "casquette", acc: "#5B8FC9" },
-  { nom: "Jean brun", haut: "#4F6E98", type: "veste", bas: "#6E9CC4", pied: "#5A5D62", tete: "brun", acc: "#6A4A33" },
-  { nom: "Barbu bordeaux", haut: "#7A3530", type: "veste", bas: "#6B2F2C", pied: "#5A5D62", tete: "blond-barbe", acc: "#D8B66E" },
-  { nom: "Veste moutarde", haut: "#E0A63A", type: "veste", bas: "#5D8CC0", pied: "#6E7072", tete: "casquette", acc: "#4D7FB8" },
-  { nom: "Vert et marine", haut: "#4E9A4B", type: "veste", bas: "#2F4E8C", pied: "#5E6650", tete: "brun", acc: "#5A3F2C" },
-  { nom: "Le rasé", haut: "#3C7341", type: "veste", bas: "#3A6C3F", pied: "#5E6650", tete: "chauve", acc: "#E9C7A8" },
-  { nom: "Bleu ciel", haut: "#5E92C2", type: "veste", bas: "#5E92C2", pied: "#5A5D62", tete: "casquette", acc: "#2F4F78" },
-  { nom: "Sweat gris", haut: "#3F464E", type: "sweat", bas: "#44494F", pied: "#3FB59A", tete: "blond-barbe", acc: "#D8B66E" },
-  { nom: "Total rose", haut: "#D45D9B", type: "veste", bas: "#C9579A", pied: "#D45D9B", tete: "casquette", acc: "#4D7FB8" },
-  { nom: "Sweat jaune", haut: "#EDB23A", type: "sweat", bas: "#2F4E8C", pied: "#5E6650", tete: "brun", acc: "#6A4A33" },
+  { nom: "Casquette verte", haut: "#3F8A45", type: "veste", bas: "#3B7A40", pied: "#5E6650", tete: "casquette", acc: "#3F6FC0" },
+  { nom: "Jean et casquette", haut: "#4F6E98", type: "veste", bas: "#8FB4D8", pied: "#5A5D62", tete: "casquette", acc: "#3F6FC0" },
+  { nom: "Veste moutarde", haut: "#E0A63A", type: "veste", bas: "#3D6AA8", pied: "#6E7072", tete: "casquette", acc: "#4D7FB8" },
+  { nom: "Casquette kaki", haut: "#3E9A5E", type: "veste", bas: "#1E2A4A", pied: "#6E7A3A", tete: "casquette", acc: "#7A8A3A" },
+  { nom: "Le rasé", haut: "#3E9A5E", type: "veste", bas: "#3A7A40", pied: "#6E7A3A", tete: "chauve", acc: "#E9C7A8" },
+  { nom: "Jean clair", haut: "#6E92B8", type: "veste", bas: "#9CC0E0", pied: "#7A7D82", tete: "casquette", acc: "#22305A" },
+  { nom: "Sweat gris", haut: "#3F464E", type: "sweat", bas: "#3A3D42", pied: "#2FB5A0", tete: "blond-barbe", acc: "#D8B66E" },
+  { nom: "Total rose", haut: "#E8559B", type: "sweat", bas: "#E8559B", pied: "#E8559B", tete: "casquette", acc: "#4D8FD8" },
+  { nom: "Sweat jaune", haut: "#F2CF2E", type: "sweat", bas: "#1E2A4A", pied: "#6E7A3A", tete: "brun", acc: "#6A4A33" },
 ];
+const NB = PERSOS.length;
 const COULEURS = PERSOS.map((p) => p.haut);
-const portrait = (i) => `../images/ttb/perso-${(i % 10) + 1}.jpg`;
+const portrait = (i) => `../images/ttb/perso-${(i % NB) + 1}.jpg`;
 const sansAcc = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
 /* ---------- Le joueur ---------- */
@@ -359,10 +360,47 @@ function exploser(pos) {
 }
 let secousse = 0;
 
+/* ---------- Les figurines CHRONOS (.glb) ---------- */
+// Petit lecteur maison : ces fichiers ont toujours la même forme (faces + tranche, une texture PNG).
+const TAILLE_FIG = 2.4;   // hauteur d'une figurine dans la salle
+const figurines = new Map();
+function chargerFigurine(n) {
+  if (!figurines.has(n)) figurines.set(n, fetch(`../modeles/ttb/perso-${n + 1}.glb`).then((r) => { if (!r.ok) throw new Error("modèle"); return r.arrayBuffer(); }).then(lireGlb));
+  return figurines.get(n);
+}
+async function lireGlb(buf) {
+  const dv = new DataView(buf), lj = dv.getUint32(12, true);
+  const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, lj))), b0 = 20 + lj + 8;
+  const acc = (i) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3 }[a.type];
+    const T = a.componentType === 5126 ? Float32Array : a.componentType === 5125 ? Uint32Array : Uint16Array;
+    return new THREE.BufferAttribute(new T(buf.slice(b0 + (v.byteOffset || 0), b0 + (v.byteOffset || 0) + a.count * n * T.BYTES_PER_ELEMENT)), n); };
+  const iv = j.bufferViews[j.images[0].bufferView];
+  const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, b0 + iv.byteOffset, iv.byteLength)], { type: "image/png" }));
+  const tex = new THREE.Texture(bmp); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true;
+  return j.meshes.map((m) => {
+    const pr = m.primitives[0], g = new THREE.BufferGeometry();
+    g.setAttribute("position", acc(pr.attributes.POSITION)); g.setAttribute("uv", acc(pr.attributes.TEXCOORD_0)); g.setAttribute("normal", acc(pr.attributes.NORMAL));
+    if (pr.indices !== undefined) g.setIndex(acc(pr.indices));
+    return { g, tex, masque: (j.materials[pr.material] || {}).alphaMode === "MASK" };
+  });
+}
+function habillerFigurine(p, parts) {
+  if (!persos.has(p.id) || persos.get(p.id) !== p) return;
+  const fig = new THREE.Group(); fig.scale.setScalar(TAILLE_FIG);
+  for (const { g, tex, masque } of parts) {
+    // une matière par joueur : le gris de l'élimination ne touche que lui
+    const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .72, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .2, alphaTest: masque ? .5 : 0, side: THREE.DoubleSide });
+    const me = new THREE.Mesh(g, m); me.castShadow = true; fig.add(me);
+  }
+  // la main qui tient la bombe : devant, à droite de la figurine
+  const main = new THREE.Object3D(); main.position.set(.22, .3, .18); fig.add(main);
+  p.proc.visible = false; p.fig = fig; p.mainFig = main; p.groupe.add(fig);
+}
+
 /* ---------- Les personnages autour de la table ---------- */
 const persos = new Map();   // id -> { groupe, bras, tete, couleur, angle, etiq }
 function creerPerso(id, nom, idx) {
-  const P = PERSOS[idx % PERSOS.length], couleur = P.haut;
+  const P = PERSOS[idx % NB], couleur = P.haut;
   const g = new THREE.Group();
   const std = (c, r = .6) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
   const mat = std(P.haut, .55), matBas = std(P.bas, .7), matPied = std(P.pied, .5), peau = std(0xF0C9A6, .55), tshirt = std(0x3A3D44, .8), noir = new THREE.MeshBasicMaterial({ color: 0x1a1412 });
@@ -412,8 +450,12 @@ function creerPerso(id, nom, idx) {
   siege.position.y = .5; siege.castShadow = true; g.add(siege);
   scene.add(g);
   const etiq = document.createElement("div"); etiq.className = "etiq"; $("#etiquettes").appendChild(etiq);
-  const p = { id, nom, idx, groupe: g, tete, bouche, bras, mat, couleur, angle: 0, etiq, lancer: 0, choc: 0, mort: false, place: new THREE.Vector3() };
-  persos.set(id, p); return p;
+  // le personnage fait main reste en secours ; la figurine CHRONOS le remplace dès qu'elle est chargée
+  const racine = new THREE.Group(); scene.remove(g); racine.add(g); scene.add(racine);
+  const p = { id, nom, idx, groupe: racine, proc: g, tete, bouche, bras, mat, couleur, angle: 0, etiq, lancer: 0, choc: 0, mort: false, place: new THREE.Vector3(), fig: null };
+  persos.set(id, p);
+  chargerFigurine(idx % NB).then((parts) => habillerFigurine(p, parts)).catch(() => {});
+  return p;
 }
 function retirerPerso(id) { const p = persos.get(id); if (!p) return; scene.remove(p.groupe); p.etiq.remove(); persos.delete(id); }
 // place les joueurs autour de la table ; le joueur local est face à la caméra
@@ -423,14 +465,16 @@ function placerPersos(ordre) {
     const p = persos.get(id); if (!p) return;
     p.angle = Math.PI / 2 + ((i - moiIdx) / n) * Math.PI * 2;
     const r = 2.75; p.place.set(Math.cos(p.angle) * r, 0, Math.sin(p.angle) * r);
-    p.groupe.position.copy(p.place); p.groupe.lookAt(0, 0, 0);
+    p.groupe.position.copy(p.place); p.proc.rotation.y = Math.atan2(-p.place.x, -p.place.z);
   });
 }
 // position de la main droite d'un joueur (où la bombe est tenue)
 const vTmp = new THREE.Vector3();
 function mainDe(id) {
   const p = persos.get(id); if (!p) return vTmp.set(0, 1.3, 0);
-  p.groupe.updateMatrixWorld(); return p.bras[1].main.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .12, 0));
+  p.groupe.updateMatrixWorld(true);
+  if (p.fig) return p.mainFig.getWorldPosition(new THREE.Vector3());
+  return p.bras[1].main.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .12, 0));
 }
 
 /* ---------- Animation de la bombe ---------- */
@@ -611,8 +655,8 @@ const Jeu = {
         // chaque joueur garde le perso qu'il a choisi s'il est libre, sinon le premier libre
         e.persos ||= {}; const pris = new Set();
         for (const id of Object.keys(e.persos)) if (!e.ordre.includes(id)) delete e.persos[id];
-        e.ordre.forEach((id) => { const voulu = (presents.find((p) => p.id === id) || {}).av; if (voulu >= 0 && voulu < 10 && !Object.entries(e.persos).some(([k, v]) => k !== id && v === voulu)) e.persos[id] = voulu; });
-        e.ordre.forEach((id) => { if (e.persos[id] === undefined || pris.has(e.persos[id])) { let k = 0; while (pris.has(k) || Object.entries(e.persos).some(([o, v]) => o !== id && v === k)) k++; e.persos[id] = k % 10; } pris.add(e.persos[id]); e.couleurs[id] = PERSOS[e.persos[id]].haut; });
+        e.ordre.forEach((id) => { const voulu = (presents.find((p) => p.id === id) || {}).av; if (voulu >= 0 && voulu < NB && !Object.entries(e.persos).some(([k, v]) => k !== id && v === voulu)) e.persos[id] = voulu; });
+        e.ordre.forEach((id) => { if (e.persos[id] === undefined || (pris.has(e.persos[id]) && pris.size < NB)) { let k = 0; while (k < NB && (pris.has(k) || Object.entries(e.persos).some(([o, v]) => o !== id && v === k))) k++; e.persos[id] = k % NB; } pris.add(e.persos[id]); e.couleurs[id] = PERSOS[e.persos[id] % NB].haut; });
         Net.publierEtat();
       } else this.lireReponse();
     }
@@ -738,7 +782,7 @@ function majSalon() {
   const e = Jeu.E, hote = Jeu.estHote(), presents = Net.joueursPresents();
   $("#s-code").textContent = e.code;
   const persoDe = (id, i) => (e.persos && e.persos[id] !== undefined ? e.persos[id] : i);
-  $("#s-joueurs").innerHTML = presents.slice(0, 10).map((p, i) => `<span style="--c:${PERSOS[persoDe(p.id, i)].haut}"><img src="${portrait(persoDe(p.id, i))}" alt="">${esc(p.n || "Joueur")}${p.cid === e.hote ? " ★" : ""}</span>`).join("");
+  $("#s-joueurs").innerHTML = presents.slice(0, 10).map((p, i) => `<span style="--c:${PERSOS[persoDe(p.id, i) % NB].haut}"><img src="${portrait(persoDe(p.id, i))}" alt="">${esc(p.n || "Joueur")}${p.cid === e.hote ? " ★" : ""}</span>`).join("");
   const moiIdx = e.persos ? e.persos[Moi.id] : undefined;
   $("#s-persos").innerHTML = PERSOS.map((P, k) => { const qui = Object.entries(e.persos || {}).find(([id, v]) => v === k && id !== Moi.id); return `<button type="button" role="radio" data-k="${k}" aria-checked="${moiIdx === k}" aria-label="${esc(P.nom)}${qui ? " (pris)" : ""}" class="${qui ? "pris" : ""}" data-qui="${qui ? esc(e.noms[qui[0]] || "") : ""}"><img src="${portrait(k)}" alt=""></button>`; }).join("");
   document.querySelectorAll("#s-reglages .seg").forEach((s) => s.querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(String(e.reglages[s.dataset.reglage]) === b.dataset.v)); b.disabled = !hote; }));
@@ -853,16 +897,30 @@ function boucle(t) {
     p.tete.rotation.z = porteur && !reduit ? Math.sin(t / 90) * .05 : 0;
     p.bras[1].epaule.rotation.x = THREE.MathUtils.lerp(p.bras[1].epaule.rotation.x, porteur ? -1.25 : -.5, 1 - Math.exp(-dt * 8));
     if (p.lancer > 0) { p.lancer = Math.max(0, p.lancer - dt * 2.2); p.bras[1].epaule.rotation.x = -1.25 - Math.sin((1 - p.lancer) * Math.PI) * 1.4; }
-    if (p.choc > 0) { p.choc = Math.max(0, p.choc - dt * .7); p.groupe.rotation.x = 0; p.mat.emissive.setRGB(p.choc * .3, p.choc * .1, 0); p.tete.position.y = 1.86 + Math.sin(p.choc * Math.PI) * .25; }
+    if (p.choc > 0) { p.choc = Math.max(0, p.choc - dt * .7); if (!p.fig) { p.mat.emissive.setRGB(p.choc * .3, p.choc * .1, 0); p.tete.position.y = 1.86 + Math.sin(p.choc * Math.PI) * .25; } }
+    if (p.fig) {
+      // la figurine regarde toujours la caméra (elle est en relief, pas en volume complet)
+      p.fig.rotation.order = "YXZ";
+      p.fig.rotation.y = Math.atan2(camera.position.x - p.place.x, camera.position.z - p.place.z);
+      // on l'incline un peu vers la caméra (vue d'en haut), pour qu'on voie bien le visage
+      p.fig.rotation.x = -Math.atan2(camera.position.y - 1.2, Math.hypot(camera.position.x - p.place.x, camera.position.z - p.place.z)) * .45;
+      const vers = Anim.versId && persos.get(Anim.versId), cote = vers ? Math.sign((vers.place.x - p.place.x) * Math.cos(p.fig.rotation.y) - (vers.place.z - p.place.z) * Math.sin(p.fig.rotation.y)) || 1 : 1;
+      const lancer = Math.sin((1 - p.lancer) * Math.PI) * (p.lancer > 0 ? 1 : 0);
+      p.fig.rotation.z = -cote * lancer * .35 + (porteur && !reduit ? Math.sin(t / 70) * .025 : 0);
+      p.fig.position.y = lancer * .35 + (p.choc > 0 ? Math.sin(p.choc * Math.PI) * .6 : 0) + (porteur && !reduit ? Math.abs(Math.sin(t / 160)) * .05 : 0);
+      const ecr = p.choc > 0 ? 1 + Math.sin(p.choc * Math.PI * 3) * .08 : 1;
+      p.fig.scale.set(TAILLE_FIG * ecr, TAILLE_FIG / ecr, TAILLE_FIG);
+      p.fig.children.forEach((m) => { if (m.material) m.material.emissiveIntensity = p.mort ? .03 : .2 + (p.choc > 0 ? p.choc * .9 : 0) + (porteur ? .08 : 0); });
+    }
     p.groupe.scale.setScalar(p.mort ? .82 : 1);
     p.groupe.traverse((m) => { if (m.isMesh && m.material.color) { m.material.userData.c0 ??= m.material.color.getHex(); m.material.color.setHex(p.mort ? 0x3a3a3e : m.material.userData.c0); } });
     // étiquette : nom, cœurs, ce qu'il est en train de taper
-    p.groupe.updateMatrixWorld(); projet.set(0, 2.45, 0).applyMatrix4(p.groupe.matrixWorld).project(camera);
+    p.groupe.updateMatrixWorld(); projet.set(0, p.fig ? TAILLE_FIG + .25 : 2.45, 0).applyMatrix4(p.groupe.matrixWorld).project(camera);
     const x = (projet.x * .5 + .5) * innerWidth, y = (-projet.y * .5 + .5) * innerHeight;
     p.etiq.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     const vies = e && e.phase !== "salon" ? e.vies[p.id] || 0 : 0, max = e ? e.reglages.vies : 3;
     const tape = e && e.phase === "tour" && e.porteur === p.id && p.id !== Moi.id ? (Net.presDe(p.id) || {}).tape || "" : "";
-    const html = `<img src="${portrait(p.idx)}" alt="" style="--c:${PERSOS[p.idx % 10].haut}"><b>${esc(p.nom)}</b>${e && e.phase !== "salon" ? `<span class="vies">${"♥".repeat(vies)}<i>${"♥".repeat(Math.max(0, max - vies))}</i></span>` : ""}${tape ? `<span class="frappe">${esc(tape)}…</span>` : ""}`;
+    const html = `<img src="${portrait(p.idx)}" alt="" style="--c:${PERSOS[p.idx % NB].haut}"><b>${esc(p.nom)}</b>${e && e.phase !== "salon" ? `<span class="vies">${"♥".repeat(vies)}<i>${"♥".repeat(Math.max(0, max - vies))}</i></span>` : ""}${tape ? `<span class="frappe">${esc(tape)}…</span>` : ""}`;
     if (p.etiq._h !== html) { p.etiq.innerHTML = html; p.etiq._h = html; }
     p.etiq.className = "etiq" + (p.id === Moi.id ? " moi" : "") + (porteur ? " porteur" : "") + (p.mort ? " mort" : "");
   });
