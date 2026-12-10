@@ -1770,10 +1770,9 @@
     z.innerHTML = (motsDuJour || []).map((j) => `
       <article class="notif-jour">
         <span class="notif-ico"><svg><use href="#t-livre"/></svg></span>
-        <div class="notif-texte"><span class="aide">Le mot du jour · ${esc(dateFr(j.date))}</span><strong>${esc(j.titre)}</strong><p>${esc(j.resume)}</p></div>
+        <div class="notif-texte"><span class="aide">Fiche du jour · ${esc(dateFr(j.date))}</span><strong>${esc(j.titre)}</strong><p>${esc(j.resume)}</p></div>
         <div class="notif-actions">
           <button class="btn plein petit" type="button" data-jour-lire="${esc(j.date)}">Lire la fiche</button>
-          ${j.fiche ? "" : `<button class="btn petit" type="button" data-jour-garder="${esc(j.date)}">Garder</button>`}
           <button class="icone-btn" type="button" data-jour-fermer="${esc(j.date)}" aria-label="Fermer le mot du jour"><svg><use href="#i-croix"/></svg></button>
         </div>
       </article>`).join("");

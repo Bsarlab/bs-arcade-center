@@ -757,6 +757,9 @@ function ficheMemo(o) {
     tags: (Array.isArray(o?.tags) ? o.tags : []).slice(0, 5).map((x) => t(x, 30).toLowerCase()).filter(Boolean),
     sources: (Array.isArray(o?.sources) ? o.sources : []).slice(0, 6).filter((x) => /^https:\/\/fr\.(wikipedia|wiktionary)\.org\//.test(x?.url || "")).map((x) => ({ titre: t(x.titre, 120), url: t(x.url, 400) })),
     notes: t(o?.notes, 4000),
+    // les fiches quotidiennes sont rangées à part, dans le dossier « Fiche quotidienne »
+    dossier: o?.dossier === "quotidienne" ? "quotidienne" : "",
+    jour: /^\d{4}-\d{2}-\d{2}$/.test(o?.jour || "") ? o.jour : "",
   };
 }
 async function ecrireFicheMemo(env, mot) {
@@ -777,25 +780,56 @@ async function ecrireFicheMemo(env, mot) {
   throw derniere || new Error("vide");
 }
 const dateParis = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
-const THEMES_JOUR = ["un mot rare de la langue française", "une notion de science (physique, biologie, astronomie)", "un événement ou un personnage historique méconnu", "un concept d'informatique ou du web", "une expression française et son origine", "un phénomène psychologique ou un biais cognitif", "une notion d'économie ou de finance du quotidien", "un concept de design ou d'art", "un fait de géographie ou une curiosité d'un pays", "une notion de jeu vidéo ou de game design", "un concept de philosophie", "un mot technique de l'automobile"];
+// Des sujets de la vie courante, simples à comprendre, sur tous les domaines (pas de notion pointue)
+const THEMES_JOUR = [
+  "une expression française de tous les jours et son origine", "l'origine d'un mot qu'on utilise souvent", "un phénomène qu'on voit au quotidien et son explication (météo, cuisine, maison…)",
+  "une curiosité du corps humain", "un animal étonnant", "une plante, un fruit ou un légume et son histoire", "l'origine d'un plat ou d'un aliment connu",
+  "l'invention d'un objet du quotidien", "un événement historique connu raconté simplement", "un personnage historique célèbre et un fait marquant sur lui",
+  "un pays, une ville ou un lieu célèbre et une curiosité à son sujet", "un phénomène de la nature (volcan, aurore, marée…)", "une notion d'astronomie grand public",
+  "un effet de psychologie du quotidien (comme l'effet placebo)", "une notion d'argent ou de vie pratique (impôts, crédit, épargne…)", "une règle ou une histoire de sport",
+  "une œuvre d'art, un film ou un monument très connu", "un style ou un mouvement musical", "un mythe ou une légende connue", "une fête ou une tradition et son origine",
+  "une marque ou une entreprise célèbre et son histoire", "une règle de français qu'on se trompe souvent", "un record ou un chiffre étonnant du monde", "une notion de code de la route ou d'automobile du quotidien",
+];
 async function motDuJour(env) {
   const date = dateParis();
   const deja = await env.DB.prepare("SELECT date FROM memo_jour WHERE date = ?").bind(date).first();
   if (deja) return;
   const passes = (await env.DB.prepare("SELECT json FROM memo_jour ORDER BY date DESC LIMIT 60").all()).results.map((r) => { try { return JSON.parse(r.json).mot; } catch { return ""; } }).filter(Boolean);
   const mes = (await env.DB.prepare("SELECT mot FROM memo_fiches ORDER BY maj DESC LIMIT 60").all()).results.map((r) => r.mot);
-  const theme = THEMES_JOUR[(Number(date.replace(/-/g, "")) + passes.length) % THEMES_JOUR.length];
+  const themesRecents = (await env.DB.prepare("SELECT json FROM memo_jour ORDER BY date DESC LIMIT 10").all()).results.map((r) => { try { return JSON.parse(r.json).theme; } catch { return ""; } });
+  const libres = THEMES_JOUR.filter((t) => !themesRecents.includes(t));
+  const theme = (libres.length ? libres : THEMES_JOUR)[Math.floor(Math.random() * (libres.length || THEMES_JOUR.length))];
   let mot = "";
   try {
     const r = await env.AI.run(MODELES_GRATUITS[0], { messages: [
-      { role: "system", content: "Tu choisis UN mot ou UN sujet précis qu'un adulte curieux ne connaît probablement pas encore, et qui a un article sur Wikipédia en français. Réponds uniquement par ce mot ou ce sujet, sans phrase, sans guillemets." },
+      { role: "system", content: "Tu choisis UN mot ou UN sujet pour la fiche du jour d'un adulte curieux. Il doit venir de la vie courante : quelque chose qu'on a pu entendre, voir ou croiser au quotidien, sans forcément savoir l'expliquer. Reste simple et grand public : pas de notion pointue, technique ou de spécialiste (pas de jargon scientifique ou informatique). Une notion de science est possible si elle est courante ou étonnante (ex. pourquoi le ciel est bleu). Le sujet doit avoir un article sur Wikipédia en français. Réponds uniquement par ce mot ou ce sujet, sans phrase, sans guillemets." },
       { role: "user", content: `Thème du jour : ${theme}.\nDéjà proposés, à éviter : ${[...passes, ...mes].slice(0, 80).join(", ") || "aucun"}.\nGraine : ${Math.random().toString(36).slice(2, 8)}` }], max_tokens: 30, chat_template_kwargs: { enable_thinking: false } });
     mot = String(r?.response || r?.choices?.[0]?.message?.content || "").split("\n")[0].replace(/^["«\s]+|["»\s.]+$/g, "").slice(0, 80);
   } catch {}
   if (!mot) return;
   const f = await ecrireFicheMemo(env, mot).catch(() => null);
   if (!f) return;
-  await env.DB.prepare("INSERT OR IGNORE INTO memo_jour (date, json, ferme) VALUES (?, ?, 0)").bind(date, JSON.stringify({ ...f, theme })).run();
+  const r = await env.DB.prepare("INSERT OR IGNORE INTO memo_jour (date, json, ferme) VALUES (?, ?, 0)").bind(date, JSON.stringify({ ...f, theme })).run();
+  if (r.meta?.changes) await rangerQuotidienne(env, date, { ...f, theme }, null);
+}
+// chaque fiche du jour est aussi rangée dans le dossier « Fiche quotidienne » de MEMO-SYNTH
+async function rangerQuotidienne(env, date, f, idFiche) {
+  if (idFiche) {
+    const r = await env.DB.prepare("SELECT json FROM memo_fiches WHERE id = ?").bind(idFiche).first();
+    if (r) { const o = JSON.parse(r.json || "{}"); if (o.dossier !== "quotidienne") await env.DB.prepare("UPDATE memo_fiches SET json = ? WHERE id = ?").bind(JSON.stringify({ ...o, dossier: "quotidienne", jour: date }), idFiche).run(); return idFiche; }
+  }
+  const nid = nouvelId(), t = Date.parse(date + "T08:00:00+01:00") || Date.now(), fiche = ficheMemo({ ...f, dossier: "quotidienne", jour: date });
+  await env.DB.prepare("INSERT INTO memo_fiches (id, mot, json, cree, maj) VALUES (?, ?, ?, ?, ?)").bind(nid, fiche.mot || fiche.titre, JSON.stringify(fiche), t, t).run();
+  await env.DB.prepare("UPDATE memo_jour SET fiche = ? WHERE date = ?").bind(nid, date).run();
+  return nid;
+}
+// les fiches du jour d'avant ce changement sont rangées une fois dans le dossier
+let quotidiennesRangees = false;
+async function rangerAnciennesQuotidiennes(env) {
+  if (quotidiennesRangees) return;
+  const l = (await env.DB.prepare("SELECT date, json, fiche FROM memo_jour ORDER BY date").all()).results;
+  for (const r of l) { try { await rangerQuotidienne(env, r.date, JSON.parse(r.json), r.fiche); } catch {} }
+  quotidiennesRangees = true;
 }
 async function memo(request, env, id, sous) {
   if (!env.DB) throw new Refus("Base de données non reliée", 500);
@@ -812,7 +846,9 @@ async function memo(request, env, id, sous) {
   if (id === "jour") {
     if (m === "GET") {
       if (env.AI) { try { await motDuJour(env); } catch {} }
-      const l = (await env.DB.prepare("SELECT date, json, fiche FROM memo_jour WHERE ferme = 0 ORDER BY date DESC LIMIT 7").all()).results;
+      try { await rangerAnciennesQuotidiennes(env); } catch {}
+      // l'accueil ne montre que la dernière fiche du jour : elle remplace celle de la veille
+      const l = (await env.DB.prepare("SELECT date, json, fiche, ferme FROM memo_jour ORDER BY date DESC LIMIT 1").all()).results.filter((r) => !r.ferme);
       return json({ jours: l.map((r) => ({ date: r.date, fiche: r.fiche, ...JSON.parse(r.json) })) });
     }
     if (m === "POST" && /^\d{4}-\d{2}-\d{2}$/.test(sous || "")) {
@@ -820,9 +856,8 @@ async function memo(request, env, id, sous) {
       if (!r) throw new Refus("Mot du jour introuvable", 404);
       if (c.action === "garder") {
         if (r.fiche) return json({ ok: true, fiche: r.fiche });
-        const f = await enregistrer(ficheMemo(JSON.parse(r.json)));
-        await env.DB.prepare("UPDATE memo_jour SET fiche = ? WHERE date = ?").bind(f.id, sous).run();
-        return json({ ok: true, fiche: f.id, enregistree: f });
+        const nid = await rangerQuotidienne(env, sous, JSON.parse(r.json), null);
+        return json({ ok: true, fiche: nid, enregistree: ligne(await env.DB.prepare("SELECT * FROM memo_fiches WHERE id = ?").bind(nid).first()) });
       }
       await env.DB.prepare("UPDATE memo_jour SET ferme = 1 WHERE date = ?").bind(sous).run();
       return json({ ok: true });
@@ -836,14 +871,14 @@ async function memo(request, env, id, sous) {
     const c = await lireCorps(request);
     const mots = [...new Set(String(c.mots || "").split(/[\n,;]+/).map((x) => x.trim().replace(/\s+/g, " ")).filter((x) => x.length > 1).map((x) => x.slice(0, 80)))].slice(0, 6);
     if (!mots.length) throw new Refus("Écris au moins un mot");
-    const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM memo_fiches").first();
+    const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM memo_fiches WHERE json NOT LIKE '%\"dossier\":\"quotidienne\"%'").first();
     if (n + mots.length > 500) throw new Refus("500 fiches maximum : fais un peu de tri");
     const res = await Promise.all(mots.map(async (mot) => { try { return { mot, fiche: await enregistrer(await ecrireFicheMemo(env, mot)) }; } catch (e) { return { mot, erreur: "Pas de fiche pour « " + mot + " » : réessaie." }; } }));
     return json({ resultats: res });
   }
 
   if (!id) {
-    if (m === "GET") return json({ fiches: (await env.DB.prepare("SELECT * FROM memo_fiches ORDER BY maj DESC LIMIT 500").all()).results.map(ligne) });
+    if (m === "GET") return json({ fiches: (await env.DB.prepare("SELECT * FROM memo_fiches ORDER BY maj DESC LIMIT 2000").all()).results.map(ligne) });
     throw new Refus("Méthode non gérée", 405);
   }
   const r = await env.DB.prepare("SELECT * FROM memo_fiches WHERE id = ?").bind(id).first();
@@ -963,7 +998,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "22", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "23", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

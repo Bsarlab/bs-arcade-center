@@ -66,6 +66,14 @@
   @media (max-width: 640px) { .jour { grid-template-columns: minmax(0, 1fr); } .jour .badge-jour { display: none; } }
 
   /* Filtres et fiches */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .dossiers { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface, #F2F4F5); border: 1px solid var(--bord, #D3D8DC); margin-right: auto; }
+  .dossiers button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: none; font: inherit; font-weight: 600; color: var(--doux, #4B5158); cursor: pointer; transition: background .15s, color .15s; }
+  .dossiers button .ico { width: 16px; height: 16px; }
+  .dossiers button[aria-selected="true"] { background: var(--carte, #fff); color: var(--texte, #1F2328); box-shadow: 0 1px 2px rgba(31,35,40,.12); }
+  .dossiers .nb { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--abysse, #E4E7EA); }
+  .fiche-mini .date-jour { display: block; font-size: 12px; font-weight: 700; color: var(--signal, #B8492C); }
+  .fiche-mini .date-jour::first-letter { text-transform: uppercase; }
   .barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .barre input { flex: 1; min-width: 200px; height: 44px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -129,7 +137,11 @@
 
   <section aria-labelledby="titre-fiches" style="display:grid;gap:14px">
     <div class="barre">
-      <h2 id="titre-fiches" style="font-size:26px;margin-right:auto">Mes fiches</h2>
+      <h2 id="titre-fiches" class="sr-only">Fiches</h2>
+      <div class="dossiers" id="dossiers" role="tablist" aria-label="Dossiers de fiches">
+        <button type="button" role="tab" data-dossier="" aria-selected="true">Mes fiches <span class="nb" id="nb-mes"></span></button>
+        <button type="button" role="tab" data-dossier="quotidienne" aria-selected="false"><svg class="ico"><use href="#i-etoile"/></svg>Fiche quotidienne <span class="nb" id="nb-quot"></span></button>
+      </div>
       <input type="search" id="filtre" placeholder="Filtrer : tape quelques lettres" aria-label="Filtrer les fiches">
     </div>
     <div class="tags" id="tags"></div>
@@ -156,7 +168,7 @@
   function toast(t, type) { const z = $("#toast"); z.textContent = t; z.className = "toast vu" + (type === "erreur" ? " erreur" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => { z.className = "toast"; }, 3200); }
   const dateFr = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
-  let fiches = [], jours = [], tagActif = "", ouverte = null, edition = false;
+  let fiches = [], jours = [], tagActif = "", ouverte = null, edition = false, dossier = "";
 
   // ----- Fiches -----
   async function charger() {
@@ -165,15 +177,22 @@
   }
   function dessiner() {
     const q = $("#filtre").value.trim().toLowerCase();
-    const tous = [...new Set(fiches.flatMap((f) => f.tags || []))].sort((a, b) => a.localeCompare(b, "fr"));
+    // deux dossiers : mes fiches, et toutes les fiches quotidiennes (de la plus récente à la plus ancienne)
+    const quot = fiches.filter((f) => f.dossier === "quotidienne").sort((a, b) => (b.jour || "").localeCompare(a.jour || ""));
+    const dans = dossier === "quotidienne" ? quot : fiches.filter((f) => f.dossier !== "quotidienne");
+    $("#nb-mes").textContent = fiches.length - quot.length; $("#nb-quot").textContent = quot.length;
+    document.querySelectorAll("#dossiers [data-dossier]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.dossier === dossier)));
+    const tous = [...new Set(dans.flatMap((f) => f.tags || []))].sort((a, b) => a.localeCompare(b, "fr"));
     $("#tags").innerHTML = tous.length ? [`<button type="button" class="tag" data-tag="" aria-pressed="${!tagActif}">Toutes</button>`, ...tous.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}" aria-pressed="${tagActif === t}">${esc(t)}</button>`)].join("") : "";
-    const l = fiches.filter((f) => (!tagActif || (f.tags || []).includes(tagActif)) && (!q || (f.titre + " " + f.mot + " " + f.resume + " " + (f.tags || []).join(" ")).toLowerCase().includes(q)));
+    if (tagActif && !tous.includes(tagActif)) tagActif = "";
+    const l = dans.filter((f) => (!tagActif || (f.tags || []).includes(tagActif)) && (!q || (f.titre + " " + f.mot + " " + f.resume + " " + (f.tags || []).join(" ")).toLowerCase().includes(q)));
     $("#grille").innerHTML = l.length ? l.map((f) => `<button type="button" class="fiche-mini" data-fiche="${esc(f.id)}">
-        <strong>${esc(f.titre)}</strong><p>${esc(f.resume)}</p>
-        <span class="meta">${(f.tags || []).map((t) => `<span class="puce">${esc(t)}</span>`).join("")}<span>${new Date(f.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></span></button>`).join("")
-      : `<p class="vide">${fiches.length ? "Aucune fiche ne correspond." : "Pas encore de fiche. Écris quelques mots ci-dessus pour commencer."}</p>`;
+        ${f.jour ? `<span class="date-jour">${esc(dateFr(f.jour))}</span>` : ""}<strong>${esc(f.titre)}</strong><p>${esc(f.resume)}</p>
+        <span class="meta">${(f.tags || []).map((t) => `<span class="puce">${esc(t)}</span>`).join("")}${f.jour ? "" : `<span>${new Date(f.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>`}</span></button>`).join("")
+      : `<p class="vide">${dans.length ? "Aucune fiche ne correspond." : dossier === "quotidienne" ? "Les fiches du jour arriveront ici, une par jour." : "Pas encore de fiche. Écris quelques mots ci-dessus pour commencer."}</p>`;
   }
   $("#filtre").addEventListener("input", dessiner);
+  $("#dossiers").addEventListener("click", (e) => { const b = e.target.closest("[data-dossier]"); if (b) { dossier = b.dataset.dossier; tagActif = ""; dessiner(); } });
   $("#tags").addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) { tagActif = b.dataset.tag; dessiner(); } });
   $("#grille").addEventListener("click", (e) => { const b = e.target.closest("[data-fiche]"); if (b) ouvrir(fiches.find((f) => f.id === b.dataset.fiche)); });
 
@@ -220,7 +239,7 @@
         </form>`;
       return;
     }
-    z.innerHTML = `<div class="volet-tete"><div><p class="aide">${f.duJour ? "Le mot du jour · " + esc(dateFr(f.date)) : (f.tags || []).map(esc).join(" · ")}</p><h2 id="volet-titre">${esc(f.titre)}</h2></div><button class="icone-btn" type="button" data-fermer aria-label="Fermer"><svg class="ico"><use href="#i-croix"/></svg></button></div>
+    z.innerHTML = `<div class="volet-tete"><div><p class="aide">${f.duJour ? "Fiche du jour · " + esc(dateFr(f.date)) : f.jour ? "Fiche quotidienne · " + esc(dateFr(f.jour)) : (f.tags || []).map(esc).join(" · ")}</p><h2 id="volet-titre">${esc(f.titre)}</h2></div><button class="icone-btn" type="button" data-fermer aria-label="Fermer"><svg class="ico"><use href="#i-croix"/></svg></button></div>
       ${f.resume ? `<p class="resume">${esc(f.resume)}</p>` : ""}
       ${(f.sections || []).map((s) => `<section class="bloc"><h3>${esc(s.titre)}</h3><p>${esc(s.texte)}</p></section>`).join("")}
       ${f.notes ? `<section class="bloc"><h3>Mes notes</h3><p>${esc(f.notes)}</p></section>` : ""}
@@ -267,8 +286,8 @@
     try { jours = (await api("GET", "/memo/jour")).jours || []; } catch { jours = []; }
     const j = jours[0];
     $("#jour").innerHTML = j ? `<div class="jour"><span class="badge-jour"><svg class="ico" style="width:22px;height:22px"><use href="#i-etoile"/></svg></span>
-      <div><span class="aide">Le mot du jour · ${esc(dateFr(j.date))}</span><br><strong>${esc(j.titre)}</strong><p>${esc(j.resume)}</p></div>
-      <div class="actions"><button class="btn plein" type="button" data-lire-jour="${esc(j.date)}">Lire la fiche</button>${j.fiche ? "" : `<button class="btn" type="button" data-garder="${esc(j.date)}">Garder</button>`}</div></div>` : "";
+      <div><span class="aide">Fiche du jour · ${esc(dateFr(j.date))}</span><br><strong>${esc(j.titre)}</strong><p>${esc(j.resume)}</p></div>
+      <div class="actions"><button class="btn plein" type="button" data-lire-jour="${esc(j.date)}">Lire la fiche</button><button class="btn" type="button" data-voir-quot>Toutes les fiches quotidiennes</button></div></div>` : "";
     ouvrirDemandee();
   }
   async function garderJour(date) {
@@ -284,6 +303,7 @@
     const l = e.target.closest("[data-lire-jour]"), g = e.target.closest("[data-garder]");
     if (l) { const j = jours.find((x) => x.date === l.dataset.lireJour); if (j) j.fiche && fiches.some((f) => f.id === j.fiche) ? ouvrir(fiches.find((f) => f.id === j.fiche)) : ouvrir(j, true); }
     if (g) garderJour(g.dataset.garder);
+    if (e.target.closest("[data-voir-quot]")) { dossier = "quotidienne"; tagActif = ""; dessiner(); $("#titre-fiches").closest("section").scrollIntoView({ behavior: "smooth" }); }
   });
   // Ouvert depuis l'accueil de l'espace : une fiche ou le mot du jour à afficher tout de suite
   function ouvrirDemandee() {
