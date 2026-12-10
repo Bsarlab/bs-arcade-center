@@ -751,7 +751,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 
   <section class="step" id="fichesBox">
     <div class="sh"><span class="num">⭐</span><h2>Fiches joueurs</h2></div>
-    <p class="sd">La carte de chaque joueur, façon FIFA. Les six notes viennent du classement, converties sur 100 (le meilleur du groupe dans une stat a 99) : VIC et MVP comptent toutes les victoires et tous les titres de MVP de tous les matchs. La note générale est leur moyenne. Tu peux en corriger une avec ✏️. La couleur de la carte suit le rank du joueur, de Bronze à Supersonic Legend. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
+    <p class="sd">La carte de chaque joueur, façon FIFA. Les six notes viennent du classement, converties sur 100 (le meilleur du groupe dans une stat a 99) : VIC = victoires ÷ matchs joués × 100, et MVP compte tous les titres de MVP de tous les matchs. La note générale est leur moyenne. Tu peux en corriger une avec ✏️. La couleur de la carte suit le rank du joueur, de Bronze à Supersonic Legend. La photo apparaît dès qu'elle est ajoutée dans « Joueurs, ranks & photos ».</p>
     <div class="fiches" id="fiches"></div>
   </section>
 
@@ -2051,8 +2051,9 @@ const NOMS_ROLE={BUT:"Buteur",MEN:"Meneur",GAR:"Gardien",DÉM:"Démolisseur",GAG
    TIR = buts par match · PAS = passes par match · ARR = arrêts par match · DÉM = démos par match
      → 40 + 59 × (sa valeur ÷ la meilleure valeur du classement) : le meilleur du groupe a 99, celui qui n'a rien a 40.
      Avec peu de matchs, ces 4 notes partent du rank RL et rejoignent peu à peu les vrais chiffres.
-   VIC = nombre total de victoires sur tous les matchs du classement · MVP = nombre total de fois MVP
-     → 40 + 59 × (son total ÷ le meilleur total du classement), sans mélange avec le rank : le premier a 99, 0 victoire (ou 0 MVP) = 40.
+   VIC = produit en croix sur tous les matchs du classement : victoires ÷ matchs joués × 100 (7 victoires sur 10 matchs = 70)
+   MVP = nombre total de fois MVP → 40 + 59 × (son total ÷ le meilleur total du classement) : le premier a 99, 0 MVP = 40.
+   Ces deux notes ne sont pas mélangées avec le rank.
    NOTE GÉNÉRALE = (TIR + PAS + ARR + DÉM + VIC + MVP) ÷ 6. */
 const STATS_FICHE=["TIR","PAS","ARR","DÉM","VIC","MVP"];
 const CARTES_RANK=["bronze","argent","or","platine","diamant","champion","gc","ssl"];
@@ -2060,7 +2061,7 @@ const NOMS_CARTES={bronze:"Bronze",argent:"Argent",or:"Or",platine:"Platine",dia
 function fichesJoueurs(){
   const S=computeStats();
   const brut=state.players.map(p=>{const s=S[p.id],n=s.sm||0;
-    return {p,s,TIR:n?s.g/n:null,PAS:n?s.pa/n:null,ARR:n?s.ar/n:null,"DÉM":n?s.de/n:null,VIC:s.j?s.v:null,MVP:s.j?s.mvp:null};});
+    return {p,s,TIR:n?s.g/n:null,PAS:n?s.pa/n:null,ARR:n?s.ar/n:null,"DÉM":n?s.de/n:null,VIC:s.j?s.v/s.j:null,MVP:s.j?s.mvp:null};});
   const meilleur=k=>Math.max(0,...brut.map(b=>b[k]??0));
   const M={};STATS_FICHE.forEach(k=>M[k]=meilleur(k));
   return brut.map(b=>{
@@ -2068,10 +2069,11 @@ function fichesJoueurs(){
     const st={};
     STATS_FICHE.forEach(k=>{
       const v=b[k];if(v==null){st[k]=depuisRank;return;}
-      const conv=40+59*(M[k]>0?v/M[k]:0);
+      // VIC : produit en croix, victoires ÷ matchs joués × 100 (pareil pour tout le monde)
+      const conv=k==="VIC"?v*100:40+59*(M[k]>0?v/M[k]:0);
       // victoires et MVP : directement tirés de tous les matchs du classement
       const nb=k==="VIC"||k==="MVP"?Infinity:s.sm,poids=nb===Infinity?1:nb/(nb+3);
-      st[k]=Math.round(Math.max(1,Math.min(99,depuisRank*(1-poids)+conv*poids)));
+      st[k]=Math.round(Math.max(k==="VIC"?0:1,Math.min(99,depuisRank*(1-poids)+conv*poids)));
     });
     const m=p.fut||{};
     STATS_FICHE.forEach(k=>{if(m.st&&m.st[k]!=null)st[k]=m.st[k];});
