@@ -446,6 +446,15 @@ async function routesPubliques(request, env, parts) {
     ]);
     return json({ ok: true, compte: true });
   }
+  // Kickoff du midi : le match en direct, visible par tous les visiteurs
+  if (parts[1] === "kickoff" && parts[2] === "direct" && request.method === "GET") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS kickoff_direct (id INTEGER PRIMARY KEY, json TEXT NOT NULL, maj INTEGER NOT NULL)").run();
+    const r = await env.DB.prepare("SELECT json, maj FROM kickoff_direct WHERE id = 1").first();
+    const rep = new Response(JSON.stringify({ maj: r ? r.maj : 0, maintenant: Date.now(), direct: r ? JSON.parse(r.json) : null }), { headers: { "Content-Type": "application/json; charset=utf-8" } });
+    const o = json({}); for (const [k, v] of o.headers) if (k.toLowerCase().startsWith("access-control")) rep.headers.set(k, v);
+    rep.headers.set("Cache-Control", "no-store");
+    return rep;
+  }
   // Kickoff du midi : tout ce qui concerne les joueurs (fiches, photos, matchs, tournoi) est visible par tous les visiteurs, en lecture seule
   if (parts[1] === "kickoff" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS sauvegardes (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj INTEGER NOT NULL)").run();
@@ -907,6 +916,14 @@ async function router(request, env, parts) {
   if (racine === "moi" && m === "GET") return json({ ok: true, outils: await listeOutils(env), assistant: env.ANTHROPIC_API_KEY ? "claude" : env.AI ? "gratuit" : "" });
   if (racine === "assistant") { if (m !== "POST") throw new Refus("Méthode non gérée", 405); return assistant(request, env); }
   if (racine === "sauvegardes") return sauvegarde(request, env, idOutil);
+  // Kickoff du midi : l'agent PC envoie l'état du match en cours (score, stats, derniers contacts, buts)
+  if (racine === "kickoff" && idOutil === "direct" && m === "POST") {
+    const t = await request.text();
+    if (t.length > 120000 || !t.startsWith("{")) throw new Refus("Direct trop gros ou invalide", 400);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS kickoff_direct (id INTEGER PRIMARY KEY, json TEXT NOT NULL, maj INTEGER NOT NULL)").run();
+    await env.DB.prepare("INSERT INTO kickoff_direct (id, json, maj) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, maj = excluded.maj").bind(t, Date.now()).run();
+    return json({ ok: true });
+  }
   if (racine === "atelier") return atelier(request, env, idOutil);
   if (racine === "chronos") return chronos(request, env, idOutil, sous);
   if (racine === "idees") return idees(request, env, idOutil);
@@ -998,7 +1015,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "23", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "24", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

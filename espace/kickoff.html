@@ -664,12 +664,65 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fact{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.fact .btn.primary{margin-top:0}
 .fut-pied{grid-row:5;text-align:center;font-size:10.5px;font-weight:700;opacity:.75;padding-bottom:12px}
+/* ===== Direct : tableau, terrain, cartes, fil ===== */
+.dboard{display:grid;gap:14px}
+.dtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--line2)}
+.dlive{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#ff8a7a}
+.dlive i{width:9px;height:9px;border-radius:50%;background:#ff5a4a;box-shadow:0 0 0 0 rgba(255,90,74,.6);animation:dpulse 1.4s infinite}
+@keyframes dpulse{70%{box-shadow:0 0 0 10px rgba(255,90,74,0)}100%{box-shadow:0 0 0 0 rgba(255,90,74,0)}}
+.dsc{display:flex;align-items:baseline;gap:10px;font-family:var(--display)}
+.dsc .t{font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-family:var(--body);font-weight:800}
+.dsc .t.b,.dsc .n.b{color:var(--blue2)}.dsc .t.o,.dsc .n.o{color:var(--orange2)}
+.dsc .n{font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1}.dsc .sep{font-size:34px;color:var(--mute)}
+.dsc .n.bump{animation:dbump .6s}@keyframes dbump{30%{transform:scale(1.35)}}
+.dclk{justify-self:end;font-family:var(--display);font-size:28px;font-variant-numeric:tabular-nums}.dclk.ot{color:#ff8a7a;font-size:20px}
+.dterrain{border-radius:18px;overflow:hidden;background:#0b0d12;border:1px solid var(--line2);padding:8px}
+.dterrain svg{display:block;width:100%;height:auto}
+.dterrain g{transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+.dleg{font-size:12.5px;color:var(--mute);padding:6px 8px 2px}
+.dcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.dcols{grid-template-columns:1fr}.dtop{grid-template-columns:1fr auto}.dclk{grid-column:1/-1;justify-self:center}.dlive{grid-column:1/-1}}
+.dcartes{display:grid;gap:8px;align-content:start}
+.dcarte{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue)}
+.dcarte.o{border-left-color:var(--orange)}.dcarte.demo{opacity:.45;filter:grayscale(.7)}
+.dcarte .av{width:46px;height:46px;flex:none}
+.dci{flex:1;min-width:0}.dcn{display:flex;justify-content:space-between;gap:8px;font-weight:800}.dcn small{color:var(--mute);font-weight:700}
+.dcs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:13px;color:var(--mute)}.dcs b{color:var(--text)}
+.dboost{height:5px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}.dboost i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff7a3a);transition:width .3s}
+.dfil{padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.dfh{font-weight:800;font-size:13px;letter-spacing:.08em;color:var(--mute);margin-bottom:8px}
+.dfil ol{list-style:none;display:grid;gap:6px}
+.dfil li{display:flex;gap:10px;align-items:center;font-size:14.5px;padding:6px 8px;border-radius:10px;animation:dentre .4s}
+.dfil li.b{background:rgba(77,163,255,.08)}.dfil li.o{background:rgba(255,159,67,.08)}.dfil li.but{font-size:16px;background:rgba(255,255,255,.08)}
+.dfil li.vide{color:var(--mute)}
+@keyframes dentre{from{opacity:0;transform:translateY(-6px)}}
+/* ===== Animation de but plein écran ===== */
+.butfx{position:fixed;inset:0;z-index:60;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .4s}
+.butfx.on{opacity:1}
+.butfx .bfond{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 55%,transparent),rgba(7,8,11,.92) 70%)}
+.butfx .brayons{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c2) 22%,transparent) 0 6deg,transparent 6deg 18deg);animation:brot 9s linear infinite;opacity:.7}
+@keyframes brot{to{transform:rotate(1turn)}}
+.butfx .bcontenu{position:relative;display:grid;justify-items:center;gap:10px;text-align:center;padding:20px}
+.butfx .bmot{font-family:var(--display);font-style:italic;font-weight:800;font-size:clamp(70px,18vw,170px);line-height:.85;color:#fff;text-shadow:0 0 40px var(--c),0 6px 0 rgba(0,0,0,.35)}
+.butfx .bphoto{width:clamp(130px,30vw,220px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:8px solid var(--c);box-shadow:0 0 0 6px rgba(255,255,255,.85),0 0 80px var(--c);display:grid;place-items:center;background:#0b0d12}
+.butfx .bphoto img{width:100%;height:100%;object-fit:cover}.butfx .bphoto b{font-size:64px;font-family:var(--display)}
+.butfx .bnom{font-family:var(--display);font-size:clamp(34px,7vw,58px);font-weight:700;color:#fff}
+.butfx .bdet{font-size:clamp(16px,3.4vw,20px);font-weight:700;color:var(--c2)}
+.butfx .bscore{font-family:var(--display);font-size:clamp(30px,6vw,46px);font-weight:700}.butfx .bscore .b{color:var(--blue2)}.butfx .bscore .o{color:var(--orange2)}
+.butfx.on .bmot{animation:bmot .7s cubic-bezier(.2,1.6,.4,1) both}
+.butfx.on .bphoto{animation:bphoto .8s .15s cubic-bezier(.2,1.5,.4,1) both}
+.butfx.on .bnom,.butfx.on .bdet,.butfx.on .bscore{animation:bmonte .5s .45s both}
+@keyframes bmot{from{transform:scale(3) rotate(-8deg);opacity:0}}
+@keyframes bphoto{from{transform:scale(0) rotate(-90deg)}}
+@keyframes bmonte{from{transform:translateY(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.butfx *{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="stage"></div><div class="floor"></div>
 <canvas id="fx"></canvas>
 
+<div class="butfx" id="butFx" hidden aria-live="assertive"></div>
 <div class="wrap">
   <header class="hero">
     <div class="live"><span class="dot"></span>Session du midi · Rocket League</div>
@@ -735,7 +788,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
     <div class="sh"><span class="num">03</span><h2>Score en direct</h2>
       <div class="aside"><span class="lstat" id="lstat"><i></i><span>Désactivé</span></span><button class="btn" id="liveBtn">⚡ Activer le direct</button><a class="btn" id="openTab" target="_blank" rel="noopener" hidden title="Le direct est plus fiable quand la page est ouverte seule">↗ Plein onglet</a></div>
     </div>
-    <p class="sd">Pendant le match : le score, le chrono et chaque but avec la minute, le buteur et le passeur, comme à la télé. Fonctionne sur le PC où tourne Rocket League. À la fin du match, le résultat et les stats partent tout seuls dans le classement.</p>
+    <p class="sd">Pendant le match : le score, le chrono, le terrain avec la balle et chaque joueur à son dernier contact, les stats en direct, le fil du match et une grande animation avec la photo du buteur à chaque but. Sur le PC de jeu, active le direct ; ailleurs, le match s'affiche tout seul dès que l'agent PC le partage.</p>
     <div id="liveBoard"></div>
     <div id="agentBox"></div>
     <div class="filtres" id="filtresBox"></div>
@@ -1463,7 +1516,7 @@ function toast(txt){const t=$("toast");t.textContent=txt;t.classList.add("show")
 
 /* ---------- Agent PC : récupère les matchs joués page fermée ---------- */
 const AGENT="http://localhost:49125";
-const AGENT_CMD=`Get-CimInstance Win32_Process | Where-Object { \$_.Name -eq 'powershell.exe' -and \$_.CommandLine -like '*kickoff-agent.ps1*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }; Start-Sleep 1; [Net.ServicePointManager]::SecurityProtocol='Tls12'; $d="$env:APPDATA\\KickoffDuMidi"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest 'https://bsarlab.github.io/bs-arcade-center/outils/kickoff-agent.ps1' -OutFile "$d\\kickoff-agent.ps1" -UseBasicParsing; $v="$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\KickoffDuMidi.vbs"; Set-Content -Path $v -Encoding ASCII -Value ('CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + "$d\\kickoff-agent.ps1" + '""", 0, False'); Start-Process wscript.exe -ArgumentList ('"' + $v + '"'); Write-Host 'Kickoff du midi : agent installe !' -ForegroundColor Green`;
+const AGENT_CMD=`Get-CimInstance Win32_Process | Where-Object { \$_.Name -eq 'powershell.exe' -and \$_.CommandLine -like '*kickoff-agent.ps1*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }; Start-Sleep 1; [Net.ServicePointManager]::SecurityProtocol='Tls12'; $d="$env:APPDATA\\KickoffDuMidi"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest 'https://baptsrlbt.fr/espace/kickoff-agent.ps1' -OutFile "$d\\kickoff-agent.ps1" -UseBasicParsing; $v="$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\KickoffDuMidi.vbs"; Set-Content -Path $v -Encoding ASCII -Value ('CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + "$d\\kickoff-agent.ps1" + '""", 0, False'); Start-Process wscript.exe -ArgumentList ('"' + $v + '"'); Write-Host 'Kickoff du midi : agent installe !' -ForegroundColor Green`;
 let agent={ok:false,checked:false,jeu:"",enCours:false};
 async function agentGet(path){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),2500);
@@ -1473,7 +1526,8 @@ async function agentGet(path){
 async function syncAgent(verbose){
   if(agent.enCours)return;agent.enCours=true;
   try{
-    const etat=await agentGet("/etat");agent.ok=true;agent.jeu=etat.jeu||"";agent.version=num(etat.version)||1;
+    const etat=await agentGet("/etat");agent.ok=true;agent.jeu=etat.jeu||"";agent.version=num(etat.version)||1;agent.partage=!!etat.partage;
+    donnerCleAgent();
     if(agent.version>=3)await maybeRestore();
     const list=[].concat(await agentGet("/matchs")||[]);
     let n=0;
@@ -1517,7 +1571,7 @@ function renderAgent(){
   if(agent.ok){
     const jeu={deconnecte:"Rocket League fermé",connecte:"connecté au jeu","en-match":"match en cours"}[agent.jeu]||agent.jeu;
     box.innerHTML=`<div class="agentcard ok"><span class="ic">🟢</span><div class="grow"><b>Agent PC actif</b> (${esc(jeu)}). Tes matchs sont enregistrés même quand cette page est fermée : ils arrivent ici dès que tu l'ouvres.</div><button class="btn" id="syncBtn">↻ Récupérer maintenant</button>
-      ${agent.version<3?`<div style="flex-basis:100%;font-size:13px;color:#ECD198">⬆️ <b>Mise à jour importante de l'agent</b> : elle corrige sa connexion à Rocket League (il n'enregistrait rien), sauvegarde tout ton Kickoff sur ton PC et applique les ranks vérifiés. Ouvre PowerShell, colle la commande, puis Entrée.</div><button class="btn share" id="copyCmd">📋 Copier la commande de mise à jour</button>`:""}</div>`;
+      ${agent.version<4?`<div style="flex-basis:100%;font-size:13px;color:#ECD198">⬆️ <b>Nouvelle version de l'agent : le suivi en direct</b>. Score, chrono, terrain avec les joueurs, fil du match et grande animation à chaque but, visibles par tout le monde depuis le site. Ouvre PowerShell, colle la commande, puis Entrée.</div><button class="btn share" id="copyCmd">📋 Copier la commande de mise à jour</button>`:agent.partage?`<div style="flex-basis:100%;font-size:13px;color:var(--ok)">📡 Direct partagé : pendant tes matchs, tout le monde peut les suivre ici.</div>`:CLOUD?"":`<div style="flex-basis:100%;font-size:13px">Pour partager le direct avec les autres, ouvre cette page une fois depuis ton espace.</div>`}</div>`;
     $("syncBtn").onclick=()=>syncAgent(true);
     if($("copyCmd"))$("copyCmd").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(AGENT_CMD):Promise.reject()).then(()=>toast("✅ Commande copiée : colle-la dans PowerShell")).catch(()=>prompt("Copie cette commande :",AGENT_CMD));};
   }else{
@@ -1746,6 +1800,7 @@ function onLiveMsg(raw){
   let msg;try{msg=JSON.parse(raw);}catch(e){return;}
   let d=msg.Data;if(typeof d==="string"){try{d=JSON.parse(d);}catch(e){}}
   d=d||{};
+  try{Direct.ws(msg.Event,d);}catch(e){}
   switch(msg.Event){
     case "UpdateState":{
       const g=d.Game||{};
@@ -1801,6 +1856,7 @@ function buildBoard(){
 }
 function updateBoard(bump,goal){
   if(live.status!=="live"||!live.game){renderLive();return;}
+  if(Direct.actif()){Direct.afficher();return;}
   if(!live.built)buildBoard();
   const g=live.game,[sb,so]=scoreOf(g),t=Math.max(0,Math.round(num(g.TimeSeconds)));
   if($("lsB").textContent!==String(sb)){$("lsB").textContent=sb;bumpEl($("lsB"));}
@@ -1819,6 +1875,7 @@ function updateBoard(bump,goal){
 function bumpEl(el){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");}
 function renderLive(){
   const box=$("liveBoard");
+  if(Direct.actif()){Direct.afficher();return;}
   if(live.status==="live"&&live.game){updateBoard(false);return;}
   live.built=false;
   const msg={off:agent.ok?`Tes matchs sont déjà enregistrés par l'agent PC. Le direct est un bonus : il affiche le score, le chrono et les buteurs en temps réel quand cette page est ouverte pendant le match.`:`Le score s'enregistre tout seul à la fin de chaque match, sans rien saisir. Il faut jouer sur PC avec cette page ouverte dans le navigateur (ou installer l'agent PC juste en dessous), et avoir activé une seule fois l'API Stats dans les fichiers du jeu. Clique sur « Activer le direct ».`,
@@ -1826,6 +1883,147 @@ function renderLive(){
     retry:`Rocket League ne répond pas. Vérifie que le jeu est lancé et que <b>WebPort=49124</b> est bien réglé dans le fichier TAStatsAPI.ini (puis relance le jeu). Si le navigateur te demande d'autoriser l'accès au réseau local, accepte.${window.self!==window.top?" Si ça bloque encore, ouvre la page en <b>plein onglet</b> (bouton ↗ en haut à droite).":""}`,
     waiting:"Connecté au jeu ✔ Lance la partie privée : le tableau de score s'affichera ici en direct."}[live.status];
   box.innerHTML=`<div class="lempty">${live.status==="off"?heroSVG(true):""}<div>${msg}</div></div>`;
+}
+
+/* ================= Suivi du match en direct (terrain, stats, buts animés) =================
+   Trois sources, même format « D » :
+   1. le jeu sur ce PC (WebSocket de l'API Stats, le plus rapide),
+   2. l'agent PC, qui envoie le direct à l'API de l'espace,
+   3. l'API publique : n'importe quel visiteur suit le match depuis son téléphone.
+   L'API Stats ne donne pas la position des voitures en continu : on place chaque joueur
+   et la balle à leur dernier contact (BallHit), et la balle à l'impact de chaque but. */
+const API_DIRECT="https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/public/kickoff/direct";
+const Direct={D:null,src:"",vu:0,dernierEvt:0,pollT:null,traces:[],
+  // --- reconstruire D à partir des messages du jeu (source 1)
+  ws(ev,d){
+    const D=this.D&&this.src==="jeu"?this.D:(this.D={v:4,t:Date.now(),jeu:"en-match",temps:300,prol:false,equipes:[],joueurs:[],balle:null,evts:[],contacts:{}}),now=Date.now();
+    this.src="jeu";D.t=now;
+    const vec=v=>v?[Math.round(num(v.X)),Math.round(num(v.Y)),Math.round(num(v.Z))]:null;
+    const evt=(type,nom,autre,equipe,vitesse,pos)=>{D.evts.push({id:(D.evts.length?D.evts[D.evts.length-1].id:0)+1,t:now,type,nom,autre,equipe,vitesse,x:pos?pos[0]:null,y:pos?pos[1]:null});if(D.evts.length>30)D.evts.shift();};
+    if(ev==="UpdateState"){const g=d.Game||{};if(g.bReplay){D.replay=true;return;}D.replay=false;
+      D.temps=num(g.TimeSeconds);D.prol=!!g.bOvertime;D.equipes=(g.Teams||[]).map(t=>({n:num(t.TeamNum),nom:t.Name,score:num(t.Score)}));
+      D.joueurs=(d.Players||[]).map(p=>{const n=String(p.Name||"").trim(),c=D.contacts[n];return{nom:n,equipe:num(p.TeamNum),score:num(p.Score),buts:num(p.Goals),tirs:num(p.Shots),passes:num(p.Assists),arrets:num(p.Saves),touches:num(p.Touches),demos:num(p.Demos),demoli:!!p.bDemolished,boost:p.Boost==null?null:num(p.Boost),vitesse:p.Speed==null?null:num(p.Speed),pos:c?c.pos:null,tc:c?c.t:null};});}
+    else if(ev==="BallHit"&&!D.replay){const pos=vec(d.Ball&&d.Ball.Location);if(pos){D.balle={pos,t:now,vitesse:num(d.Ball.PostHitSpeed)};(d.Players||[]).forEach(p=>{const n=String(p.Name||"").trim();if(n){D.contacts[n]={pos,t:now};D.balle.equipe=num(p.TeamNum);D.balle.nom=n;}});}}
+    else if(ev==="GoalScored"&&!D.replay){const sc=d.Scorer||{},n=String(sc.Name||"").trim();if(n){const as=d.Assister&&String(d.Assister.Name||"").trim();evt("but",n,as&&as!==n?as:"",num(sc.TeamNum),num(d.GoalSpeed),vec(d.ImpactLocation));}}
+    else if(ev==="StatfeedEvent"&&!D.replay){const e=String(d.EventName||""),m=d.MainTarget;const ty=/^EpicSave/.test(e)?"arret-epique":/^Save/.test(e)?"arret":/^Shot/.test(e)?"tir":/^Demolish/.test(e)?"demo":/^Aerial/.test(e)?"aerien":"";if(ty&&m)evt(ty,String(m.Name||"").trim(),d.SecondaryTarget?String(d.SecondaryTarget.Name||"").trim():"",num(m.TeamNum));}
+    else if(ev==="MatchCreated"||ev==="MatchInitialized"){if(d.MatchGuid&&d.MatchGuid!==D.guid){D.guid=d.MatchGuid;D.evts=[];D.contacts={};D.balle=null;this.traces=[];}}
+    else if(ev==="MatchDestroyed"){D.jeu="connecte";}
+    this.afficher();
+  },
+  // --- sources 2 et 3 : l'API publique (relayée par l'agent), interrogée toutes les 1,5 s
+  async interroger(){
+    clearTimeout(this.pollT);
+    if(this.src!=="jeu"||live.status!=="live"){
+      try{const r=await fetch(API_DIRECT,{cache:"no-store"});if(r.ok){const j=await r.json(),D=j.direct;
+        const frais=D&&j.maj&&(j.maintenant-j.maj)<25000&&D.jeu==="en-match";
+        if(frais){this.D=D;this.src="api";this.afficher();}else if(this.src==="api"){this.src="";this.D=null;renderLive();}}}catch(e){}
+    }
+    this.pollT=setTimeout(()=>this.interroger(),document.hidden?6000:1500);
+  },
+  actif(){return !!this.D&&(this.src==="jeu"?live.status==="live":this.src==="api");},
+  // --- rendu
+  afficher(){
+    const D=this.D;if(!D)return;if(!this.actif())return;
+    const box=$("liveBoard");
+    if(!box.querySelector(".dboard"))box.innerHTML=this.squelette();
+    const sc=[0,1].map(n=>((D.equipes||[]).find(t=>t.n===n)||{}).score||0);
+    ["dsB","dsO"].forEach((id,k)=>{const el=$(id);if(el.textContent!==String(sc[k])){el.textContent=sc[k];bumpEl(el);}});
+    const t=Math.max(0,Math.round(num(D.temps)));$("dclk").textContent=(D.prol?"Prolongation +":"")+Math.floor(t/60)+":"+String(t%60).padStart(2,"0");$("dclk").classList.toggle("ot",!!D.prol);
+    $("dsrc").textContent=this.src==="jeu"?"En direct · ce PC":"En direct";
+    this.terrain(D);this.cartes(D);this.fil(D);
+    // nouveaux buts : grande animation (une seule fois par but)
+    const buts=(D.evts||[]).filter(e=>e.type==="but"&&e.id>this.dernierEvt);
+    if(this.dernierEvt===0&&buts.length&&!this.vu){this.dernierEvt=Math.max(...D.evts.map(e=>e.id));this.vu=1;return;}   // on arrive en cours de match : pas d'animation pour les buts déjà passés
+    const maxId=Math.max(this.dernierEvt,...(D.evts||[]).map(e=>e.id));
+    if(buts.length&&Date.now()-buts[buts.length-1].t<20000)this.celebrer(buts[buts.length-1],sc);
+    this.dernierEvt=maxId;this.vu=1;
+  },
+  squelette(){
+    return `<div class="dboard">
+      <div class="dtop"><span class="dlive"><i></i><span id="dsrc">En direct</span></span>
+        <div class="dsc"><span class="t b">Bleus</span><span class="n b" id="dsB">0</span><span class="sep">:</span><span class="n o" id="dsO">0</span><span class="t o">Oranges</span></div>
+        <span class="dclk" id="dclk">5:00</span></div>
+      <div class="dterrain"><svg id="dsvg" viewBox="0 0 1040 840" role="img" aria-label="Terrain : position de la balle et des joueurs à leur dernier contact"></svg>
+        <p class="dleg">Chaque joueur est placé là où il a touché la balle pour la dernière fois. Plus le point est pâle, plus c'est ancien.</p></div>
+      <div class="dcols"><div class="dcartes" id="dcB"></div><div class="dcartes" id="dcO"></div></div>
+      <div class="dfil"><div class="dfh">Le fil du match</div><ol id="dfil"></ol></div>
+    </div>`;
+  },
+  // terrain vu du dessus : but bleu à gauche (Y négatif), but orange à droite
+  // sur téléphone, le terrain est vertical (but bleu en haut) pour que les joueurs restent lisibles
+  vertical:false,
+  pt(pos){let x=60+(num(pos[1])+5120)/10240*920,y=420+num(pos[0])/4096*360;x=Math.max(20,Math.min(1020,x));y=Math.max(30,Math.min(810,y));return this.vertical?[840-y,x]:[x,y];},
+  terrain(D){
+    const svg=$("dsvg");if(!svg)return;const now=Date.now(),vert=innerWidth<640;
+    if(svg.dataset.fond&&svg.dataset.vert!==String(vert))svg.dataset.fond="";
+    if(!svg.dataset.fond){svg.dataset.fond=1;svg.dataset.vert=String(vert);this.vertical=vert;svg.setAttribute("viewBox",vert?"0 0 840 1040":"0 0 1040 840");svg.innerHTML=`<g transform="${vert?"translate(840,0) rotate(90)":""}"><defs><linearGradient id="dgz" x1="0" x2="1"><stop offset="0" stop-color="#16304f"/><stop offset=".5" stop-color="#14261c"/><stop offset="1" stop-color="#4a2a12"/></linearGradient>
+        <pattern id="dstr" width="92" height="840" patternUnits="userSpaceOnUse"><rect width="46" height="840" fill="rgba(255,255,255,.025)"/></pattern></defs>
+      <path d="M140 60 H900 L980 140 V700 L900 780 H140 L60 700 V140 Z" fill="url(#dgz)" stroke="rgba(239,233,222,.5)" stroke-width="3"/>
+      <path d="M140 60 H900 L980 140 V700 L900 780 H140 L60 700 V140 Z" fill="url(#dstr)"/>
+      <line x1="520" y1="60" x2="520" y2="780" stroke="rgba(239,233,222,.35)" stroke-width="2"/><circle cx="520" cy="420" r="80" fill="none" stroke="rgba(239,233,222,.35)" stroke-width="2"/>
+      <rect x="22" y="340" width="38" height="160" rx="6" fill="rgba(77,163,255,.35)" stroke="#8EC5FF" stroke-width="3"/><rect x="980" y="340" width="38" height="160" rx="6" fill="rgba(255,159,67,.35)" stroke="#FFC48A" stroke-width="3"/>
+      <path d="M60 300 H170 V540 H60" fill="none" stroke="rgba(142,197,255,.35)" stroke-width="2"/><path d="M980 300 H870 V540 H980" fill="none" stroke="rgba(255,196,138,.35)" stroke-width="2"/></g>
+      <g id="dtr"></g><g id="dbuts"></g><g id="djou"></g><g id="dbal"></g>`;}
+    // trace de la balle : derniers contacts
+    if(D.balle&&D.balle.pos&&(!this.traces.length||this.traces[this.traces.length-1].t!==D.balle.t)){this.traces.push({p:D.balle.pos,t:D.balle.t});if(this.traces.length>8)this.traces.shift();}
+    const tr=this.traces.map(x=>this.pt(x.p));
+    $("dtr").innerHTML=tr.length>1?`<polyline points="${tr.map(p=>p.join(",")).join(" ")}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/>`:"";
+    $("dbuts").innerHTML=(D.evts||[]).filter(e=>e.type==="but"&&e.x!=null).map(e=>{const [x,y]=this.pt([e.x,e.y]);return `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${this.vertical?1.6:1})"><circle r="14" fill="${e.equipe===1?"#FF9F43":"#4DA3FF"}" opacity=".85"/><text y="5" text-anchor="middle" font-size="15">⚽</text></g>`;}).join("");
+    // joueurs : leur photo dans un rond aux couleurs de l'équipe, à leur dernier contact
+    const defs=[];
+    $("djou").innerHTML=(D.joueurs||[]).filter(j=>j.pos).map((j,k)=>{
+      const [x,y]=this.pt(j.pos),age=(now-num(j.tc))/1000,op=Math.max(.35,1-age/25),r=rosterByName(j.nom),col=j.equipe===1?"#FF9F43":"#4DA3FF",id="dph"+k;
+      const ph=r&&r.photo?`<clipPath id="${id}"><circle r="25"/></clipPath><image href="${String(r.photo).replace(/"/g,"%22")}" x="-25" y="-25" width="50" height="50" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`:`<text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${esc(initials(r?r.name:j.nom))}</text>`;
+      return `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${this.vertical?1.7:1})" opacity="${op.toFixed(2)}"><circle r="29" fill="#0b0d12" stroke="${col}" stroke-width="5"/>${ph}<text y="50" text-anchor="middle" font-size="17" font-weight="700" fill="#EFE9DE" stroke="#07080B" stroke-width="4" paint-order="stroke">${esc(r?r.name:j.nom)}</text></g>`;}).join("");
+    $("dbal").innerHTML=D.balle&&D.balle.pos?(()=>{const [x,y]=this.pt(D.balle.pos);const k=this.vertical?1.7:1;return `<g transform="translate(${(x+24*k).toFixed(0)},${(y-24*k).toFixed(0)}) scale(${k})"><circle r="22" fill="none" stroke="#fff" stroke-width="2" opacity=".5"><animate attributeName="r" values="14;30;14" dur="1.6s" repeatCount="indefinite"/></circle><circle r="13" fill="#f4f1ea" stroke="#07080B" stroke-width="3"/></g>`;})():"";
+  },
+  cartes(D){
+    ["dcB","dcO"].forEach((id,eq)=>{const el=$(id);if(!el)return;
+      const h=(D.joueurs||[]).filter(j=>j.equipe===eq).sort((a,b)=>b.score-a.score).map(j=>{const r=rosterByName(j.nom),p=r||{name:j.nom,color:eq?"#FF9F43":"#4DA3FF",rank:""};
+        const stat=(v,l,ic)=>`<span title="${l}">${ic} <b>${v}</b></span>`;
+        return `<div class="dcarte ${eq?"o":"b"}${j.demoli?" demo":""}">${avatar(p,"dav")}<div class="dci"><div class="dcn">${esc(p.name)}<small>${j.score} pts</small></div>
+          <div class="dcs">${stat(j.buts,"Buts","⚽")}${stat(j.passes,"Passes décisives","🅰️")}${stat(j.tirs,"Tirs","🎯")}${stat(j.arrets,"Arrêts","🧤")}${stat(j.demos,"Démolitions","💥")}${stat(j.touches,"Touches","👟")}</div>
+          ${j.boost!=null?`<div class="dboost"><i style="width:${Math.max(0,Math.min(100,j.boost))}%"></i></div>`:""}</div></div>`;}).join("");
+      if(el.innerHTML!==h)el.innerHTML=h;});
+  },
+  fil(D){
+    const el=$("dfil");if(!el)return;
+    const IC={but:"⚽","arret":"🧤","arret-epique":"🧤","tir":"🎯","demo":"💥","aerien":"🛫","engagement":"🏁","fin":"🏆"};
+    const T={but:(e)=>`<b>${esc(e.nom)}</b> marque${e.autre?` sur une passe de ${esc(e.autre)}`:""}${e.vitesse?` · ${Math.round(e.vitesse*.036)} km/h`:""}`,
+      "arret":(e)=>`Arrêt de <b>${esc(e.nom)}</b>`,"arret-epique":(e)=>`Arrêt de folie de <b>${esc(e.nom)}</b>`,"tir":(e)=>`Tir de <b>${esc(e.nom)}</b>`,
+      "demo":(e)=>`<b>${esc(e.nom)}</b> démolit ${esc(e.autre||"un adversaire")}`,"aerien":(e)=>`Aérien de <b>${esc(e.nom)}</b>`,"engagement":()=>"Engagement","fin":()=>"Fin du match"};
+    const h=(D.evts||[]).slice(-8).reverse().filter(e=>T[e.type]).map(e=>`<li class="${e.equipe===1?"o":e.equipe===0?"b":""} ${e.type}"><span class="i">${IC[e.type]||"•"}</span><span>${T[e.type](e)}</span></li>`).join("")||`<li class="vide">Les actions du match s'afficheront ici.</li>`;
+    if(el.innerHTML!==h)el.innerHTML=h;
+  },
+  // --- la grande animation de but
+  celebrer(e,sc){
+    const r=rosterByName(e.nom),p=r||{name:e.nom,color:"#fff"},col=e.equipe===1?"#FF9F43":"#4DA3FF",col2=e.equipe===1?"#FFC48A":"#8EC5FF";
+    const z=$("butFx");z.style.setProperty("--c",col);z.style.setProperty("--c2",col2);
+    const photo=r&&r.photo?`<img src="${String(r.photo).replace(/"/g,"%22")}" alt="">`:`<b>${esc(initials(p.name))}</b>`;
+    z.innerHTML=`<div class="bfond"></div><div class="brayons"></div><div class="bcontenu">
+      <div class="bmot">BUT !</div><div class="bphoto">${photo}</div><div class="bnom">${esc(p.name)}</div>
+      <div class="bdet">${e.autre?`Passe de ${esc((rosterByName(e.autre)||{name:e.autre}).name)}`:"Sans passe décisive"}${e.vitesse?` · ${Math.round(e.vitesse*.036)} km/h`:""}</div>
+      <div class="bscore"><span class="b">${sc[0]}</span> : <span class="o">${sc[1]}</span></div></div>`;
+    z.hidden=false;z.classList.remove("on");void z.offsetWidth;z.classList.add("on");
+    // le score du jeu arrive parfois juste après le but : on le remet à jour une seconde plus tard
+    setTimeout(()=>{const D=this.D,el=z.querySelector(".bscore");if(!D||!el)return;const s2=[0,1].map(n=>((D.equipes||[]).find(t=>t.n===n)||{}).score||0);
+      if(s2[e.equipe]<=sc[e.equipe]&&s2.join()===sc.join())s2[e.equipe]++;el.innerHTML=`<span class="b">${s2[0]}</span> : <span class="o">${s2[1]}</span>`;},900);
+    try{burst({blue:[],orange:[]},[col,col2,"#ffffff",col,col2]);}catch(err){}
+    fanfare();
+    clearTimeout(this.butT);this.butT=setTimeout(()=>{z.classList.remove("on");setTimeout(()=>{z.hidden=true;},500);},5200);
+    z.onclick=()=>{clearTimeout(this.butT);z.classList.remove("on");z.hidden=true;};
+  },
+};
+// petite fanfare de but, jouée par le navigateur
+function fanfare(){try{const a=fanfare.ctx||(fanfare.ctx=new (window.AudioContext||window.webkitAudioContext)());if(a.state==="suspended")a.resume();
+  const n=(f,t,d,v=.12,type="square")=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(v,a.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05);};
+  [[523,0],[659,.12],[784,.24],[1046,.36]].forEach(([f,t])=>n(f,t,.22));n(1046,.5,.9,.1,"sawtooth");n(784,.5,.9,.08);n(131,0,.8,.25,"triangle");
+  const b=a.createBufferSource(),buf=a.createBuffer(1,a.sampleRate*1.4,a.sampleRate),x=buf.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,1.5)*.35;
+  const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=1200;b.buffer=buf;b.connect(f).connect(a.destination);b.start(a.currentTime+.05);}catch(e){}}
+// l'agent PC (version 4) reçoit la clé de l'espace pour partager le direct avec les autres
+async function donnerCleAgent(){
+  if(!CLOUD||!agent.ok||(agent.version||1)<4||agent.partage)return;
+  try{const r=await fetch(AGENT+"/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cle:CLOUD.cle})});if(r.ok){agent.partage=true;toast("📡 Direct partagé : tout le monde pourra suivre tes matchs en live");}}catch(e){}
 }
 
 /* ================= Visuel des compos (image à coller dans Discord) ================= */
@@ -2248,6 +2446,7 @@ const cochesEquilibrage=()=>{$("useForm").checked=$("useForm2").checked=state.us
   document.querySelectorAll(".ig input").forEach(i=>i.closest(".ig").classList.toggle("on",i.checked));};
 [["useForm","useForm"],["useForm2","useForm"],["useHist","useHist"],["useDuos","useDuos"]].forEach(([id,cle])=>$(id).onchange=e=>{state[cle]=e.target.checked;save();cochesEquilibrage();autoDraft();});
 cochesEquilibrage();
+Direct.interroger();
 $("liveBtn").onclick=()=>{if(state.live)liveStop();else{state.live=true;save();liveConnect();}};
 $("gx").onclick=()=>$("gx").classList.remove("show");
 renderAll();renderFiltres();renderAgent();autoDraft();

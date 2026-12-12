@@ -5,7 +5,10 @@
 #  2. À la fin de chaque match, garde le score et les stats de chaque
 #     joueur dans %APPDATA%\KickoffDuMidi\matchs.json.
 #  3. Sert ces matchs à la page Kickoff sur http://localhost:49125/matchs
-#     (uniquement sur ce PC, rien ne sort sur le réseau).
+#  4. (version 4) Suit le match EN DIRECT : score, chrono, stats de chaque joueur,
+#     position de la balle et des joueurs à chaque contact, buts, arrêts, démos.
+#     Servi sur http://localhost:49125/direct et, si la page Kickoff de ton espace
+#     a donné sa clé, envoyé à ton API pour que tout le monde suive le match.
 #  État de l'agent : ouvrir http://localhost:49125/etat dans le navigateur.
 # =====================================================================
 $ErrorActionPreference = 'Continue'
@@ -23,6 +26,9 @@ New-Item -ItemType Directory -Force -Path $Dossier | Out-Null
 $Fichier = Join-Path $Dossier 'matchs.json'
 $FichierSauvegarde = Join-Path $Dossier 'sauvegarde.json'   # copie de la page Kickoff (joueurs + historique)
 $FichierRangs = Join-Path $Dossier 'rangs.json'             # ranks vérifiés sur RL Tracker
+$FichierConfig = Join-Path $Dossier 'config.json'           # clé de l'espace (donnée par la page Kickoff), jamais dans ce script
+$ApiDirect = 'https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/kickoff/direct'
+$OriginesOk = @('https://baptsrlbt.fr', 'https://www.baptsrlbt.fr', 'https://bsarlab.github.io')
 $Journal = Join-Path $Dossier 'agent.log'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -90,7 +96,45 @@ $script:Buts = New-Object System.Collections.ArrayList
 $script:Duree = 0
 $script:Ralenti = $false
 $script:DernierBut = [DateTime]::MinValue
-function NouveauMatch([string]$g) { $script:Guid = $g; $script:Buts.Clear(); $script:Duree = 0 }
+# --- Direct : derniers contacts (balle et joueurs), fil des actions
+$script:Contacts = @{}
+$script:Balle = $null
+$script:Evts = New-Object System.Collections.ArrayList
+$script:Seq = 0
+$script:Change = $false
+$script:ButImmediat = $false
+$script:Horloge = -1
+$script:Prol = $false
+function Ms { return [DateTimeOffset]::Now.ToUnixTimeMilliseconds() }
+function NouveauMatch([string]$g) { $script:Guid = $g; $script:Buts.Clear(); $script:Duree = 0; $script:Contacts = @{}; $script:Balle = $null; $script:Evts.Clear(); $script:Horloge = -1; $script:Change = $true }
+function Evt([string]$type, [string]$nom, [string]$autre, $equipe, $vitesse, $x, $y) {
+  $script:Seq++
+  [void]$script:Evts.Add([ordered]@{ id = $script:Seq; t = (Ms); type = $type; nom = $nom; autre = $autre; equipe = $equipe; vitesse = $vitesse; x = $x; y = $y })
+  while ($script:Evts.Count -gt 30) { $script:Evts.RemoveAt(0) }
+  $script:Change = $true
+}
+function Vecteur($v) { if ($null -eq $v) { return $null } try { return @([Math]::Round([double]$v.X), [Math]::Round([double]$v.Y), [Math]::Round([double]$v.Z)) } catch { return $null } }
+function DirectJson {
+  $g = $script:Partie
+  $equipes = @()
+  if ($g) { foreach ($t in @($g.Teams)) { $equipes += [ordered]@{ n = Nombre $t.TeamNum; nom = [string]$t.Name; score = Nombre $t.Score } } }
+  $joueurs = @()
+  foreach ($p in @($script:Joueurs)) {
+    if (-not $p) { continue }
+    $nom = ([string]$p.Name).Trim(); $c = $script:Contacts[$nom]
+    $j = [ordered]@{ nom = $nom; equipe = Nombre $p.TeamNum; score = Nombre $p.Score; buts = Nombre $p.Goals; tirs = Nombre $p.Shots; passes = Nombre $p.Assists
+      arrets = Nombre $p.Saves; touches = Nombre $p.Touches; demos = Nombre $p.Demos; demoli = [bool]$p.bDemolished }
+    if ($null -ne $p.Boost) { $j.boost = Nombre $p.Boost }
+    if ($null -ne $p.Speed) { $j.vitesse = Nombre $p.Speed }
+    if ($c) { $j.pos = $c.pos; $j.tc = $c.t }
+    $joueurs += $j
+  }
+  $temps = $script:Horloge; $prol = $script:Prol
+  if ($g) { $temps = Nombre $g.TimeSeconds; $prol = [bool]$g.bOvertime }
+  $o = [ordered]@{ v = 4; t = (Ms); jeu = $script:Jeu; guid = $script:Guid; temps = $temps; prol = $prol; replay = [bool]$script:Ralenti
+    arene = $(if ($g) { [string]$g.Arena } else { '' }); equipes = $equipes; joueurs = $joueurs; balle = $script:Balle; evts = @($script:Evts.ToArray()) }
+  return (ConvertTo-Json -Compress -Depth 6 -InputObject $o)
+}
 
 function Nombre($v) { if ($null -eq $v) { return 0 } try { return [int]$v } catch { return 0 } }
 
@@ -142,6 +186,7 @@ function Traiter([string]$texte) {
         if (-not $d.Game.bOvertime) { $ts = Nombre $d.Game.TimeSeconds; if ($ts -gt $script:Duree) { $script:Duree = $ts } }
       }
       if ($d.Players) { $script:Joueurs = @($d.Players) }
+      $script:Change = $true
       if ($d.MatchGuid) {
         if ($script:Guid -and [string]$d.MatchGuid -ne $script:Guid) { NouveauMatch ([string]$d.MatchGuid) } else { $script:Guid = [string]$d.MatchGuid }
       }
@@ -161,16 +206,39 @@ function Traiter([string]$texte) {
       $passe = ''; if ($d.Assister) { $passe = ([string]$d.Assister.Name).Trim() }; if ($passe -eq $nom) { $passe = '' }
       [void]$script:Buts.Add([ordered]@{ s = $sec; prol = $prol; nom = $nom; equipe = $equipe; passe = $passe })
       $script:DernierBut = [DateTime]::Now
+      $imp = Vecteur $d.ImpactLocation; $vx = $null; $vy = $null; if ($imp) { $vx = $imp[0]; $vy = $imp[1] }
+      Evt 'but' $nom $passe $equipe ([Math]::Round([double](Nombre $d.GoalSpeed))) $vx $vy
+      $script:ButImmediat = $true
     }
-    'MatchEnded'       { Enregistrer $d }
-    'MatchDestroyed'   { $script:Partie = $null; $script:Joueurs = @(); $script:Guid = ''; $script:Jeu = 'connecte' }
+    'BallHit' {
+      if ($script:Ralenti) { return }
+      $loc = Vecteur $d.Ball.Location
+      if ($loc) {
+        $t = Ms
+        $script:Balle = [ordered]@{ pos = $loc; t = $t; vitesse = [Math]::Round([double]$d.Ball.PostHitSpeed); equipe = $null }
+        foreach ($pl in @($d.Players)) { if ($pl) { $n = ([string]$pl.Name).Trim(); if ($n) { $script:Contacts[$n] = @{ pos = $loc; t = $t }; $script:Balle.equipe = Nombre $pl.TeamNum; $script:Balle.nom = $n } } }
+        $script:Change = $true
+      }
+    }
+    'StatfeedEvent' {
+      if ($script:Ralenti) { return }
+      $type = switch -Regex ([string]$d.EventName) { '^EpicSave' { 'arret-epique' } '^Save' { 'arret' } '^Shot' { 'tir' } '^Demolish' { 'demo' } '^Hat' { 'triple' } '^Aerial' { 'aerien' } '^Bicycle' { 'retourne' } default { '' } }
+      if ($type -and $d.MainTarget) {
+        $autre = ''; if ($d.SecondaryTarget) { $autre = ([string]$d.SecondaryTarget.Name).Trim() }
+        Evt $type (([string]$d.MainTarget.Name).Trim()) $autre (Nombre $d.MainTarget.TeamNum) $null $null $null
+      }
+    }
+    'ClockUpdatedSeconds' { $script:Horloge = Nombre $d.TimeSeconds; $script:Prol = [bool]$d.bOvertime; $script:Change = $true }
+    'CountdownBegin'   { Evt 'engagement' '' '' $null $null $null $null }
+    'MatchEnded'       { Enregistrer $d; Evt 'fin' '' '' (Nombre $d.WinnerTeamNum) $null $null $null; $script:ButImmediat = $true }
+    'MatchDestroyed'   { $script:Partie = $null; $script:Joueurs = @(); $script:Guid = ''; $script:Jeu = 'connecte'; $script:Change = $true; $script:ButImmediat = $true }
   }
 }
 
 # --- Petit serveur HTTP local pour la page Kickoff
 $serveur = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $PortAgent)
 try { $serveur.Start() } catch { Log "Port $PortAgent déjà utilisé : $_"; exit }
-Log 'Agent démarré (version 3)'
+Log 'Agent démarré (version 4)'
 
 function LireFichier([string]$chemin, [string]$defaut) {
   if (Test-Path $chemin) { try { return [System.IO.File]::ReadAllText($chemin, $Utf8) } catch {} }
@@ -184,10 +252,12 @@ function Repondre {
     $flux = $client.GetStream()
     $lecteur = New-Object System.IO.StreamReader($flux, [System.Text.Encoding]::UTF8, $false, 65536, $true)
     $premiere = $lecteur.ReadLine()
-    $longueur = 0
+    $longueur = 0; $origine = ''
+
     while ($true) {
       $l = $lecteur.ReadLine(); if ($null -eq $l -or $l -eq '') { break }
       if ($l -match '^(?i)content-length:\s*(\d+)') { $longueur = [int]$Matches[1] }
+      if ($l -match '^(?i)origin:\s*(.+)$') { $origine = $Matches[1].Trim() }
     }
     if (-not $premiere) { return }
     $morceaux = $premiere.Split(' ')
@@ -207,12 +277,26 @@ function Repondre {
         } else { $statut = '400 Bad Request'; $corps = '{"ok":false}' }
       }
     }
+    elseif ($methode -eq 'POST' -and $chemin.StartsWith('/config')) {
+      # Seule la page Kickoff du site peut donner la clé ; l'adresse de l'API est fixée dans ce script
+      $corps = '{"ok":false}'; $statut = '403 Forbidden'
+      if ($OriginesOk -contains $origine -and $longueur -gt 0 -and $longueur -lt 2000) {
+        $buf = New-Object char[] $longueur; $lu = 0
+        while ($lu -lt $longueur) { $r = $lecteur.Read($buf, $lu, $longueur - $lu); if ($r -le 0) { break }; $lu += $r }
+        try { $cfg = ([string]::new($buf, 0, $lu)) | ConvertFrom-Json } catch { $cfg = $null }
+        if ($cfg -and ([string]$cfg.cle) -match '^[\x21-\x7E]{16,300}$') {
+          [System.IO.File]::WriteAllText($FichierConfig, (ConvertTo-Json -Compress -InputObject ([ordered]@{ cle = [string]$cfg.cle })), $Utf8)
+          $script:Cle = [string]$cfg.cle; $statut = '200 OK'; $corps = '{"ok":true}'; Log 'Clé de l''espace reçue : le direct sera partagé'
+        }
+      }
+    }
+    elseif ($chemin.StartsWith('/direct')) { $corps = DirectJson }
     elseif ($chemin.StartsWith('/matchs')) { $corps = HistoriqueJson }
     elseif ($chemin.StartsWith('/sauvegarde')) { $corps = LireFichier $FichierSauvegarde '{}' }
     elseif ($chemin.StartsWith('/rangs')) { $corps = LireFichier $FichierRangs '{}' }
     elseif ($chemin.StartsWith('/etat') -or $chemin -eq '/') {
-      $corps = ConvertTo-Json -Compress -InputObject ([ordered]@{ agent = 'kickoff-du-midi'; version = 3; jeu = $script:Jeu; canal = $script:Canal
-        matchs = $Historique.Count; derniereErreur = $script:DerniereErreur; dossier = $Dossier })
+      $corps = ConvertTo-Json -Compress -InputObject ([ordered]@{ agent = 'kickoff-du-midi'; version = 4; jeu = $script:Jeu; canal = $script:Canal
+        matchs = $Historique.Count; derniereErreur = $script:DerniereErreur; dossier = $Dossier; direct = $true; partage = [bool]$script:Cle; envoi = $script:EtatEnvoi })
     }
     else { $statut = '404 Not Found'; $corps = '{}' }
     $octets = $Utf8.GetBytes($corps)
@@ -282,9 +366,33 @@ function Deconnecter([string]$pourquoi) {
   $script:Canal = ''; $script:Jeu = 'deconnecte'; Log "Jeu déconnecté ($pourquoi)"
 }
 
+# --- Envoi du direct à l'API (sans bloquer la lecture du jeu)
+$script:Cle = ''
+if (Test-Path $FichierConfig) { try { $script:Cle = [string]((LireFichier $FichierConfig '{}') | ConvertFrom-Json).cle } catch {} }
+try { Add-Type -AssemblyName System.Net.Http } catch {}
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$script:Http = $null; $script:Envoi = $null; $script:DernierEnvoi = [DateTime]::MinValue; $script:EtatEnvoi = ''
+function EnvoyerDirect {
+  if (-not $script:Cle) { return }
+  if ($script:Envoi -and -not $script:Envoi.IsCompleted) { return }
+  if ($script:Envoi) { if ($script:Envoi.IsFaulted) { $script:EtatEnvoi = 'erreur réseau' } elseif ($script:Envoi.Result.IsSuccessStatusCode) { $script:EtatEnvoi = 'ok' } else { $script:EtatEnvoi = 'refusé (' + [int]$script:Envoi.Result.StatusCode + ')' } ; $script:Envoi = $null }
+  $attente = 1000; if ($script:Jeu -ne 'en-match') { $attente = 5000 }
+  if (-not $script:ButImmediat -and (([DateTime]::Now - $script:DernierEnvoi).TotalMilliseconds -lt $attente)) { return }
+  if (-not $script:Change -and -not $script:ButImmediat) { return }
+  try {
+    if (-not $script:Http) { $script:Http = New-Object System.Net.Http.HttpClient; $script:Http.Timeout = [TimeSpan]::FromSeconds(8) }
+    $req = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Post, $ApiDirect)
+    $req.Headers.TryAddWithoutValidation('Authorization', 'Bearer ' + $script:Cle) | Out-Null
+    $req.Content = New-Object System.Net.Http.StringContent((DirectJson), $Utf8, 'application/json')
+    $script:Envoi = $script:Http.SendAsync($req)
+  } catch { $script:EtatEnvoi = 'erreur : ' + (Message $_) }
+  $script:DernierEnvoi = [DateTime]::Now; $script:Change = $false; $script:ButImmediat = $false
+}
+
 # --- Boucle principale
 while ($true) {
   if ($serveur.Pending()) { Repondre; continue }
+  EnvoyerDirect
 
   if ($null -eq $jeuTcp -and $null -eq $ws) {
     if ([DateTime]::Now -ge $prochainEssai) { $prochainEssai = [DateTime]::Now.AddSeconds(10); Connecter }
