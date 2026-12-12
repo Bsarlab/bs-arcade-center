@@ -215,6 +215,7 @@ details.tableau summary{cursor:pointer;color:var(--mute);font-weight:700;min-hei
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nb = (x) => Math.round(Number(x) || 0).toLocaleString("fr-FR");
+if (window.self !== window.top) document.querySelector(".retour").style.visibility = "hidden";
 const CLOUD = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 const ORDRE = [1, 2, 3, 4, 5, 6, 0];
