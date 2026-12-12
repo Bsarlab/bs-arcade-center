@@ -1080,6 +1080,77 @@ async function router(request, env, parts) {
   throw new Refus("Méthode non gérée", 405);
 }
 
+/* =========================================================
+   Relais des salles de jeu : un relais « façon MQTT » hébergé chez toi.
+   Un objet durable par jeu ; chaque navigateur ouvre un WebSocket,
+   s'abonne à des sujets (avec # et +), publie, garde des messages « retenus »
+   et laisse un dernier message (« will ») qui part s'il se déconnecte.
+   ========================================================= */
+const sujetOk = (f, t) => {
+  const a = f.split("/"), b = t.split("/");
+  for (let i = 0; i < a.length; i++) { if (a[i] === "#") return true; if (i >= b.length) return false; if (a[i] !== "+" && a[i] !== b[i]) return false; }
+  return a.length === b.length;
+};
+export class Relais {
+  constructor(ctx) {
+    this.ctx = ctx; this.ret = null;
+    try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"o":"ping"}', '{"o":"pong"}')); } catch {}
+  }
+  async charger() {
+    if (this.ret) return;
+    const m = new Map(); for (const [k, v] of await this.ctx.storage.list({ prefix: "r:" })) m.set(k.slice(2), v);
+    this.ret = m;
+  }
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket attendu", { status: 426 });
+    if (this.ctx.getWebSockets().length > 400) return new Response("Salle pleine", { status: 503 });
+    const paire = new WebSocketPair(), [client, serveur] = Object.values(paire);
+    this.ctx.acceptWebSocket(serveur); serveur.serializeAttachment({ subs: [], will: null });
+    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 86400e3);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  diffuser(t, p, r) {
+    const m = JSON.stringify({ t, p, r: r ? 1 : 0 });
+    for (const ws of this.ctx.getWebSockets()) { let a; try { a = ws.deserializeAttachment(); } catch {} if (a && (a.subs || []).some((f) => sujetOk(f, t))) try { ws.send(m); } catch {} }
+  }
+  async publier(t, p, r) {
+    if (r) {
+      await this.charger();
+      if (p === "") { this.ret.delete(t); await this.ctx.storage.delete("r:" + t); }
+      else {
+        const v = { p, ts: Date.now() }; this.ret.set(t, v); await this.ctx.storage.put("r:" + t, v);
+        if (this.ret.size > 3000) { const vieux = [...this.ret].sort((x, y) => x[1].ts - y[1].ts).slice(0, 500); for (const [k] of vieux) { this.ret.delete(k); await this.ctx.storage.delete("r:" + k); } }
+      }
+    }
+    this.diffuser(t, p, r);
+  }
+  async webSocketMessage(ws, brut) {
+    if (typeof brut !== "string" || brut.length > 900000) return;
+    let m; try { m = JSON.parse(brut); } catch { return; }
+    const a = ws.deserializeAttachment() || { subs: [], will: null };
+    if (m.o === "pub" && typeof m.t === "string" && m.t && m.t.length <= 200 && !/[#+]/.test(m.t)) await this.publier(m.t, typeof m.p === "string" ? m.p : "", !!m.r);
+    else if (m.o === "sub" && typeof m.t === "string" && m.t.length <= 200) {
+      if (!a.subs.includes(m.t) && a.subs.length < 60) { a.subs.push(m.t); ws.serializeAttachment(a); }
+      await this.charger();
+      for (const [t, v] of this.ret) if (sujetOk(m.t, t)) try { ws.send(JSON.stringify({ t, p: v.p, r: 1 })); } catch {}
+    }
+    else if (m.o === "unsub") { a.subs = a.subs.filter((x) => x !== m.t); ws.serializeAttachment(a); }
+    else if (m.o === "hello") { a.will = m.will && typeof m.will.t === "string" && m.will.t.length <= 200 ? { t: m.will.t, p: String(m.will.p ?? "").slice(0, 8000), r: !!m.will.r } : null; ws.serializeAttachment(a); }
+    else if (m.o === "bye") { a.will = null; ws.serializeAttachment(a); }
+  }
+  async webSocketClose(ws) {
+    let a; try { a = ws.deserializeAttachment(); } catch {}
+    if (a && a.will) { const w = a.will; a.will = null; try { ws.serializeAttachment(a); } catch {} await this.publier(w.t, w.p, w.r); }
+    try { ws.close(1000, "fin"); } catch {}
+  }
+  async webSocketError(ws) { return this.webSocketClose(ws); }
+  async alarm() {
+    await this.charger(); const limite = Date.now() - 3 * 86400e3;
+    for (const [t, v] of this.ret) if (v.ts < limite) { this.ret.delete(t); await this.ctx.storage.delete("r:" + t); }
+    if (this.ctx.getWebSockets().length || this.ret.size) await this.ctx.storage.setAlarm(Date.now() + 86400e3);
+  }
+}
+
 export default {
   async fetch(request, env) {
     origineDemande = request.headers.get("Origin") || "";
@@ -1090,9 +1161,17 @@ export default {
     try { parts = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent); }
     catch { return erreur("Adresse mal formée", 400); }
 
+    // Relais des salles de jeu (WebSocket) : un objet durable par jeu
+    if (parts[0] === "public" && parts[1] === "relais" && parts[2]) {
+      if (request.headers.get("Upgrade") !== "websocket") return erreur("WebSocket attendu", 426);
+      if (!origineOk(origineDemande)) return erreur("Origine refusée", 403);
+      if (!env.RELAIS) return erreur("Relais indisponible", 503);
+      const jeu = parts[2].replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "site";
+      return env.RELAIS.get(env.RELAIS.idFromName(jeu)).fetch(request);
+    }
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "26", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "27", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
