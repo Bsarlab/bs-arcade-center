@@ -1451,6 +1451,7 @@ function ouvrirJeu(id) {
   if (!j) return;
   // compte une partie (la galaxie de l'accueil grossit les jeux les plus joués)
   if (!apercu) try { fetch("https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/public/partie/" + encodeURIComponent(j.id), { method: "POST", keepalive: true }).catch(() => {}); } catch {}
+  if (!apercu) try { window.BS_STAT?.jeu(j.id); } catch {}
   const ancien = $("scene").querySelector("iframe") ? jeuActuel : null;
   jeuActuel = j;
   ouvrirMenu(false);
@@ -1480,6 +1481,7 @@ function ouvrirJeu(id) {
 }
 $("lecteur").addEventListener("close", () => {
   $("scene").querySelector("iframe")?.remove();
+  try { window.BS_STAT?.finJeu(); } catch {}
   if (jeuActuel) window.BS_PLATEFORME?.apresJeu?.(jeuActuel.id);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   // Depuis la galaxie : fermer le jeu ramène dans la galaxie, sur la planète du jeu

@@ -413,6 +413,79 @@ async function chronos(request, env, quoi, id) {
   throw new Refus("Adresse inconnue", 404);
 }
 
+
+/* =========================================================
+   Analyse du site : mesure d'audience anonyme, sans cookie.
+   On ne garde ni l'adresse IP ni rien qui identifie quelqu'un :
+   un numéro au hasard tiré par le navigateur, la page, le pays (déduit par Cloudflare),
+   le type d'appareil et le navigateur.
+   ========================================================= */
+let tableStats = false;
+async function preparerStats(env) {
+  if (tableStats) return;
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS stats (id INTEGER PRIMARY KEY, t INTEGER NOT NULL, e TEXT NOT NULL, p TEXT, j TEXT, d INTEGER, v TEXT, s TEXT, ref TEXT, app TEXT, pays TEXT, nav TEXT, moi INTEGER DEFAULT 0)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS stats_t ON stats (t)"),
+  ]);
+  tableStats = true;
+}
+const limiteStats = new Map();
+const nettoie = (x, n) => String(x || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
+async function noterStat(request, env) {
+  if (!origineOk(origineDemande)) throw new Refus("Origine refusée", 403);
+  const ua = request.headers.get("User-Agent") || "";
+  if (/bot|crawl|spider|slurp|headless|preview|lighthouse|facebookexternalhit/i.test(ua)) return json({ ok: true });
+  const t = await request.text(); if (t.length > 2000) throw new Refus("Trop long", 400);
+  let o; try { o = JSON.parse(t); } catch { throw new Refus("Illisible", 400); }
+  const e = String(o.e || ""); if (!["vue", "temps", "jeu", "finjeu"].includes(e)) throw new Refus("Type inconnu", 400);
+  const s = nettoie(o.s, 16), v = nettoie(o.v, 16);
+  if (!/^[a-z0-9]{6,16}$/.test(s) || !/^[a-z0-9]{6,16}$/.test(v)) throw new Refus("Identifiant invalide", 400);
+  // au plus 90 évènements par session et par quart d'heure
+  const n = Date.now(), l = limiteStats.get(s) || { n: 0, t: n };
+  if (n - l.t > 900e3) { l.n = 0; l.t = n; } if (++l.n > 90) return json({ ok: true }); limiteStats.set(s, l);
+  if (limiteStats.size > 5000) limiteStats.clear();
+  const app = /iPad|Tablet/i.test(ua) ? "tablette" : /Mobi|Android|iPhone/i.test(ua) ? "mobile" : "ordinateur";
+  const nav = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Autre";
+  const pays = (request.cf && request.cf.country) || "";
+  const d = Math.max(0, Math.min(6 * 3600, Math.round(Number(o.d) || 0)));
+  await preparerStats(env);
+  await env.DB.prepare("INSERT INTO stats (t, e, p, j, d, v, s, ref, app, pays, nav, moi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(n, e, nettoie(o.p, 120), nettoie(o.j, 40), d, v, s, nettoie(o.r, 80).toLowerCase(), app, nettoie(pays, 4), nav, o.m ? 1 : 0).run();
+  if (Math.random() < .01) await env.DB.prepare("DELETE FROM stats WHERE t < ?").bind(n - 400 * 86400e3).run();
+  return json({ ok: true });
+}
+async function lireStats(env, url) {
+  await preparerStats(env);
+  const jours = Math.max(1, Math.min(400, Number(url.searchParams.get("jours")) || 30));
+  const tz = Math.max(-840, Math.min(840, Number(url.searchParams.get("tz")) || 0)); // minutes, comme getTimezoneOffset()
+  const sansMoi = url.searchParams.get("moi") === "0";
+  const n = Date.now(), debut = n - jours * 86400e3, avant = debut - jours * 86400e3;
+  const filtre = sansMoi ? " AND moi = 0" : "", dec = `'${-tz} minutes'`;
+  const q = (sql, ...b) => env.DB.prepare(sql).bind(...b);
+  const resume = (a, z) => q(`SELECT SUM(e = 'vue') AS vues, COUNT(DISTINCT CASE WHEN e = 'vue' THEN v END) AS visiteurs, COUNT(DISTINCT s) AS sessions,
+      SUM(e = 'jeu') AS parties, SUM(CASE WHEN e = 'temps' THEN d ELSE 0 END) AS temps, COUNT(DISTINCT CASE WHEN app = 'mobile' THEN v END) AS mobiles,
+      SUM(CASE WHEN e = 'finjeu' THEN d ELSE 0 END) AS tempsJeu FROM stats WHERE t >= ? AND t < ?${filtre}`, a, z);
+  const r = await env.DB.batch([
+    resume(debut, n), resume(avant, debut),
+    q(`SELECT date(t / 1000, 'unixepoch', ${dec}) AS jour, SUM(e = 'vue') AS vues, COUNT(DISTINCT CASE WHEN e = 'vue' THEN v END) AS visiteurs, SUM(e = 'jeu') AS parties FROM stats WHERE t >= ?${filtre} GROUP BY jour ORDER BY jour`, debut),
+    q(`SELECT CAST(strftime('%w', t / 1000, 'unixepoch', ${dec}) AS INTEGER) AS js, CAST(strftime('%H', t / 1000, 'unixepoch', ${dec}) AS INTEGER) AS h, COUNT(*) AS n FROM stats WHERE t >= ? AND e IN ('vue', 'jeu')${filtre} GROUP BY js, h`, debut),
+    q(`SELECT j, SUM(e = 'jeu') AS parties, COUNT(DISTINCT CASE WHEN e = 'jeu' THEN v END) AS joueurs, SUM(CASE WHEN e = 'finjeu' THEN d ELSE 0 END) AS temps, SUM(e = 'finjeu' AND d > 0) AS fins FROM stats WHERE t >= ? AND j != ''${filtre} GROUP BY j ORDER BY parties DESC`, debut),
+    q(`SELECT p, COUNT(*) AS vues, COUNT(DISTINCT v) AS visiteurs FROM stats WHERE t >= ? AND e = 'vue'${filtre} GROUP BY p ORDER BY vues DESC LIMIT 12`, debut),
+    q(`SELECT ref, COUNT(DISTINCT s) AS n FROM stats WHERE t >= ? AND e = 'vue' AND ref != ''${filtre} GROUP BY ref ORDER BY n DESC LIMIT 8`, debut),
+    q(`SELECT pays, COUNT(DISTINCT v) AS n FROM stats WHERE t >= ? AND pays != ''${filtre} GROUP BY pays ORDER BY n DESC LIMIT 8`, debut),
+    q(`SELECT app, COUNT(DISTINCT v) AS n FROM stats WHERE t >= ?${filtre} GROUP BY app ORDER BY n DESC`, debut),
+    q(`SELECT nav, COUNT(DISTINCT v) AS n FROM stats WHERE t >= ?${filtre} GROUP BY nav ORDER BY n DESC`, debut),
+    q(`SELECT COUNT(DISTINCT v) AS n FROM stats WHERE t >= ?${filtre}`, n - 5 * 60e3),
+    q(`SELECT t, e, p, j, d, app, pays, moi FROM stats WHERE e IN ('vue', 'jeu')${filtre} ORDER BY t DESC LIMIT 30`),
+    q("SELECT MIN(t) AS t FROM stats"),
+    q(`SELECT COUNT(DISTINCT v) AS n FROM stats WHERE t >= ? AND e = 'vue'${filtre} AND v IN (SELECT v FROM stats WHERE t < ? AND e = 'vue')`, debut, debut),
+  ]);
+  let total = {}; try { (await env.DB.prepare("SELECT jeu, n FROM jeux_parties").all()).results.forEach((x) => (total[x.jeu] = x.n)); } catch {}
+  const R = (i) => r[i].results;
+  return json({ jours, maintenant: n, depuis: R(12)[0]?.t || null, resume: R(0)[0], precedent: R(1)[0], parJour: R(2), heures: R(3), jeux: R(4), pages: R(5), sources: R(6),
+    pays: R(7), appareils: R(8), navigateurs: R(9), enDirect: R(10)[0]?.n || 0, derniers: R(11), fideles: R(13)[0]?.n || 0, partiesTotal: total });
+}
+
 // Compteur public de parties : la galaxie du site grossit les planètes les plus jouées.
 // Une même personne ne compte qu'une partie par jeu toutes les 30 minutes (adresse IP hachée, jamais stockée en clair).
 let tableParties = false;
@@ -446,6 +519,8 @@ async function routesPubliques(request, env, parts) {
     ]);
     return json({ ok: true, compte: true });
   }
+  // Analyse du site : un évènement anonyme (page vue, temps passé, partie lancée…)
+  if (parts[1] === "stat" && request.method === "POST") return noterStat(request, env);
   // Kickoff du midi : le match en direct, visible par tous les visiteurs
   if (parts[1] === "kickoff" && parts[2] === "direct" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS kickoff_direct (id INTEGER PRIMARY KEY, json TEXT NOT NULL, maj INTEGER NOT NULL)").run();
@@ -917,6 +992,7 @@ async function router(request, env, parts) {
   if (racine === "moi" && m === "GET") return json({ ok: true, outils: await listeOutils(env), assistant: env.ANTHROPIC_API_KEY ? "claude" : env.AI ? "gratuit" : "" });
   if (racine === "assistant") { if (m !== "POST") throw new Refus("Méthode non gérée", 405); return assistant(request, env); }
   if (racine === "sauvegardes") return sauvegarde(request, env, idOutil);
+  if (racine === "stats" && m === "GET") return lireStats(env, new URL(request.url));
   // Kickoff du midi : l'agent PC envoie l'état du match en cours (score, stats, derniers contacts, buts)
   if (racine === "kickoff" && idOutil === "direct" && m === "POST") {
     const t = await request.text();
@@ -1016,7 +1092,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "25", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "26", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
