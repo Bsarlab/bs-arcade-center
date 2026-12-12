@@ -295,6 +295,27 @@
         "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
       "version": "a25fb5a6bcntk"
+    },
+    {
+      "id": "jmdmcr4m8q",
+      "titre": "Dessine-moi ça",
+      "genre": "Party game",
+      "description": "Le jeu de dessin entre potes, en ligne avec un code de salle. Trois modes : le Classique (un joueur dessine, les autres devinent en direct), le Monstre en 3 morceaux (tête, corps, jambes sans voir le dessin d'avant) et le Bouche-à-oreille (une phrase devient un dessin, qui redevient une phrase…).",
+      "fichier": "jeux/dessine-moi-ca-r4m8q.html",
+      "image": "images/dessine-moi-ca-jaquette-r4m8q.jpg",
+      "solo": false,
+      "enLigne": true,
+      "accroche": "Un crayon, des potes, zéro talent requis.",
+      "profil": {
+        "duree": "10 à 30 min",
+        "difficulte": 1,
+        "joueurs": "2 à 12, en ligne",
+        "ambiance": [
+          "Créativité",
+          "Rires",
+          "Entre potes"
+        ]
+      }
     }
   ],
   "blocs": [
