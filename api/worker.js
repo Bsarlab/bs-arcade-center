@@ -789,15 +789,16 @@ async function ecrireFicheMemo(env, mot) {
   throw derniere || new Error("vide");
 }
 const dateParis = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
-// Des sujets de la vie courante, simples à comprendre, sur tous les domaines (pas de notion pointue)
+// Des notions précises de culture générale : plus recherchées qu'un mot banal, mais compréhensibles sans être spécialiste
 const THEMES_JOUR = [
-  "une expression française de tous les jours et son origine", "l'origine d'un mot qu'on utilise souvent", "un phénomène qu'on voit au quotidien et son explication (météo, cuisine, maison…)",
-  "une curiosité du corps humain", "un animal étonnant", "une plante, un fruit ou un légume et son histoire", "l'origine d'un plat ou d'un aliment connu",
-  "l'invention d'un objet du quotidien", "un événement historique connu raconté simplement", "un personnage historique célèbre et un fait marquant sur lui",
-  "un pays, une ville ou un lieu célèbre et une curiosité à son sujet", "un phénomène de la nature (volcan, aurore, marée…)", "une notion d'astronomie grand public",
-  "un effet de psychologie du quotidien (comme l'effet placebo)", "une notion d'argent ou de vie pratique (impôts, crédit, épargne…)", "une règle ou une histoire de sport",
-  "une œuvre d'art, un film ou un monument très connu", "un style ou un mouvement musical", "un mythe ou une légende connue", "une fête ou une tradition et son origine",
-  "une marque ou une entreprise célèbre et son histoire", "une règle de français qu'on se trompe souvent", "un record ou un chiffre étonnant du monde", "une notion de code de la route ou d'automobile du quotidien",
+  "un biais cognitif ou un effet psychologique qui porte un nom", "un paradoxe ou une expérience de pensée célèbre", "une loi ou un principe qui porte le nom de quelqu'un (loi de Murphy, principe de Peter…)",
+  "un épisode d'histoire précis et méconnu", "un personnage historique moins connu au destin étonnant", "une expression française et son origine historique précise",
+  "un mot savant qu'on croise dans les articles sans toujours le comprendre", "un phénomène physique ou chimique qui porte un nom (effet Doppler, effet Mpemba…)", "un phénomène naturel rare ou spectaculaire",
+  "une notion d'économie ou de finance utile à connaître", "une notion de droit ou de fonctionnement des institutions", "un courant philosophique ou une idée d'un philosophe",
+  "un mouvement artistique ou une technique d'art", "une découverte scientifique et l'histoire de sa découverte", "une stratégie ou un concept de théorie des jeux",
+  "un lieu étrange ou méconnu dans le monde", "un animal aux capacités surprenantes", "un syndrome ou un phénomène du cerveau qui porte un nom",
+  "une erreur ou un accident célèbre de l'histoire", "un concept de marketing ou de vente qui porte un nom", "une notion de géopolitique", "une figure de style ou un procédé rhétorique",
+  "une invention ou une technologie et l'histoire de son inventeur", "un mythe antique moins connu et sa portée", "une notion d'automobile ou de mécanique expliquée simplement",
 ];
 async function motDuJour(env) {
   const date = dateParis();
@@ -811,7 +812,7 @@ async function motDuJour(env) {
   let mot = "";
   try {
     const r = await env.AI.run(MODELES_GRATUITS[0], { messages: [
-      { role: "system", content: "Tu choisis UN mot ou UN sujet pour la fiche du jour d'un adulte curieux. Il doit venir de la vie courante : quelque chose qu'on a pu entendre, voir ou croiser au quotidien, sans forcément savoir l'expliquer. Reste simple et grand public : pas de notion pointue, technique ou de spécialiste (pas de jargon scientifique ou informatique). Une notion de science est possible si elle est courante ou étonnante (ex. pourquoi le ciel est bleu). Le sujet doit avoir un article sur Wikipédia en français. Réponds uniquement par ce mot ou ce sujet, sans phrase, sans guillemets." },
+      { role: "system", content: "Tu choisis UNE notion pour la fiche du jour d'un adulte curieux qui veut enrichir sa culture générale. Elle doit être précise et porter un vrai nom (un effet, un paradoxe, une loi, un événement, une personne, un mot savant, un concept), assez recherchée pour qu'il ne la connaisse pas forcément, mais compréhensible en quelques minutes sans être spécialiste. Exemples du bon niveau : effet Dunning-Kruger, paradoxe de Fermi, loi de Goodhart, effet Streisand, syndrome de Stendhal, sophisme de l'homme de paille, effet Mpemba, bataille de Fontenoy, sérendipité, rasoir d'Ockham. Trop banal, à éviter : un objet, un aliment, un animal ou un mot courant tout seul (la pomme de terre, le chat, la pluie, le pain). Trop poussé, à éviter : jargon de spécialiste, formule mathématique, notion de recherche pointue. La notion doit avoir un article sur Wikipédia en français. Réponds uniquement par le nom de la notion, sans phrase, sans guillemets." },
       { role: "user", content: `Thème du jour : ${theme}.\nDéjà proposés, à éviter : ${[...passes, ...mes].slice(0, 80).join(", ") || "aucun"}.\nGraine : ${Math.random().toString(36).slice(2, 8)}` }], max_tokens: 30, chat_template_kwargs: { enable_thinking: false } });
     mot = String(r?.response || r?.choices?.[0]?.message?.content || "").split("\n")[0].replace(/^["«\s]+|["»\s.]+$/g, "").slice(0, 80);
   } catch {}
@@ -1015,7 +1016,7 @@ export default {
 
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "24", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "25", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
