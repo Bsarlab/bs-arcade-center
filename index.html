@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="site.css?v=1">
   <link rel="stylesheet" href="anim.css?v=1">
   <link rel="stylesheet" href="retro.css?v=1">
-  <link rel="stylesheet" href="intro.css?v=1">
+  <link rel="stylesheet" href="intro.css?v=3">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script>
     /* Intro borne : seulement après 6 h sans visite (ou ?intro=1), sur l'accueil, jamais en aperçu ni en mouvement réduit */
@@ -51,7 +51,7 @@
       var accueil = !location.hash || location.hash === "#" || location.hash === "#/";
       if (/[?&]intro=1/.test(q) || (accueil && n - d > 216e5)) {
         h.classList.add("intro");
-        var s = document.createElement("script"); s.type = "module"; s.src = "intro.js?v=2"; document.head.appendChild(s);
+        var s = document.createElement("script"); s.type = "module"; s.src = "intro.js?v=3"; document.head.appendChild(s);
       }
     })();
   </script>
