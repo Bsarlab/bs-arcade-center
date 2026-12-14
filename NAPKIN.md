@@ -49,6 +49,12 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 3. **[2026-12-14] Chaque « On n'aime pas » vide le catalogue : sous 3 plats possibles, l'outil appelle /assistant (modèles gratuits, 1 024 jetons max)**
    À faire plutôt : demander peu de recettes (3), étapes courtes, n'accepter que les clés d'ING connues, et récupérer les recettes complètes d'une réponse coupée.
 
+## Animations (anim.js + anim.css, branche refonte)
+1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
+   À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.
+2. **[2026-12-14] Le curseur maison ne passe pas au-dessus des `<dialog>` (top layer)**
+   À faire plutôt : garder `html:has(dialog[open])` qui rend la flèche normale et cache le point/l'anneau.
+
 ## Réseau multijoueur
 1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**
    À faire plutôt : inclure `<script src="../relais.js?v=1">` avant le code du jeu ; il imite mqtt.js et bascule tout seul sur les relais publics si l'API ne répond pas en 3,5 s.

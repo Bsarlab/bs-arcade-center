@@ -89,3 +89,41 @@
 - Typo : Newsreader (titres, italique pour l'accent) + Manrope (texte).
 - Navigation : en-tête collant translucide, soulignement qui glisse sous la page active, menu plein écran à droite sur téléphone, bouton jour / nuit (cercle qui s'ouvre depuis le bouton).
 - Accueil : grand titre + dernière sortie, défi du jour, liste des jeux, à la une, contact. Cartes neutres (plus de teinte par jeu), apparitions douces au défilement, fondu entre les pages.
+
+---
+
+# Prompt maître : couche d'interactions « Atelier vivant » (refonte Atelier clair, décembre 2026)
+
+```xml
+<role>Tu es directeur du motion design d'un studio web primé pour des interfaces calmes mais vivantes (esprit éditeur indépendant, pas tableau de bord). Chaque mouvement a une raison, une durée et une courbe.</role>
+<contexte>Baptiste, sur la refonte Atelier clair (branche refonte, pas encore en ligne) : « j'aimerais que sur mon site il y ait beaucoup plus d'animations dans la navigation ou dans les clics ou les survols de la souris, fais en sorte que mon site soit hyper interactif ». Public surtout sur téléphone (TikTok, liens de potes). Le style reste sobre : le mouvement remplace la décoration.</contexte>
+<objectif>Que chaque geste ait une réponse : survol, clic, défilement, changement de page. Émotion : « le site me répond ». Moment signature : on clique une carte de jeu, une onde part du doigt, la carte s'enfonce, la page se dévoile en rideau pendant qu'un trait vert file en haut. Va bien au-delà du minimum : vise un produit fini de studio, pas une démo.</objectif>
+<direction_artistique>Palette Atelier clair inchangée (--principal #2F5D50 jour / #8CC2AC nuit, --encre, --fond). Newsreader + Manrope. Ondes et curseur en --principal à 18–30 % d'opacité ; jamais de néon, jamais de dégradé violet.</direction_artistique>
+<rendu_technique>Deux fichiers ajoutés : anim.css + anim.js (vanilla, ~10 ko), chargés après site.css et script.js, sans toucher au rendu des pages. Propriétés indépendantes (translate, rotate) pour ne pas se battre avec les transform existants. Tout en requestAnimationFrame, passif, coupé si prefers-reduced-motion ou ?apercu.</rendu_technique>
+<juice>
+1. Changement de page : ancienne page qui recule (scale .97, opacité 0, 220 ms ease-in), nouvelle page dévoilée en rideau clip-path dans le sens de navigation (560 ms cubic-bezier(.7,0,.2,1)).
+2. Trait de chargement vert en haut à chaque navigation (0 → 80 % en 300 ms, puis 100 % et fondu 250 ms).
+3. Menu : pastille grise qui suit le lien survolé (320 ms ease ressort) ; soulignement actif inchangé.
+4. Onde au clic (point d'impact, 600 ms ease-out, rayon = diagonale) sur boutons, cartes, puces, liens du menu.
+5. Boutons pressés : scale .94 puis rebond cubic-bezier(.3,1.6,.5,1) 380 ms.
+6. Boutons aimantés : jusqu'à 6 px vers le curseur, retour ressort 500 ms.
+7. Cartes de jeu et carte « à la une » : inclinaison 3D ±7°, reflet de lumière qui suit la souris, image qui glisse de 8 px en sens inverse (parallaxe interne).
+8. Curseur ordinateur : point 6 px + anneau 34 px amorti à 18 %, anneau 64 px avec « Jouer » sur une carte de jeu, contracté au clic.
+9. Titres : mots qui montent un par un depuis un masque (45 ms d'écart, 700 ms).
+10. Barre de progression de lecture 2 px en haut ; logo BS qui pivote au survol ; bouton jour/nuit qui tourne 180°.
+11. Liens du pied et du texte : soulignement qui se dessine de gauche à droite (300 ms).
+12. Téléphone : retour tactile (enfoncement + onde), vibration 8 ms sur les boutons principaux si dispo.
+</juice>
+<interface>Cibles 44 px intactes, focus clavier visible, aucun texte sous 13 px, rien ne bloque un clic, aucun curseur personnalisé dans les fenêtres (jeu, recherche, visionneuse).</interface>
+<bonus>Images des cartes qui se dévoilent du flou ; étoile qui pétille quand on met un jeu en favori ; titre de l'accueil qui suit légèrement la souris.</bonus>
+<exemples><a_faire>Survoler la grille des jeux : les cartes basculent doucement vers la souris, un reflet glisse sur la jaquette, l'anneau du curseur devient « Jouer ».</a_faire><a_eviter>Tout qui rebondit en permanence, effets sur chaque pixel, lag au défilement, curseur qui disparaît dans un jeu.</a_eviter></exemples>
+<contraintes>Aucune mise en ligne sans accord ; branche refonte uniquement ; ne rien casser des comptes, classements, lecteur ; plus petit changement complet.</contraintes>
+<criteres_de_reussite>
+- Zéro erreur console sur accueil, jeux, fiche jeu, contact, téléphone et ordinateur, jour et nuit.
+- Chaque bouton, carte et lien du menu a un retour au survol ET au clic.
+- Défilement fluide (pas de calcul de mise en page dans les écouteurs de défilement).
+- Tout se coupe en « réduire les animations ».
+- Le jeu se lance et le curseur normal revient dans le lecteur.
+</criteres_de_reussite>
+<skills>frontend-design, ponytail, napkin.</skills>
+```
