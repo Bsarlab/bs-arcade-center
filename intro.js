@@ -7,6 +7,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const html = document.documentElement;
 const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -146,6 +150,7 @@ async function demarrer() {
   borne.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
+    if (o.material?.name === "Laiton") { o.material.roughness = 0.42; o.material.envMapIntensity = 0.45; o.material.color.multiplyScalar(0.8); }
     if (o.name === "Ecran") { ecran = o; o.material = new THREE.MeshBasicMaterial({ map: texEcran, toneMapped: false }); }
     if (o.name === "Bandeau") { bandeau = o; o.material = new THREE.MeshBasicMaterial({ map: texBande, toneMapped: false, color: "#555" }); }
     if (o.name === "BoutonPlay") { bouton = o; o.material = o.material.clone(); o.material.emissiveIntensity = 0.6; }
@@ -163,6 +168,20 @@ async function demarrer() {
   ecran.updateWorldMatrix(true, false); new THREE.Box3().setFromObject(ecran).getCenter(centreEcran);
   const posBouton = new THREE.Vector3(); bouton.getWorldPosition(posBouton);
   const boutonRepos = bouton.position.clone();
+  // vitre devant l'écran : reflet de la salle
+  const vitre = new THREE.Mesh(ecran.geometry, new THREE.MeshPhysicalMaterial({ color: "#0b120e", transparent: true, opacity: 0.1, roughness: 0.12, metalness: 0, envMapIntensity: 0.12, depthWrite: false }));
+  vitre.position.copy(ecran.position).addScaledVector(normaleEcran, 0.012); vitre.quaternion.copy(ecran.quaternion); vitre.scale.copy(ecran.scale);
+  borne.add(vitre);
+  // logo BS en pixels sur les deux flancs
+  const logoC = document.createElement("canvas"); logoC.width = logoC.height = 256;
+  const lx = logoC.getContext("2d"); lx.textAlign = "center"; lx.textBaseline = "middle";
+  lx.fillStyle = LAITON; lx.font = '120px "Silkscreen", monospace'; lx.fillText("BS", 128, 112);
+  lx.font = '26px "Silkscreen", monospace'; lx.fillStyle = CREME; lx.fillText("ARCADE", 128, 196);
+  const texLogo = new THREE.CanvasTexture(logoC); texLogo.colorSpace = THREE.SRGBColorSpace;
+  [-1, 1].forEach((c) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshStandardMaterial({ map: texLogo, transparent: true, roughness: 0.35, metalness: 0.6, emissive: "#3a2a10", emissiveMap: texLogo, emissiveIntensity: 0.5 }));
+    m.position.set(c * 0.3672, 1.42, -0.5); m.rotation.y = c * Math.PI / 2; borne.add(m);
+  });
 
   $(".intro-charge").classList.add("cachee");
 
@@ -210,11 +229,20 @@ async function demarrer() {
   });
 
   // ---------- boucle ----------
-  function taille() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+  // halo lumineux (écran, bandeau, boutons) : demi-résolution sur téléphone
+  const petit = Math.min(innerWidth, innerHeight) < 600;
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.5, 0.9);
+  composer.addPass(bloom); composer.addPass(new OutputPass());
+  function taille() {
+    renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    composer.setSize(innerWidth, innerHeight); bloom.resolution.set(innerWidth * (petit ? .5 : 1), innerHeight * (petit ? .5 : 1));
+  }
   taille(); addEventListener("resize", taille);
   let raf = 0, avant = performance.now(), dernierEcran = 0;
   const projete = new THREE.Vector3();
-  function arreter() { cancelAnimationFrame(raf); removeEventListener("resize", taille); renderer.dispose(); pmrem.dispose(); }
+  function arreter() { cancelAnimationFrame(raf); removeEventListener("resize", taille); composer.dispose(); renderer.dispose(); pmrem.dispose(); }
   function image(now) {
     raf = requestAnimationFrame(image);
     const dt = Math.min(0.05, (now - avant) / 1000); avant = now;
@@ -222,7 +250,7 @@ async function demarrer() {
     // bandeau : deux ratés puis allumé
     const allume = t > 0.9 && !(t > 1.05 && t < 1.2) && !(t > 1.35 && t < 1.42);
     if (allume !== dessinerBandeau.etat) { dessinerBandeau.etat = allume; dessinerBandeau(allume); bandeau.material.color.set(allume ? "#ffffff" : "#555555"); }
-    lueur.intensity = THREE.MathUtils.lerp(lueur.intensity, t > 0.6 ? 3.2 + Math.sin(t * 9) * 0.15 : 0, 0.08);
+    lueur.intensity = THREE.MathUtils.lerp(lueur.intensity, t > 0.6 ? 1.4 + Math.sin(t * 9) * 0.08 : 0, 0.08);
     if (now - dernierEcran > 33) { dessinerEcran(t, (now - dernierEcran) / 1000); dernierEcran = now; }
     // poussière
     for (let i = 0; i < nP; i++) { pos[i * 3 + 1] -= vit[i] * dt; pos[i * 3] += Math.sin(t * .3 + i) * .0006; if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 3.2; }
@@ -256,7 +284,7 @@ async function demarrer() {
       projete.copy(posBouton).project(camera);
       btn.style.transform = `translate(${(projete.x * .5 + .5) * innerWidth}px, ${(-projete.y * .5 + .5) * innerHeight}px) translate(-50%, -50%)`;
     }
-    renderer.render(scene, camera);
+    composer.render();
   }
   raf = requestAnimationFrame(image);
 }
