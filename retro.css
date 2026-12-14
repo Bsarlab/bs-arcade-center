@@ -1,0 +1,46 @@
+/* =========================================================
+   Touches rétro sur Atelier clair (« mélange ») :
+   police pixel pour les petits repères, curseur qui clignote,
+   lignes de balayage d'écran sur les jaquettes, bandeau CRT la nuit.
+   Les titres et le texte gardent Newsreader + Manrope pour rester lisibles.
+   ========================================================= */
+:root { --f-pixel: "Silkscreen", ui-monospace, "SFMono-Regular", Menlo, monospace; }
+
+/* Repères en pixel : sur-titres, badges, pastilles, chrono du défi */
+.etiquette, .badge, .pastille, .defi-jour-sur, .chrono-date, .compteur-nb, .vitrine-sur, .lien-intro {
+  font-family: var(--f-pixel); font-weight: 400; text-transform: uppercase; letter-spacing: .04em;
+}
+.etiquette { font-size: 14px; letter-spacing: .06em; }
+.badge { font-size: 13px; letter-spacing: .06em; border-radius: 4px; }
+.pastille { font-size: 14px; letter-spacing: .06em; }
+.defi-jour-sur b { font-family: var(--f-pixel); font-weight: 400; letter-spacing: .06em; }
+
+/* Logo : initiales en pixel, comme un bandeau de borne */
+.marque-initiales { font-family: var(--f-pixel); font-weight: 400; font-size: 14px; letter-spacing: 0; border-radius: 6px; }
+
+/* Grand titre de l'accueil : curseur bloc qui clignote, façon écran d'attente */
+.hero h1::after { content: "_"; display: inline-block; margin-left: .08em; font-family: var(--f-pixel); font-size: .55em; font-style: normal; color: var(--principal);
+  vertical-align: .05em; animation: retroCurseur 1.06s steps(1) infinite; }
+@keyframes retroCurseur { 50% { opacity: 0; } }
+
+/* Jaquettes : lignes de balayage + légère lueur phosphore au survol */
+.carte-jeu-media, .hero-une-image { position: relative; }
+.carte-jeu-media::after, .hero-une-image::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .35s ease;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(5,8,6,.35) 100%);
+  mix-blend-mode: multiply;
+}
+.carte-jeu:hover .carte-jeu-media::after, .hero-une:hover .hero-une-image::after, .carte-jeu:focus-within .carte-jeu-media::after { opacity: 1; }
+
+/* Mode nuit : très fines lignes d'écran cathodique sur toute la page */
+html.theme-sombre body::before {
+  content: ""; position: fixed; inset: 0; z-index: 400; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(140,194,172,.035) 0 1px, transparent 1px 3px);
+}
+
+/* Lien « Revoir l'intro » dans le pied de page */
+.lien-intro { font-size: 13px; color: inherit; text-decoration: none; opacity: .8; transition: opacity .2s, color .2s; }
+.lien-intro::before { content: "▶ "; color: var(--principal); }
+.lien-intro:hover { opacity: 1; color: var(--principal); }
+
+@media (prefers-reduced-motion: reduce) { .hero h1::after { animation: none; } }

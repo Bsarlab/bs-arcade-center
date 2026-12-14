@@ -55,6 +55,12 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 2. **[2026-12-14] Le curseur maison ne passe pas au-dessus des `<dialog>` (top layer)**
    À faire plutôt : garder `html:has(dialog[open])` qui rend la flèche normale et cache le point/l'anneau.
 
+## Intro borne (intro.js, intro.css, retro.css, assets/borne-bs.glb)
+1. **[2026-12-14] La borne vient de Blender (Blender MCP sur le Mac de Baptiste), exportée en .glb (~120 ko)**
+   À faire plutôt : modifier le modèle dans Blender (scène « Borne BS », collection « Borne »), réexporter dans ~/Downloads, monter `?v=` dans intro.js. Les objets Ecran, Bandeau, BoutonPlay sont retrouvés par leur nom. glTF : l'avant de la borne regarde +Z, textures canvas en `flipY = false`.
+2. **[2026-12-14] Le cache noir `html.intro::after` passe au-dessus de #intro si body crée un contexte d'empilement**
+   À faire plutôt : garder la classe `intro-monte` qui retire le cache dès que #intro est dans la page ; ne jamais faire apparaître #intro en fondu (le site se verrait derrière).
+
 ## Réseau multijoueur
 1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**
    À faire plutôt : inclure `<script src="../relais.js?v=1">` avant le code du jeu ; il imite mqtt.js et bascule tout seul sur les relais publics si l'API ne répond pas en 3,5 s.

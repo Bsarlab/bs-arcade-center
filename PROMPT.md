@@ -127,3 +127,37 @@
 </criteres_de_reussite>
 <skills>frontend-design, ponytail, napkin.</skills>
 ```
+
+---
+
+# Prompt maître : intro « Borne BS » + touches rétro (décembre 2026)
+
+```xml
+<role>Directeur artistique et lead 3D temps réel d'un studio web connu pour ses intros 3D qui chargent vite et se terminent avant qu'on s'ennuie.</role>
+<contexte>Baptiste : « que mon site, quand on l'ouvre, fasse un zoom sur une borne d'arcade, qu'on appuie sur play et qu'on arrive sur mon site avec un style rétro ». Choix : mélange (Atelier clair lisible + touches rétro). Intro rejouée seulement après une absence (6 h sans visite), pas à chaque retour sur l'accueil. Public surtout sur téléphone, venu de TikTok : l'intro doit être filmable et ne jamais bloquer.</contexte>
+<objectif>Une borne d'arcade BS, modélisée dans Blender avec HDRI/textures Poly Haven, sort de l'ombre ; la caméra s'approche, l'écran tourne en mode attract (« INSERT COIN / PRESS PLAY »), on appuie sur PLAY, le bouton s'enfonce, la caméra plonge dans l'écran, flash cathodique, et l'écran s'ouvre sur l'accueil Atelier clair. Moment signature : la plongée dans l'écran. Va bien au-delà du minimum : vise un produit fini de studio, pas une démo.</objectif>
+<direction_artistique>
+  <ambiance>salle d'arcade la nuit après fermeture ; chaud, nostalgique, précis. Anti-mots : néon criard, violet/rose générique, plastique jouet.</ambiance>
+  <palette>Borne noire satinée #141614, flancs bois foncé, bandeau vert sapin #2F5D50 rétroéclairé, liseré laiton #D9B26F ; écran phosphore vert #8CF2B5 sur noir #050806 ; bouton PLAY rouge cerise #E5484D ; fond de salle #0B0D0C.</palette>
+  <etalonnage>ACES Filmic, exposition 1.0, légère dominante verte dans les ombres, bloom doux sur l'écran (seuil 0.85, force 0.6).</etalonnage>
+  <typographie>Écran : police pixel « Silkscreen » ; site : Newsreader + Manrope inchangés, Silkscreen pour sur-titres, badges et compteurs.</typographie>
+  <matieres>Coque PBR métal 0, rugosité 0.45 ; T-molding laiton métal 1 rugosité 0.3 ; panneau de commande avec joystick à boule rouge et 2 boutons ; vitre d'écran avec reflet de l'HDRI.</matieres>
+</direction_artistique>
+<camera>Perspective 35 mm ; départ à 6 m en légère contre-plongée, borne à contre-jour ; travelling avant amorti 3,2 s (easeInOutCubic) jusqu'à cadrer écran + panneau ; respiration ±1,5 cm ; parallaxe souris/doigt 4 % ; au PLAY : poussée dans l'écran 900 ms (easeInExpo), FOV 35 → 20.</camera>
+<lumiere>HDRI Poly Haven intérieur sombre à 0.35 ; spot chaud #FFD9A0 au-dessus (intensité 18) ; contre-jour vert sapin derrière ; l'écran éclaire le visage de la borne (point light #8CF2B5, 4).</lumiere>
+<rendu_technique>Blender → glTF (.glb, Draco ou textures 1K max, < 2,5 Mo) ; Three.js 0.170 importé seulement quand l'intro doit jouer ; écran = CanvasTexture animée ; pixel ratio ≤ 1,75 ; secours : pas de WebGL, mouvement réduit, apercu → pas d'intro.</rendu_technique>
+<juice>
+1. Fondu d'entrée depuis le noir 600 ms avec grain. 2. Bandeau BS qui s'allume en clignotant (2 ratés puis stable). 3. Écran attract : logo qui défile, « PRESS PLAY » qui clignote 1 Hz, scanlines. 4. Bouton PLAY qui pulse (lueur 1,2 s). 5. Clic : bouton qui s'enfonce 6 mm 90 ms + son de pièce (Web Audio, coupé si pas de geste). 6. Caméra qui plonge 900 ms. 7. Flash blanc-vert + extinction cathodique inversée (ligne → plein écran) 350 ms. 8. Site qui apparaît derrière avec ses mots qui montent. 9. Bouton « Passer » discret dès 0 s. 10. Vibration 12 ms au PLAY sur téléphone.
+</juice>
+<interface>Bouton PLAY HTML accessible (Entrée/Espace) superposé au bouton 3D ; « Passer l'intro » en haut à droite ; barre de chargement réelle (octets du .glb) ; lien « Revoir l'intro » dans le pied de page.</interface>
+<bonus>Reflet du visiteur flou dans la vitre ; poussière dans le faisceau du spot ; le score « HI-SCORE » de l'écran lit le meilleur score réel du site si disponible.</bonus>
+<contraintes>Branche refonte uniquement, rien en ligne sans accord ; modèle 100 % original ; intro jamais bloquante.</contraintes>
+<criteres_de_reussite>
+- Intro jouable en moins de 2 s de chargement sur 4G (glb < 2,5 Mo).
+- 60 i/s sur téléphone milieu de gamme ; zéro erreur console.
+- Rejouée seulement après 6 h sans visite ; « Passer » marche à tout instant.
+- Mouvement réduit / pas de WebGL : on arrive directement sur le site.
+- Touches rétro visibles sans perdre la lisibilité (contrastes AA).
+</criteres_de_reussite>
+<skills>threejs, frontend-design, ponytail, napkin ; Blender MCP + Poly Haven.</skills>
+```

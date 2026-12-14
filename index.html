@@ -30,13 +30,31 @@
 <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="polices" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+  <link id="polices" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Silkscreen&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
   <!-- Icônes officielles des réseaux sociaux (Font Awesome) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
   <link rel="stylesheet" href="style.css?v=47">
   <link rel="stylesheet" href="site.css?v=1">
   <link rel="stylesheet" href="anim.css?v=1">
+  <link rel="stylesheet" href="retro.css?v=1">
+  <link rel="stylesheet" href="intro.css?v=1">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  <script>
+    /* Intro borne : seulement après 6 h sans visite (ou ?intro=1), sur l'accueil, jamais en aperçu ni en mouvement réduit */
+    (function () {
+      var h = document.documentElement, k = "bs-derniere-visite", n = Date.now(), d = 0, q = location.search;
+      try { d = +localStorage.getItem(k) || 0; localStorage.setItem(k, n); } catch (e) {}
+      var garder = function () { try { localStorage.setItem(k, Date.now()); } catch (e) {} };
+      addEventListener("pagehide", garder); document.addEventListener("visibilitychange", garder);
+      if (/[?&]apercu/.test(q) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var accueil = !location.hash || location.hash === "#" || location.hash === "#/";
+      if (/[?&]intro=1/.test(q) || (accueil && n - d > 216e5)) {
+        h.classList.add("intro");
+        var s = document.createElement("script"); s.type = "module"; s.src = "intro.js?v=1"; document.head.appendChild(s);
+      }
+    })();
+  </script>
 </head>
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -139,6 +157,7 @@
       </div>
       <div class="pied-bas">
         <p id="pied"></p>
+        <a class="lien-intro" href="?intro=1">Revoir l'intro de la borne</a>
         <button class="lien-haut" type="button" id="btnHaut">Revenir en haut
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
