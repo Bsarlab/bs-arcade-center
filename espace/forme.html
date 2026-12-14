@@ -235,6 +235,9 @@ button.plat-t:hover{color:var(--a1)}
 .art.coche b,.art.coche .px{text-decoration:line-through;opacity:.5}
 .art.placard{opacity:.6}
 .total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px;border-top:2px solid var(--line2);font-weight:800}
+.total small{font-weight:600;color:var(--mute);font-size:13px;margin-left:4px}
+.plat-c h3 s{color:var(--mute);font-weight:600;margin-right:4px}
+.total b{transition:color .3s}
 .total b{font:500 30px "Fraunces",serif;color:var(--a1)}
 /* ---------- magasins ---------- */
 .mag{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
@@ -262,7 +265,7 @@ button.plat-t:hover{color:var(--a1)}
 
     <div class="titre-s" id="courses"><div><h2>Le plein de courses</h2><p>Quantités pour 2, arrondies aux paquets du commerce. Prix estimés au niveau d'un hard-discount.</p></div><div style="display:flex;gap:8px"><button class="btn mini" id="copier">Copier la liste</button><button class="btn mini" id="toutDecocher">Tout décocher</button></div></div>
     <div class="courses">
-      <div class="carte"><div id="liste"></div><div class="total"><span>Total estimé</span><b id="total">–</b></div><p class="note" id="noteListe"></p></div>
+      <div class="carte"><div id="liste"></div><div class="total"><span id="totalLbl">Total estimé</span><b id="total">–</b></div><p class="note" id="noteListe"></p></div>
       <div class="carte">
         <h3 style="font-size:22px">Où faire tes courses</h3>
         <p class="note" style="margin-top:6px">Les supermarchés autour de toi, classés par prix estimé de ce panier. Ta position reste dans ton navigateur.</p>
@@ -849,13 +852,17 @@ function pleinParPlat(plan) {
 }
 function dessinerCourses() {
   const g = pleinParPlat(S.plan), total = g.reduce((s, x) => s + x.st, 0);
-  $("liste").innerHTML = g.map((x) => `<div class="rayon plat-c"><h3>${x.id ? `<button type="button" class="plat-t" data-recette="${x.id}" data-moment="${x.x.quand[0][0]}" data-jour="${x.x.quand[0][1]}" data-fois="${x.x.fois}">${esc(x.titre)}</button>` : `<span class="plat-t">${esc(x.titre)}</span>`}<span>${x.st ? euros(x.st) : "rien à acheter"}</span></h3><p class="plat-q">${esc(x.quand)}</p>${x.lignes.map((l) => {
+  const coche = (x, l) => !!S.coches[`${l.k}@${x.id || "fruit"}`];
+  g.forEach((x) => (x.reste = x.lignes.reduce((s, l) => s + (l.n > 0 && !coche(x, l) ? l.cout : 0), 0)));
+  const reste = g.reduce((s, x) => s + x.reste, 0);
+  $("liste").innerHTML = g.map((x) => `<div class="rayon plat-c"><h3>${x.id ? `<button type="button" class="plat-t" data-recette="${x.id}" data-moment="${x.x.quand[0][0]}" data-jour="${x.x.quand[0][1]}" data-fois="${x.x.fois}">${esc(x.titre)}</button>` : `<span class="plat-t">${esc(x.titre)}</span>`}<span>${!x.st ? "rien à acheter" : x.reste < x.st - 0.005 ? `<s>${euros(x.st)}</s> ${x.reste ? euros(x.reste) : "tout est pris"}` : euros(x.st)}</span></h3><p class="plat-q">${esc(x.quand)}</p>${x.lignes.map((l) => {
     const qt = l.u === "pc" ? pieces(l.k, l.q) : qte(l.q, l.u), id = `${l.k}@${x.id || "fruit"}`;
     if (l.aLaMaison) return `<div class="art deja placard"><i class="ok-i" aria-hidden="true"></i><span><b>${esc(l.nom)}</b><small>${qt} · ${l.avec ? "" : "tu en as déjà · "}<button type="button" data-placard="${l.k}" class="lien">je n'en ai plus</button></small></span><span class="px">déjà là</span></div>`;
     if (l.n <= 0) return `<div class="art deja"><i class="ok-i" aria-hidden="true"></i><span><b>${esc(l.nom)}</b><small>${qt} · déjà pris pour ${esc(l.avec)}</small></span><span class="px">0 €</span></div>`;
     return `<label class="art${S.coches[id] ? " coche" : ""}"><input type="checkbox" data-coche="${id}"${S.coches[id] ? " checked" : ""}><span><b>${esc(l.nom)}</b><small>${qt} · ${l.n} × ${esc(l.lib)}${l.reste ? `<span class="sert">en complément du reste pris pour ${esc(l.avec)}</span>` : ""}${l.placard && !l.avec ? ` · <button type="button" data-placard="${l.k}" class="lien">j'en ai déjà</button>` : ""}</small></span><span class="px">${euros(l.cout)}</span></label>`;
   }).join("")}</div>`).join("");
-  $("total").textContent = euros(total);
+  $("total").textContent = euros(reste);
+  $("totalLbl").innerHTML = reste < total - 0.005 ? `Reste à payer <small>sur ${euros(total)}</small>` : "Total estimé";
   $("noteListe").textContent = "Rangé par plat, dans l'ordre où tu cuisines. Un aliment déjà acheté pour un plat d'avant n'est compté qu'une fois : on ne rachète que ce qui manque. Les paquets entamés (riz, pâtes, épices…) serviront aussi la semaine suivante.";
 }
 function dessinerReglages() {
@@ -908,7 +915,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("[data-recette][role=button]")) e.target.click(); });
 document.addEventListener("change", (e) => {
   const t = e.target;
-  if (t.dataset.coche) { S.coches[t.dataset.coche] = t.checked; sauver(); t.closest(".art").classList.toggle("coche", t.checked); return; }
+  if (t.dataset.coche) { S.coches[t.dataset.coche] = t.checked; sauver(); dessinerCourses(); return; }
   if (t.dataset.faim !== undefined) { S.personnes[+t.dataset.faim].faim = +t.value; sauver(); toutAlim(); return; }
   if (t.dataset.nom !== undefined) { S.personnes[+t.dataset.nom].nom = t.value.trim().slice(0, 20) || "Personne"; sauver(); return; }
   if (t.id === "regBudget") { S.budget = Math.max(30, Math.min(250, +t.value || 100)); generer(); toutAlim(); return; }
