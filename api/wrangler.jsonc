@@ -1,6 +1,6 @@
 // Configuration de baptsrlbt-api, déployée automatiquement par Cloudflare
 // à chaque modification de ce dossier sur GitHub.
-// Les secrets (API_KEY, ANTHROPIC_API_KEY) restent dans Cloudflare, jamais ici.
+// Les secrets (API_KEY, ANTHROPIC_API_KEY, GEMINI_KEY) restent dans Cloudflare, jamais ici.
 {
   "name": "baptsrlbt-api",
   "main": "worker.js",

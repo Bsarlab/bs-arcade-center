@@ -309,11 +309,70 @@ function etatQuota(c) {
   return { jour: c.jour, quota: QUOTA_JOUR, utilise: c.plein ? QUOTA_JOUR : c.neurones, reste, images: c.images, recharge: demain.getTime(),
     couts: { "4b": coutNeurones("4b", 1024, 1024, 0), "9b": coutNeurones("9b", 1024, 1024, 0) } };
 }
+// Moteur « qualité max » de CHRONOS : Nano Banana (Google), payé avec les crédits Google Cloud de l'abonnement.
+// Seuls le texte de la demande et les images jointes partent chez Google : ni le site ni tes coordonnées.
+// Clé dans le secret GEMINI_KEY ; plafond mensuel (en dollars) dans la variable GEMINI_PLAFOND (10 par défaut).
+const GEMINI_MODELE_DEFAUT = "gemini-3.1-flash-image";
+const GEMINI_PRIX_IMAGE = 0.067; // dollars par image 1K (tarif Google, déc. 2026)
+const RATIOS = { carre: "1:1", portrait: "3:4", paysage: "4:3", story: "9:16", banniere: "21:9" };
+let tableGemini = false;
+async function consoGemini(env) {
+  if (!tableGemini) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS gemini_conso (mois TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, images INTEGER NOT NULL DEFAULT 0)").run(); tableGemini = true; }
+  const mois = new Date().toISOString().slice(0, 7);
+  const r = await env.DB.prepare("SELECT usd, images FROM gemini_conso WHERE mois = ?").bind(mois).first();
+  const plafond = Number(env.GEMINI_PLAFOND) > 0 ? Number(env.GEMINI_PLAFOND) : 10;
+  return { actif: !!env.GEMINI_KEY, mois, depense: Math.round((r?.usd || 0) * 1000) / 1000, images: r?.images || 0, plafond, prixImage: GEMINI_PRIX_IMAGE };
+}
+// Cherche une image en base64 n'importe où dans la réponse (l'API Interactions et generateContent n'ont pas la même forme)
+function trouverImage(o, prof = 0) {
+  if (!o || typeof o !== "object" || prof > 8) return null;
+  const mime = o.mime_type || o.mimeType;
+  const data = o.data || o.bytesBase64Encoded;
+  if (typeof data === "string" && data.length > 200 && (!mime || /^image\//.test(mime))) return { mime: mime || "image/png", data };
+  if (o.inlineData || o.inline_data) { const x = trouverImage(o.inlineData || o.inline_data, prof + 1); if (x) return x; }
+  for (const v of Array.isArray(o) ? o : Object.values(o)) { const x = trouverImage(v, prof + 1); if (x) return x; }
+  return null;
+}
+async function genererGemini(env, prompt, format, refs) {
+  if (!env.GEMINI_KEY) throw new Refus("Nano Banana n'est pas encore branché : ajoute ta clé GEMINI_KEY dans Cloudflare.", 503, "gemini_inactif");
+  const g = await consoGemini(env);
+  if (g.depense + GEMINI_PRIX_IMAGE > g.plafond) throw new Refus(`Plafond du mois atteint (${g.plafond} $) pour Nano Banana : repasse sur Klein, c'est gratuit.`, 429, "plafond_atteint");
+  const modele = env.GEMINI_MODELE || GEMINI_MODELE_DEFAUT, ratio = RATIOS[format] || "1:1";
+  const images = refs.map((d) => /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d))).filter(Boolean);
+  const entetes = { "x-goog-api-key": env.GEMINI_KEY, "content-type": "application/json" };
+  const base = "https://generativelanguage.googleapis.com/v1beta/";
+  // 1. API Interactions (la plus récente)
+  let rep = await fetch(base + "interactions", { method: "POST", headers: entetes, body: JSON.stringify({
+    model: modele,
+    input: [{ type: "text", text: prompt }, ...images.map((m) => ({ type: "image", mime_type: m[1], data: m[2] }))],
+    response_format: { type: "image", aspect_ratio: ratio, image_size: "1K" },
+  }) });
+  // 2. Secours : generateContent, si Interactions n'est pas disponible pour ce modèle
+  if (rep.status === 404 || rep.status === 400) {
+    rep = await fetch(base + `models/${modele}:generateContent`, { method: "POST", headers: entetes, body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }, ...images.map((m) => ({ inline_data: { mime_type: m[1], data: m[2] } }))] }],
+      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } },
+    }) });
+  }
+  const corps = await rep.json().catch(() => null);
+  if (!rep.ok) {
+    const msg = JSON.stringify(corps?.error || corps || rep.status);
+    console.error("Gemini", rep.status, msg.slice(0, 500));
+    if (rep.status === 401 || rep.status === 403 || /API_KEY_INVALID|PERMISSION/.test(msg)) throw new Refus("Google refuse la clé GEMINI_KEY : vérifie-la dans Cloudflare et que la facturation (crédits) est activée.", 403, "gemini_cle");
+    if (rep.status === 429) throw new Refus("Google limite les demandes pour l'instant : réessaie dans une minute.", 429, "gemini_limite");
+    if (/SAFETY|blocked|PROHIBITED/i.test(msg)) throw new Refus("Nano Banana a refusé ce prompt : reformule-le.", 400, "contenu_refuse");
+    throw new Refus("Nano Banana ne répond pas, réessaie dans un instant.", 502, "atelier_indisponible");
+  }
+  const img = trouverImage(corps);
+  if (!img) { console.error("Gemini sans image", JSON.stringify(corps).slice(0, 500)); throw new Refus("Nano Banana n'a pas renvoyé d'image (souvent un prompt refusé) : reformule.", 502, "atelier_indisponible"); }
+  await env.DB.prepare("INSERT INTO gemini_conso (mois, usd, images) VALUES (?, ?, 1) ON CONFLICT(mois) DO UPDATE SET usd = usd + excluded.usd, images = images + 1").bind(g.mois, GEMINI_PRIX_IMAGE).run();
+  return { image: `data:${img.mime};base64,${img.data}`, gemini: await consoGemini(env) };
+}
 async function atelier(request, env, action) {
   if (!env.AI) throw new Refus("L'IA de Cloudflare n'est pas branchée sur l'API", 503, "ia_inactive");
   if (action === "brief" && request.method === "POST") return briefChronos(request, env);
   if (action === "avis" && request.method === "POST") return avisChronos(request, env);
-  if (action === "quota" && request.method === "GET") return json(etatQuota(await consoDuJour(env)));
+  if (action === "quota" && request.method === "GET") return json({ ...etatQuota(await consoDuJour(env)), gemini: await consoGemini(env) });
   if (action !== "generer" || request.method !== "POST") throw new Refus("Adresse inconnue", 404);
   const texte = await request.text();
   if (texte.length > 2600000) throw new Refus("Images de référence trop lourdes", 413);
@@ -321,6 +380,11 @@ async function atelier(request, env, action) {
   const prompt = court(corps.prompt, 2048);
   if (!prompt) throw new Refus("Décris l'image que tu veux");
   const refsTout = Array.isArray(corps.images) ? corps.images : [];
+  if (corps.modele === "nb") {
+    const r = await genererGemini(env, prompt, corps.format, refsTout.slice(0, 4));
+    const [l, h] = FORMATS[corps.format] || FORMATS.carre;
+    return json({ ...r, modele: "nb", largeur: l, hauteur: h, cout: 0, coutUsd: GEMINI_PRIX_IMAGE, quota: { ...etatQuota(await consoDuJour(env)), gemini: r.gemini } });
+  }
   const modele = corps.modele === "9b" ? "9b" : "4b";
   const [l, h] = FORMATS[corps.format] || FORMATS.carre;
   const refs = refsTout.slice(0, 4);
