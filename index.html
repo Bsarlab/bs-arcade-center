@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="site.css?v=1">
   <link rel="stylesheet" href="anim.css?v=1">
   <link rel="stylesheet" href="retro.css?v=1">
-  <link rel="stylesheet" href="intro.css?v=3">
+  <link rel="stylesheet" href="intro.css?v=4">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script>
     /* Intro borne : seulement après 6 h sans visite (ou ?intro=1), sur l'accueil, jamais en aperçu ni en mouvement réduit */
@@ -49,9 +49,15 @@
       addEventListener("pagehide", garder); document.addEventListener("visibilitychange", garder);
       if (/[?&]apercu/.test(q) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       var accueil = !location.hash || location.hash === "#" || location.hash === "#/";
-      if (/[?&]intro=1/.test(q) || (accueil && n - d > 216e5)) {
+      // l'intro n'est tentée que si le navigateur sait la jouer (import maps + WebGL2)
+      var gl = false; try { gl = !!document.createElement("canvas").getContext("webgl2"); } catch (e) {}
+      var ok = gl && window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap");
+      if (ok && (/[?&]intro=1/.test(q) || (accueil && n - d > 216e5))) {
         h.classList.add("intro");
-        var s = document.createElement("script"); s.type = "module"; s.src = "intro.js?v=3"; document.head.appendChild(s);
+        // filet de sécurité : si l'intro ne se lance pas (réseau, bloqueur, vieux téléphone), on montre le site
+        var sortir = function () { if (!document.getElementById("intro")) h.classList.remove("intro", "intro-monte"); };
+        var s = document.createElement("script"); s.type = "module"; s.src = "intro.js?v=4"; s.onerror = sortir; document.head.appendChild(s);
+        setTimeout(sortir, 7000);
       }
     })();
   </script>
