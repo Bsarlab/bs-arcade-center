@@ -86,6 +86,16 @@ body.sport .bascule .curseur{transform:translateX(100%)}
 .perso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:999px;background:rgba(240,144,122,.12);border:1px solid rgba(240,144,122,.35);font-size:13px;font-weight:700}
+.choix-ing{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.ingc{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font:700 14px "Manrope",sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .25s cubic-bezier(.2,1.4,.4,1)}
+.ingc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:.35;transform:scale(.7) rotate(-45deg);transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.ingc:active{transform:scale(.95)}
+.ingc[aria-pressed="true"]{background:rgba(240,144,122,.16);border-color:rgba(240,144,122,.6);color:#ffd9cf;text-decoration:line-through;text-decoration-thickness:2px}
+.ingc[aria-pressed="true"] svg{opacity:1;transform:none;color:#f0907a}
+.np-actions{display:flex;flex-direction:column;gap:10px}
+.np-actions .btn{justify-content:center;width:100%}
+.np-actions .btn:disabled{opacity:.45;box-shadow:none;cursor:default}
+@media (prefers-reduced-motion:reduce){.ingc,.ingc svg{transition:none}}
 .chip button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.08);display:grid;place-items:center;padding:0}
 @media (max-width:860px){.reglages{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.reglages{grid-template-columns:1fr}}
@@ -837,7 +847,9 @@ document.addEventListener("click", (e) => {
   const fr = t.closest("[data-filtrerec]"); if (fr) { filtreRec = fr.dataset.filtrerec; dessinerRecettes(); return; }
   const j = t.closest("[data-j]"); if (j) { jourSel = +j.dataset.j; dessinerRepas(); return; }
   const ch = t.closest("[data-changer]"); if (ch) { changer(ch.dataset.changer, +ch.dataset.jour); return; }
-  const bn = t.closest("[data-bannir]"); if (bn) { S.bannis.push(bn.dataset.bannir); toast("C'est noté : ce plat ne sera plus proposé."); changer(bn.dataset.moment, +bn.dataset.jour); return; }
+  const bn = t.closest("[data-bannir]"); if (bn) { ficheNaimePas(bn.dataset.bannir, bn.dataset.moment, +bn.dataset.jour); return; }
+  const ic = t.closest("[data-ingc]"); if (ic) { ic.setAttribute("aria-pressed", ic.getAttribute("aria-pressed") === "true" ? "false" : "true"); majNaimePas(); return; }
+  const np = t.closest("[data-np]"); if (np) { naimePas(np.dataset.np); return; }
   const iv = t.closest("[data-inventer]"); if (iv) { inventer(iv.dataset.inventer, iv); return; }
   const pl = t.closest("[data-placard]"); if (pl) { e.preventDefault(); const k = pl.dataset.placard; S.placard[k] = S.placard[k] ? 0 : 1; sauver(); resume(); dessinerCourses(); return; }
   const r1 = t.closest("[data-retirer]"); if (r1) { S.eviter.splice(+r1.dataset.retirer, 1); sauver(); dessinerReglages(); return; }
@@ -857,6 +869,36 @@ $("regEviter").addEventListener("keydown", (e) => {
   const v = e.target.value.trim(); if (!v) return;
   S.eviter.push(v.slice(0, 40)); e.target.value = ""; generer(); toutAlim(); toast(`Plus de « ${v} » dans tes repas.`);
 });
+/* ---------- « On n'aime pas » : le plat entier ou certains ingrédients ---------- */
+function ficheNaimePas(id, moment, d) {
+  const r = R[id], ings = Object.keys(r.ing).filter((k) => !ING[k][6]);
+  ouvrirFiche(`<div class="haut">${visuel(r)}${btnFermer}</div><div class="corps" id="np" data-id="${id}" data-moment="${moment}" data-jour="${d}">
+    <h2>${esc(r.nom)}</h2>
+    <p class="note" style="margin-top:6px">Qu'est-ce qui ne vous plaît pas ? Touche un ou plusieurs ingrédients : ils disparaîtront de tous vos repas.</p>
+    <div class="choix-ing">${ings.map((k) => `<button type="button" class="ingc" aria-pressed="false" data-ingc="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>${esc(ING[k][0])}</button>`).join("")}</div>
+    <div class="np-actions"><button type="button" class="btn plein" data-np="ing" id="npIng" disabled>Choisis un ingrédient</button><button type="button" class="btn" data-np="plat">C'est le plat entier</button></div></div>`);
+}
+function majNaimePas() {
+  const n = document.querySelectorAll('#np [aria-pressed="true"]').length, b = $("npIng");
+  b.disabled = !n; b.textContent = n ? (n > 1 ? `Ne plus proposer ces ${n} ingrédients` : "Ne plus proposer cet ingrédient") : "Choisis un ingrédient";
+}
+async function naimePas(quoi) {
+  const box = $("np"), id = box.dataset.id, moment = box.dataset.moment, d = +box.dataset.jour;
+  const ings = [...box.querySelectorAll('[aria-pressed="true"]')].map((b) => ING[b.dataset.ingc][0]);
+  $("fiche").close();
+  if (quoi === "plat") { S.bannis.push(id); toast("C'est noté : ce plat ne sera plus proposé."); await changer(moment, d); return; }
+  ings.forEach((nom) => { if (!S.eviter.some((m) => norm(m) === norm(nom))) S.eviter.push(nom); });
+  toast(ings.length > 1 ? `Plus de ${ings.join(", ")} dans vos repas.` : `Plus de « ${ings[0]} » dans vos repas.`);
+  // on remplace seulement les repas de la semaine qui contiennent ces ingrédients
+  const p = S.plan, cases = [];
+  for (let j = 0; j < 7; j++) {
+    if (evite(R[p.pdj[j]])) cases.push(["pdj", j]);
+    if ((j === 0 || j === 3 || j > 4) && evite(R[p.midi[j]])) cases.push(["midi", j]);
+    if (evite(R[p.soir[j]])) cases.push(["soir", j]);
+  }
+  for (const [m, j] of cases) await changer(m, j);
+  sauver(); toutAlim();
+}
 function poolPour(moment, d) {
   const p = S.plan, ok = TOUTES().filter((r) => !evite(r)), actuels = [...p.midi, ...p.soir];
   if (moment === "pdj") return ok.filter((r) => r.m === "pdj" && r.id !== p.pdj[d]);
