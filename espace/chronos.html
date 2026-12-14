@@ -77,6 +77,25 @@ svg{flex:none}
 .compteur{display:grid;gap:5px;font-size:12px;color:var(--sourd)}
 .compteur div{display:flex;justify-content:space-between;gap:8px}
 .compteur b{color:var(--ivoire);font-weight:700}
+#c-google{cursor:pointer;margin:-6px -8px;padding:6px 8px;border-radius:10px;transition:background .2s}
+#c-google:hover,#c-google:focus-visible{background:var(--survol);outline:none}
+#c-google .etat{display:inline-flex;align-items:center;gap:6px}
+#c-google .etat::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--glacier);box-shadow:0 0 0 3px rgba(143,211,224,.15)}
+#c-google.attention .etat::before{background:var(--laiton);box-shadow:0 0 0 3px rgba(217,178,111,.18)}
+#c-google.bas .etat::before{background:var(--braise);box-shadow:0 0 0 3px rgba(233,121,90,.2)}
+#c-google .barrette i{background:var(--glacier)!important}
+#c-google.attention .barrette i{background:var(--laiton)!important}
+#c-google.bas .barrette i{background:var(--braise)!important}
+.suivi{width:300px;padding:6px 6px 4px;font-size:13px;color:var(--sourd);display:grid;gap:10px}
+.suivi .gros{display:flex;align-items:baseline;gap:6px;color:var(--ivoire)}
+.suivi .gros b{font:400 34px/1 "Fraunces",Georgia,serif;letter-spacing:-.01em}
+.suivi .barre{height:6px;border-radius:99px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.suivi .barre i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--c)}
+.suivi .barre s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ivoire);opacity:.7}
+.suivi dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.suivi dt{margin:0}.suivi dd{margin:0;color:var(--ivoire);font-weight:600;text-align:right}
+.suivi .verdict{padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--ivoire);line-height:1.4}
+.suivi .garde{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4}
 .barrette{height:4px;border-radius:4px;background:rgba(239,233,222,.08);overflow:hidden}
 .barrette i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--laiton3),var(--laiton2));transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .retour{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:600;color:var(--sourd)}
@@ -367,7 +386,7 @@ textarea:focus-visible{outline:none}
     </div>
     <div class="g-pied">
       <div class="compteur" id="c-gratuit" title="Part gratuite Cloudflare : 10 000 neurones par jour, rechargée chaque nuit à 1 h"><div><span>Gratuit aujourd'hui</span><b id="c-gratuit-val">…</b></div><div class="barrette"><i></i></div></div>
-      <div class="compteur" id="c-google" hidden title="Crédits Nano Banana du mois : 1 crédit = 1 image"><div><span>Crédits Nano Banana</span><b id="c-google-val">…</b></div><div class="barrette"><i></i></div></div>
+      <div class="compteur" id="c-google" hidden role="button" tabindex="0" aria-haspopup="dialog" title="Voir le suivi de tes crédits Nano Banana"><div><span class="etat">Crédits Nano Banana</span><b id="c-google-val">…</b></div><div class="barrette"><i></i></div></div>
       <button class="retour" type="button" id="b-espace" hidden><svg class="ico" style="width:16px;height:16px"><use href="#i-retour"/></svg>Retour à mon espace</button>
     </div>
   </aside>
@@ -534,13 +553,46 @@ textarea:focus-visible{outline:none}
     const g = quota.gemini;
     $("#c-google").hidden = !g?.actif;
     if (g?.actif) {
-      const c = credits(g), fin = new Date(); fin.setMonth(fin.getMonth() + 1, 1);
+      const c = credits(g), sv = suiviCredits(g);
       $("#c-google-val").textContent = `${c.reste} / ${c.total}`;
-      $("#c-google").title = `Il te reste ${c.reste} crédit${c.reste > 1 ? "s" : ""} sur ${c.total} ce mois-ci (1 crédit = 1 image Nano Banana). ${g.images} utilisé${g.images > 1 ? "s" : ""}. Rechargés le ${fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.`;
+      $("#c-google").className = "compteur " + sv.niveau;
       $("#c-google .barrette i").style.width = (c.total ? 100 * c.reste / c.total : 0).toFixed(1) + "%";
     }
     majMention();
   }
+  // ---------- suivi des crédits Nano Banana : objectif 0 € à payer ----------
+  function suiviCredits(g) {
+    const c = credits(g), now = new Date();
+    const jours = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), jour = now.getDate() - 1 + now.getHours() / 24;
+    const utilises = c.total - c.reste, rythme = jour > .5 ? utilises / jour : 0;
+    const prevu = Math.round(utilises + rythme * (jours - jour));
+    const parJour = Math.max(0, Math.floor(c.reste / Math.max(1, jours - jour)));
+    const recharge = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const niveau = c.reste <= Math.max(3, c.total * .1) ? "bas" : prevu > c.total ? "attention" : "ok";
+    const vide = rythme > 0 && prevu > c.total ? new Date(now.getTime() + (c.reste / rythme) * 864e5) : null;
+    return { ...c, utilises, rythme, prevu, parJour, recharge, niveau, vide, avancee: jour / jours };
+  }
+  function ouvrirSuivi(ancre) {
+    const g = quota?.gemini; if (!g?.actif) return;
+    const s = suiviCredits(g), d = (x) => x.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+    const coul = { ok: "var(--glacier)", attention: "var(--laiton)", bas: "var(--braise)" }[s.niveau];
+    const verdict = s.reste === 0 ? `Crédits épuisés : Nano Banana est bloqué jusqu'au ${d(s.recharge)}. Klein reste gratuit.`
+      : s.niveau === "ok" ? `À ce rythme, tu finis le mois avec environ ${Math.max(0, s.total - s.prevu)} crédits d'avance. Tout va bien.`
+      : s.niveau === "attention" ? `À ce rythme, tes crédits seront épuisés vers le ${d(s.vide)}. Pour tenir jusqu'au bout, vise ${s.parJour} image${s.parJour > 1 ? "s" : ""} par jour.`
+      : `Plus que ${s.reste} crédit${s.reste > 1 ? "s" : ""} : garde-les pour tes images finales.`;
+    const m = ouvrirMenu(ancre, `<div class="suivi" style="--c:${coul}">
+      <div class="titre-menu" style="padding:0">Suivi des crédits Nano Banana</div>
+      <div class="gros"><b>${s.reste}</b><span>crédits restants sur ${s.total}</span></div>
+      <div class="barre" title="Le trait blanc montre où tu en es dans le mois"><i style="width:${(100 * s.reste / Math.max(1, s.total)).toFixed(1)}%"></i><s style="left:${(100 * (1 - s.avancee)).toFixed(1)}%"></s></div>
+      <dl><dt>Utilisés ce mois-ci</dt><dd>${s.utilises}</dd><dt>Ton rythme</dt><dd>${s.rythme ? s.rythme.toFixed(1).replace(".", ",") + " / jour" : "-"}</dd>
+      <dt>Prévu d'ici la fin du mois</dt><dd>${s.prevu} / ${s.total}</dd><dt>Recharge</dt><dd>${d(s.recharge)}</dd></dl>
+      <div class="verdict">${verdict}</div>
+      <div class="garde"><svg class="ico" style="width:16px;height:16px;flex:none;color:var(--glacier)"><use href="#i-check"/></svg><span>0 € à payer : CHRONOS bloque Nano Banana à 0 crédit, avec une marge de 10 % sous tes ${g.offerts || 10} $ offerts par Google.</span></div>
+    </div>`, () => false);
+    m.style.width = "auto";
+  }
+  $("#c-google").onclick = (e) => { e.stopPropagation(); ouvrirSuivi(e.currentTarget); };
+  $("#c-google").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); ouvrirSuivi(e.currentTarget); } };
   const chargerQuota = () => api("GET", "/atelier/quota").then((q) => { quota = q; majCompteurs(); }).catch(() => {});
 
   // ---------- menus déroulants ----------

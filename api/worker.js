@@ -311,7 +311,9 @@ function etatQuota(c) {
 }
 // Moteur « qualité max » de CHRONOS : Nano Banana (Google), payé avec les crédits Google Cloud de l'abonnement.
 // Seuls le texte de la demande et les images jointes partent chez Google : ni le site ni tes coordonnées.
-// Clé dans le secret GEMINI_KEY ; plafond mensuel (en dollars) dans la variable GEMINI_PLAFOND (10 par défaut).
+// Clé dans le secret GEMINI_KEY. Objectif : ne JAMAIS payer. Google AI Pro offre 10 $ de crédits Cloud par mois
+// (variable GEMINI_CREDITS si ça change) ; on bloque à 90 % de ce montant pour garder une marge de sécurité.
+// GEMINI_PLAFOND peut seulement baisser ce blocage, jamais le dépasser.
 const GEMINI_MODELE_DEFAUT = "gemini-3.1-flash-image";
 const GEMINI_PRIX_IMAGE = 0.067; // dollars par image 1K (tarif Google, déc. 2026)
 const RATIOS = { carre: "1:1", portrait: "3:4", paysage: "4:3", story: "9:16", banniere: "21:9" };
@@ -320,8 +322,9 @@ async function consoGemini(env) {
   if (!tableGemini) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS gemini_conso (mois TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, images INTEGER NOT NULL DEFAULT 0)").run(); tableGemini = true; }
   const mois = new Date().toISOString().slice(0, 7);
   const r = await env.DB.prepare("SELECT usd, images FROM gemini_conso WHERE mois = ?").bind(mois).first();
-  const plafond = Number(env.GEMINI_PLAFOND) > 0 ? Number(env.GEMINI_PLAFOND) : 10;
-  return { actif: !!env.GEMINI_KEY, mois, depense: Math.round((r?.usd || 0) * 1000) / 1000, images: r?.images || 0, plafond, prixImage: GEMINI_PRIX_IMAGE };
+  const offerts = Number(env.GEMINI_CREDITS) > 0 ? Number(env.GEMINI_CREDITS) : 10;
+  const plafond = Math.min(offerts * 0.9, Number(env.GEMINI_PLAFOND) > 0 ? Number(env.GEMINI_PLAFOND) : Infinity);
+  return { actif: !!env.GEMINI_KEY, mois, depense: Math.round((r?.usd || 0) * 1000) / 1000, images: r?.images || 0, plafond, offerts, prixImage: GEMINI_PRIX_IMAGE };
 }
 // Cherche une image en base64 n'importe où dans la réponse (l'API Interactions et generateContent n'ont pas la même forme)
 function trouverImage(o, prof = 0) {
@@ -364,8 +367,9 @@ async function genererGemini(env, prompt, format, refs) {
     throw new Refus("Nano Banana ne répond pas, réessaie dans un instant.", 502, "atelier_indisponible");
   }
   const img = trouverImage(corps);
-  if (!img) { console.error("Gemini sans image", JSON.stringify(corps).slice(0, 500)); throw new Refus("Nano Banana n'a pas renvoyé d'image (souvent un prompt refusé) : reformule.", 502, "atelier_indisponible"); }
-  await env.DB.prepare("INSERT INTO gemini_conso (mois, usd, images) VALUES (?, ?, 1) ON CONFLICT(mois) DO UPDATE SET usd = usd + excluded.usd, images = images + 1").bind(g.mois, GEMINI_PRIX_IMAGE).run();
+  const compter = () => env.DB.prepare("INSERT INTO gemini_conso (mois, usd, images) VALUES (?, ?, 1) ON CONFLICT(mois) DO UPDATE SET usd = usd + excluded.usd, images = images + 1").bind(g.mois, GEMINI_PRIX_IMAGE).run();
+  if (!img) { await compter(); console.error("Gemini sans image", JSON.stringify(corps).slice(0, 500)); throw new Refus("Nano Banana n'a pas renvoyé d'image (souvent un prompt refusé) : reformule.", 502, "atelier_indisponible"); }
+  await compter();
   return { image: `data:${img.mime};base64,${img.data}`, gemini: await consoGemini(env) };
 }
 async function atelier(request, env, action) {
