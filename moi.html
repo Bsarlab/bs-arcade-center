@@ -1970,7 +1970,7 @@
     { id: "chronos", nom: "CHRONOS", description: "Ton IA de création d'images : décris, joins un design, CHRONOS le crée et te propose des pistes. Gratuit, en 4B et 9B.", icone: "chronos", couleur: "#D9B26F", page: "espace/chronos.html", integre: true },
     { id: "memo", nom: "MEMO-SYNTH", description: "Une liste de mots, et une fiche claire pour chacun, cherchée sur Wikipédia. Un mot nouveau chaque jour sur l'accueil.", icone: "livre", couleur: "#B8492C", page: "espace/memo.html", integre: true },
     { id: "stats", nom: "Analyse du site", description: "Qui vient sur ton site, d'où, quand, et à quels jeux ils jouent. Mesure anonyme, sans cookie.", icone: "cible", couleur: "#C08A2E", page: "espace/stats.html", integre: true },
-    { id: "courses", nom: "Courses & repas", description: "Recettes simples et équilibrées, ta semaine prévue et la liste de courses qui se fait toute seule.", icone: "repas", couleur: "#8BE15A", page: "espace/courses.html", integre: true },
+    { id: "courses", nom: "Alimentation & sport", description: "Ta semaine de repas à deux, le plein de courses au meilleur prix, et tes séances maison, salle et course.", icone: "repas", couleur: "#8BE15A", page: "espace/forme.html", integre: true },
   ];
   const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) || nom === "ballon" || nom === "chronos" ? nom : "etoile"}"/></svg>`;
   const outils = () => (infoApi && infoApi.outils) || [];

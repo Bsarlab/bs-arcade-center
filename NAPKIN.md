@@ -34,6 +34,12 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 8. **[2026-12-14] « Tout renvoie à l'accueil » = le site est injoignable et le service worker sert sa copie**
    À faire plutôt : vérifier d'abord le réseau de l'utilisateur (réseau d'entreprise : certificat refusé, ERR_CERT_AUTHORITY_INVALID) ; sw.js affiche maintenant « Le site ne répond pas » au lieu de l'accueil ; monter `CACHE` à chaque changement.
 
+## Outil Alimentation & sport (espace/forme.html)
+1. **[2026-12-14] Les recettes sont dosées « petite faim » ; l'appétit (1 / 1,2 / 1,4) multiplie portions, courses et kcal**
+   À faire plutôt : garder des recettes autour de 300 kcal (matin) et 400–560 kcal (plats) pour une portion de base ; viser ~1 500–1 800 kcal/jour affichés en appétit normal.
+2. **[2026-12-14] Données (ING, RECETTES, ENSEIGNES, MACHINES, CIRCUITS) en tête du script de espace/forme.html**
+   À faire plutôt : ajouter une recette = une ligne dans RECETTES avec ses quantités pour une personne ; les courses et les kcal suivent toutes seules.
+
 ## Réseau multijoueur
 1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**
    À faire plutôt : inclure `<script src="../relais.js?v=1">` avant le code du jeu ; il imite mqtt.js et bascule tout seul sur les relais publics si l'API ne répond pas en 3,5 s.

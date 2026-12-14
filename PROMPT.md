@@ -50,3 +50,32 @@
 ## Bilan de l'exécution (2026-12-14)
 - Fait : images de 13,7 Mo et 2,6 Mo recompressées (310 ko et 216 ko) ; image de partage 1200×630 ; og/twitter/canonical sur l'accueil, le site classique et les 9 jeux ; robots.txt et sitemap.xml ; 404 en shader (planète à anneau, parallaxe, qualité adaptative, secours CSS) ; voile derrière l'accroche du site classique ; fondu sur la liste des jeux de la galaxie ; préchargement de three.js.
 - Écart : l'image de partage utilise Lora/Montserrat (Fraunces/Manrope indisponibles hors ligne lors du rendu).
+
+---
+
+# Prompt maître : outil « Alimentation & sport » (espace/forme.html, décembre 2026)
+
+```xml
+<role>Tu es directeur produit et designer d'une appli de nutrition et de sport haut de gamme, doublé d'un diététicien et d'un coach sportif pragmatiques. Tu livres un outil fini, juste sur le fond, beau sur téléphone.</role>
+<contexte>Baptiste remplace son outil « Courses & repas » de Mon espace. Demande mot pour mot : « un double outil alimentation et sport… un plein de courses par semaine… où aller le récupérer le moins cher possible… des plats bons pour l'équilibre santé et bons pour la ligne sans forcément mettre des plats qu'on aimerait pas… de quoi manger le matin, préparer des tupperware pour le midi et manger le soir, on est 2… pour la partie sport des activités à faire à la maison, puis des machines à utiliser et comment les utiliser à la salle de sport ». Il veut perdre du poids (pas prendre de muscle), manger simple et pas cher, il va à la salle et commence la course. Rien de personnel ne part à l'IA ; la position ne quitte le navigateur que pour chercher les magasins (OpenStreetMap) et n'est jamais enregistrée en ligne.</contexte>
+<objectif>Ouvrir l'outil et savoir en 5 secondes quoi acheter, où, combien ça coûte, quoi cuisiner dimanche, et quelle séance faire aujourd'hui. Moment signature : « Nouvelle semaine » recompose en une seconde 7 jours de repas pour 2 sous le budget, avec la liste de courses et le magasin le moins cher à côté. Va bien au-delà du minimum : vise un produit fini de studio, pas une démo.</objectif>
+<direction_artistique>Prolonge Mon espace (nuit #07080B, Fraunces + Manrope, verre dépoli, grain). Deux ambiances qui glissent l'une dans l'autre en 400 ms : Alimentation = potager doré (accent #E0B868, feuille #9BCB7E), Sport = électrique (accent #5FE0F2, énergie #FF8A5B). Photos de plats (Wikipédia), chiffres en Fraunces, cartes à profondeur douce, cibles 44 px, rien sous 13 px, mouvement réduit respecté.</direction_artistique>
+<fonctionnement>
+- 2 personnes (prénom + appétit petite/normale/grosse faim : 0,85/1/1,2), budget hebdo, jours végé, aliments évités, petit-déj sucré/salé, temps max le soir.
+- Semaine : petit-déj (rotation de 3), midis du lundi au vendredi en tupperware issus de 2 plats préparés en lot (dimanche pour lun-mer, mercredi soir pour jeu-ven), 7 dîners + 2 midis du week-end ; plats familiers, 400-600 kcal, protéinés ; changer un plat, « je n'aime pas » l'écarte.
+- 40 semaines candidates générées, on garde la plus variée sous le budget.
+- Courses : quantités pour 2 arrondies aux paquets du commerce, prix estimés niveau hard-discount, rayons, cases à cocher, placard exclu du total, copier la liste.
+- Magasins : géolocalisation ou ville → supermarchés à 6 km (Overpass), classés par panier estimé (indice de prix par enseigne), distance, itinéraire.
+- Sport : planning semaine modifiable et cochable, programme course débutant 8 semaines, 4 circuits maison avec minuteur (anneau, bips, voix, vibration), 15 machines de salle avec réglage, exécution, séries, erreurs et carte des muscles, 2 séances types.
+- Sauvegarde : navigateur + /sauvegardes/forme.
+</fonctionnement>
+<criteres_de_reussite>
+- Semaine pour 2 générée en < 300 ms, sous le budget quand c'est possible, sans aliment banni.
+- Chaque repas a photo ou visuel de secours, kcal, temps, recette pour 2.
+- Liste de courses cohérente avec le planning (contrôle automatique : somme des ingrédients = liste).
+- Magasins classés par prix estimé avec itinéraire ; aucune position envoyée à l'API.
+- Minuteur maison utilisable téléphone verrouillé à la main (gros boutons, bips).
+- Aucune erreur console ; lisible en 390×844.
+</criteres_de_reussite>
+<skills>napkin, ponytail, frontend-design.</skills>
+```
