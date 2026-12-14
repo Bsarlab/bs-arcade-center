@@ -905,6 +905,8 @@ async function demarrer() {
     if (APERCU) try { s = JSON.parse(sessionStorage.getItem("bs-apercu-galaxie") || "null"); } catch {}
     if (!s) { const r = await fetch("site.json", { cache: "no-store" }); if (r.ok) s = await r.json(); }
     if (s) {
+      // « À propos » est une option de l'admin (désactivée par défaut) : sans elle, le volet montrait l'accueil
+      if (!s.miseEnPage?.options?.pageApropos) { const i = pagesMenu.findIndex((p) => p.donnees.id === "a-propos"); if (i >= 0) pagesMenu.splice(i, 1); }
       if (s.site?.accroche) $("accroche-site").textContent = s.site.accroche;
       if (s.site?.nom) document.querySelector(".marque b").textContent = s.site.nom;
       contact = s.contact || contact;

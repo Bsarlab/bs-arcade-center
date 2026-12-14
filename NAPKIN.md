@@ -29,6 +29,11 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 6. **[2026-12-14] Les images envoyées par l'admin peuvent être énormes (photo de 13,7 Mo en PNG)**
    À faire plutôt : vérifier `find images -size +400k ! -name '*.mp4'` à chaque passage et recompresser en JPEG 1600 px.
 
+7. **[2026-12-14] Le menu de la galaxie (index.html) liste ses pages en dur**
+   À faire plutôt : quand une page du site classique dépend d'une option de l'admin (ex. pageApropos, désactivée par défaut), la retirer aussi du menu de la galaxie, sinon le volet affiche autre chose.
+8. **[2026-12-14] Le service worker renvoyait la galaxie dans un volet hors connexion**
+   À faire plutôt : pour une navigation d'iframe, se rabattre sur classique.html, jamais index.html ; monter `CACHE` dans sw.js à chaque changement.
+
 ## Réseau multijoueur
 1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**
    À faire plutôt : inclure `<script src="../relais.js?v=1">` avant le code du jeu ; il imite mqtt.js et bascule tout seul sur les relais publics si l'API ne répond pas en 3,5 s.
