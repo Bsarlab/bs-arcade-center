@@ -302,9 +302,8 @@ window.TEXTES_SITE = [
 // Sections de chaque page : on peut les masquer et changer leur ordre (onglet « Mise en page »)
 window.SECTIONS_SITE = {
   accueil: { nom: "Accueil", lien: "#/", sections: [
-    ["hero", "Grand titre et mosaïque"], ["vitrine", "Vitrine : le jeu de la semaine en vidéo"], ["defijour", "Défi du jour (un jeu tiré chaque jour + classement du jour)"], ["pourtoi", "« Content de te revoir » (visiteurs qui reviennent)"], ["defilant", "Bande de mots qui défile"], ["atouts", "4 blocs d'atouts"], ["une", "Carrousel « À la une »"],
-    ["derniers", "Liste des jeux"], ["genres", "Par genre"], ["galerie", "Galerie d'images"], ["citation", "Bande foncée avec citation"], ["etapes", "Comment ça marche"],
-    ["prochains", "Prochains jeux"], ["blocs", "Tes blocs (onglet Blocs)"], ["apropos", "Aperçu À propos"], ["contact", "Bandeau contact"]] },
+    ["hero", "Grand titre et dernière sortie"], ["defijour", "Défi du jour (un jeu tiré chaque jour + classement du jour)"], ["pourtoi", "« Content de te revoir » (visiteurs qui reviennent)"],
+    ["derniers", "Liste des jeux"], ["une", "À la une (cartes qui défilent)"], ["blocs", "Tes blocs (onglet Blocs)"], ["apropos", "Aperçu À propos"], ["contact", "Bandeau contact"]] },
   jeux: { nom: "Jeux", lien: "#/jeux", sections: [
     ["entete", "Titre de la page"], ["reprendre", "Reprendre une partie"], ["outils", "Recherche, filtres et tri"], ["grille", "Liste des jeux"], ["blocs", "Tes blocs"]] },
   jeu: { nom: "Page d'un jeu", lien: "#/jeux", sections: [
@@ -324,10 +323,8 @@ window.OPTIONS_SITE = [
   ["collage", "Mosaïque de jaquettes à droite du grand titre", true],
   ["favoris", "Cœurs « favoris » sur les jeux", true],
   ["infosJeu", "Infos pratiques sur la page d'un jeu", true],
-  ["decor", "Décor de fond (formes grises)", true],
-  ["taches", "Taches de couleur en fond", true],
   ["animations", "Animations à l'apparition des sections", true],
-  ["illustrations", "Illustrations dessinées (en-têtes, étapes, contact…)", true],
+  ["illustrations", "Illustrations dessinées (en-têtes, étapes, contact…)", false],
   ["boutonHaut", "Bouton flottant « remonter » en bas à droite", true],
   ["pageApropos", "Page « À propos » (menu, pied de page, aperçu sur l'accueil)", false],
   ["livreDor", "Réactions et livre d'or sur la page de chaque jeu (comptes activés)", true],

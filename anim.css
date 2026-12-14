@@ -1,0 +1,154 @@
+/* =========================================================
+   Atelier vivant : animations de navigation, survol et clic
+   Chargé après site.css. Tout est sous html.anim, posé par anim.js
+   (absent si « réduire les animations » est activé).
+   ========================================================= */
+:root {
+  --a-rideau: cubic-bezier(.7, 0, .2, 1);
+  --a-ressort: cubic-bezier(.3, 1.6, .5, 1);
+  --a-sortie: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ---------- Changement de page : rideau dans le sens de la navigation ---------- */
+html.anim.vt-page::view-transition-old(root) { animation: animPageSort .26s ease-in both; transform-origin: 50% 30vh; }
+html.anim.vt-page::view-transition-new(root) { animation: animPageEntre .62s var(--a-rideau) both; }
+html.anim.vt-page[style*="--sens-page: -1"]::view-transition-new(root) { animation-name: animPageEntreRetour; }
+@keyframes animPageSort { to { opacity: 0; transform: scale(.97) translateY(-8px); filter: blur(2px); } }
+@keyframes animPageEntre { from { clip-path: inset(0 0 0 100%); transform: translateX(40px); } to { clip-path: inset(0); transform: none; } }
+@keyframes animPageEntreRetour { from { clip-path: inset(0 100% 0 0); transform: translateX(-40px); } to { clip-path: inset(0); transform: none; } }
+
+/* Trait de chargement + barre de lecture */
+.anim-trait, .anim-lecture { position: fixed; left: 0; top: 0; width: 100%; height: 2px; z-index: 200; pointer-events: none; transform-origin: 0 50%; }
+.anim-trait { background: var(--principal); transform: scaleX(0); opacity: 0; box-shadow: 0 0 10px color-mix(in srgb, var(--principal) 60%, transparent); }
+.anim-trait.en-cours { opacity: 1; animation: animTrait .42s var(--a-sortie) both; }
+.anim-trait.fin { transform: scaleX(1); opacity: 0; transition: opacity .28s ease .05s; animation: none; }
+@keyframes animTrait { from { transform: scaleX(0); } to { transform: scaleX(.82); } }
+.anim-lecture { background: color-mix(in srgb, var(--principal) 55%, transparent); transform: scaleX(0); height: 2px; z-index: 199; }
+
+/* ---------- Onde au clic ---------- */
+.anim-ondes { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 3; }
+.anim-onde { position: absolute; border-radius: 50%; background: currentColor; opacity: .16; transform: scale(0); animation: animOnde .62s var(--a-sortie) forwards; }
+.carte-jeu .anim-onde, .hero-une .anim-onde, .carte .anim-onde, .bande-lien .anim-onde, .menu-jeu .anim-onde { background: var(--principal); opacity: .14; }
+.btn.plein .anim-onde, .entete-cta .anim-onde, .hero-une-jouer .anim-onde { background: #fff; opacity: .28; }
+@keyframes animOnde { to { transform: scale(1); opacity: 0; } }
+
+/* Enfoncement puis rebond */
+html.anim .anim-presse { scale: .94; transition: scale .12s ease-out !important; }
+html.anim .anim-rebond { animation: animRebond .42s var(--a-ressort); }
+@keyframes animRebond { 0% { scale: .94; } 55% { scale: 1.04; } 100% { scale: 1; } }
+
+/* ---------- Aimant ---------- */
+html.anim .btn, html.anim .bouton-rond, html.anim .burger, html.anim .jouer-rapide, html.anim .hero-une-jouer, html.anim .marque, html.anim .lien-haut {
+  transition-property: background, border-color, color, box-shadow, transform, translate, scale;
+  transition-duration: .2s, .2s, .2s, .3s, .15s, .55s, .2s;
+  transition-timing-function: ease, ease, ease, ease, var(--ease), var(--a-ressort), ease;
+}
+html.anim .anim-aimante { transition-duration: .2s, .2s, .2s, .3s, .15s, .12s, .2s; transition-timing-function: ease, ease, ease, ease, var(--ease), linear, ease; }
+
+/* ---------- Boutons : lueur et flèche ---------- */
+html.anim .btn.plein:hover, html.anim .entete-cta:hover { box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--principal) 80%, transparent); }
+html.anim .btn:hover svg { transform: translateX(4px); transition: transform .35s var(--a-ressort); }
+html.anim .marque-initiales { transition: transform .55s var(--a-ressort), border-radius .4s var(--ease); }
+html.anim .marque:hover .marque-initiales { transform: rotate(-8deg) scale(1.08); border-radius: 50%; }
+html.anim #btnTheme svg { transition: transform .6s var(--a-ressort); }
+html.anim #btnTheme:hover svg { transform: rotate(180deg); }
+html.anim #btnRecherche:hover svg { animation: animLoupe .6s var(--a-ressort); }
+@keyframes animLoupe { 40% { transform: rotate(-14deg) scale(1.12); } }
+
+/* ---------- Menu : pastille qui suit le survol ---------- */
+.nav { position: relative; }
+.anim-nav-survol { position: absolute; left: 0; top: 0; border-radius: 8px; background: var(--surface); opacity: 0; pointer-events: none; z-index: 0;
+  transition: transform .38s var(--a-ressort), width .38s var(--a-ressort), opacity .25s ease; }
+.nav.anim-survole .anim-nav-survol { opacity: 1; }
+html.anim .nav a { position: relative; z-index: 1; }
+html.anim .nav a:hover { background: transparent; }
+
+/* Menu téléphone : rideau et liens qui arrivent avec du ressort */
+html.anim .menu { transition: transform .6s var(--a-rideau), clip-path .6s var(--a-rideau); clip-path: inset(0 0 0 100%); }
+html.anim .menu.ouvert { clip-path: inset(0); }
+html.anim .menu.ouvert .menu-liens li { animation: animMenuLien .7s var(--a-sortie) both; animation-delay: calc(var(--i, 0) * 55ms + 160ms); }
+@keyframes animMenuLien { from { opacity: 0; transform: translateX(48px) skewX(-6deg); } }
+html.anim .menu-liens a { transition: color .2s, padding-left .35s var(--a-ressort); }
+html.anim .menu-liens a:hover { padding-left: 10px; color: var(--principal); }
+html.anim .menu.ouvert .menu-bas { animation: animMenuLien .7s var(--a-sortie) .45s both; }
+
+/* ---------- Liens : soulignement qui se dessine ---------- */
+html.anim .pied-liste a, html.anim .prose a, html.anim .accroche a {
+  text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s var(--a-sortie), color .2s;
+}
+html.anim .prose a, html.anim .accroche a { background-size: 100% 1px; }
+html.anim .pied-liste a:hover { background-size: 100% 1px; }
+html.anim .prose a:hover, html.anim .accroche a:hover { animation: animSouligne .6s var(--a-sortie); }
+@keyframes animSouligne { 0% { background-position: 100% 100%; background-size: 100% 1px; } 45% { background-position: 100% 100%; background-size: 0 1px; } 46% { background-position: 0 100%; } 100% { background-position: 0 100%; background-size: 100% 1px; } }
+
+/* ---------- Cartes : inclinaison 3D, reflet, parallaxe interne ---------- */
+html.anim .carte-jeu, html.anim .hero-une, html.anim .carte { transform-style: preserve-3d; }
+html.anim .carte-jeu.anim-incline, html.anim .hero-une.anim-incline, html.anim .carte.anim-incline {
+  transform: perspective(900px) rotateX(var(--ax, 0deg)) rotateY(var(--ay, 0deg)) translateY(-4px) !important;
+  transition: transform .12s linear, box-shadow .4s var(--ease) !important;
+  box-shadow: 0 0 0 1px var(--clair), var(--ombre-forte);
+}
+html.anim .carte-jeu, html.anim .hero-une, html.anim .carte { transition: transform .6s var(--a-ressort), box-shadow .4s var(--ease); }
+html.anim .carte-jeu::before, html.anim .hero-une::before, html.anim .carte::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .26), transparent 45%);
+  mix-blend-mode: soft-light;
+}
+html.theme-sombre.anim .carte-jeu::before, html.theme-sombre.anim .hero-une::before, html.theme-sombre.anim .carte::before { background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, var(--principal) 22%, transparent), transparent 50%); mix-blend-mode: screen; }
+html.anim .anim-incline::before { opacity: 1; }
+html.anim .carte-jeu-media img, html.anim .hero-une-image img, html.anim .carte img { transition: transform 1s var(--a-sortie), translate .25s ease-out, filter .9s ease, opacity .9s ease; }
+html.anim .anim-incline .carte-jeu-media img, html.anim .anim-incline .hero-une-image img, html.anim .anim-incline .carte-image img { translate: var(--px, 0) var(--py, 0); transform: scale(1.08) !important; }
+html.anim .carte-jeu.anim-incline h3, html.anim .hero-une.anim-incline .hero-une-texte b { color: var(--principal); transition: color .3s; }
+html.anim .carte-jeu.anim-incline .jouer-rapide { background: var(--principal); color: var(--sur-principal); border-color: transparent; }
+
+/* Images qui sortent du flou */
+html.anim .anim-flou img { filter: blur(14px) saturate(.6); opacity: .4; transform: scale(1.06); }
+html.anim .anim-flou.anim-net img { filter: none; opacity: 1; transform: none; }
+
+/* ---------- Titres : mots qui montent ---------- */
+.anim-mot { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.anim-mot-in { display: inline-block; transform: translateY(105%) rotate(4deg); transform-origin: 0 100%;
+  transition: transform .75s var(--a-sortie); transition-delay: calc(var(--m, 0) * 45ms + 60ms); }
+.anim-mots-vus .anim-mot-in { transform: none; }
+html.anim .hero h1 { transition: translate .6s var(--a-sortie); }
+
+/* ---------- Favori : étoile qui pétille ---------- */
+.anim-petille { animation: animPetille .55s var(--a-ressort); }
+.anim-petille::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--principal); animation: animCercle .55s var(--a-sortie) forwards; pointer-events: none; }
+@keyframes animPetille { 30% { scale: .7; } 70% { scale: 1.25; } }
+@keyframes animCercle { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+/* ---------- Divers ---------- */
+html.anim .puce { transition: background .25s, color .25s, transform .3s var(--a-ressort); }
+html.anim .puce:hover { transform: translateY(-2px); }
+html.anim .bande-lien:hover { transform: translateX(6px); transition: transform .45s var(--a-ressort), box-shadow .2s; }
+html.anim .haut-flottant:hover { transform: translateY(-3px); }
+html.anim .toast { transition-timing-function: var(--a-ressort) !important; }
+html.anim .pastille .point { animation: animPouls 2.4s ease-in-out infinite; }
+@keyframes animPouls { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--principal) 0%, transparent); } }
+
+/* ---------- Curseur (ordinateur uniquement) ---------- */
+.anim-point, .anim-anneau { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.anim-point { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--principal); }
+.anim-anneau { width: 0; height: 0; }
+.anim-anneau::before { content: ""; position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--principal) 55%, transparent);
+  transition: all .35s var(--a-ressort); }
+.anim-anneau-texte { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(.6); font: 700 13px/1 var(--f-corps); color: var(--sur-principal); opacity: 0; transition: opacity .2s, transform .35s var(--a-ressort); white-space: nowrap; }
+html.anim-curseur .anim-point, html.anim-curseur .anim-anneau { opacity: 1; }
+html.anim-sur-lien .anim-anneau::before { left: -24px; top: -24px; width: 48px; height: 48px; background: color-mix(in srgb, var(--principal) 10%, transparent); border-color: color-mix(in srgb, var(--principal) 35%, transparent); }
+html.anim-sur-lien .anim-point { transform-origin: center; }
+html.anim-sur-carte .anim-anneau::before { left: -34px; top: -34px; width: 68px; height: 68px; background: var(--principal); border-color: transparent; }
+html.anim-sur-carte .anim-anneau-texte { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+html.anim-sur-carte .anim-point { opacity: 0; }
+html.anim-appui .anim-anneau::before { scale: .75; }
+html.anim-sur-texte .anim-point, html.anim-sur-texte .anim-anneau { opacity: 0 !important; }
+/* Le curseur maison s'efface dans les fenêtres (jeu, recherche, images) */
+html:has(dialog[open]) .anim-point, html:has(dialog[open]) .anim-anneau, html:has(body.menu-ouvert) .anim-anneau-texte { opacity: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-mot-in { transform: none !important; }
+  .anim-point, .anim-anneau, .anim-trait { display: none !important; }
+}
+html.anim .carte { position: relative; }
+/* Flèche système masquée quand le curseur maison est actif (gardée dans les champs et les fenêtres) */
+html.anim-curseur:not(:has(dialog[open])) body, html.anim-curseur:not(:has(dialog[open])) body *:not(input):not(textarea):not(select):not(iframe) { cursor: none; }

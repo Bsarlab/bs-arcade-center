@@ -79,3 +79,85 @@
 </criteres_de_reussite>
 <skills>napkin, ponytail, frontend-design.</skills>
 ```
+
+
+---
+
+# Refonte du site : « Atelier clair » (14/12/2026)
+- Demande : site plus sobre mais beau, fin de l'univers galaxie, navigation la plus propre possible, rendu qualitatif ; site public + admin ; aperçu avant mise en ligne.
+- Palette jour : fond #F3F4F1, cartes #FFFFFF, encre #1B1F1D, accent vert sapin #2F5D50. Nuit : fond #121614, cartes #181D1A, encre #E8ECE7, accent #8CC2AC.
+- Typo : Newsreader (titres, italique pour l'accent) + Manrope (texte).
+- Navigation : en-tête collant translucide, soulignement qui glisse sous la page active, menu plein écran à droite sur téléphone, bouton jour / nuit (cercle qui s'ouvre depuis le bouton).
+- Accueil : grand titre + dernière sortie, défi du jour, liste des jeux, à la une, contact. Cartes neutres (plus de teinte par jeu), apparitions douces au défilement, fondu entre les pages.
+
+---
+
+# Prompt maître : couche d'interactions « Atelier vivant » (refonte Atelier clair, décembre 2026)
+
+```xml
+<role>Tu es directeur du motion design d'un studio web primé pour des interfaces calmes mais vivantes (esprit éditeur indépendant, pas tableau de bord). Chaque mouvement a une raison, une durée et une courbe.</role>
+<contexte>Baptiste, sur la refonte Atelier clair (branche refonte, pas encore en ligne) : « j'aimerais que sur mon site il y ait beaucoup plus d'animations dans la navigation ou dans les clics ou les survols de la souris, fais en sorte que mon site soit hyper interactif ». Public surtout sur téléphone (TikTok, liens de potes). Le style reste sobre : le mouvement remplace la décoration.</contexte>
+<objectif>Que chaque geste ait une réponse : survol, clic, défilement, changement de page. Émotion : « le site me répond ». Moment signature : on clique une carte de jeu, une onde part du doigt, la carte s'enfonce, la page se dévoile en rideau pendant qu'un trait vert file en haut. Va bien au-delà du minimum : vise un produit fini de studio, pas une démo.</objectif>
+<direction_artistique>Palette Atelier clair inchangée (--principal #2F5D50 jour / #8CC2AC nuit, --encre, --fond). Newsreader + Manrope. Ondes et curseur en --principal à 18–30 % d'opacité ; jamais de néon, jamais de dégradé violet.</direction_artistique>
+<rendu_technique>Deux fichiers ajoutés : anim.css + anim.js (vanilla, ~10 ko), chargés après site.css et script.js, sans toucher au rendu des pages. Propriétés indépendantes (translate, rotate) pour ne pas se battre avec les transform existants. Tout en requestAnimationFrame, passif, coupé si prefers-reduced-motion ou ?apercu.</rendu_technique>
+<juice>
+1. Changement de page : ancienne page qui recule (scale .97, opacité 0, 220 ms ease-in), nouvelle page dévoilée en rideau clip-path dans le sens de navigation (560 ms cubic-bezier(.7,0,.2,1)).
+2. Trait de chargement vert en haut à chaque navigation (0 → 80 % en 300 ms, puis 100 % et fondu 250 ms).
+3. Menu : pastille grise qui suit le lien survolé (320 ms ease ressort) ; soulignement actif inchangé.
+4. Onde au clic (point d'impact, 600 ms ease-out, rayon = diagonale) sur boutons, cartes, puces, liens du menu.
+5. Boutons pressés : scale .94 puis rebond cubic-bezier(.3,1.6,.5,1) 380 ms.
+6. Boutons aimantés : jusqu'à 6 px vers le curseur, retour ressort 500 ms.
+7. Cartes de jeu et carte « à la une » : inclinaison 3D ±7°, reflet de lumière qui suit la souris, image qui glisse de 8 px en sens inverse (parallaxe interne).
+8. Curseur ordinateur : point 6 px + anneau 34 px amorti à 18 %, anneau 64 px avec « Jouer » sur une carte de jeu, contracté au clic.
+9. Titres : mots qui montent un par un depuis un masque (45 ms d'écart, 700 ms).
+10. Barre de progression de lecture 2 px en haut ; logo BS qui pivote au survol ; bouton jour/nuit qui tourne 180°.
+11. Liens du pied et du texte : soulignement qui se dessine de gauche à droite (300 ms).
+12. Téléphone : retour tactile (enfoncement + onde), vibration 8 ms sur les boutons principaux si dispo.
+</juice>
+<interface>Cibles 44 px intactes, focus clavier visible, aucun texte sous 13 px, rien ne bloque un clic, aucun curseur personnalisé dans les fenêtres (jeu, recherche, visionneuse).</interface>
+<bonus>Images des cartes qui se dévoilent du flou ; étoile qui pétille quand on met un jeu en favori ; titre de l'accueil qui suit légèrement la souris.</bonus>
+<exemples><a_faire>Survoler la grille des jeux : les cartes basculent doucement vers la souris, un reflet glisse sur la jaquette, l'anneau du curseur devient « Jouer ».</a_faire><a_eviter>Tout qui rebondit en permanence, effets sur chaque pixel, lag au défilement, curseur qui disparaît dans un jeu.</a_eviter></exemples>
+<contraintes>Aucune mise en ligne sans accord ; branche refonte uniquement ; ne rien casser des comptes, classements, lecteur ; plus petit changement complet.</contraintes>
+<criteres_de_reussite>
+- Zéro erreur console sur accueil, jeux, fiche jeu, contact, téléphone et ordinateur, jour et nuit.
+- Chaque bouton, carte et lien du menu a un retour au survol ET au clic.
+- Défilement fluide (pas de calcul de mise en page dans les écouteurs de défilement).
+- Tout se coupe en « réduire les animations ».
+- Le jeu se lance et le curseur normal revient dans le lecteur.
+</criteres_de_reussite>
+<skills>frontend-design, ponytail, napkin.</skills>
+```
+
+---
+
+# Prompt maître : intro « Borne BS » + touches rétro (décembre 2026)
+
+```xml
+<role>Directeur artistique et lead 3D temps réel d'un studio web connu pour ses intros 3D qui chargent vite et se terminent avant qu'on s'ennuie.</role>
+<contexte>Baptiste : « que mon site, quand on l'ouvre, fasse un zoom sur une borne d'arcade, qu'on appuie sur play et qu'on arrive sur mon site avec un style rétro ». Choix : mélange (Atelier clair lisible + touches rétro). Intro rejouée seulement après une absence (6 h sans visite), pas à chaque retour sur l'accueil. Public surtout sur téléphone, venu de TikTok : l'intro doit être filmable et ne jamais bloquer.</contexte>
+<objectif>Une borne d'arcade BS, modélisée dans Blender avec HDRI/textures Poly Haven, sort de l'ombre ; la caméra s'approche, l'écran tourne en mode attract (« INSERT COIN / PRESS PLAY »), on appuie sur PLAY, le bouton s'enfonce, la caméra plonge dans l'écran, flash cathodique, et l'écran s'ouvre sur l'accueil Atelier clair. Moment signature : la plongée dans l'écran. Va bien au-delà du minimum : vise un produit fini de studio, pas une démo.</objectif>
+<direction_artistique>
+  <ambiance>salle d'arcade la nuit après fermeture ; chaud, nostalgique, précis. Anti-mots : néon criard, violet/rose générique, plastique jouet.</ambiance>
+  <palette>Borne noire satinée #141614, flancs bois foncé, bandeau vert sapin #2F5D50 rétroéclairé, liseré laiton #D9B26F ; écran phosphore vert #8CF2B5 sur noir #050806 ; bouton PLAY rouge cerise #E5484D ; fond de salle #0B0D0C.</palette>
+  <etalonnage>ACES Filmic, exposition 1.0, légère dominante verte dans les ombres, bloom doux sur l'écran (seuil 0.85, force 0.6).</etalonnage>
+  <typographie>Écran : police pixel « Silkscreen » ; site : Newsreader + Manrope inchangés, Silkscreen pour sur-titres, badges et compteurs.</typographie>
+  <matieres>Coque PBR métal 0, rugosité 0.45 ; T-molding laiton métal 1 rugosité 0.3 ; panneau de commande avec joystick à boule rouge et 2 boutons ; vitre d'écran avec reflet de l'HDRI.</matieres>
+</direction_artistique>
+<camera>Perspective 35 mm ; départ à 6 m en légère contre-plongée, borne à contre-jour ; travelling avant amorti 3,2 s (easeInOutCubic) jusqu'à cadrer écran + panneau ; respiration ±1,5 cm ; parallaxe souris/doigt 4 % ; au PLAY : poussée dans l'écran 900 ms (easeInExpo), FOV 35 → 20.</camera>
+<lumiere>HDRI Poly Haven intérieur sombre à 0.35 ; spot chaud #FFD9A0 au-dessus (intensité 18) ; contre-jour vert sapin derrière ; l'écran éclaire le visage de la borne (point light #8CF2B5, 4).</lumiere>
+<rendu_technique>Blender → glTF (.glb, Draco ou textures 1K max, < 2,5 Mo) ; Three.js 0.170 importé seulement quand l'intro doit jouer ; écran = CanvasTexture animée ; pixel ratio ≤ 1,75 ; secours : pas de WebGL, mouvement réduit, apercu → pas d'intro.</rendu_technique>
+<juice>
+1. Fondu d'entrée depuis le noir 600 ms avec grain. 2. Bandeau BS qui s'allume en clignotant (2 ratés puis stable). 3. Écran attract : logo qui défile, « PRESS PLAY » qui clignote 1 Hz, scanlines. 4. Bouton PLAY qui pulse (lueur 1,2 s). 5. Clic : bouton qui s'enfonce 6 mm 90 ms + son de pièce (Web Audio, coupé si pas de geste). 6. Caméra qui plonge 900 ms. 7. Flash blanc-vert + extinction cathodique inversée (ligne → plein écran) 350 ms. 8. Site qui apparaît derrière avec ses mots qui montent. 9. Bouton « Passer » discret dès 0 s. 10. Vibration 12 ms au PLAY sur téléphone.
+</juice>
+<interface>Bouton PLAY HTML accessible (Entrée/Espace) superposé au bouton 3D ; « Passer l'intro » en haut à droite ; barre de chargement réelle (octets du .glb) ; lien « Revoir l'intro » dans le pied de page.</interface>
+<bonus>Reflet du visiteur flou dans la vitre ; poussière dans le faisceau du spot ; le score « HI-SCORE » de l'écran lit le meilleur score réel du site si disponible.</bonus>
+<contraintes>Branche refonte uniquement, rien en ligne sans accord ; modèle 100 % original ; intro jamais bloquante.</contraintes>
+<criteres_de_reussite>
+- Intro jouable en moins de 2 s de chargement sur 4G (glb < 2,5 Mo).
+- 60 i/s sur téléphone milieu de gamme ; zéro erreur console.
+- Rejouée seulement après 6 h sans visite ; « Passer » marche à tout instant.
+- Mouvement réduit / pas de WebGL : on arrive directement sur le site.
+- Touches rétro visibles sans perdre la lisibilité (contrastes AA).
+</criteres_de_reussite>
+<skills>threejs, frontend-design, ponytail, napkin ; Blender MCP + Poly Haven.</skills>
+```

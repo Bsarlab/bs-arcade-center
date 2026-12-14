@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E %3CradialGradient id='at-fond' cx='.3' cy='.2' r='1.1'%3E%3Cstop offset='0' stop-color='%231A1D26'/%3E%3Cstop offset='1' stop-color='%2307080B'/%3E%3C/radialGradient%3E %3ClinearGradient id='at-bord' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238FD3E0'/%3E%3Cstop offset='1' stop-color='%23D9B26F'/%3E%3C/linearGradient%3E %3CradialGradient id='at-noyau' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFE0A0'/%3E%3Cstop offset='.45' stop-color='%23FFB547'/%3E%3Cstop offset='1' stop-color='%23FF5A4E'/%3E%3C/radialGradient%3E %3CradialGradient id='at-halo'%3E%3Cstop offset='0' stop-color='%23FFB547' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23FFB547' stop-opacity='0'/%3E%3C/radialGradient%3E %3C/defs%3E %3Crect x='5' y='5' width='90' height='90' rx='27' fill='url%28%23at-fond%29'/%3E%3Crect x='5.6' y='5.6' width='88.8' height='88.8' rx='26.4' fill='none' stroke='url%28%23at-bord%29' stroke-opacity='.6' stroke-width='1.2'/%3E %3Ccircle cx='50' cy='50' r='22' fill='url%28%23at-halo%29'/%3E %3Cg fill='none' stroke-width='3.4' stroke-linecap='round'%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%238FD3E0'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23D9B26F' transform='rotate%2860 50 50%29'/%3E %3Cellipse cx='50' cy='50' rx='34' ry='12.5' stroke='%23E9795A' transform='rotate%28-60 50 50%29'/%3E %3C/g%3E %3Cg transform='rotate%280 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%2860 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E%3Cg transform='rotate%28-60 50 50%29'%3E%3Ccircle cx='84' cy='50' r='3.1' fill='%23E9ECFF'/%3E%3C/g%3E %3Ccircle cx='50' cy='50' r='8.6' fill='url%28%23at-noyau%29'/%3E %3Ccircle cx='47.4' cy='47.2' r='2.6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
   <script>
     // L'admin vit dans Mon espace : ouverte seule, elle y renvoie (admin.html?seul=1 pour l'ouvrir quand même seule)
     if (window !== window.top) {
@@ -17,228 +17,152 @@
     else if (!/[?&]seul=1/.test(location.search)) location.replace("moi.html#admin");
   </script>
   <style>
-    :root { --fond:#0B0B0C; --panneau:#141416; --champ:#1C1C1F; --trait:#2A2A2E; --texte:#F3F3F4; --doux:#9A9AA2; --rouge:#E3121B; --vert:#3BC47A; color-scheme: dark; }
+    /* ===== Admin · design « Atelier clair » (même palette que le site) ===== */
+    :root {
+      --fond:#F3F4F1; --panneau:#FFFFFF; --champ:#F7F8F5; --trait:#DFE3DC; --trait-fort:#C9CFC6; --texte:#1B1F1D; --doux:#5C655F;
+      --rouge:#2F5D50; --sur-rouge:#F6F8F4; --vert:#2F7D5B; --signal:#2F5D50; --doux-accent:#DCE8E1; --danger:#A23B2C;
+      --ombre:0 1px 2px rgba(20,28,24,.04), 0 10px 30px -18px rgba(20,28,24,.22); --ease:cubic-bezier(.2,.8,.2,1); color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) { :root {
+      --fond:#121614; --panneau:#181D1A; --champ:#1D231F; --trait:#28302B; --trait-fort:#38423C; --texte:#E8ECE7; --doux:#A3AEA6;
+      --rouge:#8CC2AC; --sur-rouge:#0F1A15; --vert:#8CC2AC; --signal:#8CC2AC; --doux-accent:#1E3029; --danger:#E58B7C;
+      --ombre:0 0 0 1px #28302B, 0 18px 40px -24px rgba(0,0,0,.8); color-scheme: dark; } }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.5 "Barlow", system-ui, sans-serif; }
+    body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.55 "Manrope", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html.dans-espace, html.dans-espace body { background: transparent; }
     button, input, textarea, select { font: inherit; color: inherit; }
-    :focus-visible { outline: 2px solid var(--rouge); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
     [hidden] { display: none !important; }
-    h1, h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; margin: 0; letter-spacing: .02em; }
+    h1, h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; margin: 0; letter-spacing: -.015em; text-transform: none; }
+    code { font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: var(--champ); border: 1px solid var(--trait); }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border: 1px solid var(--trait); background: var(--champ); border-radius: 8px; cursor: pointer; font-weight: 700; text-decoration: none; }
+    /* Boutons et champs */
+    a.btn { color: var(--texte); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 16px; border: 1px solid var(--trait-fort); background: var(--panneau); border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 14px; text-decoration: none; transition: border-color .2s, background .2s, transform .15s; }
     .btn:hover { border-color: var(--doux); }
-    .btn.rouge { background: var(--rouge); border-color: var(--rouge); color: #fff; }
-    .btn.rouge:hover { filter: brightness(1.1); }
-    .btn.danger { color: #FF6B70; }
-    .btn.petit { padding: 6px 10px; font-size: 13px; }
+    .btn:active { transform: scale(.97); }
+    .btn.rouge { background: var(--rouge); border-color: transparent; color: var(--sur-rouge); }
+    .btn.rouge:hover { background: color-mix(in srgb, var(--rouge) 86%, var(--texte)); }
+    .btn.danger { color: var(--danger); }
+    .btn.petit { min-height: 32px; padding: 0 12px; font-size: 13px; }
     .btn[disabled] { opacity: .5; cursor: progress; }
-
-    input[type=text], input[type=password], textarea, select { width: 100%; padding: 9px 11px; background: var(--champ); border: 1px solid var(--trait); border-radius: 8px; }
+    input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=date], textarea, select { width: 100%; padding: 10px 12px; background: var(--panneau); border: 1px solid var(--trait-fort); border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px var(--doux-accent); }
+    input[type=range] { accent-color: var(--rouge); width: 100%; }
     textarea { min-height: 90px; resize: vertical; }
-    .champ { display: grid; gap: 5px; }
+    textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .champ { display: grid; gap: 6px; }
     .champ > label, .champ > .lbl { font-weight: 700; font-size: 13px; }
+    .champ input::placeholder, .champ textarea::placeholder { color: var(--doux); opacity: .7; }
     .aide { color: var(--doux); font-size: 13px; }
-    .erreur { color: #FF6B70; }
+    .erreur { color: var(--danger); }
+    label.btn { position: relative; }
+    .caseMenu { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .caseMenu input, .ligne-tete .case { width: 18px; height: 18px; accent-color: var(--rouge); flex: none; cursor: pointer; }
 
     /* Connexion */
     .connexion { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
-    .carte { width: min(460px, 100%); background: var(--panneau); border: 1px solid var(--trait); border-radius: 14px; padding: 28px; display: grid; gap: 16px; }
+    .carte { width: min(460px, 100%); background: var(--panneau); border: 1px solid var(--trait); border-radius: 20px; padding: 32px; display: grid; gap: 16px; box-shadow: var(--ombre); animation: arrive .6s var(--ease) both; }
     .carte h1 { font-size: 34px; }
-    .carte h1 span { color: var(--rouge); }
+    .carte h1 span, .tete h1 span { color: var(--rouge); font-style: italic; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
 
-    /* Interface */
-    .app { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); height: 100vh; }
-    @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); height: auto; } .vue { height: 70vh; border-left: 0; border-top: 1px solid var(--trait); } }
-    .cote { display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; border-right: 1px solid var(--trait); background: var(--panneau); }
+    /* Interface : réglages à gauche, aperçu à droite */
+    .app { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); gap: 12px; padding: 12px; height: 100vh; }
+    .cote { display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; background: var(--panneau); border: 1px solid var(--trait); border-radius: 18px; overflow: clip; box-shadow: var(--ombre); }
+    html.dans-espace .tete { display: none; }
+    html.dans-espace .cote { grid-template-rows: auto 1fr auto; }
     .tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--trait); }
-    .tete h1 { font-size: 22px; }
-    .tete h1 span { color: var(--rouge); }
-    .onglets { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--trait); overflow-x: auto; }
-    .onglet { background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 12px; cursor: pointer; color: var(--doux); font-weight: 700; white-space: nowrap; }
-    .onglet[aria-selected="true"] { color: var(--texte); border-bottom-color: var(--rouge); }
-    .corps { overflow-y: auto; padding: 18px 16px 28px; display: grid; gap: 22px; align-content: start; min-height: 0; }
+    .tete h1 { font-size: 23px; }
+    .onglets { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--trait); overflow-x: auto; scrollbar-width: none; }
+    .onglets::-webkit-scrollbar { display: none; }
+    .onglet { position: relative; background: none; border: 0; padding: 12px 10px 11px; cursor: pointer; color: var(--doux); font-weight: 600; font-size: 14px; white-space: nowrap; transition: color .2s; }
+    .onglet::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--rouge); transform: scaleX(0); transition: transform .3s var(--ease); }
+    .onglet:hover { color: var(--texte); }
+    .onglet[aria-selected="true"] { color: var(--texte); }
+    .onglet[aria-selected="true"]::after { transform: scaleX(1); }
+    .corps { overflow-y: auto; padding: 20px 18px 32px; display: grid; gap: 26px; align-content: start; min-height: 0; }
+    .corps > * { animation: monte .45s var(--ease) both; }
+    .corps > :nth-child(2) { animation-delay: 40ms; } .corps > :nth-child(3) { animation-delay: 80ms; } .corps > :nth-child(n+4) { animation-delay: 120ms; }
+    @keyframes monte { from { opacity: 0; transform: translateY(8px); } }
     .bloc { display: grid; gap: 12px; }
-    .bloc > h2 { font-family: "Barlow", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .1em; color: var(--doux); }
-    .pied { padding: 12px 16px; border-top: 1px solid var(--trait); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .bloc > h2, .bloc-tete h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 20px; letter-spacing: -.01em; color: var(--texte); text-transform: lowercase; }
+    .bloc > h2::first-letter, .bloc-tete h2::first-letter { text-transform: uppercase; }
+    .bloc-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bloc-tete h2 { margin: 0; }
+    .pied { padding: 12px 16px; border-top: 1px solid var(--trait); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--panneau); }
     .statut { margin-right: auto; font-size: 13px; color: var(--doux); }
     .statut.ok { color: var(--vert); }
-    .statut.ko { color: #FF6B70; }
+    .statut.ko { color: var(--danger); }
     .statut a { color: inherit; }
-    .vue { position: relative; display: grid; grid-template-rows: auto 1fr; background: var(--fond); border-left: 1px solid var(--trait); min-height: 0; }
-    .vue-barre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--trait); background: var(--panneau); }
+    .modifie { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #D39B2A; margin-right: 6px; }
+    .vue { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 0; background: var(--panneau); border: 1px solid var(--trait); border-radius: 18px; overflow: hidden; box-shadow: var(--ombre); }
+    .vue-barre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--trait); }
     .vue-titre { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--doux); }
-    .vue-point { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 0 4px rgba(59,196,122,.18); }
-    .vue-pages { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--champ); margin-right: auto; }
-    .vue-pages button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--doux); cursor: pointer; }
+    .vue-point { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 0 4px var(--doux-accent); }
+    .vue-pages { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--champ); border: 1px solid var(--trait); margin-right: auto; overflow-x: auto; }
+    .vue-pages button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--doux); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
     .vue-pages button:hover { color: var(--texte); }
-    .vue-pages button[aria-pressed="true"] { background: var(--texte); color: var(--fond); }
-    .vue-cadre { position: relative; min-height: 0; background: #fff; }
+    .vue-pages button[aria-pressed="true"] { background: var(--panneau); color: var(--texte); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .vue-cadre { position: relative; min-height: 0; background: var(--fond); }
     .vue iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .vue-panne { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; background: var(--fond); color: var(--doux); }
+    .vue-panne { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--doux); }
     .vue-panne strong { color: var(--texte); font-size: 17px; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: minmax(0, 1fr); height: auto; padding: 8px; }
+      .vue { height: 70vh; }
+      .pied { position: sticky; bottom: 0; z-index: 3; background: color-mix(in srgb, var(--panneau) 94%, transparent); backdrop-filter: blur(12px); }
+    }
 
+    /* Éléments des onglets */
     .couleurs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .couleur { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--champ); border: 1px solid var(--trait); border-radius: 8px; }
+    .couleur { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--champ); border: 1px solid var(--trait); border-radius: 12px; }
     .couleur input { width: 34px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
     .couleur span { font-weight: 700; font-size: 13px; }
+    .couleurs .champ { margin: 0; }
     .palettes { display: flex; gap: 8px; flex-wrap: wrap; }
+    .palette { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--champ); border: 1px solid var(--trait); border-radius: 99px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .palette i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid var(--trait-fort); }
     .teintes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .teinte { display: grid; gap: 6px; padding: 8px; background: var(--champ); border: 1px solid var(--trait); border-radius: 10px; cursor: pointer; text-align: left; color: inherit; font-size: 13px; }
+    .teinte { display: grid; gap: 6px; padding: 8px; background: var(--champ); border: 1px solid var(--trait); border-radius: 12px; cursor: pointer; text-align: left; color: inherit; font-size: 13px; }
     .teinte.choisie { border-color: var(--rouge); box-shadow: 0 0 0 1px var(--rouge); }
     .nuancier { display: flex; height: 22px; border-radius: 6px; overflow: hidden; }
     .nuancier i { flex: 1; }
-    .couleurs .champ { margin: 0; }
-    .palette { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--champ); border: 1px solid var(--trait); border-radius: 99px; cursor: pointer; font-size: 13px; font-weight: 700; }
-    .palette i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,.25); }
-
-    .image { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px dashed var(--trait); border-radius: 10px; background: var(--champ); }
-    .image .vignette { width: 72px; height: 54px; border-radius: 6px; object-fit: cover; background: var(--trait); flex: none; }
+    .design-carte { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: var(--champ); border: 1px solid var(--trait); }
+    .design-carte b { display: block; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 19px; }
+    .design-carte span { font-size: 13px; color: var(--doux); }
+    .design-nuancier { display: grid; grid-template-columns: repeat(5, 14px); gap: 4px; flex: none; }
+    .design-nuancier i { height: 40px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+    .image { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px dashed var(--trait-fort); border-radius: 12px; background: var(--champ); }
+    .image .vignette { width: 72px; height: 54px; border-radius: 8px; object-fit: cover; background: var(--trait); flex: none; }
     .image .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .image input[type=file], .fichier input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    label.btn { position: relative; }
-
+    .fichier { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px dashed var(--trait-fort); border-radius: 12px; background: var(--champ); }
+    .fichier span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--doux); font-size: 13px; }
     .jeux { display: grid; gap: 8px; }
-    .ligne { border: 1px solid var(--trait); border-radius: 10px; background: var(--fond); }
+    .ligne { border: 1px solid var(--trait); border-radius: 14px; background: var(--panneau); transition: border-color .2s, box-shadow .2s; }
+    .ligne:hover { border-color: var(--trait-fort); }
     .ligne-tete { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; }
     .ligne-tete .nom { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ligne-tete .nom small { display: block; color: var(--doux); font-weight: 400; font-size: 12px; }
-    .ico { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--trait); border-radius: 7px; background: var(--champ); cursor: pointer; flex: none; }
+    .ligne-tete .nom small { display: block; color: var(--doux); font-weight: 500; font-size: 12px; }
+    .ligne.masquee .nom { opacity: .45; text-decoration: line-through; }
+    .ico { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--trait); border-radius: 9px; background: var(--champ); cursor: pointer; flex: none; transition: border-color .2s, background .2s; }
+    .ico:hover { border-color: var(--doux); }
     .ico[disabled] { opacity: .3; cursor: default; }
-    .formulaire { border-top: 1px solid var(--trait); padding: 12px; display: grid; gap: 12px; }
+    .formulaire { border-top: 1px solid var(--trait); padding: 14px 12px; display: grid; gap: 12px; }
     .confirmer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
-    .fichier { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px dashed var(--trait); border-radius: 10px; background: var(--champ); }
-    .fichier span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--doux); font-size: 13px; }
     .ajouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .ajout { text-align: left; display: grid; gap: 2px; padding: 10px; background: var(--champ); border: 1px solid var(--trait); border-radius: 10px; cursor: pointer; }
-    .ajout:hover { border-color: var(--rouge); }
+    .ajout { text-align: left; display: grid; gap: 2px; padding: 12px; background: var(--champ); border: 1px solid var(--trait); border-radius: 12px; cursor: pointer; transition: border-color .2s, transform .2s var(--ease); }
+    .ajout:hover { border-color: var(--rouge); transform: translateY(-1px); }
     .ajout b { font-size: 14px; }
     .ajout span { font-size: 12px; color: var(--doux); }
-    .caseMenu { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .caseMenu input { width: 18px; height: 18px; accent-color: var(--rouge); }
-    [hidden] { display: none !important; }
     .etapes-admin { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
-    .bloc-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .bloc-tete h2 { margin: 0; }
-    .ligne-tete .case { width: 18px; height: 18px; accent-color: var(--rouge); flex: none; cursor: pointer; }
-    .ligne.masquee .nom { opacity: .45; text-decoration: line-through; }
-    .champ input::placeholder, .champ textarea::placeholder { color: #9a9aa3; }
-    textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
     .galerieAdmin { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .galerieAdmin:empty { display: none; }
     .vg { position: relative; }
-    .vg img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
-    .vg .ico { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; background: rgba(0,0,0,.75); }
-    .modifie { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #E0A21F; margin-right: 6px; }
-    /* ===== Style de Mon espace : couleurs, verre, typo ===== */
-    :root { --fond:#07080B; --panneau:rgba(18,20,26,.72); --champ:rgba(8,9,13,.6); --trait:rgba(239,233,222,.16); --texte:#EFE9DE; --doux:#A9A293; --rouge:#D9B26F; --vert:#8FD3E0; --signal:#8FD3E0; --plasma:#D9B26F; --rose:#E9795A; }
-    body { font: 15px/1.6 "Manrope", system-ui, sans-serif;
-      background: radial-gradient(1000px 600px at 85% -10%, rgba(217,178,111,.22), transparent 60%), radial-gradient(900px 600px at -10% 30%, rgba(143,211,224,.12), transparent 60%), var(--fond); }
-    html.dans-espace, html.dans-espace body { background: transparent; }
-    h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 500; text-transform: none; letter-spacing: -.015em; font-variation-settings: "opsz" 96; }
-    :focus-visible { outline-color: var(--signal); }
-    .btn { border-radius: 999px; border-color: rgba(239,233,222,.3); background: rgba(255,255,255,.04); transition: border-color .2s, background .2s, transform .15s, box-shadow .2s; }
-    .btn:hover { border-color: var(--signal); background: rgba(143,211,224,.08); }
-    .btn:active { transform: scale(.97); }
-    .btn.rouge { border: 0; color: #15110A; background: linear-gradient(180deg, #ECD198, #D9B26F 60%, #C9935A); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 26px rgba(217,178,111,.28); }
-    .btn.rouge:hover { filter: none; box-shadow: 0 10px 34px rgba(217,178,111,.6); }
-    input[type=text], input[type=password], textarea, select { border-radius: 12px; background: var(--champ); border-color: var(--trait); transition: border-color .2s; }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--signal); }
-    .carte { background: rgba(18,20,26,.78); border-color: rgba(239,233,222,.28); border-radius: 24px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 80px rgba(0,0,0,.4); }
-    .carte h1 span, .tete h1 span { background: linear-gradient(100deg, var(--signal), var(--plasma)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .app { gap: 14px; padding: 14px; height: 100vh; }
-    .cote { border: 1px solid var(--trait); border-radius: 22px; overflow: clip; background: var(--panneau); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
-    .tete { border-bottom-color: var(--trait); }
-    html.dans-espace .tete { display: none; }
-    html.dans-espace .cote { grid-template-rows: auto 1fr auto; }
-    .onglets { gap: 6px; padding: 12px 12px 10px; border-bottom: 1px solid var(--trait); scrollbar-width: none; }
-    .onglets::-webkit-scrollbar { display: none; }
-    .onglet { padding: 7px 13px; border: 1px solid var(--trait); border-radius: 999px; background: rgba(8,9,13,.45); font-weight: 600; font-size: 13.5px; transition: background .25s, color .25s, border-color .25s; }
-    .onglet:hover { color: var(--texte); border-color: rgba(239,233,222,.35); }
-    .onglet[aria-selected="true"] { color: #15110A; border-color: transparent; background: linear-gradient(180deg, #ECD198, #D9B26F); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 20px rgba(217,178,111,.25); }
-    .corps { padding: 18px 16px 28px; }
-    .corps > * { animation: monte-a .5s cubic-bezier(.2,.8,.2,1) both; }
-    .corps > :nth-child(2) { animation-delay: 60ms; } .corps > :nth-child(3) { animation-delay: 120ms; } .corps > :nth-child(4) { animation-delay: 180ms; } .corps > :nth-child(n+5) { animation-delay: 240ms; }
-    @keyframes monte-a { from { opacity: 0; transform: translateY(12px); } }
-    .bloc > h2::first-letter, .bloc-tete h2::first-letter { text-transform: uppercase; }
-    .bloc > h2, .bloc-tete h2 { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 17px; letter-spacing: -.01em; text-transform: lowercase; color: var(--signal); text-transform: none; }
-    .pied { border-top-color: var(--trait); background: rgba(8,9,13,.35); }
-    .vue { border: 1px solid var(--trait); border-radius: 22px; overflow: hidden; background: rgba(8,9,13,.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
-    .vue-barre { background: rgba(18,20,26,.72); border-bottom-color: var(--trait); }
-    .vue-point { background: var(--signal); box-shadow: 0 0 0 4px rgba(143,211,224,.2); animation: pouls 2s ease-in-out infinite; }
-    @keyframes pouls { 50% { box-shadow: 0 0 0 7px rgba(143,211,224,.05); } }
-    .vue-pages { background: rgba(8,9,13,.6); }
-    .vue-pages button[aria-pressed="true"] { background: #EFE9DE; color: #15110A; }
-    .vue-panne { background: transparent; }
-    .ligne, .couleur, .teinte, .palette, .image, .fichier, .ajout, .ico { border-color: var(--trait); border-radius: 14px; }
-    .ligne { background: rgba(8,9,13,.45); transition: border-color .2s; }
-    .ligne:hover { border-color: rgba(239,233,222,.32); }
-    .ico { border-radius: 9px; background: rgba(8,9,13,.55); }
-    .ajout { background: rgba(8,9,13,.45); transition: border-color .2s, transform .2s; }
-    .ajout:hover { border-color: var(--signal); transform: translateY(-2px); }
-    .teinte.choisie { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
-    .statut.ok { color: var(--signal); }
-    .modifie { background: #FFB547; }
-    @media (max-width: 900px) { .pied { position: sticky; bottom: 0; z-index: 3; background: rgba(18,20,26,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); } .onglets { position: sticky; top: 0; z-index: 3; background: rgba(18,20,26,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); } }
-    @media (max-width: 900px) { .app { height: auto; padding: 10px; } .vue { height: 70vh; border-left: 1px solid var(--trait); border-top: 1px solid var(--trait); } }
-    /* Lumière qui suit la souris et bordure qui s'illumine */
-    .cote, .vue { position: relative; isolation: isolate; }
-    .cote::before, .vue::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .4s;
-      background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(217,178,111,.16), rgba(143,211,224,.05) 40%, transparent 70%); }
-    .cote::after, .vue::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; padding: 1px; opacity: 0; transition: opacity .4s;
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(143,211,224,.9), rgba(217,178,111,.5) 35%, transparent 65%);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-    .cote:hover::before, .vue:hover::before, .cote:hover::after, .vue:hover::after { opacity: 1; }
-    .cote > *, .vue > * { position: relative; z-index: 1; }
-    .vue > .vue-cadre { z-index: 1; }
-    .ligne, .ajout, .teinte, .image, .fichier { transition: border-color .25s, transform .25s, box-shadow .25s, background .25s; }
-    .ligne:hover, .teinte:hover { box-shadow: 0 10px 30px rgba(0,0,0,.25), 0 0 0 1px rgba(217,178,111,.25); }
-    .onglet[aria-selected="true"] { animation: lueur-onglet 3s ease-in-out infinite; }
-    @keyframes lueur-onglet { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 28px rgba(217,178,111,.4); } }
-    .btn.rouge { background-size: 200% 100%; animation: degrade 6s ease-in-out infinite; }
-    @keyframes degrade { 50% { background-position: 100% 0; } }
-    input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 4px rgba(143,211,224,.12), 0 0 24px rgba(143,211,224,.12); }
-    .carte { animation: arrive-carte .8s cubic-bezier(.2,.8,.2,1) both; }
-    @keyframes arrive-carte { from { opacity: 0; transform: translateY(24px) scale(.97); } }
-    @media (prefers-reduced-motion: reduce) { .corps > *, .vue-point, .onglet, .btn.rouge, .carte { animation: none !important; } }
-  </style>
-  <style id="ardoise">
-    /* ===== Style Ardoise (le même que Mon espace) : gris clair, encre, un accent braise, sans effets ===== */
-    :root { --fond:#E4E7EA; --panneau:#FFFFFF; --champ:#FFFFFF; --trait:#D3D8DC; --texte:#1F2328; --doux:#4B5158; --rouge:#1F2328; --vert:#2E7D4F; --signal:#B8492C; --plasma:#B8492C; --rose:#B8492C; color-scheme: light; }
-    body { background: var(--fond); color: var(--texte); font: 15px/1.55 "DM Sans", system-ui, sans-serif; }
-    html.dans-espace, html.dans-espace body { background: var(--fond); }
-    h1, h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: 0; font-variation-settings: normal; }
-    :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-    .btn { border-radius: 10px; border: 1px solid #B9C0C6; background: #FFFFFF; color: var(--texte); box-shadow: none; }
-    .btn:hover { border-color: var(--texte); background: #FFFFFF; }
-    .btn.rouge { color: #FFFFFF; background: var(--texte); border: 0; box-shadow: none; animation: none; }
-    .btn.rouge:hover { background: #000; box-shadow: none; }
-    input[type=text], input[type=password], input[type=url], input[type=number], textarea, select { background: #FFFFFF; border: 1px solid #B9C0C6; border-radius: 10px; color: var(--texte); }
-    input:focus, textarea:focus, select:focus { border-color: var(--texte); box-shadow: 0 0 0 3px rgba(31,35,40,.08); }
-    .aide, .champ > label, .champ > .lbl { color: var(--doux); }
-    .carte { background: #FFFFFF; border: 1px solid var(--trait); box-shadow: 0 20px 50px -30px rgba(31,35,40,.4); backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
-    .carte h1 span, .tete h1 span { background: none; color: var(--signal); -webkit-background-clip: border-box; background-clip: border-box; }
-    .cote { background: #F2F4F5; border: 1px solid var(--trait); border-radius: 16px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-    .cote::before, .cote::after, .vue::before, .vue::after { display: none !important; }
-    .onglets { border-bottom-color: var(--trait); }
-    .onglet { border: 0; border-radius: 9px; background: none; color: #3E444B; font-weight: 500; animation: none !important; }
-    .onglet:hover { color: var(--texte); background: rgba(31,35,40,.05); }
-    .onglet[aria-selected="true"] { background: #FFFFFF; color: var(--texte); font-weight: 600; box-shadow: 0 1px 0 var(--trait), 0 0 0 1px var(--trait); }
-    .corps > * { animation: none; }
-    .bloc > h2, .bloc-tete h2 { font-family: "DM Serif Display", Georgia, serif; font-size: 19px; color: var(--texte); }
-    .pied { background: #F2F4F5; border-top-color: var(--trait); }
-    .vue { background: #FFFFFF; border: 1px solid var(--trait); border-radius: 16px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-    .vue-barre { background: #F2F4F5; border-bottom-color: var(--trait); }
-    .vue-point { background: #2E7D4F; box-shadow: none; animation: none; }
-    .vue-pages { background: #E4E7EA; }
-    .vue-pages button[aria-pressed="true"] { background: #FFFFFF; color: var(--texte); }
-    .ligne, .ajout, .couleur, .teinte, .palette, .image, .fichier { background: #FFFFFF; border-color: var(--trait); }
-    .ligne:hover, .teinte:hover { box-shadow: none; border-color: #B9C0C6; }
-    .ajout:hover { border-color: var(--texte); transform: none; }
-    .ico { background: #F2F4F5; }
-    .teinte.choisie { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
-    .statut.ok { color: #2E7D4F; }
-    .modifie { background: var(--signal); }
-    @media (max-width: 900px) { .pied { background: #F2F4F5; backdrop-filter: none; -webkit-backdrop-filter: none; } .onglets { background: #F2F4F5; } }
+    .vg img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+    .vg .ico { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; background: rgba(0,0,0,.65); color: #fff; border: 0; }
+    @media (prefers-reduced-motion: reduce) { .corps > *, .carte { animation: none !important; } }
   </style>
 </head>
 <body>
@@ -313,7 +237,6 @@
 </script>
 <script>window.BS_DEFILEMENT = { racine: ".corps", sections: ".corps > *", reveler: ".corps .ligne, .corps .ajout, .corps .teinte, .corps .image, .corps .fichier" };
   addEventListener("bs-defilement", (e) => { if (window !== window.top) parent.postMessage(Object.assign({ type: "bs-defil" }, e.detail), location.origin); });</script>
-<script src="espace/defilement.js?v=1" defer></script>
 <script src="textes.js?v=38"></script>
 <script>
 (() => {
@@ -1926,36 +1849,13 @@ grant execute on function public.tcg_repondre(bigint, boolean) to authenticated;
       const ap = donnees.apparence;
       const curseur = (chemin, label, min, max, unite, defaut) => { const v = lire(chemin) ?? defaut; return `<div class="champ"><label for="f-${chemin}">${label} · <span id="val-${chemin}">${v}</span> ${unite}</label><input type="range" id="f-${chemin}" data-champ="${chemin}" data-nombre data-affiche="val-${chemin}" min="${min}" max="${max}" value="${v}"></div>`; };
       const caseEffet = (k, label) => `<label class="caseMenu"><input type="checkbox" data-champ="apparence.effets.${k}" ${ap.effets?.[k] ? "checked" : ""}> ${label}</label>`;
-      h = `<div class="bloc"><h2>COULEUR DU SITE</h2>
-        <span class="aide">Choisis une couleur : le site en tire automatiquement tous ses tons, du très clair (fonds) au très foncé (textes, bandes).</span>
-        <div class="teintes">${TEINTES.map(([nom, c]) => `<button class="teinte ${String(ap.teinte).toLowerCase() === c.toLowerCase() ? "choisie" : ""}" type="button" data-teinte="${c}">${nuancier(c)}<b>${nom}</b></button>`).join("")}</div>
-        <div class="couleurs">
-          <label class="couleur"><input type="color" id="f-apparence.teinte" data-champ="apparence.teinte" value="${echapper(ap.teinte)}"><span>Ma couleur</span></label>
-          ${choixVL("apparence.mode", "Mode", [["clair", "Clair"], ["sombre", "Sombre"], ["auto", "Automatique (suit l'appareil du visiteur)"]])}
+      h = `<div class="bloc"><h2>Design du site</h2>
+        <div class="design-carte" aria-hidden="true">
+          <div class="design-nuancier"><i style="background:#F3F4F1"></i><i style="background:#1B1F1D"></i><i style="background:#2F5D50"></i><i style="background:#121614"></i><i style="background:#8CC2AC"></i></div>
+          <div><b>Atelier clair</b><span>Newsreader pour les titres, Manrope pour le texte. Un mode jour et un mode nuit.</span></div>
         </div>
-      </div>
-      <div class="bloc"><h2>TYPOGRAPHIE</h2>
-        ${choix("apparence.titres", "Police des titres", POLICES_TITRES)}
-        ${choix("apparence.corps", "Police du texte", POLICES_CORPS)}
-        ${choixVL("apparence.poidsTitres", "Épaisseur des titres", [["800", "Très gras"], ["700", "Gras"], ["600", "Demi-gras"], ["500", "Normal"]])}
-        ${curseur("apparence.tailleTitres", "Taille des titres", 80, 130, "%", 100)}
-      </div>
-      <div class="bloc"><h2>FORMES ET ESPACES</h2>
-        ${curseur("apparence.arrondi", "Arrondi des coins", 0, 40, "px", 22)}
-        ${choixVL("apparence.ombre", "Ombres", [["douce", "Douces"], ["marquee", "Marquées"], ["aucune", "Aucune (simple trait)"]])}
-        ${choixVL("apparence.densite", "Espacement entre les parties", [["normale", "Normal"], ["aeree", "Aéré"], ["compacte", "Compact"]])}
-      </div>
-      <div class="bloc"><h2>EFFETS VISUELS</h2>
-        ${choixVL("apparence.effets.apparition", "Apparition des éléments au défilement", [["douce", "Douce"], ["dynamique", "Dynamique (glissé + flou)"], ["aucune", "Aucune"]])}
-        ${choixVL("apparence.effets.survol", "Survol des cartes de jeux", [["zoom", "Zoom sur l'image"], ["souleve", "La carte se soulève"], ["3d", "Inclinaison 3D qui suit la souris"], ["aucun", "Aucun"]])}
-        ${choixVL("apparence.effets.transition", "Passage d'une page à l'autre", [["fondu", "Fondu"], ["glisse", "Glissé"], ["zoom", "Zoom flou"], ["aucune", "Instantané"]])}
-        ${caseEffet("halo", "Halo lumineux qui suit la souris sur les cartes")}
-        ${caseEffet("parallaxe", "Parallaxe : les images bougent en profondeur au défilement")}
-        ${caseEffet("progression", "Barre de progression de lecture en haut")}
-        ${caseEffet("compteurs", "Chiffres qui comptent à l'apparition")}
-        ${caseEffet("grain", "Grain de papier sur tout le site")}
-        ${caseEffet("logosCouleur", "Logos des réseaux dans leurs vraies couleurs")}
-        <span class="aide">Les effets sont désactivés automatiquement pour les visiteurs qui ont choisi « réduire les animations » sur leur appareil. Certains effets ne se voient pas dans l'aperçu : ouvre le site pour les tester.</span>
+        ${choixVL("apparence.mode", "Mode à l'ouverture", [["auto", "Automatique (suit le téléphone ou l'ordinateur du visiteur)"], ["clair", "Toujours jour"], ["sombre", "Toujours nuit"]])}
+        <span class="aide">Chaque visiteur peut aussi changer de mode avec le bouton lune / soleil en haut du site : son choix est retenu sur son appareil.</span>
       </div>
       <div class="bloc"><h2>CSS PERSONNALISÉ (AVANCÉ)</h2>
         <div class="champ"><label for="f-apparence.css">Ton propre style</label><textarea class="code" id="f-apparence.css" data-champ="apparence.css" spellcheck="false" style="min-height:160px" placeholder="h1 { letter-spacing: -2px; }&#10;.carte-jeu { border-radius: 8px; }">${echapper(donnees.apparence.css || "")}</textarea>

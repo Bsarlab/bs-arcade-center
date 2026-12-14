@@ -64,7 +64,7 @@ const dessin = (nom, cls = "") => (option("illustrations") && window.ILLUS?.[nom
 
 // ---------- Jeux : dates, couleurs ----------
 // Date d'ajout : l'identifiant créé par l'admin la contient
-const dateJeu = (j) => parseInt(String(j.id).slice(1), 36) || 0;
+const dateJeu = (j) => (j.date ? Date.parse(j.date) : 0) || parseInt(String(j.id).slice(1), 36) || 0;
 const aUneDate = (j) => dateJeu(j) > 1.6e12;
 const estNouveau = (j) => aUneDate(j) && Date.now() - dateJeu(j) < 30 * 864e5;
 const formatDate = (j, opts = { day: "numeric", month: "long", year: "numeric" }) => (aUneDate(j) ? new Date(dateJeu(j)).toLocaleDateString("fr-FR", opts) : "");
@@ -176,34 +176,23 @@ function tonsDe(teinte, sombre) {
     "sur-principal": t(c(1.7, 30), 96), "sur-fonce": t(c(1.5, 30), 94),
   };
 }
+// Design « Atelier clair » : palette, polices et arrondis fixés dans site.css ; seul le mode jour / nuit change ici
+const TONS_ATELIER = {
+  clair: { fond: "#F3F4F1", carte: "#FFFFFF", surface: "#E9ECE6", principal: "#2F5D50", encre: "#1B1F1D", moyen: "#6B7A72", "sur-principal": "#F3F4F1" },
+  sombre: { fond: "#121614", carte: "#181D1A", surface: "#1F2521", principal: "#8CC2AC", encre: "#E8ECE7", moyen: "#8FA399", "sur-principal": "#0F1A15" },
+};
 function appliquerApparence(a = {}) {
-  // Avant ce design (v4), on repart des réglages « Pierre »
-  const v = a.v >= 4 ? { ...DEFAUT, ...a, effets: { ...DEFAUT.effets, ...(a.effets || {}) } } : { ...DEFAUT, css: a.css };
+  const v = { ...DEFAUT, ...a, effets: { ...DEFAUT.effets, ...(a.effets || {}) } };
   reglages = v;
   const choix = themeVisiteur();
-  const h = document.documentElement, r = h.style, sombre = choix && choix !== "auto" ? choix === "sombre" : choix === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : v.mode === "sombre" || (v.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const tons = tonsDe(v.teinte, sombre);
-  Object.entries(tons).forEach(([k, val]) => r.setProperty("--" + k, val));
-  r.setProperty("--r", Math.max(0, Math.min(40, Number(v.arrondi) || 0)) + "px");
-  r.setProperty("--esp", { compacte: .72, normale: 1, aeree: 1.3 }[v.densite] || 1);
-  r.setProperty("--echelle-titres", (Number(v.tailleTitres) || 100) / 100);
-  r.setProperty("--poids-titres", v.poidsTitres || 800);
-  const titres = POLICES[v.titres] ? v.titres : DEFAUT.titres, corps = POLICES[v.corps] ? v.corps : DEFAUT.corps;
-  r.setProperty("--f-titres", `"${titres}", system-ui, sans-serif`);
-  r.setProperty("--f-corps", `"${corps}", system-ui, -apple-system, sans-serif`);
-  $("polices").href = "https://fonts.googleapis.com/css2?" + [...new Set([titres, corps])].map((p) => "family=" + POLICES[p]).join("&") + "&display=swap";
+  const h = document.documentElement, sombre = choix && choix !== "auto" ? choix === "sombre" : (choix === "auto" || v.mode === "auto" || !v.mode) ? matchMedia("(prefers-color-scheme: dark)").matches : v.mode === "sombre";
+  const tons = TONS_ATELIER[sombre ? "sombre" : "clair"];
   document.querySelector('meta[name="theme-color"]').content = tons.fond;
   if (window.FAVICON_BS && $("favicon") && !(donnees?.site?.logoStyle === "image" && donnees.site.logo)) $("favicon").href = "data:image/svg+xml," + encodeURIComponent(window.FAVICON_BS(tons));
   h.classList.toggle("theme-sombre", sombre);
-  // Classes d'effets (lues par le CSS)
-  const e = v.effets, classes = h.className.split(/\s+/).filter((x) => x && !/^(anim|survol|trans|ombre)-|^effet-|^logos-couleur$/.test(x));
-  classes.push("anim-" + e.apparition, "survol-" + e.survol, "trans-" + e.transition, "ombre-" + v.ombre);
-  if (e.halo) classes.push("effet-halo");
-  if (e.grain) classes.push("effet-grain");
-  if (e.logosCouleur) classes.push("logos-couleur");
-  h.className = classes.join(" ");
+  h.classList.add("anim-douce", "survol-doux", "trans-fondu");
   const bt = $("btnTheme");
-  if (bt) { bt.innerHTML = sombre ? I.soleil : I.lune; bt.setAttribute("aria-label", sombre ? "Passer en mode clair" : "Passer en mode sombre"); bt.title = bt.getAttribute("aria-label"); }
+  if (bt) { bt.innerHTML = sombre ? I.soleil : I.lune; bt.setAttribute("aria-label", sombre ? "Passer en mode jour" : "Passer en mode nuit"); bt.title = bt.getAttribute("aria-label"); }
 }
 // Bouton lune / soleil : le choix du visiteur est retenu sur son appareil
 function themeVisiteur() { if (immersion) return "sombre"; try { return localStorage.getItem("bs-theme") || ""; } catch { return ""; } }
@@ -211,22 +200,12 @@ function basculerTheme() {
   const sombre = !document.documentElement.classList.contains("theme-sombre");
   try { localStorage.setItem("bs-theme", sombre ? "sombre" : "clair"); } catch {}
   const faire = () => appliquerApparence(donnees?.apparence || {});
-  if (mouvementReduit) { faire(); return; }
-  // « Coup de caméra » : la caméra file sur le côté, change de monde, puis revient (sens alterné à chaque fois)
-  const h = document.documentElement, sens = sombre ? 1 : -1;
-  h.style.setProperty("--sens", sens);
-  window.BS_SALLE?.fouet?.(sens);
-  const flash = document.createElement("div");
-  flash.className = "flash-camera"; flash.setAttribute("aria-hidden", "true");
-  flash.innerHTML = `<i></i><i></i><i></i><i></i><b>CAM ${sombre ? "2 · NUIT" : "1 · JOUR"}</b>`;
-  if (document.startViewTransition) {
-    h.classList.add("vt-theme");
-    const vt = document.startViewTransition(() => { faire(); document.body.appendChild(flash); });
-    vt.finished.finally(() => { h.classList.remove("vt-theme"); flash.remove(); });
-  } else {
-    flash.classList.add("seul"); document.body.appendChild(flash); setTimeout(() => flash.remove(), 1100);
-    setTimeout(faire, 280);
-  }
+  if (mouvementReduit || !document.startViewTransition) { faire(); return; }
+  // fondu enchaîné entre le jour et la nuit, qui part du bouton
+  const b = $("btnTheme").getBoundingClientRect(), h = document.documentElement;
+  h.style.setProperty("--tx", b.left + b.width / 2 + "px"); h.style.setProperty("--ty", b.top + b.height / 2 + "px");
+  h.classList.add("vt-theme");
+  document.startViewTransition(faire).finished.finally(() => h.classList.remove("vt-theme"));
 }
 // Mode automatique : le site change de thème quand l'appareil passe en sombre ou en clair
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if ((reglages.mode === "auto" || themeVisiteur() === "auto") && donnees) appliquerApparence(donnees.apparence); });
@@ -453,7 +432,11 @@ PAGES.accueil = () => {
         <ul class="hero-atouts">${["hero_point1", "hero_point2", "hero_point3"].filter((k) => T(k).trim()).map((k) => `<li>${I.coche}${t(k)}</li>`).join("")}</ul>
         <p class="direct" id="activiteDirect" aria-live="polite" hidden></p>
       </div>
-      ${!option("collage") ? "" : jeux.length >= 2 ? donneHero(jeux) : a || s.banniere ? `<div class="mosaique seule"><a class="mosaique-case" href="${a ? "#/jeu/" + echapper(a.id) : "#/jeux"}">${a ? imageJeu(a) : `<img src="${echapper(lien(s.banniere))}" alt="">`}</a></div>` : ""}
+      ${!option("collage") || !a ? "" : `<a class="hero-une" href="#/jeu/${echapper(a.id)}" ${attrCouleur(a)}>
+        <span class="hero-une-image">${imageJeu(a)}</span>
+        <span class="hero-une-texte"><small>${t("accueil_bulle")}</small><b>${echapper(a.titre)}</b>${a.genre ? `<span>${echapper(majuscule(a.genre))}</span>` : ""}</span>
+        <span class="hero-une-jouer" aria-hidden="true">${I.droite}</span>
+      </a>`}
     </div>
   </section>`,
     vitrine: () => {
@@ -1142,7 +1125,7 @@ function afficherCommun() {
   const image = s.logoStyle === "image" && s.logo;
   $("logoEntete").hidden = !image;
   $("initialesEntete").hidden = !!image;
-  $("initialesEntete").innerHTML = window.LOGO_BS ? window.LOGO_BS() : echapper(initiales(s.nom || "?"));
+  $("initialesEntete").textContent = /^[A-Z]{2,3}\b/.test(s.nom || "") ? s.nom.match(/^[A-Z]{2,3}/)[0] : initiales(s.nom || "?");
   if (image) $("logoEntete").src = lien(s.logo);
   if (s.accroche) document.querySelector('meta[name="description"]').content = s.accroche;
   const pages = [["accueil", "#/"], ["jeux", "#/jeux"], ["classements", "#/classements"], ["a-propos", "#/a-propos"], ["contact", "#/contact"]].filter(([p]) => NOMS_PAGES[p]);
@@ -1152,7 +1135,6 @@ function afficherCommun() {
   const blocsMenu = blocsPerso().filter((b) => b.dansMenu && b.titre && htmlBloc(b));
   $("menuLiens").innerHTML = pages.map(([p, href], i) => `<li><a href="${href}" data-page="${p}"><span class="menu-num">0${i + 1}</span>${NOMS_PAGES[p]}${p === "jeux" && jeux.length ? `<small>${jeux.length}</small>` : ""}</a></li>`).join("")
     + blocsMenu.map((b, i) => `<li><a href="#bloc-${echapper(b.id)}"><span class="menu-num">0${pages.length + i + 1}</span>${echapper(b.titre.trim())}</a></li>`).join("")
-    + `<li class="menu-outil"><a href="#" class="menu-reglages" data-ouvrir-reglages><span class="menu-gta-logo reg" aria-hidden="true">⚙</span><span><b>Réglages</b><small>Couleurs, souris, effets : à ton goût</small></span></a></li>`
     + (PAGES.gta6 ? `<li class="menu-outil"><a href="#/gta6" class="menu-gta"><span class="menu-gta-logo" aria-hidden="true">VI</span><span><b>GTA6-100%</b><small>Missions, carte, secrets : ne rien rater</small></span></a></li>` : "");
   $("menuJeux").innerHTML = jeux.slice(0, 3).map((j) => `<a class="menu-jeu" href="#/jeu/${echapper(j.id)}" ${attrCouleur(j)}><span class="menu-jeu-image">${imageJeu(j)}</span><span><b>${echapper(j.titre)}</b><small>${echapper(majuscule(j.genre || T("jeu_genre_defaut")))}</small></span></a>`).join("");
   $("menuReseaux").innerHTML = liens.map(pastilleReseau).join("");

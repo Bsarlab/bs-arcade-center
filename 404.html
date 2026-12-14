@@ -3,175 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#02030A">
+<meta name="theme-color" content="#F3F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
-<title>Planète introuvable · BS arcade center</title>
+<title>Page introuvable · BS arcade center</title>
 <link rel="icon" href="/icones/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Manrope:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
 <style>
-:root{--fond:#02030A;--texte:#EEF1FB;--sourd:#B7BED8;--or:#F2CF8A;--or-fonce:#C9935A;--cyan:#5FE0F2}
+:root{--fond:#F3F4F1;--carte:#FFFFFF;--trait:#DFE3DC;--encre:#1B1F1D;--doux:#48504B;--principal:#2F5D50;--sur-principal:#F6F8F4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--fond:#121614;--carte:#181D1A;--trait:#252C28;--encre:#E8ECE7;--doux:#B9C2BB;--principal:#8CC2AC;--sur-principal:#0F1A15}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font:16px/1.5 "Manrope",system-ui,sans-serif;overflow:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-/* secours sans WebGL : une planète en CSS */
-.secours{position:fixed;inset:0;background:radial-gradient(circle at 70% 42%,#F2CF8A 0,#C9935A 9%,#5a3a22 17%,transparent 17.6%),radial-gradient(ellipse 30% 4% at 70% 44%,rgba(242,207,138,.5),transparent 70%),radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 80% 80%,#fff,transparent),radial-gradient(1px 1px at 40% 70%,#cfe,transparent),var(--fond)}
-.voile{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,3,10,.9) 0%,rgba(2,3,10,.55) 42%,transparent 68%)}
-main{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:max(24px,env(safe-area-inset-top)) clamp(20px,6vw,88px) max(24px,env(safe-area-inset-bottom))}
-.bloc{max-width:560px}
-.code{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;border:1px solid rgba(242,207,138,.35);background:rgba(242,207,138,.08);color:var(--or);font-weight:800;font-size:14px;letter-spacing:.02em}
-.code i{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 12px var(--or)}
-h1{margin:20px 0 0;font:500 clamp(44px,7.4vw,86px)/.95 "Fraunces",Georgia,serif;letter-spacing:-.03em;font-variation-settings:"opsz" 144}
-h1 em{color:var(--or);font-style:italic}
-p{margin:20px 0 0;color:var(--sourd);font-size:clamp(17px,1.8vw,20px);max-width:40ch}
-.boutons{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-a.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:800;font-size:16px;transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,background .2s}
-a.or{background:linear-gradient(100deg,#F6DDA4,var(--or) 45%,var(--or-fonce));color:#1A1207;box-shadow:0 10px 30px -10px rgba(242,207,138,.6),inset 0 1px 0 rgba(255,255,255,.5)}
-a.or:hover{transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(242,207,138,.85),0 0 0 4px rgba(242,207,138,.15),inset 0 1px 0 rgba(255,255,255,.5)}
-a.verre{border:1px solid rgba(170,190,255,.28);background:rgba(9,12,28,.55);color:var(--texte);backdrop-filter:blur(8px)}
-a.verre:hover{transform:translateY(-2px);border-color:rgba(170,190,255,.55)}
-a.btn svg{width:18px;height:18px}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+html,body{margin:0;min-height:100%;background:var(--fond);color:var(--encre);font:16px/1.6 "Manrope",system-ui,sans-serif}
+main{min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px}
+.bloc{max-width:560px;text-align:center}
+.code{font:500 clamp(96px,22vw,180px)/.9 "Newsreader",Georgia,serif;letter-spacing:-.04em;color:var(--principal)}
+h1{margin:18px 0 0;font:500 clamp(30px,5vw,44px)/1.1 "Newsreader",Georgia,serif;letter-spacing:-.02em}
+p{margin:14px auto 0;color:var(--doux);max-width:40ch;font-size:17px}
+.boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);transition:transform .15s}
+a.plein{background:var(--principal);color:var(--sur-principal);border-color:transparent}
+a:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--principal);outline-offset:3px}
 .bloc>*{animation:monte .6s cubic-bezier(.2,.8,.2,1) both}
-.bloc>:nth-child(2){animation-delay:.08s}.bloc>:nth-child(3){animation-delay:.16s}.bloc>:nth-child(4){animation-delay:.24s}
-@keyframes monte{from{opacity:0;transform:translateY(18px)}}
-@media (max-width:720px){main{align-items:flex-end}.voile{background:linear-gradient(0deg,rgba(2,3,10,.95) 0%,rgba(2,3,10,.6) 48%,transparent 72%)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bloc>:nth-child(2){animation-delay:.06s}.bloc>:nth-child(3){animation-delay:.12s}.bloc>:nth-child(4){animation-delay:.18s}
+@keyframes monte{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-hidden="true"></canvas>
-<div class="voile"></div>
 <main>
   <div class="bloc">
-    <span class="code"><i></i>Erreur 404</span>
-    <h1>Cette planète n'existe pas <em>(encore)</em></h1>
-    <p>Le lien est peut-être cassé, ou le jeu a changé d'orbite. La galaxie, elle, t'attend toujours.</p>
+    <div class="code" aria-hidden="true">404</div>
+    <h1>Cette page n'existe pas</h1>
+    <p>Le lien est peut-être cassé, ou le jeu a été retiré. Tous les autres t'attendent.</p>
     <div class="boutons">
-      <a class="btn or" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg>Retour à la galaxie</a>
-      <a class="btn verre" href="/classique.html#/jeux">Voir tous les jeux</a>
+      <a class="plein" href="/">Retour à l'accueil</a>
+      <a href="/#/jeux">Voir tous les jeux</a>
     </div>
   </div>
 </main>
-<script>
-{
-const cv = document.getElementById("c"), gl = cv.getContext("webgl2", { antialias: false, alpha: false });
-const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!gl) { cv.remove(); document.body.insertAdjacentHTML("afterbegin", '<div class="secours"></div>'); }
-else {
-  const vs = `#version 300 es
-in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
-  // planète gazeuse dorée, anneau, atmosphère cyan et étoiles en parallaxe (tracé analytique, sans boucle de marche)
-  const fs = `#version 300 es
-precision highp float;
-uniform vec2 iResolution; uniform float iTime; uniform vec2 iMouse; uniform float iMobile;
-out vec4 fragColor;
-float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
-float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * n2(p); p = p * 2.03 + 1.7; a *= .5; } return s; }
-vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
-float etoiles(vec2 uv, float taille, float dens){
-  vec2 g = uv * taille, i = floor(g), f = fract(g) - .5;
-  float r = h21(i); if (r > dens) return 0.;
-  vec2 o = vec2(h21(i + 7.1), h21(i + 3.3)) - .5;
-  float d = length(f - o * .7);
-  float scint = .6 + .4 * sin(iTime * (1. + r * 3.) + r * 40.);
-  return smoothstep(.06, 0., d) * scint * (.4 + .6 * h21(i + 1.9));
-}
-void main(){
-  vec2 uv = (2. * gl_FragCoord.xy - iResolution.xy) / iResolution.y;
-  // la planète vit à droite sur ordinateur, en haut sur téléphone
-  vec2 centre = iMobile > .5 ? vec2(.0, .42) : vec2(.62, .04);
-  vec2 par = iMouse * .06;
-  vec3 col = vec3(.008, .01, .03);
-  // nébuleuse discrète
-  float neb = fbm(uv * 1.3 + vec2(iTime * .01, 0.) - par * .5);
-  col += vec3(.06, .09, .2) * pow(neb, 2.2) + vec3(.12, .07, .02) * pow(fbm(uv * 2.1 + 4.), 4.) ;
-  // étoiles en deux couches (parallaxe)
-  col += vec3(.85, .9, 1.) * etoiles(uv - par * .4, 38., .12);
-  col += vec3(1., .92, .8) * etoiles(uv - par, 16., .08) * 1.4;
-  // rayon de caméra
-  vec3 ro = vec3(par.x * 1.2, .35 + par.y * .8, 4.6), ta = vec3(0.);
-  vec3 ww = normalize(ta - ro), uu = normalize(cross(ww, vec3(0, 1, 0))), vv = cross(uu, ww);
-  vec2 q = uv - centre; q *= iMobile > .5 ? 1.25 : 1.0;
-  vec3 rd = normalize(q.x * uu + q.y * vv + 2.6 * ww);
-  float R = 1.0 + .012 * sin(iTime * 1.047); // respiration sur 6 s
-  vec3 L = normalize(vec3(-.7, .55, .6));
-  // anneau incliné
-  vec3 nA = normalize(vec3(.18, 1., -.32));
-  float tA = -dot(ro, nA) / dot(rd, nA);
-  // sphère
-  float b = dot(ro, rd), c = dot(ro, ro) - R * R, h = b * b - c;
-  float tS = h > 0. ? -b - sqrt(h) : 1e9;
-  vec3 colP = vec3(0.); float aP = 0.;
-  if (tS < 1e8) {
-    vec3 p = ro + rd * tS, n = normalize(p);
-    float lat = p.y + .08 * fbm(vec2(p.x * 3. + iTime * .05, p.z * 3.));
-    float bandes = fbm(vec2(lat * 7., atan(p.z, p.x) * .6 + iTime * .02));
-    vec3 base = mix(vec3(.42, .24, .1), vec3(.95, .76, .45), smoothstep(.25, .75, bandes));
-    base = mix(base, vec3(.98, .88, .66), smoothstep(.62, .9, fbm(vec2(lat * 18., 3.))) * .5);
-    float dif = max(dot(n, L), 0.);
-    // ombre de l'anneau sur la planète
-    float tO = -dot(p, nA) / dot(L, nA); vec3 pO = p + L * tO; float rO = length(pO);
-    float ombre = (tO > 0. && rO > 1.38 && rO < 2.25) ? 1. - .6 * (.5 + .5 * fbm(vec2(rO * 26., 2.))) : 1.;
-    float fres = pow(1. - max(dot(n, -rd), 0.), 3.);
-    colP = base * (dif * ombre * 1.35 + .04) + vec3(.37, .85, .95) * fres * (.55 + .2 * sin(iTime * 1.047)) * (.3 + dif);
-    aP = 1.;
-  }
-  // atmosphère autour du disque
-  float dC = length(cross(rd, -ro)) / 1.; // distance du rayon au centre
-  float halo = exp(-max(dC - R, 0.) * 9.) * (tS > 1e8 ? 1. : 0.);
-  col += vec3(.3, .75, .95) * halo * .55;
-  // anneau : devant ou derrière la planète
-  vec3 colA = vec3(0.); float aA = 0.;
-  if (tA > 0.) {
-    vec3 p = ro + rd * tA; float r = length(p);
-    if (r > 1.38 && r < 2.25) {
-      float st = fbm(vec2(r * 26., 2.)) * .8 + .2 * n2(vec2(r * 90., 0.));
-      float bord = smoothstep(1.38, 1.46, r) * smoothstep(2.25, 2.12, r) * (r > 1.78 && r < 1.84 ? .25 : 1.);
-      // ombre de la planète sur l'anneau
-      float bb = dot(p, L), cc = dot(p, p) - R * R; float ombreA = (bb < 0. && bb * bb - cc > 0.) ? .18 : 1.;
-      colA = mix(vec3(.55, .42, .26), vec3(1., .86, .6), st) * (.35 + .85 * max(dot(nA, L), .2)) * ombreA;
-      aA = bord * (.55 + .45 * st);
-    }
-  }
-  if (tA > 0. && tA < tS) { col = mix(col, colP, aP); col = mix(col, colA, aA); }
-  else { col = mix(col, colA, aA); col = mix(col, colP, aP); }
-  col = aces(col * 1.15);
-  col *= 1. - .35 * dot(uv * .55, uv * .55);
-  col += (h21(gl_FragCoord.xy + iTime) - .5) * .012; // grain
-  fragColor = vec4(pow(col, vec3(.4545)), 1.);
-}`;
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-  let prog;
-  try { prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog)); }
-  catch (e) { console.warn(e); cv.remove(); document.body.insertAdjacentHTML("afterbegin", '<div class="secours"></div>'); prog = null; }
-  if (prog) {
-    gl.useProgram(prog);
-    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = (n) => gl.getUniformLocation(prog, n), uRes = U("iResolution"), uT = U("iTime"), uM = U("iMouse"), uMob = U("iMobile");
-    let echelle = Math.min(devicePixelRatio || 1, 1.5), cible = [0, 0], souris = [0, 0], dernier = performance.now(), lent = 0;
-    const taille = () => { cv.width = Math.round(innerWidth * echelle); cv.height = Math.round(innerHeight * echelle); gl.viewport(0, 0, cv.width, cv.height); };
-    addEventListener("resize", taille); taille();
-    addEventListener("pointermove", (e) => { cible = [e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)]; }, { passive: true });
-    const image = (t) => {
-      // qualité adaptative : si le téléphone peine, on réduit la résolution
-      const dt = t - dernier; dernier = t; if (dt > 24) lent++; else lent = Math.max(0, lent - 1);
-      if (lent > 40 && echelle > .6) { echelle *= .8; lent = 0; taille(); }
-      souris[0] += (cible[0] - souris[0]) * .12; souris[1] += (cible[1] - souris[1]) * .12;
-      gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uT, calme ? 4 : t / 1000); gl.uniform2f(uM, souris[0], souris[1]);
-      gl.uniform1f(uMob, innerWidth / innerHeight < .9 ? 1 : 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!calme && !document.hidden) requestAnimationFrame(image);
-    };
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && !calme) requestAnimationFrame(image); });
-    requestAnimationFrame(image);
-  }
-}
-}
-</script>
 </body>
 </html>

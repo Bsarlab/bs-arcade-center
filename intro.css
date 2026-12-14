@@ -1,0 +1,51 @@
+/* Intro « Borne BS » (intro.js) */
+html.intro, html.intro body { overflow: hidden; }
+html.intro::after { content: ""; position: fixed; inset: 0; z-index: 9990; background: #0B0D0C; }
+html.intro-monte::after { display: none; }
+#intro { position: fixed; inset: 0; z-index: 9999; background: #0B0D0C; color: #EFE9DE; font-family: "Silkscreen", ui-monospace, monospace;
+  transform-origin: 50% 50%; }
+#intro .intro-scene { animation: introEntre .9s ease-out both; }
+@keyframes introEntre { from { opacity: 0; } }
+.intro-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.intro-grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: introGrain .5s steps(4) infinite; }
+@keyframes introGrain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-1%, -2%); } }
+#intro::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%); }
+
+.intro-charge { position: absolute; left: 50%; bottom: 12vh; transform: translateX(-50%); display: grid; gap: 10px; justify-items: center; z-index: 2;
+  font-size: 13px; letter-spacing: .12em; color: #8CF2B5; transition: opacity .4s; }
+.intro-charge.cachee { opacity: 0; pointer-events: none; }
+.intro-barre { width: 180px; height: 8px; border: 2px solid #2F5D50; padding: 1px; }
+.intro-barre i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #8CF2B5 0 6px, transparent 6px 8px); transition: width .2s; }
+
+.intro-passer { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 3; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgba(239,233,222,.22); background: rgba(11,13,12,.55); backdrop-filter: blur(8px); color: #EFE9DE;
+  font: 600 13px/1 "Manrope", system-ui, sans-serif; cursor: pointer; transition: background .2s, border-color .2s; }
+.intro-passer:hover, .intro-passer:focus-visible { background: rgba(239,233,222,.12); border-color: rgba(239,233,222,.45); outline: none; }
+
+.intro-play { position: absolute; left: 0; top: 0; z-index: 3; width: 112px; height: 112px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 50% 40%, rgba(229,72,77,.35), rgba(229,72,77,0) 62%); color: #fff;
+  font: 400 15px/1 "Silkscreen", monospace; letter-spacing: .14em; display: grid; place-items: center; text-shadow: 0 0 12px #E5484D, 0 2px 0 #000; }
+.intro-play[hidden] { display: none; }
+.intro-play > span:last-child { transform: translateY(-46px); padding: 6px 10px; background: rgba(5,8,6,.7); border: 2px solid #E5484D; animation: introClignote 1s steps(1) infinite; }
+.intro-play-anneau { position: absolute; inset: 30px; border-radius: 50%; border: 2px solid #E5484D; animation: introAnneau 1.3s ease-out infinite; }
+@keyframes introAnneau { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes introClignote { 50% { border-color: transparent; } }
+.intro-play:focus-visible { outline: 2px dashed #8CF2B5; outline-offset: 4px; }
+.intro-play.appuye { animation: introAppui .22s ease-out forwards; }
+@keyframes introAppui { to { transform: scale(.7); opacity: 0; } }
+.intro-aide { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 2; margin: 0; font-size: 13px; letter-spacing: .14em;
+  color: rgba(239,233,222,.75); animation: introClignote 1.2s steps(1) infinite; }
+.intro-aide[hidden] { display: none; }
+
+/* sortie : flash phosphore puis l'écran se replie comme un vieux téléviseur, et le site apparaît derrière */
+.intro-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle, #ffffff 0%, #8CF2B5 45%, #2F5D50 100%); }
+#intro.sortie .intro-flash { animation: introFlash .5s ease-out forwards; }
+@keyframes introFlash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 1; } }
+#intro.sortie { animation: introCrt .9s cubic-bezier(.7,0,.3,1) forwards; }
+@keyframes introCrt { 0%, 45% { transform: scale(1, 1); filter: brightness(1); } 70% { transform: scale(1, .004); filter: brightness(3); } 100% { transform: scale(0, .004); filter: brightness(5); } }
+#intro.sortie-rapide { animation: introFondu .35s ease-in forwards; }
+@keyframes introFondu { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #intro { display: none; } html.intro::after { display: none; } }

@@ -12,7 +12,15 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 4. **[2026-12-14] Les polices Google et les CDN sont bloqués dans le bac à sable**
    À faire plutôt : router three.js vers /tmp/vendeur/three/build ; pour une image (jaquette) utiliser des polices locales (Lora, Comic Relief) ; ne pas juger la typo sur les captures de test.
 5. **[2026-12-14] Un ajout de jeu touche plusieurs fichiers**
-   À faire plutôt : jeu dans jeux/, jaquette JPEG < 400 ko dans images/, entrée dans site.json (la galaxie suit toute seule), balises og:* dans la tête du jeu, ligne dans sitemap.xml ; au retrait, tout enlever.
+   À faire plutôt : jeu dans jeux/, jaquette JPEG < 400 ko dans images/, entrée dans site.json, balises og:* dans la tête du jeu, ligne dans sitemap.xml ; au retrait, tout enlever.
+
+## Design « Atelier clair » (refonte du 14/12/2026)
+1. **[2026-12-14] Les couleurs, polices et arrondis du site public sont fixés dans site.css**
+   À faire plutôt : modifier les jetons de site.css (:root et html.theme-sombre) ; script.js ne garde que le mode jour / nuit, la galaxie et design.css ne sont plus chargés.
+2. **[2026-12-14] index.html est le site ; classique.html renvoie vers lui**
+   À faire plutôt : toucher index.html pour l'en-tête et les scripts, monter les ?v= des fichiers modifiés et CACHE dans sw.js.
+3. **[2026-12-14] La date d'un jeu vient de son id (« j » + base 36) sauf si « date » est renseignée**
+   À faire plutôt : pour un id fait à la main, ajouter "date" dans site.json.
 
 ## Pièges propres au projet
 1. **[2026-12-14] `[hidden]` ne masque pas un élément en display:flex/grid**
@@ -24,13 +32,11 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 4. **[2026-12-14] Les artefacts claude.ai bloquent fetch/WebSocket vers d'autres sites**
    À faire plutôt : pour un aperçu privé d'un jeu en ligne, simuler les autres joueurs (bots) avec un transport en mémoire.
 
-5. **[2026-12-14] Toucher style.css ou script.js oblige à monter leur ?v= dans classique.html**
+5. **[2026-12-14] Toucher site.css, style.css ou script.js oblige à monter leur ?v= dans index.html**
    À faire plutôt : incrémenter `style.css?v=` / `script.js?v=` sinon les visiteurs gardent l'ancienne version en cache.
 6. **[2026-12-14] Les images envoyées par l'admin peuvent être énormes (photo de 13,7 Mo en PNG)**
    À faire plutôt : vérifier `find images -size +400k ! -name '*.mp4'` à chaque passage et recompresser en JPEG 1600 px.
 
-7. **[2026-12-14] Le menu de la galaxie (index.html) liste ses pages en dur**
-   À faire plutôt : quand une page du site classique dépend d'une option de l'admin (ex. pageApropos, désactivée par défaut), la retirer aussi du menu de la galaxie, sinon le volet affiche autre chose.
 8. **[2026-12-14] « Tout renvoie à l'accueil » = le site est injoignable et le service worker sert sa copie**
    À faire plutôt : vérifier d'abord le réseau de l'utilisateur (réseau d'entreprise : certificat refusé, ERR_CERT_AUTHORITY_INVALID) ; sw.js affiche maintenant « Le site ne répond pas » au lieu de l'accueil ; monter `CACHE` à chaque changement.
 
@@ -42,6 +48,18 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 
 3. **[2026-12-14] Chaque « On n'aime pas » vide le catalogue : sous 3 plats possibles, l'outil appelle /assistant (modèles gratuits, 1 024 jetons max)**
    À faire plutôt : demander peu de recettes (3), étapes courtes, n'accepter que les clés d'ING connues, et récupérer les recettes complètes d'une réponse coupée.
+
+## Animations (anim.js + anim.css, branche refonte)
+1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
+   À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.
+2. **[2026-12-14] Le curseur maison ne passe pas au-dessus des `<dialog>` (top layer)**
+   À faire plutôt : garder `html:has(dialog[open])` qui rend la flèche normale et cache le point/l'anneau.
+
+## Intro borne (intro.js, intro.css, retro.css, assets/borne-bs.glb)
+1. **[2026-12-14] La borne vient de Blender (Blender MCP sur le Mac de Baptiste), exportée en .glb (~120 ko)**
+   À faire plutôt : modifier le modèle dans Blender (scène « Borne BS », collection « Borne »), réexporter dans ~/Downloads, monter `?v=` dans intro.js. Les objets Ecran, Bandeau, BoutonPlay sont retrouvés par leur nom. glTF : l'avant de la borne regarde +Z, textures canvas en `flipY = false`.
+2. **[2026-12-14] Le cache noir `html.intro::after` passe au-dessus de #intro si body crée un contexte d'empilement**
+   À faire plutôt : garder la classe `intro-monte` qui retire le cache dès que #intro est dans la page ; ne jamais faire apparaître #intro en fondu (le site se verrait derrière).
 
 ## Réseau multijoueur
 1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**

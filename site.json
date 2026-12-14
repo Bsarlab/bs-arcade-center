@@ -23,7 +23,7 @@
   "apparence": {
     "v": 4,
     "teinte": "#8C7963",
-    "mode": "sombre",
+    "mode": "auto",
     "titres": "Bricolage Grotesque",
     "corps": "Manrope",
     "poidsTitres": 800,
@@ -315,7 +315,8 @@
           "Rires",
           "Entre potes"
         ]
-      }
+      },
+      "date": "2026-12-13T12:00:00"
     }
   ],
   "blocs": [
@@ -372,23 +373,11 @@
         "visible": true
       },
       {
-        "id": "vitrine",
-        "visible": true
-      },
-      {
         "id": "defijour",
         "visible": true
       },
       {
-        "id": "defilant",
-        "visible": true
-      },
-      {
-        "id": "atouts",
-        "visible": false
-      },
-      {
-        "id": "une",
+        "id": "pourtoi",
         "visible": true
       },
       {
@@ -396,24 +385,8 @@
         "visible": true
       },
       {
-        "id": "genres",
+        "id": "une",
         "visible": true
-      },
-      {
-        "id": "galerie",
-        "visible": false
-      },
-      {
-        "id": "citation",
-        "visible": true
-      },
-      {
-        "id": "etapes",
-        "visible": false
-      },
-      {
-        "id": "prochains",
-        "visible": false
       },
       {
         "id": "blocs",
