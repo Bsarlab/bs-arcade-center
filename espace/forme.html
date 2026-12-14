@@ -213,6 +213,17 @@ details.panneau[open]>summary{margin-bottom:18px}
 @media (max-width:900px){.courses>.carte:last-child{position:static}}
 @media (max-width:900px){.courses{grid-template-columns:1fr}}
 .rayon{margin-bottom:16px}
+.plat-c{margin-bottom:22px}
+.plat-c h3{align-items:baseline;gap:12px}
+.plat-t{font:500 19px/1.2 "Fraunces",Georgia,serif;color:var(--text);text-align:left;background:none;border:0;padding:0;cursor:pointer}
+button.plat-t:hover{color:var(--a1)}
+.plat-c h3>span:last-child{font:800 13.5px "Manrope",sans-serif;color:var(--a1);white-space:nowrap}
+.plat-q{margin:2px 0 6px;font-size:12.5px;color:var(--mute)}
+.art.deja{cursor:default;opacity:.6}
+.art.deja .px{font-weight:600;color:var(--mute)}
+.ok-i{width:24px;height:24px;border-radius:8px;border:2px dashed var(--line2);display:grid;place-items:center}
+.ok-i::after{content:"";width:5px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.lien{border:0;background:none;color:var(--a1);font:inherit;font-weight:700;padding:0;cursor:pointer}
 .rayon h3{font:800 13.5px "Manrope",sans-serif;color:var(--a1);margin:0 0 6px;display:flex;justify-content:space-between}
 .art{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);cursor:pointer}
 .art input{appearance:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line2);margin:0;display:grid;place-items:center;transition:all .2s;cursor:pointer}
@@ -808,19 +819,44 @@ function dessinerRecettes() {
       <button class="lien" data-recette="${x.id}" data-moment="${x.quand[0][0]}" data-jour="${x.quand[0][1]}" data-fois="${boite ? "" : x.fois}">Voir la préparation →</button></div></article>`;
   }).join("");
 }
+// Plein rangé par plat, dans l'ordre où on cuisine : un aliment déjà acheté pour un plat précédent
+// n'est racheté que si le paquet ne suffit plus (en ne comptant que ce qui manque).
+function pleinParPlat(plan) {
+  const liste = recettesSemaine(plan), cle = (x) => { const m = x.quand[0]; return m[0] === "midi" && m[1] < 5 ? (m[1] < 3 ? -1 : 2.5) : m[1] + (m[0] === "pdj" ? 0 : m[0] === "midi" ? 0.3 : 0.6); };
+  liste.sort((a, b) => cle(a) - cle(b));
+  const cumul = {}, achete = {}, premier = {}, groupes = [];
+  const passer = (titre, quand, acc, id) => {
+    const lignes = [];
+    for (const [k, q] of Object.entries(acc)) {
+      const [nom, , u, pq, prix, lib, placard] = ING[k], dejaPaquets = achete[k] || 0;
+      cumul[k] = (cumul[k] || 0) + q;
+      const besoin = Math.max(1, Math.ceil(cumul[k] / pq - 1e-6)), n = besoin - dejaPaquets, aLaMaison = !!S.placard[k];
+      achete[k] = besoin;
+      lignes.push({ k, nom, u, q, lib, placard, aLaMaison, n, cout: aLaMaison ? 0 : n * prix, reste: dejaPaquets > 0, avec: premier[k] });
+      if (!premier[k]) premier[k] = titre;
+    }
+    const aPrendre = (l) => l.n > 0 && !l.aLaMaison; lignes.sort((x, y) => aPrendre(y) - aPrendre(x) || x.nom.localeCompare(y.nom));
+    groupes.push({ titre, quand, id, lignes, st: lignes.reduce((s, l) => s + l.cout, 0) });
+  };
+  const jr = (ds) => ds.length === 7 ? "toute la semaine" : ds.map((d) => JOURS[d].slice(0, 3).toLowerCase() + ".").join(" ");
+  liste.forEach((x) => {
+    const m = x.quand[0][0], ds = [...new Set(x.quand.map((q) => q[1]))].sort();
+    const quand = m === "pdj" ? "Matin · " + jr(ds) : m === "midi" && ds[0] < 5 ? (ds[0] < 3 ? "Tupperwares lun. → mer." : "Tupperwares jeu. → ven.") : (x.quand.some((q) => q[0] === "soir") ? "Dîner · " : "Midi · ") + jr(ds);
+    passer(R[x.id].nom, quand, x.acc, x.id); groupes[groupes.length - 1].x = x;
+  });
+  passer("Fruit de 16 h", "Une pomme chacun, chaque jour", { pomme: 7 * S.personnes.length });
+  return groupes;
+}
 function dessinerCourses() {
-  // pour chaque article : les recettes qui l'utilisent
-  const sert = {};
-  recettesSemaine(S.plan).forEach((x) => Object.keys(R[x.id].ing).forEach((k) => (sert[k] = sert[k] || []).push(R[x.id].nom)));
-  sert.pomme = [...(sert.pomme || []), "fruit de 16 h"];
-  const c = courses(S.plan), par = {};
-  c.lignes.forEach((l) => (par[l.rayon] = par[l.rayon] || []).push(l));
-  $("liste").innerHTML = RAYONS.filter((r) => par[r]).map((r) => {
-    const ls = par[r].sort((a, b) => a.nom.localeCompare(b.nom)), st = ls.filter((l) => !l.aLaMaison).reduce((s, l) => s + l.cout, 0);
-    return `<div class="rayon"><h3><span>${r}</span><span>${st ? euros(st) : ""}</span></h3>${ls.map((l) => `<label class="art${S.coches[l.k] ? " coche" : ""}${l.aLaMaison ? " placard" : ""}"><input type="checkbox" data-coche="${l.k}"${S.coches[l.k] ? " checked" : ""}><span><b>${esc(l.nom)}</b><small>${l.u === "pc" ? qte(l.q, "pc") + " · " : qte(l.q, l.u) + " · "}${l.paquets} × ${esc(l.lib)}<span class="sert">Pour : ${esc((sert[l.k] || []).slice(0, 4).join(", ") + ((sert[l.k] || []).length > 4 ? "…" : ""))}</span>${l.placard ? ` · <button type="button" data-placard="${l.k}" style="border:0;background:none;color:var(--a1);font:inherit;font-weight:700;padding:0;cursor:pointer">${l.aLaMaison ? "je n'en ai plus" : "j'en ai déjà"}</button>` : ""}</small></span><span class="px">${l.aLaMaison ? "déjà là" : euros(l.cout)}</span></label>`).join("")}</div>`;
-  }).join("");
-  $("total").textContent = euros(c.total);
-  $("noteListe").textContent = "Les paquets entamés (riz, pâtes, épices…) serviront aussi la semaine suivante : le vrai coût par semaine est souvent un peu plus bas.";
+  const g = pleinParPlat(S.plan), total = g.reduce((s, x) => s + x.st, 0);
+  $("liste").innerHTML = g.map((x) => `<div class="rayon plat-c"><h3>${x.id ? `<button type="button" class="plat-t" data-recette="${x.id}" data-moment="${x.x.quand[0][0]}" data-jour="${x.x.quand[0][1]}" data-fois="${x.x.fois}">${esc(x.titre)}</button>` : `<span class="plat-t">${esc(x.titre)}</span>`}<span>${x.st ? euros(x.st) : "rien à acheter"}</span></h3><p class="plat-q">${esc(x.quand)}</p>${x.lignes.map((l) => {
+    const qt = l.u === "pc" ? pieces(l.k, l.q) : qte(l.q, l.u), id = `${l.k}@${x.id || "fruit"}`;
+    if (l.aLaMaison) return `<div class="art deja placard"><i class="ok-i" aria-hidden="true"></i><span><b>${esc(l.nom)}</b><small>${qt} · ${l.avec ? "" : "tu en as déjà · "}<button type="button" data-placard="${l.k}" class="lien">je n'en ai plus</button></small></span><span class="px">déjà là</span></div>`;
+    if (l.n <= 0) return `<div class="art deja"><i class="ok-i" aria-hidden="true"></i><span><b>${esc(l.nom)}</b><small>${qt} · déjà pris pour ${esc(l.avec)}</small></span><span class="px">0 €</span></div>`;
+    return `<label class="art${S.coches[id] ? " coche" : ""}"><input type="checkbox" data-coche="${id}"${S.coches[id] ? " checked" : ""}><span><b>${esc(l.nom)}</b><small>${qt} · ${l.n} × ${esc(l.lib)}${l.reste ? `<span class="sert">en complément du reste pris pour ${esc(l.avec)}</span>` : ""}${l.placard && !l.avec ? ` · <button type="button" data-placard="${l.k}" class="lien">j'en ai déjà</button>` : ""}</small></span><span class="px">${euros(l.cout)}</span></label>`;
+  }).join("")}</div>`).join("");
+  $("total").textContent = euros(total);
+  $("noteListe").textContent = "Rangé par plat, dans l'ordre où tu cuisines. Un aliment déjà acheté pour un plat d'avant n'est compté qu'une fois : on ne rachète que ce qui manque. Les paquets entamés (riz, pâtes, épices…) serviront aussi la semaine suivante.";
 }
 function dessinerReglages() {
   $("regPersonnes").innerHTML = S.personnes.map((p, i) => `<div class="perso"><input type="text" data-nom="${i}" value="${esc(p.nom)}" maxlength="20" aria-label="Prénom ${i + 1}"><select data-faim="${i}" aria-label="Appétit de ${esc(p.nom)}">${FAIM.map(([v, t]) => `<option value="${v}"${+p.faim === v ? " selected" : ""}>${t}</option>`).join("")}</select></div>`).join("");
@@ -1018,9 +1054,8 @@ $("nouvelle").onclick = async (e) => {
 $("vueSemaine").onclick = () => { vueEnsemble = !vueEnsemble; dessinerRepas(); };
 $("toutDecocher").onclick = () => { S.coches = {}; sauver(); dessinerCourses(); };
 $("copier").onclick = () => {
-  const c = courses(S.plan), par = {};
-  c.lignes.filter((l) => !l.aLaMaison).forEach((l) => (par[l.rayon] = par[l.rayon] || []).push(l));
-  const txt = `Courses de la semaine (${euros(c.total)} estimés)\n` + RAYONS.filter((r) => par[r]).map((r) => `\n${r}\n` + par[r].map((l) => `- ${l.nom} : ${l.paquets} × ${l.lib}`).join("\n")).join("\n");
+  const g = pleinParPlat(S.plan), tot = g.reduce((s, x) => s + x.st, 0);
+  const txt = `Courses de la semaine (${euros(tot)} estimés)\n` + g.filter((x) => x.lignes.some((l) => l.n > 0 && !l.aLaMaison)).map((x) => `\n${x.titre}\n` + x.lignes.filter((l) => l.n > 0 && !l.aLaMaison).map((l) => `- ${l.nom} : ${l.n} × ${l.lib}`).join("\n")).join("\n");
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Liste copiée : colle-la dans tes notes ou un message."), () => toast("Copie impossible sur cet appareil."));
 };
 
