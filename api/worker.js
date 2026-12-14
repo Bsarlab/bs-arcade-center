@@ -311,8 +311,9 @@ function etatQuota(c) {
 }
 // Moteur « qualité max » de CHRONOS : Nano Banana (Google), payé avec les crédits Google Cloud de l'abonnement.
 // Seuls le texte de la demande et les images jointes partent chez Google : ni le site ni tes coordonnées.
-// Clé dans le secret GEMINI_KEY. Objectif : ne JAMAIS payer. Google AI Pro offre 10 $ de crédits Cloud par mois
-// (variable GEMINI_CREDITS si ça change) ; on bloque à 90 % de ce montant pour garder une marge de sécurité.
+// Clé dans le secret GEMINI_KEY. Objectif : ne JAMAIS payer. Google AI Plus n'offre AUCUN crédit Cloud :
+// Nano Banana reste donc coupé tant que la variable GEMINI_CREDITS (crédits offerts par mois, en $) n'est pas posée,
+// par exemple 10 avec Google AI Pro. On bloque à 90 % de ce montant pour garder une marge de sécurité.
 // GEMINI_PLAFOND peut seulement baisser ce blocage, jamais le dépasser.
 const GEMINI_MODELE_DEFAUT = "gemini-3.1-flash-image";
 const GEMINI_PRIX_IMAGE = 0.067; // dollars par image 1K (tarif Google, déc. 2026)
@@ -322,9 +323,9 @@ async function consoGemini(env) {
   if (!tableGemini) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS gemini_conso (mois TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, images INTEGER NOT NULL DEFAULT 0)").run(); tableGemini = true; }
   const mois = new Date().toISOString().slice(0, 7);
   const r = await env.DB.prepare("SELECT usd, images FROM gemini_conso WHERE mois = ?").bind(mois).first();
-  const offerts = Number(env.GEMINI_CREDITS) > 0 ? Number(env.GEMINI_CREDITS) : 10;
+  const offerts = Number(env.GEMINI_CREDITS) > 0 ? Number(env.GEMINI_CREDITS) : 0;
   const plafond = Math.min(offerts * 0.9, Number(env.GEMINI_PLAFOND) > 0 ? Number(env.GEMINI_PLAFOND) : Infinity);
-  return { actif: !!env.GEMINI_KEY, mois, depense: Math.round((r?.usd || 0) * 1000) / 1000, images: r?.images || 0, plafond, offerts, prixImage: GEMINI_PRIX_IMAGE };
+  return { actif: !!env.GEMINI_KEY && offerts > 0, mois, depense: Math.round((r?.usd || 0) * 1000) / 1000, images: r?.images || 0, plafond, offerts, prixImage: GEMINI_PRIX_IMAGE };
 }
 // Cherche une image en base64 n'importe où dans la réponse (l'API Interactions et generateContent n'ont pas la même forme)
 function trouverImage(o, prof = 0) {
@@ -337,8 +338,8 @@ function trouverImage(o, prof = 0) {
   return null;
 }
 async function genererGemini(env, prompt, format, refs) {
-  if (!env.GEMINI_KEY) throw new Refus("Nano Banana n'est pas encore branché : ajoute ta clé GEMINI_KEY dans Cloudflare.", 503, "gemini_inactif");
   const g = await consoGemini(env);
+  if (!g.actif) throw new Refus("Nano Banana est coupé : ton abonnement Google n'inclut pas de crédits Cloud, il serait payant. Klein est gratuit.", 503, "gemini_inactif");
   if (g.depense + GEMINI_PRIX_IMAGE > g.plafond) throw new Refus("Plus de crédits Nano Banana ce mois-ci : ils reviennent le 1er du mois. En attendant, Klein est gratuit.", 429, "plafond_atteint");
   const modele = env.GEMINI_MODELE || GEMINI_MODELE_DEFAUT, ratio = RATIOS[format] || "1:1";
   const images = refs.map((d) => /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d))).filter(Boolean);
