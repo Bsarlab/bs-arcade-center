@@ -79,3 +79,13 @@
 </criteres_de_reussite>
 <skills>napkin, ponytail, frontend-design.</skills>
 ```
+
+
+---
+
+# Refonte du site : « Atelier clair » (14/12/2026)
+- Demande : site plus sobre mais beau, fin de l'univers galaxie, navigation la plus propre possible, rendu qualitatif ; site public + admin ; aperçu avant mise en ligne.
+- Palette jour : fond #F3F4F1, cartes #FFFFFF, encre #1B1F1D, accent vert sapin #2F5D50. Nuit : fond #121614, cartes #181D1A, encre #E8ECE7, accent #8CC2AC.
+- Typo : Newsreader (titres, italique pour l'accent) + Manrope (texte).
+- Navigation : en-tête collant translucide, soulignement qui glisse sous la page active, menu plein écran à droite sur téléphone, bouton jour / nuit (cercle qui s'ouvre depuis le bouton).
+- Accueil : grand titre + dernière sortie, défi du jour, liste des jeux, à la une, contact. Cartes neutres (plus de teinte par jeu), apparitions douces au défilement, fondu entre les pages.

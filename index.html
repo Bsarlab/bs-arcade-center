@@ -1,935 +1,202 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#02030A">
-<title>BS arcade center · la galaxie des jeux</title>
-<meta name="description" content="Des jeux faits maison, à lancer en un clic. Explore la galaxie et choisis ton prochain jeu.">
-<link rel="icon" href="icones/icone-192.png">
-<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta property="og:type" content="website">
-<meta property="og:title" content="BS arcade center">
-<meta property="og:description" content="Des jeux faits maison, à lancer en un clic. Explore la galaxie et choisis ton prochain jeu.">
-<link rel="canonical" href="https://baptsrlbt.fr/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BS arcade center</title>
+  <meta name="description" content="Des jeux faits maison, à lancer en un clic, sans compte et gratuitement.">
+  <meta name="theme-color" content="#F3F4F1">
+  <!-- Installer le site comme une appli (écran d'accueil) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BS arcade">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22%231B1F1D%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2266%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2246%22%20fill%3D%22%23F3F4F1%22%3EBS%3C/text%3E%3C/svg%3E">
+  <!-- Aperçu quand le lien est partagé (WhatsApp, Instagram, Discord…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BS arcade center">
+  <meta property="og:description" content="Des jeux faits maison, à lancer en un clic. Gratuits et sans compte.">
+  <link rel="canonical" href="https://baptsrlbt.fr/">
 <meta property="og:url" content="https://baptsrlbt.fr/">
 <meta property="og:site_name" content="BS arcade center">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:image" content="https://baptsrlbt.fr/images/partage.jpg">
-<meta property="og:image:alt" content="La galaxie des jeux de BS arcade center">
+<meta property="og:image:alt" content="BS arcade center, des jeux faits maison">
 <meta name="twitter:image" content="https://baptsrlbt.fr/images/partage.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.core.min.js" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap">
-<!-- Three.js via CDN (aucune installation) -->
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-<style>
-/* =====================================================================
-   CHARTE GRAPHIQUE : modifie ces variables pour adapter la galaxie
-   ===================================================================== */
-:root{
-  --fond:#02030A;            /* noir profond (mets "transparent" si la galaxie est posée sur ton propre fond) */
-  --texte:#EEF1FB;
-  --sourd:#9EA6C4;
-  --pale:#6F7694;
-  --or:#F2CF8A;              /* cœur de la galaxie, boutons */
-  --or-fonce:#C9935A;
-  --bleu:#3D7BFF;            /* bras de la galaxie */
-  --cyan:#5FE0F2;
-  --violet:#8C6BFF;
-  --verre:rgba(9,12,28,.66);
-  --ligne:rgba(170,190,255,.16);
-  --ligne-forte:rgba(170,190,255,.32);
-  --rayon:20px;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--fond);color:var(--texte);font:15px/1.55 "Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,a{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}
-:focus-visible{outline:2px solid var(--or);outline-offset:3px;border-radius:10px}
-[hidden]{display:none!important}
-#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
-#scene.survol{cursor:pointer}
-
-/* ---------- en-tête discret ---------- */
-.entete{position:fixed;z-index:9;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:max(18px,env(safe-area-inset-top)) 22px 0;pointer-events:none}
-.marque{pointer-events:auto;display:grid;gap:2px;text-decoration:none}
-.marque b{font:500 clamp(22px,2.6vw,30px)/1 "Fraunces",Georgia,serif;letter-spacing:-.01em}
-.marque span{font-size:13px;color:var(--sourd);max-width:34ch}
-.droite{display:flex;align-items:flex-start;gap:16px}
-.menu-planete{position:relative;pointer-events:auto}
-.b-planete{position:relative;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.b-planete:hover{transform:scale(1.07)}
-.b-planete:focus-visible{outline:2px solid var(--or);outline-offset:4px}
-.b-planete .globe{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#FFE9BE,#E2A85A 38%,#7A3F22 72%,#1A0D0A);box-shadow:inset -6px -5px 10px rgba(0,0,0,.55),0 0 22px rgba(242,207,138,.28);clip-path:polygon(0 0,100% 0,100% 42%,0 58%);transition:clip-path .35s}
-.b-planete::before{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#C9D3FF,#5F78D8 40%,#1D2560 75%,#05060E);box-shadow:inset -6px -5px 10px rgba(0,0,0,.55);clip-path:polygon(0 62%,100% 46%,100% 100%,0 100%);transition:clip-path .35s,translate .35s}
-.b-planete .anneau{position:absolute;inset:0;margin:auto;width:50px;height:14px;border-radius:50%;border:1.5px solid rgba(242,207,138,.85);rotate:-12deg;transition:rotate .45s cubic-bezier(.2,.8,.2,1)}
-.b-planete[aria-expanded="true"]::before{translate:0 4px}
-.b-planete[aria-expanded="true"] .anneau{rotate:168deg}
-.menu-pages{position:absolute;right:0;top:60px;min-width:230px;padding:8px;border-radius:20px;background:linear-gradient(165deg,rgba(18,22,46,.92),rgba(7,9,20,.95));border:1px solid var(--ligne-forte);backdrop-filter:blur(18px);box-shadow:0 30px 70px rgba(0,0,0,.55);display:grid;gap:2px;transform-origin:top right;animation:ouvreMenu .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes ouvreMenu{from{opacity:0;transform:scale(.92) translateY(-6px)}}
-.menu-pages{min-width:270px;max-height:calc(100dvh - 190px);overflow:auto}
-.menu-recherche{display:flex;align-items:center;gap:8px;margin:2px 2px 6px;padding:0 12px;height:42px;border-radius:14px;background:rgba(170,190,255,.06);border:1px solid var(--ligne)}
-.menu-recherche:focus-within{border-color:var(--or)}
-.menu-recherche svg{width:16px;height:16px;color:var(--pale);flex:none}
-.menu-recherche input{flex:1;min-width:0;background:none;border:0;outline:none;color:inherit;font:inherit;font-size:14px}
-.resultats{display:grid;gap:2px}
-.resultats:not(:empty){padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--ligne)}
-.resultats .vide{margin:4px 12px 8px;font-size:13px;color:var(--pale)}
-.menu-pages button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;text-align:left;transition:background .2s}
-.menu-pages button:hover,.menu-pages button:focus-visible{background:rgba(170,190,255,.08);outline:none}
-.menu-pages i{width:12px;height:12px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,#05060E);box-shadow:0 0 10px var(--c)}
-.menu-pages b{display:block;font:500 16px/1.2 "Fraunces",serif}
-.menu-pages small{display:block;font-size:12px;color:var(--pale)}
-.aide{pointer-events:none;font-size:12.5px;color:var(--pale);text-align:right;transition:opacity .6s}
-@media (max-width:700px){.aide{display:none}.marque span{display:none}}
-
-/* ---------- noms des astres au survol ---------- */
-#etiquettes{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.etiquette{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:2px;transform:translate(-50%,-50%);opacity:0;transition:opacity .25s;white-space:nowrap;will-change:transform}
-.etiquette b{font:500 17px/1.1 "Fraunces",serif;text-shadow:0 2px 12px rgba(0,0,0,.9)}
-.etiquette small{font-size:11.5px;font-weight:700;color:var(--or);text-shadow:0 2px 8px rgba(0,0,0,.9)}
-.etiquette.visible{opacity:1}
-.etiquette.page b{font-size:15px}
-.etiquette.page small{font-size:11px;color:var(--sourd)}
-.etiquette.page.active b{color:var(--or)}
-@media (max-width:700px){.etiquette.page b{font-size:13px}.etiquette.page small{display:none}}
-
-/* ---------- barre de navigation ---------- */
-.barre{position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:6px;border-radius:18px;background:var(--verre);border:1px solid var(--ligne);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.barre .liste{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
-.barre .liste::-webkit-scrollbar{display:none}
-/* fondu sur les bords quand la liste déborde (classes posées par majFondu) */
-.barre .liste.fg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
-.barre .liste.fd{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.barre .liste.fg.fd{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
-.nav-astre{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:600;color:#D6DBF0;white-space:nowrap;transition:background .2s,color .2s}
-.nav-astre i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
-.nav-astre:hover{background:rgba(170,190,255,.08);color:var(--texte)}
-.nav-astre.actif{background:rgba(242,207,138,.14);color:var(--or)}
-.separateur{flex:none;width:1px;height:22px;background:var(--ligne-forte);margin:0 4px}
-.nav-astre.site{color:var(--sourd)}
-.vue-ensemble{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:12px;font-size:13.5px;font-weight:800;color:#1A1408;background:linear-gradient(135deg,var(--or),var(--or-fonce));box-shadow:0 8px 20px rgba(242,207,138,.25);transition:transform .2s,opacity .3s}
-.vue-ensemble:hover{transform:translateY(-1px)}
-.vue-ensemble svg{width:16px;height:16px}
-@media (max-width:700px){.barre{left:12px;right:12px;translate:none;max-width:none}.vue-ensemble span{display:none}.vue-ensemble{padding:0 11px}}
-
-/* ---------- carte d'un projet ---------- */
-.carte{position:fixed;z-index:8;right:max(22px,env(safe-area-inset-right));top:50%;width:min(420px,calc(100% - 44px));max-height:calc(100% - 150px);overflow:auto;translate:0 -50%;border-radius:24px;background:linear-gradient(165deg,rgba(18,22,46,.86),rgba(7,9,20,.9));border:1px solid var(--ligne-forte);backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;opacity:0;transform:translateX(24px) scale(.98);pointer-events:none;transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin}
-.carte.ouverte{opacity:1;transform:none;pointer-events:auto}
-.carte .visuel{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:24px 24px 0 0;background:radial-gradient(circle at 50% 60%,var(--c,#3D7BFF),#05060E 75%)}
-.carte .visuel img{width:100%;height:100%;object-fit:cover;display:block}
-.carte .visuel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(7,9,20,.95))}
-.carte .fermer{position:absolute;z-index:2;top:12px;right:12px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(5,6,14,.6);border:1px solid var(--ligne);backdrop-filter:blur(8px)}
-.carte .fermer svg{width:16px;height:16px}
-.carte .corps{padding:4px 24px 24px;display:grid;gap:14px;margin-top:-34px;position:relative}
-.carte .tag{justify-self:start;font-size:12px;font-weight:800;color:var(--c,#F2CF8A);padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c,#F2CF8A) 14%,transparent);border:1px solid color-mix(in srgb,var(--c,#F2CF8A) 40%,transparent)}
-.carte h2{margin:0;font:500 clamp(28px,3vw,36px)/1.05 "Fraunces",serif;letter-spacing:-.015em}
-.carte .accroche{margin:-6px 0 0;font:italic 400 17px/1.4 "Fraunces",serif;color:#D9DDF0}
-.carte p{margin:0;color:var(--sourd)}
-.carte .infos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.carte .infos div{padding:10px 12px;border-radius:14px;background:rgba(170,190,255,.05);border:1px solid var(--ligne)}
-.carte .infos small{display:block;font-size:11.5px;color:var(--pale)}
-.carte .infos b{font-size:14px;font-weight:700}
-.carte .technos{display:flex;flex-wrap:wrap;gap:6px}
-.carte .technos span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ligne);color:#C9CFEA}
-/* Le jeu s'ouvre par-dessus la galaxie, en plein écran, sans quitter la page */
-.partie{position:fixed;inset:0;z-index:50;background:#02030A;opacity:0;transition:opacity .35s}
-.partie.visible{opacity:1}
-.partie iframe{width:100%;height:100%;border:0;display:block}
-.retour-galaxie{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(2,3,10,.72);color:#fff;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.retour-galaxie:hover{background:rgba(2,3,10,.9)}
-.carte.volet{top:84px;bottom:calc(90px + env(safe-area-inset-bottom));translate:none;width:min(520px,calc(100% - 44px));max-height:none;display:flex;flex-direction:column;overflow:hidden}
-.volet-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--ligne)}
-.volet-tete>div{display:grid;gap:8px}
-.carte.volet .fermer{position:static}
-.carte.sans-tete .volet-tete{display:none}
-.volet-cadre{position:relative;flex:1;min-height:0}
-.volet-cadre iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .4s}
-.volet-cadre iframe.pret{opacity:1}
-.volet-cadre:has(iframe.pret) .volet-attente{display:none}
-.volet-attente{position:absolute;inset:0;display:grid;place-items:center;color:var(--pale);font-size:13px}
-.carte .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.jouer{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:16px;text-decoration:none;font-weight:800;font-size:15.5px;color:#1A1408;background:linear-gradient(135deg,var(--or),var(--or-fonce));box-shadow:0 14px 30px rgba(242,207,138,.28),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s}
-.jouer:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(242,207,138,.36)}
-.jouer svg{width:18px;height:18px}
-.secondaire{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--ligne-forte);font-weight:700;font-size:14px;text-decoration:none}
-.secondaire:hover{background:rgba(170,190,255,.08)}
-.contact-liens{display:grid;gap:8px}
-.carte.reglages-ouverts{overflow:auto}
-.carte .reglages-galaxie{margin-top:0;padding-top:20px;gap:18px;align-content:start}
-.carte.volet .reglages-galaxie{overflow:auto;flex:1;min-height:0}
-.reglage{border:0;margin:0;padding:0;display:grid;gap:6px}
-.reglage legend{padding:0;font:500 18px/1.2 "Fraunces",serif;margin-bottom:4px}
-.reglage p{font-size:13px}
-.segments{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:rgba(170,190,255,.05);border:1px solid var(--ligne);margin-top:4px}
-.segments button{flex:1 1 auto;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--sourd);transition:background .2s,color .2s}
-.segments button:hover{color:#fff}
-.segments button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
-.segments button:focus-visible{outline:2px solid var(--c);outline-offset:1px}
-.secondaire{padding:10px 16px;border-radius:12px;border:1px solid var(--ligne-forte);font-size:13.5px;font-weight:600;color:var(--sourd)}
-.secondaire:hover{color:#fff;border-color:var(--c)}
-.contact-liens a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--ligne);text-decoration:none;transition:background .2s,border-color .2s}
-.contact-liens a:hover{background:rgba(170,190,255,.06);border-color:var(--ligne-forte)}
-.contact-liens small{display:block;font-size:11.5px;color:var(--pale)}
-@media (max-width:700px){
-  .carte{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));translate:none;max-height:56vh;transform:translateY(30px)}
-  .carte .visuel{aspect-ratio:21/9}
-  .carte.ouverte{transform:none}
-  .carte.volet{top:76px;left:12px;right:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
-  .carte .corps{padding:4px 18px 18px}
-}
-
-/* ---------- écran de chargement ---------- */
-.chargement{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--fond);transition:opacity .9s ease .2s}
-.chargement.fini{opacity:0;pointer-events:none}
-.chargement div{display:grid;justify-items:center;gap:14px;color:var(--sourd);font-size:13px}
-.chargement i{width:46px;height:46px;border-radius:50%;border:2px solid rgba(170,190,255,.15);border-top-color:var(--or);animation:tourne 1s linear infinite}
-@keyframes tourne{to{transform:rotate(360deg)}}
-.secours{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--sourd)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link id="polices" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+  <!-- Icônes officielles des réseaux sociaux (Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
+  <link rel="stylesheet" href="style.css?v=47">
+  <link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-<canvas id="scene" aria-label="Galaxie interactive des jeux"></canvas>
-<div id="etiquettes" aria-hidden="true"></div>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="progression" id="progression" aria-hidden="true" hidden></div>
 
-<header class="entete">
-  <a class="marque" href="./" aria-label="BS arcade center, accueil"><b>BS arcade center</b><span id="accroche-site">Des jeux faits maison, à lancer en un clic.</span></a>
-  <div class="droite">
-    <p class="aide" id="aide">Glisse pour tourner · molette ou pincement pour zoomer<br>Clique sur une planète pour découvrir un jeu</p>
-    <!-- Menu en forme de planète coupée par son anneau : Contact, Mon compte, Classements -->
-    <div class="menu-planete">
-      <button class="b-planete" type="button" id="b-planete" aria-label="Menu" aria-expanded="false" aria-controls="menu-pages"><i class="globe"></i><i class="anneau"></i></button>
-      <div class="menu-pages" id="menu-pages" hidden></div>
-    </div>
+  <!-- ===== Décor de fond : formes grises floutées + taches de couleur douces ===== -->
+  <div class="moquette" aria-hidden="true"></div>
+  <div class="decor" aria-hidden="true">
+    <span class="tache tache-1"></span><span class="tache tache-2"></span><span class="tache tache-3"></span>
+    <span class="sphere-deco s1" data-vitesse=".12"></span><span class="sphere-deco s2" data-vitesse=".2"></span>
+    <span class="deco" data-vitesse="0.1" style="left:6%;top:14%;--taille:150px;--flou:1.5px;--rot:-12deg;--delai:-0.0s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.6" transform="rotate(-20 12 12)"/></svg></span>
+    <span class="deco" data-vitesse="0.22" style="left:88%;top:10%;--taille:70px;--flou:1px;--rot:14deg;--delai:-1.7s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.06" style="left:80%;top:46%;--taille:170px;--flou:2px;--rot:-8deg;--delai:-3.4s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12a8 8 0 0 1 16 0v8z"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.18" style="left:3%;top:62%;--taille:80px;--flou:1.5px;--rot:-10deg;--delai:-5.1s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5c-2.3 4.6-9.3 9-9.3 9z"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.08" style="left:46%;top:84%;--taille:110px;--flou:2px;--rot:6deg;--delai:-6.8s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/></svg></span>
+    <span class="deco" data-vitesse="0.16" style="left:92%;top:78%;--taille:90px;--flou:1.5px;--rot:10deg;--delai:-8.5s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.26" style="left:30%;top:6%;--taille:60px;--flou:1px;--rot:18deg;--delai:-10.2s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.3" style="left:64%;top:22%;--taille:40px;--flou:0.5px;--rot:0deg;--delai:-11.9s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.2" style="left:18%;top:36%;--taille:56px;--flou:1px;--rot:0deg;--delai:-13.6s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.14" style="left:58%;top:64%;--taille:64px;--flou:1.5px;--rot:-6deg;--delai:-15.3s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>
+    <span class="deco" data-vitesse="0.24" style="left:12%;top:90%;--taille:34px;--flou:0.5px;--rot:0deg;--delai:-17.0s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span class="deco bureau" data-vitesse="0.32" style="left:40%;top:40%;--taille:36px;--flou:0.8px;--rot:-20deg;--delai:-18.7s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
   </div>
-</header>
 
-<nav class="barre" aria-label="Jeux et pages">
-  <div class="liste" id="liste"></div>
-  <button class="vue-ensemble" type="button" id="b-ensemble" aria-label="Vue d'ensemble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/></svg><span>Vue d'ensemble</span></button>
-</nav>
 
-<article class="carte" id="carte" aria-live="polite" aria-hidden="true"></article>
-<div class="partie" id="partie" hidden></div>
-<div class="chargement" id="chargement"><div><i></i><span>La galaxie s'allume…</span></div></div>
+  <!-- ===== En-tête ===== -->
+  <header class="entete" id="entete">
+    <div class="entete-int">
+      <a class="marque" href="#/" aria-label="Accueil">
+        <img id="logoEntete" class="marque-logo" alt="" hidden>
+        <span id="initialesEntete" class="marque-initiales" aria-hidden="true">BS</span>
+        <span id="nomEntete" class="marque-nom">BS arcade center</span>
+      </a>
 
-<script type="module">
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      <!-- Navigation principale (grand écran) : la pastille suit la page active -->
+      <nav class="nav" aria-label="Navigation principale">
+        <span class="nav-pastille" id="navPastille" aria-hidden="true"></span>
+        <a href="#/" data-page="accueil">Accueil</a>
+        <a href="#/jeux" data-page="jeux">Jeux</a>
+        <a href="#/classements" data-page="classements" hidden>Classements</a>
+        <a href="#/amis" data-page="amis" hidden>Amis</a>
+        <a href="#/a-propos" data-page="a-propos">À propos</a>
+        <a href="#/contact" data-page="contact">Contact</a>
+      </nav>
 
-/* =====================================================================
-   1. TES PROJETS : modifie ce tableau pour changer les étoiles
-   ---------------------------------------------------------------------
-   id (identifiant du jeu), planete (apparence, voir APPARENCES plus bas),
-   titre, tag (genre), accroche, description, technos, joueurs, duree,
-   image (jaquette), lien (adresse du jeu), couleur du halo.
-   Si SYNCHRO_ADMIN est à true, la liste est remplacée par les jeux de
-   ton admin (site.json) : un jeu ajouté dans l'admin apparaît tout seul.
-   ===================================================================== */
-const SYNCHRO_ADMIN = true;
-// Compteur de parties (public) : les jeux les plus joués deviennent les plus grosses planètes
-const API_PARTIES = "https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/public/parties";
-const projets = [
-  { id: "jmvgdsi5v", planete: "ocean_vert", titre: "Golf with TEC3H", tag: "Mini-golf", accroche: "Un trou, dix potes, zéro excuse.", description: "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 10", duree: "10 à 20 min", image: "images/golf-with-tec3h-jaquette-5g9vp.png", lien: "classique.html?mode=jeu#jouer-jmvgdsi5v", couleur: "#7CE3A0" },
-  { id: "jmvgplix8", planete: "gaz_casino", titre: "BRELAN", tag: "Jeux de cartes", accroche: "Dix jeux de cartes, une seule table.", description: "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte et bien d'autres.", technos: ["En ligne", "Solo"], joueurs: "Solo ou en ligne", duree: "15 à 30 min", image: "images/brelan-jaquette-jt8bc.png", lien: "classique.html?mode=jeu#jouer-jmvgplix8", couleur: "#F2CF8A" },
-  { id: "jmvhuwavm", planete: "lune_nuit", titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.jpg", lien: "classique.html?mode=jeu#jouer-jmvhuwavm", couleur: "#8C6BFF" },
-  { id: "jmw0lc154", planete: "lave_alien", titre: "ZONE 67", tag: "Casino", accroche: "Tiens le quota, ou les aliens t'embarquent.", description: "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin.", technos: ["3D", "En ligne", "Solo"], joueurs: "Solo ou entre amis", duree: "15 à 40 min", image: "images/zone-67-jaquette-s6x7k.jpg", lien: "classique.html?mode=jeu#jouer-jmw0lc154", couleur: "#9BFF6A" },
-  { id: "jmw0rvbcc", planete: "gaz_biere", titre: "Cul Sec !", tag: "Party game", accroche: "Boire ou courir, il faut choisir.", description: "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 7", duree: "3 à 10 min", image: "images/cul-sec-jaquette-m8tsp.jpg", lien: "classique.html?mode=jeu#jouer-jmw0rvbcc", couleur: "#FFB45C" },
-  { id: "jmwdr0y57", planete: "glace_rose", titre: "CARDS CENTER", tag: "Cartes", accroche: "Déchire, collectionne, défie.", description: "Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel.", technos: ["Solo", "Duels"], joueurs: "Solo et duels", duree: "5 min par jour", image: "images/cards-center-jaquette-h3m8q.jpg", lien: "classique.html?mode=jeu#jouer-jmwdr0y57", couleur: "#FF7A8A" },
-  { id: "jmwk7qbac", planete: "desert_ocre", titre: "Le Petit Bac", tag: "Jeu de mots", accroche: "La lettre tombe, à vos stylos !", description: "Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie, crie STOP, puis corrigez ensemble.", technos: ["En ligne"], joueurs: "À plusieurs, en ligne", duree: "10 à 20 min", image: "images/le-petit-bac-jaquette-k7q2m.jpg", lien: "classique.html?mode=jeu#jouer-jmwk7qbac", couleur: "#5FE0F2" },
-  { id: "jmx7q8d1f", planete: "neptune", titre: "ABYSSES", tag: "Aventure sous-marine", accroche: "Plus on descend, plus le monde s'allume.", description: "Embarque à bord du Nautile, un petit sous-marin jaune, et descends là où personne n'est jamais allé. Du récif turquoise aux abysses noires.", technos: ["3D", "Solo"], joueurs: "Solo", duree: "Aventure de 2 à 4 h", image: "images/abysses-jaquette-d7k2v.jpg", lien: "classique.html?mode=jeu#jouer-jmx7q8d1f", couleur: "#3D9BFF" },
-];
-// Pages du site : grandes planètes fixes en haut de l'écran, au-dessus de la galaxie
-// Tout ce qu'il y avait dans l'ancien site, rangé dans le menu planète (en haut à droite)
-const pages = [
-  { id: "compte", titre: "Mon compte", tag: "Connexion, profil et sauvegardes", couleur: "#C9D3FF", lien: "classique.html?mode=panneau#/compte" },
-  { id: "classements", titre: "Classements", tag: "Les meilleurs scores", couleur: "#F2CF8A", lien: "classique.html?mode=panneau#/classements" },
-  { id: "amis", titre: "Amis", tag: "Tes amis et leurs parties", couleur: "#7CE3A0", lien: "classique.html?mode=panneau#/amis" },
-  { id: "objectifs", titre: "Objectifs", tag: "Défis du jour et de la semaine", couleur: "#FFB45C", lien: "classique.html?mode=panneau#/outil/objectifs" },
-  { id: "kickoff", titre: "Kickoff du midi", tag: "Rocket League : équipes, score et stats", couleur: "#FF8A3D", lien: "espace/kickoff.html", pleinEcran: true },
-  { id: "reglages", titre: "Réglages", tag: "Mouvement, noms, caméra, qualité", couleur: "#5FE0F2" },
-  { id: "a-propos", titre: "À propos", tag: "L'histoire du site", couleur: "#8C6BFF", lien: "classique.html?mode=panneau#/a-propos" },
-  { id: "contact", titre: "Contact", tag: "Me contacter", couleur: "#8FD3FF" },
-];
-const pagesMenu = pages.map((p) => ({ donnees: p, type: "page", couleur: p.couleur }));
+      <div class="entete-actions">
+        <button class="bouton-rond" type="button" id="btnTheme" aria-label="Passer en mode sombre"></button>
+        <button class="bouton-rond" type="button" id="btnRecherche" aria-label="Rechercher (raccourci : /)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a class="btn plein petit entete-cta" href="#/jeux">Jouer</a>
+        <div class="notifs" id="zoneNotifs" hidden>
+          <button class="bouton-rond" type="button" id="btnNotifs" aria-label="Notifications" aria-expanded="false" aria-controls="panneauNotifs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+            <span class="notifs-nb" id="notifsNb" hidden></span>
+          </button>
+          <div class="panneau-notifs" id="panneauNotifs" hidden></div>
+        </div>
+        <a class="bouton-compte" id="btnCompte" href="#/compte" hidden></a>
+        <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-/* =====================================================================
-   2. RÉGLAGES DE LA GALAXIE
-   ===================================================================== */
-const MOBILE = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
-const CALME = matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* Réglages du visiteur (menu planète → Réglages), gardés sur cet appareil */
-const PREF_DEFAUT = { mouvement: CALME ? "pause" : "normal", noms: "survol", qualite: "auto", camera: "fixe" };
-let PREF = { ...PREF_DEFAUT };
-try { PREF = { ...PREF_DEFAUT, ...JSON.parse(localStorage.getItem("bs-galaxie-reglages") || "{}") }; } catch {}
-const VITESSES = { pause: 0, lent: 0.45, normal: 1, rapide: 2.2 };
-const QUALITE_FACTEUR = PREF.qualite === "legere" ? 0.4 : PREF.qualite === "haute" ? 1.35 : 1;
-const REGLAGES = {
-  fondTransparent: false,               // true : la galaxie se pose sur le fond de ta page (variable --fond)
-  etoilesFond: Math.round(10000 * QUALITE_FACTEUR),                   // étoiles lointaines tout autour
-  etoilesGalaxie: Math.round((MOBILE ? 26000 : 60000) * QUALITE_FACTEUR),
-  bras: 4,                              // nombre de bras spiraux
-  rayon: 62,                            // taille de la galaxie
-  enroulement: 0.26,                    // plus c'est grand, plus les bras s'enroulent
-  vitesse: CALME ? 0 : 0.018,           // rotation lente de la galaxie (radians par seconde)
-  couleurs: { coeur: "#FFE7B5", milieu: "#5FE0F2", bras: "#3D7BFF", bord: "#8C6BFF" },
-  // la cible est décalée pour laisser la place aux pages en haut de l'écran
-  vueInitiale: MOBILE && innerHeight > innerWidth ? { position: [0, 172, 54], cible: [0, 0, -12] } : { position: [0, 78, 132], cible: [0, 4, 6] },
-  dureeTransition: CALME ? 0 : 1.7,     // secondes
-};
+  <!-- ===== Menu à droite ===== -->
+  <div class="voile" id="voile" hidden></div>
+  <nav class="menu" id="menu" aria-label="Menu" inert>
+    <div>
+      <p class="etiquette">Menu</p>
+      <ul class="menu-liens" id="menuLiens"></ul>
+    </div>
+    <div class="menu-bas">
+      <p class="etiquette">Derniers jeux</p>
+      <div class="menu-jeux" id="menuJeux"></div>
+      <div class="menu-reseaux" id="menuReseaux"></div>
+      <div class="menu-installer" id="menuInstaller" hidden></div>
+    </div>
+  </nav>
 
-/* =====================================================================
-   3. MISE EN PLACE (rendu, caméra, contrôles)
-   ===================================================================== */
-const canvas = document.getElementById("scene");
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: REGLAGES.fondTransparent, powerPreference: "high-performance" }); }
-catch { document.body.insertAdjacentHTML("beforeend", `<div class="secours"><div><h2>BS arcade center</h2><p>Ton navigateur ne peut pas afficher la galaxie en 3D.</p><a class="jouer" href="classique.html">Voir les jeux</a></div></div>`); document.getElementById("chargement").classList.add("fini"); throw new Error("WebGL indisponible"); }
-let ratio = PREF.qualite === "legere" ? 1 : Math.min(devicePixelRatio || 1, PREF.qualite === "haute" ? 2.5 : MOBILE ? 1.5 : 2);
-renderer.setPixelRatio(ratio);
-renderer.setClearColor(0x02030a, REGLAGES.fondTransparent ? 0 : 1);
-renderer.autoClear = false;
-if (REGLAGES.fondTransparent) document.documentElement.style.setProperty("--fond", "transparent");
+  <!-- ===== Contenu : chaque page s'affiche ici ===== -->
+  <main id="contenu" tabindex="-1">
+    <div class="vue" id="vue" aria-live="polite"></div>
+  </main>
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(MOBILE ? 62 : 52, 1, 0.1, 3000);
-const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.dampingFactor = 0.07;
-controls.enablePan = false;
-controls.minDistance = 6; controls.maxDistance = 220;
-controls.minPolarAngle = 0.12; controls.maxPolarAngle = Math.PI * 0.62;
-controls.rotateSpeed = MOBILE ? 0.55 : 0.6; controls.zoomSpeed = 0.8;
-const vueDepart = { pos: new THREE.Vector3(...REGLAGES.vueInitiale.position), cible: new THREE.Vector3(...REGLAGES.vueInitiale.cible) };
-// Entrée : la caméra arrive de loin et plonge vers la galaxie (une seule fois)
-camera.position.set(0, 300, 420); controls.target.copy(vueDepart.cible);
+  <!-- ===== Pied de page ===== -->
+  <footer class="pied">
+    <div class="conteneur">
+      <div class="pied-haut">
+        <div class="pied-marque">
+          <p class="pied-nom" id="piedNom">BS arcade center</p>
+          <p class="pied-texte" id="piedAccroche"></p>
+        </div>
+        <div class="pied-colonnes">
+          <div><p class="pied-titre">Le site</p><ul class="pied-liste" id="piedNav"></ul></div>
+          <div><p class="pied-titre">Jeux</p><ul class="pied-liste" id="piedJeux"></ul></div>
+          <div id="piedReseauxCol" hidden><p class="pied-titre">Réseaux</p><ul class="pied-liste" id="piedReseaux"></ul></div>
+        </div>
+      </div>
+      <div class="pied-bas">
+        <p id="pied"></p>
+        <button class="lien-haut" type="button" id="btnHaut">Revenir en haut
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+  </footer>
 
-// Texture ronde et douce pour les halos (dessinée une fois, sans image à charger)
-function textureHalo(interieur = "rgba(255,255,255,1)", milieu = "rgba(255,255,255,.25)") {
-  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
-  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, interieur); g.addColorStop(0.22, milieu); g.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-const HALO = textureHalo();
+  <!-- ===== Recherche rapide ===== -->
+  <dialog class="palette" id="palette" aria-label="Recherche">
+    <label class="palette-champ">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="paletteTexte" placeholder="Chercher un jeu ou une page…" autocomplete="off" aria-label="Rechercher">
+      <kbd>Échap</kbd>
+    </label>
+    <ul class="palette-liste" id="paletteListe" role="listbox"></ul>
+  </dialog>
 
-/* =====================================================================
-   4. LA GALAXIE : particules calculées une fois, tournées par le GPU
-   ===================================================================== */
-const galaxie = new THREE.Group(); scene.add(galaxie);
-const matPoints = (taille) => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
-  uniforms: { uTaille: { value: taille * ratio }, uTemps: { value: 0 } },
-  vertexShader: `
-    attribute float aTaille; attribute float aPhase; uniform float uTaille; uniform float uTemps; varying vec3 vCouleur; varying float vScint;
-    void main(){
-      vCouleur = color; vScint = 0.75 + 0.25 * sin(uTemps * (0.6 + aPhase) + aPhase * 30.0);
-      vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      gl_PointSize = uTaille * aTaille * (60.0 / -mv.z);
-      gl_Position = projectionMatrix * mv;
-    }`,
-  fragmentShader: `
-    varying vec3 vCouleur; varying float vScint;
-    void main(){
-      float d = length(gl_PointCoord - 0.5);
-      float a = smoothstep(0.5, 0.0, d); a *= a;
-      gl_FragColor = vec4(vCouleur * vScint, a);
-    }`,
-});
-function galaxieSpirale() {
-  const n = REGLAGES.etoilesGalaxie, R = REGLAGES.rayon, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), tai = new Float32Array(n), pha = new Float32Array(n);
-  const cC = new THREE.Color(REGLAGES.couleurs.coeur), cM = new THREE.Color(REGLAGES.couleurs.milieu), cB = new THREE.Color(REGLAGES.couleurs.bras), cE = new THREE.Color(REGLAGES.couleurs.bord), c = new THREE.Color();
-  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-  for (let i = 0; i < n; i++) {
-    const r = Math.pow(Math.random(), 1.45) * R, t = r / R;
-    const bras = (i % REGLAGES.bras) / REGLAGES.bras * Math.PI * 2;
-    const angle = bras + r * REGLAGES.enroulement;
-    const ecart = Math.pow(Math.random(), 2.2) * (1.4 + r * 0.22);
-    const a2 = Math.random() * Math.PI * 2;
-    pos[i * 3] = Math.cos(angle) * r + Math.cos(a2) * ecart;
-    pos[i * 3 + 1] = gauss() * (2.6 * (1 - t) + 0.35);
-    pos[i * 3 + 2] = Math.sin(angle) * r + Math.sin(a2) * ecart;
-    // couleur : cœur doré, puis cyan, bleu électrique, et touches de violet sur les bords
-    if (t < 0.18) c.copy(cC).lerp(cM, t / 0.18); else if (t < 0.55) c.copy(cM).lerp(cB, (t - 0.18) / 0.37); else c.copy(cB).lerp(cE, Math.min(1, (t - 0.55) / 0.45) * (0.4 + Math.random() * 0.6));
-    if (Math.random() < 0.03) c.set("#FFFFFF");
-    const lum = 0.55 + Math.random() * 0.45; col[i * 3] = c.r * lum; col[i * 3 + 1] = c.g * lum; col[i * 3 + 2] = c.b * lum;
-    tai[i] = (Math.random() < 0.02 ? 2.6 : 0.7 + Math.random() * 0.9) * (1.25 - t * 0.5); pha[i] = Math.random();
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  g.setAttribute("aTaille", new THREE.BufferAttribute(tai, 1)); g.setAttribute("aPhase", new THREE.BufferAttribute(pha, 1));
-  return new THREE.Points(g, matPoints(MOBILE ? 4.6 : 4.2));
-}
-const spirale = galaxieSpirale(); galaxie.add(spirale);
+  <!-- ===== Lecteur de jeu ===== -->
+  <dialog class="lecteur" id="lecteur" aria-labelledby="lecteurTitre">
+    <div class="lecteur-barre">
+      <button class="btn petit" type="button" id="btnFermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>Retour</button>
+      <div class="lecteur-info"><h2 id="lecteurTitre"></h2><p id="lecteurGenre"></p></div>
+      <span class="lecteur-profil" id="lecteurProfil" hidden></span>
+      <div class="lecteur-joueurs" id="lecteurJoueurs" hidden aria-label="Joueurs dans ce jeu"></div>
+      <div class="lecteur-actions">
+        <button class="btn petit" type="button" id="btnRejouer">Recommencer</button>
+        <button class="btn petit masque-mobile" type="button" id="btnPartager">Partager</button>
+        <button class="btn petit" type="button" id="btnSuivant">Jeu suivant</button>
+        <button class="bouton-rond" type="button" id="btnPleinEcran" aria-label="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+    <div class="lecteur-scene" id="scene"><p class="chargement" id="chargement"><span></span>Chargement du jeu…</p></div>
+  </dialog>
 
-// Cœur lumineux : plusieurs halos superposés
-[[34, "#FFE7B5", 0.85], [70, "#FFC98A", 0.35], [140, "#5FE0F2", 0.12]].forEach(([s, couleur, o]) => {
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: couleur, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sp.scale.set(s, s, 1); galaxie.add(sp);
-});
-// Nébuleuses : grands voiles colorés le long des bras
-for (let i = 0; i < 9; i++) {
-  const r = 14 + Math.random() * 40, a = (i % REGLAGES.bras) / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: [REGLAGES.couleurs.bras, REGLAGES.couleurs.bord, REGLAGES.couleurs.milieu][i % 3], transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sp.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); const s = 26 + Math.random() * 30; sp.scale.set(s, s * 0.7, 1); galaxie.add(sp);
-}
-// 10 000 étoiles d'arrière-plan sur une grande sphère
-const fond = (() => {
-  const n = REGLAGES.etoilesFond, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), tai = new Float32Array(n), pha = new Float32Array(n), c = new THREE.Color();
-  for (let i = 0; i < n; i++) {
-    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = 600 + Math.random() * 900, s = Math.sqrt(1 - u * u);
-    pos[i * 3] = Math.cos(th) * s * r; pos[i * 3 + 1] = u * r; pos[i * 3 + 2] = Math.sin(th) * s * r;
-    c.set(["#FFFFFF", "#CFE0FF", "#A9C4FF", "#FFE7C9", "#C9B8FF"][Math.floor(Math.random() * 5)]); const l = 0.35 + Math.random() * 0.65;
-    col[i * 3] = c.r * l; col[i * 3 + 1] = c.g * l; col[i * 3 + 2] = c.b * l; tai[i] = 10 + Math.random() * 22; pha[i] = Math.random();
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  g.setAttribute("aTaille", new THREE.BufferAttribute(tai, 1)); g.setAttribute("aPhase", new THREE.BufferAttribute(pha, 1));
-  const p = new THREE.Points(g, matPoints(1)); scene.add(p); return p;
-})();
+  <!-- ===== Visionneuse d'images ===== -->
+  <dialog class="visionneuse" id="visionneuse" aria-label="Image en grand">
+    <div class="vision-scene"><img id="visionImage" alt=""></div>
+    <div class="vision-barre">
+      <span id="visionCompte"></span><p id="visionLegende"></p>
+      <button class="bouton-rond" type="button" id="visionPrec" aria-label="Image précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg></button>
+      <button class="bouton-rond" type="button" id="visionSuiv" aria-label="Image suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="bouton-rond" type="button" id="visionFermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </dialog>
 
-/* =====================================================================
-   5. PLANÈTES RÉALISTES (océans, géantes gazeuses, lunes, lave, glace, désert)
-   Calculées par shader : relief, nuages animés, atmosphère, anneaux ombrés.
-   ===================================================================== */
-const petit = MOBILE;
-const GLSL_BRUIT = `
-vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}
-vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}
-vec4 perm(vec4 x){return m289(((x*34.)+10.)*x);}
-vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
-float snoise(vec3 v){
-  const vec2 C=vec2(1./6.,1./3.); const vec4 D=vec4(0.,.5,1.,2.);
-  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
-  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
-  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
-  i=m289(i);
-  vec4 p=perm(perm(perm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
-  float n_=.142857142857; vec3 ns=n_*D.wyz-D.xzx;
-  vec4 j=p-49.*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.*x_);
-  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.-abs(x)-abs(y);
-  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
-  vec4 s0=floor(b0)*2.+1.; vec4 s1=floor(b1)*2.+1.; vec4 sh=-step(h,vec4(0.));
-  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
-  vec4 nm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3))); p0*=nm.x; p1*=nm.y; p2*=nm.z; p3*=nm.w;
-  vec4 m=max(.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.); m=m*m;
-  return 105.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
-}
-float fbm(vec3 p,int o){float a=.5,s=0.;for(int i=0;i<7;i++){if(i>=o)break;s+=a*snoise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
-float ridge(vec3 p,int o){float a=.5,s=0.;for(int i=0;i<6;i++){if(i>=o)break;float n=1.-abs(snoise(p));s+=a*n*n;p=p*2.1+vec3(3.3,1.1,7.7);a*=.5;}return s;}
-vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
-float crateres(vec3 p){
-  vec3 i=floor(p),f=fract(p); float h=0.;
-  for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
-    vec3 g=vec3(x,y,z); vec3 o=h3(i+g); if(o.z>.62) continue;
-    float d=length(g+.15+o*.7-f); float r=.14+.3*o.x; float u=d/r;
-    h+=(u<1.?(u*u-1.)*.55*r:0.)+exp(-pow((u-1.)*4.5,2.))*.16*r;
-  }
-  return h;
-}`;
-const GLSL_SOMMETS = `
-varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
-void main(){ vObj=position; vec4 w=modelMatrix*vec4(position,1.); vPosW=w.xyz; vNorW=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`;
-const SOLEIL = new THREE.Vector3(-.72, .38, .58).normalize();
-const OCT = petit ? 4 : 6;
-const lin = (r, g, b) => new THREE.Vector3(r ** 2.2, g ** 2.2, b ** 2.2);
+  <!-- Bouton flottant pour remonter, avec l'anneau de progression -->
+  <button class="haut-flottant" id="hautFlottant" type="button" aria-label="Revenir en haut">
+    <svg class="anneau" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="anneau-plein" cx="24" cy="24" r="21"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
 
-const matPlanete = () => new THREE.ShaderMaterial({
-  transparent: true,
-  uniforms: { uType: { value: 0 }, uSeed: { value: 0 }, uTime: { value: 0 }, uFade: { value: 0 }, uR: { value: 1 }, uSun: { value: SOLEIL },
-    uC1: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() }, uC3: { value: new THREE.Vector3() }, uC4: { value: new THREE.Vector3() }, uAtmo: { value: new THREE.Vector3() }, uAtmoK: { value: 1 } },
-  vertexShader: GLSL_SOMMETS,
-  fragmentShader: `
-  uniform int uType; uniform float uSeed,uTime,uFade,uR,uAtmoK; uniform vec3 uSun,uC1,uC2,uC3,uC4,uAtmo;
-  varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
-  ${GLSL_BRUIT}
-  vec3 relief(vec3 N,vec3 P,float h){ vec3 dx=dFdx(P),dy=dFdy(P); float hx=dFdx(h),hy=dFdy(h); vec3 r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g); }
-  void main(){
-    const int O=${OCT};
-    vec3 p=normalize(vObj); vec3 q=p+uSeed; float lat=p.y;
-    vec3 alb; float h=0.,spec=0.,brill=40.,limbe=0.; vec3 nuit=vec3(0.),feu=vec3(0.);
-    if(uType==0){ // monde océan : continents, reliefs, glaces, villes la nuit
-      vec3 w=q*1.7; w+=.4*vec3(fbm(w+3.1,3),fbm(w+7.7,3),fbm(w+1.3,3));
-      float e=fbm(w,O)+.06; float terre=smoothstep(0.,.025,e);
-      float hum=fbm(q*3.1+5.,4)*.5+.5;
-      vec3 mer=mix(uC1*.45,uC1,smoothstep(-.35,0.,e)); mer=mix(mer,uC2,smoothstep(-.05,0.,e)*.7);
-      vec3 sol=mix(uC3,uC4,smoothstep(.38,.62,hum)); sol=mix(sol,vec3(.18,.15,.12),smoothstep(.18,.34,e)); sol=mix(sol,vec3(.85,.87,.9),smoothstep(.36,.46,e));
-      float glace=smoothstep(.74,.8,abs(lat)+fbm(q*4.,3)*.09);
-      alb=mix(mer,sol,terre); alb=mix(alb,vec3(.86,.9,.94),glace);
-      h=terre*max(e,0.)*.9+fbm(q*14.,3)*.02*terre; spec=(1.-terre)*(1.-glace)*.35; brill=90.;
-      nuit=vec3(1.,.62,.28)*terre*(1.-glace)*smoothstep(.7,.9,fbm(q*30.,3)*.5+.5)*smoothstep(.35,.65,hum)*1.1;
-    } else if(uType==1){ // géante gazeuse : bandes, turbulences, grande tache
-      float tw=fbm(vec3(p.x*2.,lat*7.,p.z*2.)+uSeed+vec3(uTime*.012,0.,0.),O);
-      float yy=lat+tw*.055+fbm(q*1.4,3)*.03;
-      float b=sin(yy*15.+uSeed)*.5+.5, b2=sin(yy*37.+uSeed*2.3)*.5+.5, b3=fbm(vec3(p.x*1.2,yy*55.,p.z*1.2),4)*.5+.5;
-      alb=mix(uC1,uC2,smoothstep(.25,.75,b)); alb=mix(alb,uC3,smoothstep(.55,.95,b2)*.55); alb=mix(alb,uC2*.7,smoothstep(.5,.85,b3)*.3);
-      vec3 sc=normalize(vec3(sin(uSeed)*.8,-.3,cos(uSeed)*.8)); vec3 dv=(p-sc)*vec3(1.,2.1,1.); float d=length(dv);
-      float ang=atan(dv.y,dv.x)+d*18.; float tache=smoothstep(.2,.04,d);
-      alb=mix(alb,uC4*(.85+.25*sin(ang*3.)),tache*.85); alb=mix(alb,uC3,smoothstep(.17,.21,d)*smoothstep(.27,.21,d)*.5);
-      h=b3*.12; limbe=1.;
-    } else if(uType==2){ // lune : cratères sur trois échelles, mers sombres
-      float c=crateres(q*3.)+crateres(q*7.+11.)*.55+crateres(q*16.+3.)*.3;
-      float n=fbm(q*4.,O); float mers=smoothstep(.05,.35,fbm(q*1.3+2.,3));
-      alb=mix(uC1,uC2,n*.5+.5); alb=mix(alb,uC3,mers*.65); alb*=.8+c*.9;
-      h=c*1.4+n*.08;
-    } else if(uType==3){ // lave : croûte fissurée qui rougeoie
-      float n=fbm(q*2.5,O); float r=ridge(q*2.2,4); float fis=smoothstep(.68,.93,r); float c=crateres(q*4.);
-      alb=mix(uC1,uC2,n*.5+.5)*(.8+c*.6); alb*=1.-fis*.85;
-      float pouls=.7+.3*sin(uTime*1.1+n*7.);
-      feu=mix(uC3,uC4,smoothstep(.85,1.,r))*fis*2.6*pouls; h=-fis*.35+n*.12+c*.7;
-    } else if(uType==4){ // glace : banquise striée de failles bleues
-      float n=fbm(q*2.,O); float r=ridge(q*3.,5); float f=smoothstep(.78,.97,r);
-      alb=mix(uC1,uC2,n*.5+.5); alb=mix(alb,uC3,f*.75); alb*=.82; spec=.12; brill=60.; h=n*.18-f*.28;
-    } else { // désert rouille : canyons, cratères, calottes
-      vec3 w=q*1.6; float n=fbm(w+.35*fbm(w*2.,3),O); float can=smoothstep(.8,.97,ridge(q*2.6+5.,4));
-      float c=crateres(q*5.)+crateres(q*11.)*.4;
-      alb=mix(uC1,uC2,smoothstep(-.3,.4,n)); alb=mix(alb,uC3,smoothstep(.2,.6,n)*.5); alb*=1.-can*.45; alb*=.88+c*.5;
-      float cal=smoothstep(.87,.91,abs(lat)+n*.05); alb=mix(alb,vec3(.85,.83,.8),cal);
-      h=n*.35-can*.3+c;
-    }
-    vec3 N0=normalize(vNorW); vec3 N=relief(N0,vPosW,h*uR*.06);
-    vec3 V=normalize(cameraPosition-vPosW); vec3 L=normalize(uSun);
-    float g=dot(N0,L); float jour=smoothstep(-.06,.2,g);
-    float dif=max(dot(N,L),0.)*jour;
-    vec3 col=alb*(dif*1.08*vec3(1.,.96,.9)+vec3(.005,.008,.016));
-    vec3 H=normalize(L+V); col+=spec*pow(max(dot(N,H),0.),brill)*jour*vec3(1.,.9,.75)*.55;
-    col+=nuit*(1.-smoothstep(-.2,.02,g))+feu;
-    if(limbe>0.) col*=mix(.45,1.,pow(max(dot(N0,V),0.),.45));
-    float fr=pow(1.-max(dot(N0,V),0.),2.6);
-    col+=uAtmo*fr*smoothstep(-.35,.45,g)*uAtmoK*.55;
-    gl_FragColor=vec4(col,uFade);
-  }`,
-});
-const matNuages = () => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false,
-  uniforms: { uSeed: { value: 0 }, uTime: { value: 0 }, uFade: { value: 0 }, uSun: { value: SOLEIL }, uK: { value: 1 } },
-  vertexShader: GLSL_SOMMETS,
-  fragmentShader: `uniform float uSeed,uTime,uFade,uK; uniform vec3 uSun; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
-  ${GLSL_BRUIT}
-  void main(){
-    vec3 p=normalize(vObj)*2.3+uSeed+vec3(uTime*.006,0.,0.);
-    vec3 w=p+.55*vec3(fbm(p*1.4,3),fbm(p*1.4+4.,3),fbm(p*1.4+9.,3));
-    float c=fbm(w,${Math.min(OCT, 5)})*.5+.5; c+=pow(max(0.,snoise(p*.7+2.)),2.)*.15;
-    float a=smoothstep(.52,.8,c)*uFade*uK;
-    vec3 N=normalize(vNorW); float l=dot(N,normalize(uSun));
-    vec3 col=vec3(.95)*(max(l,0.)*1.0+.008)*smoothstep(-.1,.25,l);
-    gl_FragColor=vec4(col,a*smoothstep(-.35,.1,l)*.95+a*.05);
-  }`,
-});
-const matAtmo = () => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
-  uniforms: { uFade: { value: 0 }, uSun: { value: SOLEIL }, uAtmo: { value: new THREE.Vector3() }, uK: { value: 1 } },
-  vertexShader: GLSL_SOMMETS,
-  fragmentShader: `uniform float uFade,uK; uniform vec3 uSun,uAtmo; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
-  void main(){
-    vec3 N=normalize(vNorW); vec3 V=normalize(cameraPosition-vPosW);
-    float i=pow(smoothstep(0.,.3,-dot(N,V)),2.2);
-    float l=smoothstep(-.45,.55,dot(N,normalize(uSun)));
-    gl_FragColor=vec4(uAtmo*i*l*uK*uFade*.85,1.);
-  }`,
-});
-const matAnneau = () => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  uniforms: { uSeed: { value: 0 }, uFade: { value: 0 }, uSun: { value: SOLEIL }, uIn: { value: 1 }, uOut: { value: 2 }, uR: { value: 1 }, uCentre: { value: new THREE.Vector3() },
-    uC1: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() } },
-  vertexShader: GLSL_SOMMETS,
-  fragmentShader: `uniform float uSeed,uFade,uIn,uOut,uR; uniform vec3 uSun,uCentre,uC1,uC2; varying vec3 vObj; varying vec3 vPosW; varying vec3 vNorW;
-  ${GLSL_BRUIT}
-  void main(){
-    float t=(length(vObj.xy)-uIn)/(uOut-uIn);
-    float d=.55+.3*snoise(vec3(t*26.,uSeed,0.))+.15*snoise(vec3(t*90.,uSeed*2.,1.));
-    d*=.75+.25*sin(t*210.+uSeed);
-    d*=smoothstep(.02,.05,abs(t-.63)); d*=mix(.35,1.,smoothstep(.0,.25,t));
-    d*=smoothstep(0.,.03,t)*smoothstep(1.,.93,t);
-    vec3 col=mix(uC1,uC2,snoise(vec3(t*12.,uSeed+5.,2.))*.5+.5);
-    vec3 L=normalize(uSun); vec3 oc=vPosW-uCentre; float b=dot(oc,L); float perp=sqrt(max(dot(oc,oc)-b*b,0.));
-    float ombre=b<0.?smoothstep(uR*.9,uR*1.03,perp):1.;
-    col*=.06+.85*ombre;
-    gl_FragColor=vec4(col,clamp(d,0.,1.)*.92*uFade);
-  }`,
-});
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-// Familles de planètes et leurs palettes
-
-const sortie = (m, soleil) => { m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, "  #include <colorspace_fragment>\n}"); m.uniforms.uSun = { value: soleil }; return m; };
-// Les apparences : chaque planète est différente (ajoute les tiennes ici)
-const APPARENCES = {
-  ocean_vert:    { type: 0, nuages: 1, atmo: lin(.42, .66, 1), atmoK: 1.1, pal: [lin(.04, .14, .28), lin(.08, .36, .46), lin(.64, .52, .34), lin(.2, .32, .14)] },
-  gaz_casino:    { type: 1, anneau: true, atmo: lin(1, .6, .5), atmoK: .5, pal: [lin(.62, .12, .16), lin(.35, .06, .1), lin(.95, .78, .45), lin(.98, .86, .6)] },
-  lune_nuit:     { type: 2, atmo: lin(.55, .45, 1), atmoK: .4, pal: [lin(.34, .36, .44), lin(.58, .6, .68), lin(.15, .16, .22), lin(0, 0, 0)] },
-  lave_alien:    { type: 3, atmo: lin(.4, 1, .3), atmoK: .55, pal: [lin(.05, .07, .05), lin(.12, .16, .1), lin(.25, 1, .15), lin(.75, 1, .5)] },
-  gaz_biere:     { type: 1, atmo: lin(.95, .8, .6), atmoK: .55, pal: [lin(.8, .68, .52), lin(.56, .37, .24), lin(.94, .88, .78), lin(.72, .3, .16)] },
-  glace_rose:    { type: 4, atmo: lin(1, .7, .85), atmoK: .8, pal: [lin(.86, .72, .8), lin(.98, .9, .95), lin(.62, .28, .48), lin(0, 0, 0)] },
-  desert_ocre:   { type: 5, nuages: .25, atmo: lin(1, .8, .5), atmoK: .45, pal: [lin(.62, .42, .16), lin(.85, .68, .36), lin(.95, .85, .6), lin(0, 0, 0)] },
-  neptune:       { type: 1, atmo: lin(.45, .7, 1), atmoK: .9, pal: [lin(.24, .44, .8), lin(.13, .26, .62), lin(.55, .74, .96), lin(.07, .12, .36)] },
-  terre:         { type: 0, nuages: 1, atmo: lin(.4, .65, 1), atmoK: 1.2, pal: [lin(.03, .17, .18), lin(.1, .44, .4), lin(.58, .42, .32), lin(.32, .36, .18)] },
-  glace_anneaux: { type: 4, anneau: true, atmo: lin(.62, .82, 1), atmoK: .8, pal: [lin(.7, .78, .85), lin(.92, .95, .98), lin(.22, .44, .62), lin(0, 0, 0)] },
-  saturne_or:    { type: 1, anneau: true, atmo: lin(.95, .8, .6), atmoK: .5, pal: [lin(.86, .78, .6), lin(.7, .58, .4), lin(.96, .91, .8), lin(.62, .48, .3)] },
-  mars:          { type: 5, atmo: lin(.95, .58, .38), atmoK: .45, pal: [lin(.5, .22, .12), lin(.74, .44, .26), lin(.86, .64, .44), lin(0, 0, 0)] },
-};
-const ORDRE_APPARENCES = ["ocean_vert", "gaz_casino", "lune_nuit", "lave_alien", "gaz_biere", "glace_rose", "desert_ocre", "neptune", "mars", "terre"];
-const geoSphere = new THREE.SphereGeometry(1, MOBILE ? 64 : 96, MOBILE ? 40 : 64);
-const geoCible = new THREE.SphereGeometry(1, 16, 10);
-function creerPlanete(nom, graine) {
-  const app = APPARENCES[nom] || APPARENCES.terre, soleil = new THREE.Vector3(-.6, .45, .65).normalize();
-  const groupe = new THREE.Group(), incl = new THREE.Group(); groupe.add(incl);
-  const corps = new THREE.Mesh(geoSphere, sortie(matPlanete(), soleil)); incl.add(corps);
-  const u = corps.material.uniforms; u.uType.value = app.type; u.uSeed.value = graine; u.uFade.value = 1; u.uAtmoK.value = app.atmoK; u.uAtmo.value.copy(app.atmo);
-  [u.uC1, u.uC2, u.uC3, u.uC4].forEach((c, i) => c.value.copy(app.pal[i]));
-  let nuages = null;
-  if (app.nuages) { nuages = new THREE.Mesh(geoSphere, sortie(matNuages(), soleil)); nuages.scale.setScalar(1.012); Object.assign(nuages.material.uniforms, {}); nuages.material.uniforms.uSeed.value = graine * 1.7; nuages.material.uniforms.uK.value = app.nuages; nuages.material.uniforms.uFade.value = 1; incl.add(nuages); }
-  const atmo = new THREE.Mesh(geoSphere, sortie(matAtmo(), soleil)); atmo.scale.setScalar(app.type === 1 ? 1.035 : 1.06); atmo.material.uniforms.uAtmo.value.copy(app.atmo); atmo.material.uniforms.uK.value = app.atmoK; atmo.material.uniforms.uFade.value = 1; if (app.atmoK) groupe.add(atmo);
-  let anneau = null;
-  if (app.anneau) { anneau = new THREE.Mesh(new THREE.RingGeometry(1.35, 2.35, 160, 1), sortie(matAnneau(), soleil)); anneau.rotation.x = -Math.PI / 2; const a = anneau.material.uniforms; a.uIn.value = 1.35; a.uOut.value = 2.35; a.uSeed.value = graine; a.uC1.value.copy(app.pal[0]); a.uC2.value.copy(app.pal[2]); a.uFade.value = 1; incl.add(anneau); }
-  incl.rotation.set((graine % 1 - .5) * .7, 0, ((graine * 7.3) % 1 - .5) * .6 + (anneau ? .35 : 0));
-  return { groupe, incl, corps, nuages, atmo, anneau, soleil };
-}
-
-/* =====================================================================
-   6. LES ASTRES : un jeu = une planète en orbite ; les pages = grandes planètes fixes en haut
-   ---------------------------------------------------------------------
-   Taille selon le nombre de parties : les plus jouées sont les plus grosses,
-   donc les plus lourdes, et tournent plus lentement autour du cœur.
-   ===================================================================== */
-const astres = [];
-const sceneHaut = new THREE.Scene();                 // les pages, posées au-dessus de la galaxie
-const camHaut = new THREE.PerspectiveCamera(30, 1, 0.1, 400); camHaut.position.set(0, 0, 40);
-function creerAstre(d, type, R, graine) {
-  const pl = creerPlanete(d.planete, graine);
-  const couleur = new THREE.Color(d.couleur || "#F2CF8A");
-  // halo discret pour retrouver la planète de loin
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: couleur, transparent: true, opacity: type === "jeu" ? .32 : .18, blending: THREE.AdditiveBlending, depthWrite: false }));
-  halo.scale.setScalar(5.2); pl.groupe.add(halo); halo.renderOrder = -1;
-  // anneau de sélection, toujours face à la caméra
-  const anneau = new THREE.Mesh(new THREE.RingGeometry(type === "jeu" ? 2.05 : 2.6, type === "jeu" ? 2.13 : 2.66, 96), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-  pl.groupe.add(anneau);
-  // zone cliquable plus large (facile à toucher au doigt)
-  const cible = new THREE.Mesh(geoCible, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
-  cible.scale.setScalar(MOBILE ? 2.6 : 2); pl.groupe.add(cible);
-  pl.groupe.scale.setScalar(R);
-  (type === "jeu" ? galaxie : sceneHaut).add(pl.groupe);
-  const etiquette = document.createElement("div"); etiquette.className = "etiquette" + (type === "page" ? " page" : ""); etiquette.innerHTML = `<b></b><small></small>`;
-  etiquette.querySelector("b").textContent = d.titre; etiquette.querySelector("small").textContent = d.tag || "";
-  document.getElementById("etiquettes").appendChild(etiquette);
-  const a = { donnees: d, type, R, groupe: pl.groupe, pl, halo, anneau, cible, etiquette, survol: 0, couleur: d.couleur || "#F2CF8A", spin: (0.18 + ((graine * 0.6180339) % 1) * 0.55) / Math.sqrt(R) * (graine % 2 > 1 ? -1 : 1) };  // chaque planète tourne sur elle-même à sa propre vitesse
-  cible.userData.astre = a; astres.push(a); return a;
-}
-function placerAstres(liste, parties) {
-  // taille de 4,2 à 6,6 selon la part des parties ; tout le monde à égalité tant qu'il n'y a pas de données
-  const max = Math.max(0, ...liste.map((p) => parties[p.id] || 0));
-  liste.forEach((p, i) => {
-    const part = max ? Math.sqrt((parties[p.id] || 0) / max) : .45;
-    const R = 4.2 + part * 2.4;   // même un jeu jamais ouvert reste une grosse planète
-    const bras = i % REGLAGES.bras, r = 18 + (i / Math.max(1, liste.length - 1)) * (REGLAGES.rayon - 6);   // orbites bien espacées : les grosses planètes ne se touchent pas
-    const angle = bras / REGLAGES.bras * Math.PI * 2 + r * REGLAGES.enroulement + i * 2.39996;  // réparties tout autour du cœur
-    const a = creerAstre({ ...p, planete: p.planete || ORDRE_APPARENCES[i % ORDRE_APPARENCES.length], parties: parties[p.id] || 0 }, "jeu", R, 3.1 + i * 7.77);
-    // orbite autour du cœur : plus la planète est lourde, plus elle est lente
-    // vitesse propre à chaque planète : plus elle est lourde et loin du cœur, plus elle est lente, plus un petit écart unique
-    const unique = 0.75 + ((i * 0.6180339 + 0.31) % 1) * 0.6;
-    // chaque orbite a son sens (certaines tournent à l'envers), son inclinaison et sa vitesse
-    const sens = [1, -1, 1, 1, -1, 1, -1, -1, 1, -1][i % 10];
-    a.orbite = { r, angle, y: (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.6), incl: 0.08 + ((i * 0.381966 + 0.2) % 1) * 0.32, noeud: i * 1.7,
-      vitesse: sens * 0.26 / Math.pow(R / 4.2, 1.2) * Math.pow(18 / r, 0.5) * unique };
-  });
-}
-// Les pages en haut de l'écran : grandes, immobiles, elles tournent seulement sur elles-mêmes
-function placerHaut() {
-  const h = 2 * camHaut.position.z * Math.tan(THREE.MathUtils.degToRad(camHaut.fov / 2)), w = h * camHaut.aspect;
-  const hautes = astres.filter((a) => a.type === "page"), n = hautes.length;
-  const R = Math.min(2.25, w / (MOBILE && camHaut.aspect < 1 ? 9.5 : 16), h * .085);
-  const ecart = Math.min(R * 4.4, w / (n + .4));
-  hautes.forEach((a, i) => { a.R = R; a.groupe.scale.setScalar(R); a.groupe.position.set((i - (n - 1) / 2) * ecart, h / 2 - R * (camHaut.aspect < 1 ? 2.1 : 1.75) - h * .06, 0); });
-}
-
-/* =====================================================================
-   7. INTERFACE : barre de navigation, carte, survol
-   ===================================================================== */
-const $ = (id) => document.getElementById(id);
-const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let contact = { email: "", telephone: "", reseaux: "" };
-function remplirBarre() {
-  const jeux = astres.filter((a) => a.type === "jeu");
-  // La barre du bas ne montre que les jeux ; les pages sont dans le menu planète en haut à droite
-  $("liste").innerHTML = jeux.map((a) => `<button class="nav-astre" type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i>${esc(a.donnees.titre)}</button>`).join("");
-  $("menu-pages").innerHTML = `<label class="menu-recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Chercher un jeu" autocomplete="off" aria-label="Chercher un jeu"></label><div id="resultats" class="resultats"></div>`
-    + pagesMenu.map((a, i) => `<button type="button" data-page="${i}" style="--c:${a.couleur}"><i></i><span><b>${esc(a.donnees.titre)}</b><small>${esc(a.donnees.tag)}</small></span></button>`).join("");
-  $("recherche").addEventListener("input", (e) => {
-    const t = e.target.value.trim().toLowerCase();
-    $("resultats").innerHTML = !t ? "" : jeux.filter((a) => (a.donnees.titre + " " + a.donnees.tag).toLowerCase().includes(t)).slice(0, 5)
-      .map((a) => `<button type="button" data-astre="${astres.indexOf(a)}" style="--c:${a.couleur}"><i></i><span><b>${esc(a.donnees.titre)}</b><small>${esc(a.donnees.tag)}</small></span></button>`).join("") || `<p class="vide">Aucun jeu ne correspond</p>`;
-  });
-}
-function menuPages(ouvrir) { $("menu-pages").hidden = !ouvrir; $("b-planete").setAttribute("aria-expanded", String(ouvrir)); }
-$("b-planete").addEventListener("click", (e) => { e.stopPropagation(); menuPages($("menu-pages").hidden); });
-$("menu-pages").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-astre], [data-page]"); if (!b) return;
-  menuPages(false);
-  const pg = b.dataset.page !== undefined ? pagesMenu[+b.dataset.page] : null;
-  // les outils (Kickoff du midi) s'ouvrent en plein écran, avec un bouton pour revenir à la galaxie
-  if (pg && pg.donnees.pleinEcran) { lancerJeu(pg.donnees.lien, true); return; }
-  choisir(pg || astres[+b.dataset.astre]);
-});
-addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu-planete")) menuPages(false); });
-$("liste").addEventListener("click", (e) => { const b = e.target.closest("[data-astre]"); if (b) choisir(astres[+b.dataset.astre]); });
-$("b-ensemble").addEventListener("click", () => vueEnsemble());
-addEventListener("keydown", (e) => { if (e.key === "Escape") { menuPages(false); vueEnsemble(); } });
-
-const icone = { jouer: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`, fermer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>` };
-function ouvrirCarte(a) {
-  const d = a.donnees, carte = $("carte"); carte.style.setProperty("--c", a.couleur);
-  let corps;
-  if (a.type === "jeu") {
-    corps = `<div class="visuel">${d.image ? `<img src="${esc(d.image)}" alt="">` : ""}<button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
-      <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(d.titre)}</h2>${d.accroche ? `<p class="accroche">${esc(d.accroche)}</p>` : ""}<p>${esc(d.description)}</p>
-      <div class="infos">${d.joueurs ? `<div><small>Joueurs</small><b>${esc(d.joueurs)}</b></div>` : ""}${d.duree ? `<div><small>Durée</small><b>${esc(d.duree)}</b></div>` : ""}${d.parties ? `<div><small>Parties lancées</small><b>${d.parties.toLocaleString("fr-FR")}</b></div>` : ""}</div>
-      ${d.technos?.length ? `<div class="technos">${d.technos.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
-      <div class="actions"><a class="jouer" href="${esc(d.lien)}">${icone.jouer}Jouer</a></div></div>`;
-  } else if (d.id === "reglages") {
-    const choix = (cle, titre, aide, options) => `<fieldset class="reglage"><legend>${titre}</legend><p>${aide}</p><div class="segments">${options.map(([v, t]) => `<button type="button" data-pref="${cle}" data-val="${v}" aria-pressed="${PREF[cle] === v}">${t}</button>`).join("")}</div></fieldset>`;
-    corps = `<div class="volet-tete"><div><span class="tag">${esc(d.tag)}</span><h2>Réglages</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
-      <div class="corps reglages-galaxie">
-        ${choix("mouvement", "Mouvement des planètes", "La vitesse des orbites et de la rotation de la galaxie.", [["pause", "À l'arrêt"], ["lent", "Lent"], ["normal", "Normal"], ["rapide", "Rapide"]])}
-        ${choix("noms", "Noms des jeux", "Afficher le nom au survol, ou en permanence sous chaque planète.", [["survol", "Au survol"], ["toujours", "Toujours"]])}
-        ${choix("camera", "Caméra", "Laisser la vue tourner doucement toute seule quand tu ne touches à rien.", [["fixe", "Fixe"], ["tourne", "Tourne seule"]])}
-        ${choix("qualite", "Qualité de la 3D", "Légère pour les petits appareils, haute pour un écran puissant. Recharge la galaxie.", [["auto", "Auto"], ["legere", "Légère"], ["haute", "Haute"]])}
-        <div class="actions"><button class="secondaire" type="button" data-pref-defaut>Remettre par défaut</button></div>
-      </div>`;
-  } else if (d.id === "contact") {
-    const res = String(contact.reseaux || "").split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[1]);
-    corps = `<div class="visuel" style="aspect-ratio:3/1"><button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
-      <div class="corps"><span class="tag">${esc(d.tag)}</span><h2>${esc(contact.titre || "Restons en contact")}</h2><p>${esc(contact.texte || "Une idée de jeu, un bug, un record ? Écris-moi.")}</p>
-      <div class="contact-liens">${contact.email ? `<a href="mailto:${esc(contact.email)}"><div><small>E-mail</small><b>${esc(contact.email)}</b></div></a>` : ""}${res.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><div><small>Réseau</small><b>${esc(n)}</b></div></a>`).join("")}</div></div>`;
-  } else {
-    // Compte et classements : le contenu s'affiche directement dans le volet, sans quitter la galaxie
-    corps = `<div class="volet-tete"><div><span class="tag">${esc(d.tag)}</span><h2>${esc(d.titre)}</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">${icone.fermer}</button></div>
-      <div class="volet-cadre"><span class="volet-attente">Chargement…</span><iframe title="${esc(d.titre)}" src="${esc(d.lien)}" onload="this.classList.add('pret')"></iframe></div>`;
-  }
-  carte.classList.toggle("volet", a.type === "page" && d.id !== "contact");
-  carte.classList.toggle("sans-tete", d.id === "objectifs");
-  carte.innerHTML = corps; carte.classList.add("ouverte"); carte.setAttribute("aria-hidden", "false");
-  carte.querySelector(".jouer, [data-fermer]")?.focus({ preventScroll: true });
-}
-function fermerCarte() { const c = $("carte"); c.classList.remove("ouverte"); c.setAttribute("aria-hidden", "true"); }
-$("carte").addEventListener("click", (e) => { if (e.target.closest("[data-fermer]")) vueEnsemble(); });
-// Réglages : appliqués tout de suite et gardés sur l'appareil
-function appliquerPref() {
-  try { localStorage.setItem("bs-galaxie-reglages", JSON.stringify(PREF)); } catch {}
-  controls.autoRotate = PREF.camera === "tourne" && PREF.mouvement !== "pause"; controls.autoRotateSpeed = 0.35;
-}
-$("carte").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-pref]"), defaut = e.target.closest("[data-pref-defaut]");
-  if (!b && !defaut) return;
-  const avant = PREF.qualite;
-  if (defaut) PREF = { ...PREF_DEFAUT }; else PREF[b.dataset.pref] = b.dataset.val;
-  appliquerPref();
-  if (PREF.qualite !== avant) { location.reload(); return; }
-  $("carte").querySelectorAll("[data-pref]").forEach((x) => x.setAttribute("aria-pressed", String(PREF[x.dataset.pref] === x.dataset.val)));
-});
-appliquerPref();
-// Messages du volet (compte, classements) : un jeu à lancer, une planète à montrer, ou retour à la galaxie
-addEventListener("message", (e) => {
-  if (e.origin !== location.origin || e.data?.type !== "bs-galaxie") return;
-  const jeu = (id) => astres.find((x) => x.type === "jeu" && x.donnees.id === id);
-  if (e.data.quitter) quitterJeu();
-  else if (e.data.jouer) { const a = jeu(e.data.jouer); lancerJeu(a ? a.donnees.lien : "classique.html?mode=jeu#jouer-" + encodeURIComponent(e.data.jouer)); }
-  else if (e.data.astre && jeu(e.data.astre)) choisir(jeu(e.data.astre));
-  else vueEnsemble();
-});
-
-/* =====================================================================
-   8. CAMÉRA : transitions douces vers un astre ou la vue d'ensemble
-   ===================================================================== */
-let transition = null, focus = null, rotationActive = true;
-const facile = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-function voler(versPos, versCible, duree, fin) {
-  transition = { dePos: camera.position.clone(), deCible: controls.target.clone(), versPos, versCible, t: 0, duree: Math.max(0.001, duree), fin };
-  controls.enabled = false;
-}
-function choisir(a) {
-  document.querySelectorAll(".nav-astre").forEach((b) => b.classList.toggle("actif", astres[+b.dataset.astre] === a));
-  if (a.type === "page") { focus = a; fermerCarte(); setTimeout(() => ouvrirCarte(a), 120); return; }
-  focus = a; rotationActive = false; fermerCarte();
-  const p = a.groupe.getWorldPosition(new THREE.Vector3());
-  // la caméra se place un peu en retrait et au-dessus, en gardant le cœur de la galaxie en arrière-plan
-  // la planète est éclairée par le cœur : la caméra se place côté jour, en trois-quarts
-  const versCoeur = new THREE.Vector3(-p.x, 0, -p.z).normalize(); if (!versCoeur.lengthSq()) versCoeur.set(0, 0, 1);
-  const cote = new THREE.Vector3(-versCoeur.z, 0, versCoeur.x);
-  const dehors = versCoeur.clone().multiplyScalar(0.55).addScaledVector(cote, 0.85).normalize();
-  const recul = 8 + a.R * 6;
-  const pos = p.clone().addScaledVector(dehors, recul).add(new THREE.Vector3(0, recul * 0.32, 0));
-  // sur ordinateur, on décale la cible pour laisser la place à la carte à droite
-  const cible = p.clone();
-  if (!MOBILE) { const droite = new THREE.Vector3().subVectors(pos, p).cross(new THREE.Vector3(0, 1, 0)).normalize(); cible.addScaledVector(droite, -recul * 0.32); pos.addScaledVector(droite, -recul * 0.32); }
-  else cible.y -= recul * 0.55;
-  voler(pos, cible, REGLAGES.dureeTransition, () => ouvrirCarte(a));
-}
-function vueEnsemble() {
-  focus = null; fermerCarte(); document.querySelectorAll(".nav-astre").forEach((b) => b.classList.remove("actif"));
-  voler(vueDepart.pos.clone(), vueDepart.cible.clone(), REGLAGES.dureeTransition, () => { rotationActive = true; });
-}
-
-/* =====================================================================
-   9. SURVOL ET CLIC (souris et tactile)
-   ===================================================================== */
-const rayon = new THREE.Raycaster(), pointeur = new THREE.Vector2(), appui = { x: 0, y: 0, t: 0 };
-let survole = null, pointeurBouge = false;
-canvas.addEventListener("pointermove", (e) => { pointeur.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointeurBouge = true; });
-canvas.addEventListener("pointerdown", (e) => { appui.x = e.clientX; appui.y = e.clientY; appui.t = performance.now(); $("aide").style.opacity = 0; });
-canvas.addEventListener("pointerup", (e) => {
-  if (Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || performance.now() - appui.t > 600) return;
-  pointeur.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  const a = toucher(); if (a) choisir(a); else if (focus) vueEnsemble();
-});
-canvas.addEventListener("pointerleave", () => { pointeurBouge = false; survole = null; });
-function toucher() {
-  rayon.setFromCamera(pointeur, camera);
-  const hits = rayon.intersectObjects(astres.filter((a) => a.type === "jeu").map((a) => a.cible), false);
-  return hits.length ? hits[0].object.userData.astre : null;
-}
-
-/* =====================================================================
-   10. BOUCLE D'ANIMATION (60 images par seconde)
-   ===================================================================== */
-const horloge = new THREE.Clock(), v = new THREE.Vector3(), demi = { l: 0, h: 0 };
-let tempsTotal = 0, moyenne = 16, mesures = 0, opaciteHaut = 1;
-function taille() {
-  const l = innerWidth, h = innerHeight; renderer.setSize(l, h, false); camera.aspect = l / h; camera.updateProjectionMatrix(); demi.l = l / 2; demi.h = h / 2;
-  camera.fov = l < h ? 66 : MOBILE ? 60 : 52; camera.updateProjectionMatrix();
-  camHaut.aspect = l / h; camHaut.updateProjectionMatrix(); 
-}
-addEventListener("resize", taille); taille();
-{ const l = document.getElementById("liste"), majFondu = () => { l.classList.toggle("fg", l.scrollLeft > 4); l.classList.toggle("fd", l.scrollLeft + l.clientWidth < l.scrollWidth - 4); };
-  l.addEventListener("scroll", majFondu, { passive: true }); addEventListener("resize", majFondu); new MutationObserver(majFondu).observe(l, { childList: true }); majFondu(); }
-
-function boucle() {
-  const dt = Math.min(horloge.getDelta(), 0.05); tempsTotal += dt;
-  // performances : si l'appareil peine, on baisse la résolution une fois pour rester fluide
-  moyenne = moyenne * 0.95 + dt * 1000 * 0.05; mesures++;
-  if (PREF.qualite === "auto" && mesures > 120 && moyenne > 24 && ratio > 1) { ratio = 1; renderer.setPixelRatio(1); taille(); spirale.material.uniforms.uTaille.value = (MOBILE ? 4.6 : 4.2); mesures = 0; }
-  if (rotationActive) galaxie.rotation.y += REGLAGES.vitesse * VITESSES[PREF.mouvement] * dt;
-  fond.rotation.y += REGLAGES.vitesse * 0.15 * dt;
-  spirale.material.uniforms.uTemps.value = tempsTotal; fond.material.uniforms.uTemps.value = tempsTotal;
-
-  if (transition) {
-    transition.t += dt / transition.duree; const k = facile(Math.min(1, transition.t));
-    camera.position.lerpVectors(transition.dePos, transition.versPos, k); controls.target.lerpVectors(transition.deCible, transition.versCible, k);
-    if (transition.t >= 1) { const f = transition.fin; transition = null; controls.enabled = true; f && f(); }
-  }
-  controls.update();
-
-  // survol (une fois par image au maximum)
-  if (pointeurBouge && !transition && matchMedia("(hover: hover)").matches) { survole = toucher(); canvas.classList.toggle("survol", !!survole); }
-  const enMouvement = !focus || focus.type === "page";
-  for (const a of astres) {
-    const actif = a === survole || a === focus, jeu = a.type === "jeu";
-    a.survol += ((actif ? 1 : 0) - a.survol) * Math.min(1, dt * 8);
-    // orbite autour du cœur (les grosses planètes, plus lourdes, vont moins vite)
-    // toutes les planètes restent en mouvement ; seule celle qu'on regarde s'arrête pour la visite
-    if (jeu && a !== focus) a.orbite.angle += a.orbite.vitesse * VITESSES[PREF.mouvement] * dt;
-    if (jeu) {
-      // orbite inclinée : le cercle est penché de « incl » autour d'un axe propre à la planète
-      const o = a.orbite, x = Math.cos(o.angle) * o.r, z = Math.sin(o.angle) * o.r, cn = Math.cos(o.noeud), sn = Math.sin(o.noeud);
-      const u = x * cn + z * sn, w = -x * sn + z * cn, h = w * Math.sin(o.incl);
-      a.groupe.position.set(u * cn - w * Math.cos(o.incl) * sn, o.y + h, u * sn + w * Math.cos(o.incl) * cn);
-    }
-    a.groupe.scale.setScalar(a.R * (1 + a.survol * (jeu ? 0.22 : 0.08)));
-    // rotation sur elle-même, nuages et lave animés
-    const vSpin = VITESSES[PREF.mouvement]; a.pl.corps.rotation.y += a.spin * vSpin * dt; if (a.pl.nuages) a.pl.nuages.rotation.y += a.spin * 1.3 * vSpin * dt;
-    a.pl.corps.material.uniforms.uTime.value = tempsTotal; if (a.pl.nuages) a.pl.nuages.material.uniforms.uTime.value = tempsTotal;
-    // lumière : les jeux sont éclairés par le cœur de la galaxie, les pages par une étoile lointaine
-    a.groupe.getWorldPosition(v);
-    if (jeu) a.pl.soleil.copy(v).negate().normalize();
-    if (a.pl.anneau) a.pl.anneau.material.uniforms.uCentre.value.copy(v), a.pl.anneau.material.uniforms.uR.value = a.groupe.scale.x;
-    a.pl.corps.material.uniforms.uR.value = a.groupe.scale.x;
-    a.anneau.material.opacity = a.survol * 0.9; a.anneau.quaternion.copy((jeu ? camera : camHaut).quaternion).premultiply(a.groupe.getWorldQuaternion(new THREE.Quaternion()).invert());
-    if (jeu) a.halo.material.opacity = 0.28 + a.survol * 0.25;
-    // étiquette HTML : au survol pour les jeux, toujours sous les pages
-    v.y += jeu ? a.groupe.scale.x * 1.9 + 0.6 : -a.groupe.scale.x * 1.25; v.project(jeu ? camera : camHaut);
-    const visible = v.z < 1 && (jeu ? actif || (PREF.noms === "toujours" && (!focus || focus.type === "page")) : false);
-    a.etiquette.classList.toggle("visible", visible); a.etiquette.classList.toggle("active", actif);
-    if (visible) a.etiquette.style.transform = `translate(${(v.x * demi.l + demi.l).toFixed(1)}px, ${(-v.y * demi.h + demi.h).toFixed(1)}px) translate(-50%, ${jeu ? "-100%" : "0"})`;
-  }
-  renderer.clear(); renderer.render(scene, camera);
-}
-renderer.setAnimationLoop(boucle);
-document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden || enPartie ? null : boucle));
-
-/* Lancer un jeu : il s'ouvre en plein écran par-dessus la galaxie (la 3D se met en pause pendant la partie) */
-let enPartie = false;
-function lancerJeu(lienJeu, boutonRetour) {
-  const z = $("partie"); if (enPartie) return;
-  enPartie = true; renderer.setAnimationLoop(null);
-  z.innerHTML = `<iframe title="Jeu" src="${esc(lienJeu)}" allow="fullscreen; autoplay; gamepad; clipboard-write; local-network-access" allowfullscreen></iframe>`
-    + (boutonRetour ? `<button type="button" class="retour-galaxie" aria-label="Revenir à la galaxie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : "");
-  const rg = z.querySelector(".retour-galaxie"); if (rg) rg.addEventListener("click", quitterJeu);
-  z.hidden = false; requestAnimationFrame(() => z.classList.add("visible"));
-  z.querySelector("iframe").focus();
-}
-function quitterJeu() {
-  const z = $("partie"); if (!enPartie) return;
-  enPartie = false; z.classList.remove("visible");
-  setTimeout(() => { z.hidden = true; z.innerHTML = ""; }, 350);
-  renderer.setAnimationLoop(boucle);
-}
-$("carte").addEventListener("click", (e) => { const j = e.target.closest("a.jouer[href*='mode=jeu']"); if (j) { e.preventDefault(); lancerJeu(j.getAttribute("href")); } });
-
-/* =====================================================================
-   11. DÉMARRAGE : jeux de l'admin (site.json), sinon le tableau ci-dessus
-   ===================================================================== */
-const COULEURS = ["#7CE3A0", "#F2CF8A", "#8C6BFF", "#9BFF6A", "#FFB45C", "#FF7A8A", "#5FE0F2", "#3D9BFF", "#E9795A", "#C9B8FF"];
-// Aperçu dans l'admin : la galaxie se construit avec les données en cours d'édition (pas encore publiées)
-const APERCU = new URLSearchParams(location.search).has("apercu");
-const signatureJeux = (d) => JSON.stringify((d?.jeux || []).map((j) => [j.id, j.titre, j.masque, j.genre, j.accroche, j.image]));
-if (APERCU) {
-  addEventListener("message", (e) => {
-    if (e.source !== parent || e.data?.type !== "apercu" || !e.data.donnees) return;
-    const avant = sessionStorage.getItem("bs-apercu-galaxie");
-    const nouveau = JSON.stringify(e.data.donnees);
-    try { sessionStorage.setItem("bs-apercu-galaxie", nouveau); } catch {}
-    // on ne reconstruit la galaxie que si la liste des jeux a changé
-    if (!avant || signatureJeux(JSON.parse(avant)) !== signatureJeux(e.data.donnees)) location.reload();
-  });
-}
-async function demarrer() {
-  let liste = projets;
-  if (SYNCHRO_ADMIN) try {
-    let s = null;
-    if (APERCU) try { s = JSON.parse(sessionStorage.getItem("bs-apercu-galaxie") || "null"); } catch {}
-    if (!s) { const r = await fetch("site.json", { cache: "no-store" }); if (r.ok) s = await r.json(); }
-    if (s) {
-      // « À propos » est une option de l'admin (désactivée par défaut) : sans elle, le volet montrait l'accueil
-      if (!s.miseEnPage?.options?.pageApropos) { const i = pagesMenu.findIndex((p) => p.donnees.id === "a-propos"); if (i >= 0) pagesMenu.splice(i, 1); }
-      if (s.site?.accroche) $("accroche-site").textContent = s.site.accroche;
-      if (s.site?.nom) document.querySelector(".marque b").textContent = s.site.nom;
-      contact = s.contact || contact;
-      const jeux = (s.jeux || []).filter((j) => j && j.titre && j.fichier && !j.masque);
-      if (jeux.length) liste = jeux.map((j, i) => {
-        const p = j.profil || {}, deja = projets.find((x) => x.titre === j.titre);
-        const technos = deja?.technos || [/3d/i.test(j.description || "") ? "3D" : null, j.enLigne ? "En ligne" : null, j.solo ? "Solo" : null].filter(Boolean);
-        return { id: j.id, planete: deja?.planete, titre: j.titre, tag: j.genre || "Jeu", accroche: j.accroche || "", description: String(j.description || "").split("\n")[0].slice(0, 260), technos, joueurs: p.joueurs || j.nbJoueurs || "", duree: p.duree || "", image: j.image || "", lien: "classique.html?mode=jeu" + (APERCU ? "&apercu=1" : "") + "#jouer-" + encodeURIComponent(j.id), couleur: deja?.couleur || COULEURS[i % COULEURS.length] };
-      });
-    }
-  } catch {}
-  let parties = {};
-  try { const r = await fetch(API_PARTIES, { cache: "no-store" }); if (r.ok) parties = (await r.json()).parties || {}; } catch {}
-  placerAstres(liste, parties); remplirBarre();
-  $("chargement").classList.add("fini");
-  if (APERCU) try { parent.postMessage({ type: "apercu-pret" }, location.origin); } catch {}
-  // Retour d'une partie : la caméra revient sur la planète du jeu
-  const retour = new URLSearchParams(location.search).get("jeu"), depuis = retour && astres.find((x) => x.type === "jeu" && x.donnees.id === retour);
-  if (depuis) { history.replaceState(null, "", location.pathname); choisir(depuis); return; }
-  voler(vueDepart.pos.clone(), vueDepart.cible.clone(), CALME ? 0 : 3.2, () => {});
-}
-demarrer();
-</script>
+  <script src="textes.js?v=42"></script>
+  <script src="illustrations.js?v=32"></script>
+  <script src="cadres.js?v=8"></script>
+  <script src="script.js?v=64"></script>
+  <script src="comptes.js?v=67"></script>
+  <script src="gta6.js?v=4"></script>
 <script src="stats.js?v=1" defer></script>
 </body>
 </html>
