@@ -226,6 +226,9 @@ body.menu-ouvert .marque, body.menu-ouvert .nav, body.menu-ouvert #btnRecherche,
 .hero .boutons { margin-top: 32px; }
 .hero-atouts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 700; color: var(--doux); }
 .hero-atouts li { display: flex; align-items: center; gap: 8px; }
+/* voile discret derrière l'accroche : reste lisible quand des planètes passent derrière */
+.hero-texte { position: relative; isolation: isolate; }
+.hero-texte::before { content: ""; position: absolute; inset: -48px -64px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--fond) 80%, transparent), color-mix(in srgb, var(--fond) 48%, transparent) 62%, transparent); }
 .hero-atouts svg { width: 18px; height: 18px; color: var(--principal); stroke-width: 2.4; }
 .mosaique { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px; aspect-ratio: 1 / .92; }
 .mosaique-case { position: relative; overflow: hidden; border-radius: var(--r-l); background: var(--surface); display: block; }

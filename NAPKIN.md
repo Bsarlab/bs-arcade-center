@@ -1,0 +1,52 @@
+# Napkin
+
+Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son API Cloudflare baptsrlbt-api.
+
+## Exécution et vérification (priorité haute)
+1. **[2026-12-14] Toujours vérifier le déploiement de l'API**
+   À faire plutôt : monter `version` dans api/worker.js, pousser, attendre ~3 min puis WebFetch `/ping?v=N` et vérifier la version.
+2. **[2026-12-14] Tester en vrai navigateur avant de livrer**
+   À faire plutôt : `python3 -m http.server` + Playwright (swiftshader pour la 3D), plusieurs onglets/joueurs, captures téléphone 390×844 et ordinateur, zéro `pageerror`.
+3. **[2026-12-14] La 3D swiftshader est très lente en test**
+   À faire plutôt : bloquer `three@` dans les tests de logique (sinon les chronos expirent pendant que Playwright dessine) ; ne la garder que pour les captures.
+4. **[2026-12-14] Les polices Google et les CDN sont bloqués dans le bac à sable**
+   À faire plutôt : router three.js vers /tmp/vendeur/three/build ; pour une image (jaquette) utiliser des polices locales (Lora, Comic Relief) ; ne pas juger la typo sur les captures de test.
+5. **[2026-12-14] Un ajout de jeu touche plusieurs fichiers**
+   À faire plutôt : jeu dans jeux/, jaquette JPEG < 400 ko dans images/, entrée dans site.json (la galaxie suit toute seule), balises og:* dans la tête du jeu, ligne dans sitemap.xml ; au retrait, tout enlever.
+
+## Pièges propres au projet
+1. **[2026-12-14] `[hidden]` ne masque pas un élément en display:flex/grid**
+   À faire plutôt : mettre `[hidden]{display:none!important}` dans chaque page.
+2. **[2026-12-14] Un centrage vertical coupe le haut des écrans trop hauts sur téléphone**
+   À faire plutôt : `align-items:flex-start` + `margin:auto` sur le bloc intérieur.
+3. **[2026-12-14] Les pages de l'espace s'ouvrent dans un iframe de moi.html**
+   À faire plutôt : masquer les liens « retour vers l'espace » quand `window.self !== window.top`.
+4. **[2026-12-14] Les artefacts claude.ai bloquent fetch/WebSocket vers d'autres sites**
+   À faire plutôt : pour un aperçu privé d'un jeu en ligne, simuler les autres joueurs (bots) avec un transport en mémoire.
+
+5. **[2026-12-14] Toucher style.css ou script.js oblige à monter leur ?v= dans classique.html**
+   À faire plutôt : incrémenter `style.css?v=` / `script.js?v=` sinon les visiteurs gardent l'ancienne version en cache.
+6. **[2026-12-14] Les images envoyées par l'admin peuvent être énormes (photo de 13,7 Mo en PNG)**
+   À faire plutôt : vérifier `find images -size +400k ! -name '*.mp4'` à chaque passage et recompresser en JPEG 1600 px.
+
+## Réseau multijoueur
+1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**
+   À faire plutôt : inclure `<script src="../relais.js?v=1">` avant le code du jeu ; il imite mqtt.js et bascule tout seul sur les relais publics si l'API ne répond pas en 3,5 s.
+2. **[2026-12-14] L'hôte arbitre la partie dans son navigateur**
+   À faire plutôt : état retenu sur le sujet « etat », présences retenues « p/<id> » avec dernier message, reprise par le plus ancien joueur si l'hôte disparaît.
+
+## Outils et commandes
+1. **[2026-12-14] Pousser**
+   À faire plutôt : `git -c push.negotiate=true push -q origin main`, messages de commit en français avec les lignes Co-Authored-By et Claude-Session.
+2. **[2026-12-14] Base D1**
+   À faire plutôt : requêtes directes avec l'outil Cloudflare D1 (base a2b6883b-852b-4b1f-a9ff-18dee4c22ea5) pour vérifier une requête SQL.
+
+## Consignes de l'utilisateur
+1. **[2026-12-10] Aucun jeu en ligne sans son accord explicite**
+   À faire plutôt : construire et montrer un aperçu privé ; publier sur le site seulement quand il dit « mets en ligne ».
+2. **[2026-12-12] Rendus poussés au maximum**
+   À faire plutôt : penser en expert UX/UI, 3D et/ou visuels soignés, transitions, menus ; serif élégante + sans-serif géométrique, pas de clichés d'IA.
+3. **[2026-12-12] Jamais de clé d'API dans le code, rien de personnel vers l'IA, tout gratuit**
+   À faire plutôt : secrets côté Worker, outils gratuits uniquement.
+4. **[2026-12-12] Refonte de l'espace = améliorer aussi l'admin**
+   À faire plutôt : à chaque refonte de moi.html, retoucher le design de admin.html.

@@ -118,7 +118,7 @@
       "genre": "Jeu de rôle",
       "description": "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.\n\nVingt-trois cartes, de quatre à seize joueurs autour d'un feu qui ne s'éteint jamais. Pas assez de monde ? Lance une veillée solo avec les gens du hameau.",
       "fichier": "jeux/loup-garou-de-brumeval-601vc.html",
-      "image": "images/loup-garou-de-brumeval-jaquette-tgpei.png",
+      "image": "images/loup-garou-de-brumeval-jaquette-tgpei.jpg",
       "captures": [
         "images/loup-garou-de-brumeval-capture-1.jpg",
         "images/loup-garou-de-brumeval-capture-2.jpg",
@@ -341,7 +341,7 @@
       "surtitre": "Rejoins-moi",
       "titre": "Suis moi sur les réseaux",
       "texte": "Les coulisses de mes jeux, les prochaines sorties et des défis à relever.",
-      "image": "images/image-pxjbq.png",
+      "image": "images/image-pxjbq.jpg",
       "boutonTexte": "Voir mes réseaux",
       "cible": "#bloc-bmvfd2fo1"
     },

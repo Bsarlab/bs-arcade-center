@@ -12,7 +12,19 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="BS arcade center">
 <meta property="og:description" content="Des jeux faits maison, à lancer en un clic. Explore la galaxie et choisis ton prochain jeu.">
-<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://baptsrlbt.fr/">
+<meta property="og:url" content="https://baptsrlbt.fr/">
+<meta property="og:site_name" content="BS arcade center">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://baptsrlbt.fr/images/partage.jpg">
+<meta property="og:image:alt" content="La galaxie des jeux de BS arcade center">
+<meta name="twitter:image" content="https://baptsrlbt.fr/images/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.core.min.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -94,6 +106,10 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .barre{position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:6px;border-radius:18px;background:var(--verre);border:1px solid var(--ligne);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .barre .liste{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
 .barre .liste::-webkit-scrollbar{display:none}
+/* fondu sur les bords quand la liste déborde (classes posées par majFondu) */
+.barre .liste.fg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.barre .liste.fd{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.barre .liste.fg.fd{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .nav-astre{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:600;color:#D6DBF0;white-space:nowrap;transition:background .2s,color .2s}
 .nav-astre i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .nav-astre:hover{background:rgba(170,190,255,.08);color:var(--texte)}
@@ -225,7 +241,7 @@ const API_PARTIES = "https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/publi
 const projets = [
   { id: "jmvgdsi5v", planete: "ocean_vert", titre: "Golf with TEC3H", tag: "Mini-golf", accroche: "Un trou, dix potes, zéro excuse.", description: "Du mini-golf en 3D, seul ou jusqu'à dix en ligne. Vise, dose ta force, et regarde ta balle frôler le trou… ou finir dans l'eau.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 10", duree: "10 à 20 min", image: "images/golf-with-tec3h-jaquette-5g9vp.png", lien: "classique.html?mode=jeu#jouer-jmvgdsi5v", couleur: "#7CE3A0" },
   { id: "jmvgplix8", planete: "gaz_casino", titre: "BRELAN", tag: "Jeux de cartes", accroche: "Dix jeux de cartes, une seule table.", description: "Une table de cartes qui en cache dix : Président, Poker, Mistigri, Têtes de bœuf, Dernière carte et bien d'autres.", technos: ["En ligne", "Solo"], joueurs: "Solo ou en ligne", duree: "15 à 30 min", image: "images/brelan-jaquette-jt8bc.png", lien: "classique.html?mode=jeu#jouer-jmvgplix8", couleur: "#F2CF8A" },
-  { id: "jmvhuwavm", planete: "lune_nuit", titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.png", lien: "classique.html?mode=jeu#jouer-jmvhuwavm", couleur: "#8C6BFF" },
+  { id: "jmvhuwavm", planete: "lune_nuit", titre: "Loup-Garou de Brumeval", tag: "Jeu de rôle", accroche: "Cette nuit, quelqu'un ne se réveillera pas.", description: "Chaque nuit, la meute choisit une proie. Chaque jour, le village vote.", technos: ["En ligne", "Solo"], joueurs: "4 à 16", duree: "20 à 45 min", image: "images/loup-garou-de-brumeval-jaquette-tgpei.jpg", lien: "classique.html?mode=jeu#jouer-jmvhuwavm", couleur: "#8C6BFF" },
   { id: "jmw0lc154", planete: "lave_alien", titre: "ZONE 67", tag: "Casino", accroche: "Tiens le quota, ou les aliens t'embarquent.", description: "Un casino clandestin caché dans la zone interdite du désert, tenu par des extraterrestres fous du chiffre 67. Six nuits pour remplir ton quota avant 5 h du matin.", technos: ["3D", "En ligne", "Solo"], joueurs: "Solo ou entre amis", duree: "15 à 40 min", image: "images/zone-67-jaquette-s6x7k.jpg", lien: "classique.html?mode=jeu#jouer-jmw0lc154", couleur: "#9BFF6A" },
   { id: "jmw0rvbcc", planete: "gaz_biere", titre: "Cul Sec !", tag: "Party game", accroche: "Boire ou courir, il faut choisir.", description: "Au bar de Dédé, chaque bière augmente ton multiplicateur… mais brouille ta vue et mélange tes touches.", technos: ["3D", "En ligne", "Solo"], joueurs: "1 à 7", duree: "3 à 10 min", image: "images/cul-sec-jaquette-m8tsp.jpg", lien: "classique.html?mode=jeu#jouer-jmw0rvbcc", couleur: "#FFB45C" },
   { id: "jmwdr0y57", planete: "glace_rose", titre: "CARDS CENTER", tag: "Cartes", accroche: "Déchire, collectionne, défie.", description: "Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel.", technos: ["Solo", "Duels"], joueurs: "Solo et duels", duree: "5 min par jour", image: "images/cards-center-jaquette-h3m8q.jpg", lien: "classique.html?mode=jeu#jouer-jmwdr0y57", couleur: "#FF7A8A" },
@@ -790,6 +806,8 @@ function taille() {
   camHaut.aspect = l / h; camHaut.updateProjectionMatrix(); 
 }
 addEventListener("resize", taille); taille();
+{ const l = document.getElementById("liste"), majFondu = () => { l.classList.toggle("fg", l.scrollLeft > 4); l.classList.toggle("fd", l.scrollLeft + l.clientWidth < l.scrollWidth - 4); };
+  l.addEventListener("scroll", majFondu, { passive: true }); addEventListener("resize", majFondu); new MutationObserver(majFondu).observe(l, { childList: true }); majFondu(); }
 
 function boucle() {
   const dt = Math.min(horloge.getDelta(), 0.05); tempsTotal += dt;

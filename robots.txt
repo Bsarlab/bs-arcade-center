@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /moi.html
+Disallow: /admin.html
+Disallow: /espace/
+Disallow: /outils/
+Disallow: /api/
+
+Sitemap: https://baptsrlbt.fr/sitemap.xml
