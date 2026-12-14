@@ -79,10 +79,10 @@ svg{flex:none}
 .compteur b{color:var(--ivoire);font-weight:700}
 #c-google{cursor:pointer;margin:-6px -8px;padding:6px 8px;border-radius:10px;transition:background .2s}
 #c-google:hover,#c-google:focus-visible{background:var(--survol);outline:none}
-#c-google .etat{display:inline-flex;align-items:center;gap:6px}
-#c-google .etat::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--glacier);box-shadow:0 0 0 3px rgba(143,211,224,.15)}
-#c-google.attention .etat::before{background:var(--laiton);box-shadow:0 0 0 3px rgba(217,178,111,.18)}
-#c-google.bas .etat::before{background:var(--braise);box-shadow:0 0 0 3px rgba(233,121,90,.2)}
+#c-google .c-etat{display:inline-flex;align-items:center;gap:6px}
+#c-google .c-etat::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--glacier);box-shadow:0 0 0 3px rgba(143,211,224,.15)}
+#c-google.attention .c-etat::before{background:var(--laiton);box-shadow:0 0 0 3px rgba(217,178,111,.18)}
+#c-google.bas .c-etat::before{background:var(--braise);box-shadow:0 0 0 3px rgba(233,121,90,.2)}
 #c-google .barrette i{background:var(--glacier)!important}
 #c-google.attention .barrette i{background:var(--laiton)!important}
 #c-google.bas .barrette i{background:var(--braise)!important}
@@ -255,7 +255,7 @@ textarea:focus-visible{outline:none}
 .envoyer:hover{transform:translateY(-1px) scale(1.04)}
 .envoyer:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
 .mention{font-size:11.5px;color:var(--pale);text-align:center;margin:8px 0 0}
-@media (max-width:620px){.choix .lib{display:none}.choix{padding:0 9px}.mention{display:none}.composer{padding-inline:10px}.fil{padding-inline:12px}}
+@media (max-width:620px){.choix .lib{display:none}.choix{padding:0 9px}.mention:not(.payant){display:none}.mention.payant{color:var(--laiton2)}.composer{padding-inline:10px}.fil{padding-inline:12px}}
 
 /* menus déroulants */
 .menu{position:fixed;z-index:60;min-width:230px;max-width:320px;padding:6px;border-radius:14px;background:#15161D;border:1px solid var(--ligne2);box-shadow:0 24px 60px rgba(0,0,0,.6);animation:menu .16s ease-out}
@@ -386,7 +386,7 @@ textarea:focus-visible{outline:none}
     </div>
     <div class="g-pied">
       <div class="compteur" id="c-gratuit" title="Part gratuite Cloudflare : 10 000 neurones par jour, rechargée chaque nuit à 1 h"><div><span>Gratuit aujourd'hui</span><b id="c-gratuit-val">…</b></div><div class="barrette"><i></i></div></div>
-      <div class="compteur" id="c-google" hidden role="button" tabindex="0" aria-haspopup="dialog" title="Voir le suivi de tes crédits Nano Banana"><div><span class="etat">Crédits Nano Banana</span><b id="c-google-val">…</b></div><div class="barrette"><i></i></div></div>
+      <div class="compteur" id="c-google" hidden role="button" tabindex="0" aria-haspopup="dialog" title="Voir le suivi de tes crédits Nano Banana"><div><span class="c-etat">Crédits Nano Banana</span><b id="c-google-val">…</b></div><div class="barrette"><i></i></div></div>
       <button class="retour" type="button" id="b-espace" hidden><svg class="ico" style="width:16px;height:16px"><use href="#i-retour"/></svg>Retour à mon espace</button>
     </div>
   </aside>
@@ -441,10 +441,11 @@ textarea:focus-visible{outline:none}
   const FORMATS = { carre: ["Carré", 1, 1], portrait: ["Portrait", 3, 4], paysage: ["Paysage", 4, 3], story: ["Story", 9, 16], banniere: ["Bannière", 21, 9] };
   const MOTEURS = {
     "4b": { nom: "Klein 4B", desc: "Gratuit · rapide, idéal pour chercher" },
-    "9b": { nom: "Klein 9B", desc: "Gratuit · plus soigné · pour la prochaine image" },
-    "nb": { nom: "Nano Banana", desc: "Qualité max · 1 crédit par image · pour la prochaine image" },
+    "9b": { nom: "Klein 9B", desc: "Gratuit · plus soigné, un peu plus lent" },
+    "nb": { nom: "Nano Banana", desc: "Qualité max · 1 crédit par image" },
   };
   // Crédits Nano Banana : 1 crédit = 1 image ; le total du mois vient du plafond fixé dans l'API
+  const prix = (mo) => mo === "nb" ? "1 crédit" : "Gratuit";
   const credits = (g) => { const total = Math.max(0, Math.floor(g.plafond / g.prixImage + 1e-9)); return { total, reste: Math.max(0, Math.floor((g.plafond - g.depense) / g.prixImage + 1e-9)) }; };
   const STYLES = {
     libre: ["Libre", "Aucune direction imposée", ""],
@@ -497,7 +498,7 @@ textarea:focus-visible{outline:none}
   let guide = null; // { idee, choix: [], etape }
   const reglages = (() => { try { return { style: "libre", format: "carre", direction: true, ...JSON.parse(localStorage.getItem("bs-chronos-reglages")) }; } catch { return { style: "libre", format: "carre", direction: true }; } })();
   const garderReglages = () => { try { localStorage.setItem("bs-chronos-reglages", JSON.stringify(reglages)); } catch {} };
-  let moteur = "4b";
+  let moteur = MOTEURS[reglages.moteur] ? reglages.moteur : "4b";
 
   // ---------- base locale (IndexedDB) ----------
   let db;
@@ -552,6 +553,8 @@ textarea:focus-visible{outline:none}
     $("#c-gratuit .barrette i").style.width = (100 * quota.reste / quota.quota).toFixed(1) + "%";
     const g = quota.gemini;
     $("#c-google").hidden = !g?.actif;
+    // Nano Banana mémorisé mais plus utilisable (clé retirée ou crédits épuisés) : on repasse sur Klein, sans rien payer
+    if (moteur === "nb" && (!g?.actif || credits(g).reste <= 0)) { moteur = "4b"; reglages.moteur = "4b"; garderReglages(); majChoix(); if (g?.actif) toast("Crédits Nano Banana épuisés : CHRONOS repasse sur Klein 4B, gratuit"); }
     if (g?.actif) {
       const c = credits(g), sv = suiviCredits(g);
       $("#c-google-val").textContent = `${c.reste} / ${c.total}`;
@@ -620,7 +623,7 @@ textarea:focus-visible{outline:none}
     e.stopPropagation();
     ouvrirMenu(e.currentTarget, `<div class="titre-menu">Moteur</div>` + Object.entries(MOTEURS).map(([k, m]) => { const off = k === "nb" && !quota?.gemini?.actif; return `<button type="button" data-v="${k}" ${off ? "disabled" : ""}>${coche(moteur === k)}<span class="t"><span>${m.nom}${k === "nb" ? ' <span class="tag m9b" style="margin-left:6px;vertical-align:1px">Google</span>' : ""}</span><small>${off ? "Pas encore branché : ajoute la clé GEMINI_KEY dans Cloudflare" : m.desc}</small></span></button>`; }).join("")
       + `<hr><label data-v="direction"><input type="checkbox" ${reglages.direction ? "checked" : ""} tabindex="-1"><span class="t">Direction artistique par CHRONOS<small>CHRONOS réécrit ton brief comme un pro avant de créer</small></span></label>`,
-      (v, el) => { if (v === "direction") { reglages.direction = !reglages.direction; el.querySelector("input").checked = reglages.direction; garderReglages(); majMention(); return false; } moteur = v; majChoix(); });
+      (v, el) => { if (v === "direction") { reglages.direction = !reglages.direction; el.querySelector("input").checked = reglages.direction; garderReglages(); majMention(); return false; } moteur = v; reglages.moteur = v; garderReglages(); majChoix(); });
   };
   function majChoix() {
     $("#l-style").textContent = STYLES[reglages.style][0];
@@ -628,13 +631,15 @@ textarea:focus-visible{outline:none}
     $("#l-moteur").textContent = MOTEURS[moteur].nom;
     $("#b-moteur").className = "choix moteur" + (moteur !== "4b" ? " m9b" : "");
     $("#boite").classList.toggle("m9b", moteur !== "4b");
+    const gc = document.querySelector(".g-creer"); if (gc) gc.textContent = `Créer maintenant · ${moteur === "nb" ? "1 crédit" : "gratuit"}`;
     majMention();
   }
   function majMention() {
     const g = quota?.gemini;
-    const cout = moteur === "9b" ? "Gratuit · 9B pour cette image puis retour au 4B"
-      : moteur === "nb" ? `1 crédit${g ? ` (il t'en reste ${credits(g).reste})` : ""} · Nano Banana pour cette image puis retour au 4B` : "Gratuit";
-    $("#mention").textContent = `${cout} · ${reglages.direction ? "Direction artistique par CHRONOS activée" : "Ton brief est envoyé tel quel"} · Entrée pour créer`;
+    const cout = moteur === "9b" ? "Gratuit, 0 crédit · Klein 9B"
+      : moteur === "nb" ? (g && credits(g).reste === 0 ? "Plus de crédits Nano Banana ce mois-ci : repasse sur Klein, c'est gratuit" : `Cette image coûtera 1 crédit${g ? ` (il t'en reste ${credits(g).reste})` : ""} · Nano Banana reste choisi`) : "Gratuit, 0 crédit";
+    $("#mention").classList.toggle("payant", moteur === "nb");
+    $("#mention").textContent = petit() && moteur === "nb" ? cout : `${cout} · ${reglages.direction ? "Direction artistique par CHRONOS activée" : "Ton brief est envoyé tel quel"} · Entrée pour créer`;
   }
 
   // ---------- pièces jointes ----------
@@ -815,7 +820,7 @@ textarea:focus-visible{outline:none}
       <div class="g-pas">${d.etapes.map(([e], i) => `<button type="button" class="${i === guide.etape ? "en-cours" : guide.choix[i] ? "fait" : ""}" data-g="aller" data-i="${i}" title="${esc(guide.choix[i] || "")}">${esc(e)}</button>`).join("")}</div>
       ${fini ? `<h2>Ton ${d.id === "perso" ? "personnage" : "visuel"} est prêt</h2><p class="g-aide">Relis le brief en bas, modifie-le si tu veux, puis crée-le. Tu peux aussi revenir sur une étape.</p>`
         : `<h2><span>Étape ${guide.etape + 1} sur ${n}</span>${esc(nom)}</h2><div class="g-options">${opts.map((o) => `<button type="button" class="g-opt ${guide.choix[guide.etape] === o ? "choisi" : ""}" data-g="choix" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
-      <div class="g-bas">${fini ? "" : `<button type="button" class="g-lien" data-g="passer">Passer cette étape</button>`}<span class="esp"></span><button type="button" class="g-creer" data-g="creer"${guide.choix.some(Boolean) ? "" : " disabled"}>Créer maintenant</button></div>
+      <div class="g-bas">${fini ? "" : `<button type="button" class="g-lien" data-g="passer">Passer cette étape</button>`}<span class="esp"></span><button type="button" class="g-creer" data-g="creer"${guide.choix.some(Boolean) ? "" : " disabled"}>Créer maintenant · ${moteur === "nb" ? "1 crédit" : "gratuit"}</button></div>
     </div>`;
   }
   function majBriefGuide() {
@@ -847,19 +852,19 @@ textarea:focus-visible{outline:none}
       el.className = "moi";
       el.innerHTML = `${m.pieces?.length ? `<div class="jointes">${m.pieces.map((p) => `<div class="jointe"><img src="${p.mini}" alt=""><span>${esc(p.nom)}</span></div>`).join("")}</div>` : ""}
         <div class="bulle">${esc(m.prompt)}</div>
-        <div class="reglages">${m.suite ? `<span class="tag m9b">Retouche</span>` : ""}${m.style && m.style !== "libre" ? `<span class="tag">${esc(STYLES[m.style]?.[0] || "")}</span>` : ""}<span class="tag">${FORMATS[m.format]?.[0] || ""}</span><span class="tag ${m.moteur === "9b" ? "m9b" : ""}">${MOTEURS[m.moteur]?.nom || ""}</span></div>`;
+        <div class="reglages">${m.suite ? `<span class="tag m9b">Retouche</span>` : ""}${m.style && m.style !== "libre" ? `<span class="tag">${esc(STYLES[m.style]?.[0] || "")}</span>` : ""}<span class="tag">${FORMATS[m.format]?.[0] || ""}</span><span class="tag ${m.moteur === "9b" ? "m9b" : ""}">${MOTEURS[m.moteur]?.nom || ""}</span><span class="tag ${m.moteur === "nb" ? "m9b" : ""}">${prix(m.moteur)}</span></div>`;
       return el;
     }
     el.className = "lui";
     const [, rw, rh] = FORMATS[m.format] || FORMATS.carre;
     let corps = "";
-    if (m.etat === "erreur") corps = `<div class="erreur"><span>${esc(m.erreur)}</span><button type="button" data-refaire="${m.id}"><svg class="ico" style="width:15px;height:15px"><use href="#i-varier"/></svg>Réessayer</button></div>`;
+    if (m.etat === "erreur") corps = `<div class="erreur"><span>${esc(m.erreur)}</span><button type="button" data-refaire="${m.id}"><svg class="ico" style="width:15px;height:15px"><use href="#i-varier"/></svg>Réessayer${m.moteur === "nb" ? " · 1 crédit" : ""}</button></div>`;
     else if (m.etat === "encours") corps = `<div class="statut"><span class="points"><i></i><i></i><i></i></span><span class="phase-txt">${m.phaseTxt || "CHRONOS lit ton brief…"}</span></div>
       <div class="carte"><div class="vue" style="aspect-ratio:${rw}/${rh}"><canvas></canvas>${horloge()}<div class="etat"><div class="etat-l"><svg><use href="#i-montre"/></svg><span class="phase">${PHASES[0]}</span><span class="chrono">0 s</span></div><div class="prog"><i></i></div></div></div></div>`;
     else {
       corps = `<button class="carte${m.detoure ? " detoure" : ""}" type="button" data-voir="${m.id}" aria-label="Ouvrir ${nomFichier(m)}"><div class="vue" style="aspect-ratio:${m.l && m.h ? m.l + "/" + m.h : rw + "/" + rh}"><img src="${urlDe(m)}" data-img="${m.id}" alt="${esc(m.prompt)}" ${m.nouveau ? 'class="revele"' : ""}></div>
         <div class="pied"><span class="fichier"><svg class="ico" style="width:16px;height:16px"><use href="#i-image"/></svg></span><div><b>${nomFichier(m)}</b><small>${m.l ? m.l + " × " + m.h + " · " : ""}${MOTEURS[m.moteur]?.nom || ""}${m.duree ? " · " + Math.round(m.duree / 1000) + " s" : ""}</small></div><em>Gratuit</em></div></button>
-        <div class="mini-actions"><button type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier</button></div>`;
+        <div class="mini-actions"><button type="button" data-dl="${m.id}"><svg><use href="#i-dl"/></svg>Télécharger</button><button type="button" data-retouche="${m.id}"><svg><use href="#i-retouche"/></svg>Retravailler</button><button type="button" data-varier="${m.id}"><svg><use href="#i-varier"/></svg>Varier · ${moteur === "nb" ? "1 crédit" : "gratuit"}</button></div>`;
       if (m.avis?.description) corps += `<div class="texte">${esc(m.avis.description)}</div>`;
       if (m.avis?.pistes?.length) corps += `<div class="pistes"><p>Pistes pour aller plus loin</p><div>${m.avis.pistes.map((p, i) => `<button class="piste" type="button" data-piste="${m.id}" data-i="${i}"><svg><use href="#i-fleche"/></svg>${esc(p)}</button>`).join("")}</div></div>`;
       m.nouveau = false;
@@ -924,6 +929,7 @@ textarea:focus-visible{outline:none}
   // ---------- créer ----------
   async function envoyer(base) {
     const prompt = base ? base.prompt : champ.value.trim(); if (!prompt) return;
+    if ((base ? base.moteur : moteur) === "nb" && quota?.gemini && credits(quota.gemini).reste <= 0) return toast("Plus de crédits Nano Banana ce mois-ci : choisis Klein, c'est gratuit", "erreur");
     guide = null;
     if (!disc) { disc = { id: uid(), titre: prompt.slice(0, 48), cree: Date.now(), maj: Date.now(), dossier: null, messages: [] }; discussions.push(disc); $("#titre").hidden = false; $("#titre").value = disc.titre; }
     const mo = base ? base.moteur : moteur, format = base ? base.format : reglages.format, style = base ? base.style : reglages.style, direction = base ? base.direction : reglages.direction;
@@ -937,7 +943,7 @@ textarea:focus-visible{outline:none}
     if (!disc.messages.length) $("#fil-dedans").innerHTML = "";
     disc.messages.push(moi, rep); disc.maj = Date.now();
     $("#fil-dedans").append(noeud(moi), noeud(rep)); $("#fil").scrollTop = $("#fil").scrollHeight;
-    if (!base) { champ.value = ""; pieces = pieces.filter((p) => p.memoire); dessinerPieces(); ajuster(); majEnvoyer(); if (moteur !== "4b") { moteur = "4b"; majChoix(); } }
+    if (!base) { champ.value = ""; pieces = pieces.filter((p) => p.memoire); dessinerPieces(); ajuster(); majEnvoyer(); majMention(); }
     sauver(); dessinerListes();
     const phaseTxt = (t) => { rep.phaseTxt = t; const el = document.querySelector(`#fil-dedans [data-id="${rep.id}"] .phase-txt`); if (el) el.textContent = t; };
     try {
@@ -1242,7 +1248,7 @@ textarea:focus-visible{outline:none}
       champ.focus();
     } else if (b.dataset.varier || b.dataset.refaire) {
       const orig = disc.messages[disc.messages.indexOf(m) - 1];
-      envoyer({ prompt: m.prompt, sansMemoire: true, moteur: b.dataset.refaire ? m.moteur : "4b", format: m.format, style: m.style || "libre", direction: m.direction ?? reglages.direction, pieces: (m.refsBase || []).map((d, i) => ({ nom: orig?.pieces?.[i]?.nom || `référence-${i + 1}.jpg`, data: d })) });
+      envoyer({ prompt: m.prompt, sansMemoire: true, moteur: b.dataset.refaire ? m.moteur : moteur, format: m.format, style: m.style || "libre", direction: m.direction ?? reglages.direction, pieces: (m.refsBase || []).map((d, i) => ({ nom: orig?.pieces?.[i]?.nom || `référence-${i + 1}.jpg`, data: d })) });
     } else if (b.dataset.copier) navigator.clipboard?.writeText(m.promptDev || m.prompt).then(() => toast("Brief copié"), () => {});
     else if (b.dataset.detour && !m.detoure) {
       b.disabled = true;
