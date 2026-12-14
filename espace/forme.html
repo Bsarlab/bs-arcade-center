@@ -86,6 +86,18 @@ body.sport .bascule .curseur{transform:translateX(100%)}
 .perso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:999px;background:rgba(240,144,122,.12);border:1px solid rgba(240,144,122,.35);font-size:13px;font-weight:700}
+.fiche .corps.choisir{padding-top:22px;margin-top:0}
+.choisir-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.choisir-tete .fermer{position:static;flex:none}
+.choix-liste{display:flex;flex-direction:column;gap:8px}
+.choix{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;width:100%;min-height:56px;padding:12px 16px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.035);color:var(--text);font:600 15px "Manrope",sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .25s cubic-bezier(.2,1.4,.4,1)}
+.choix:hover{background:rgba(255,255,255,.07);border-color:var(--a1)}
+.choix:active{transform:scale(.98)}
+.choix-nom{font-weight:800}
+.choix-info{grid-row:2;font-size:13px;color:var(--mute)}
+.choix-prix{grid-row:1/3;grid-column:2;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);white-space:nowrap}
+.choix-prix.moins{background:rgba(155,203,126,.16);color:var(--ok)}
+.choix-prix.plus{background:rgba(240,144,122,.14);color:#ffc2b3}
 .choix-ing{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
 .ingc{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font:700 14px "Manrope",sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .25s cubic-bezier(.2,1.4,.4,1)}
 .ingc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:.35;transform:scale(.7) rotate(-45deg);transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s}
@@ -747,7 +759,7 @@ function carteRepas(moment, id, d) {
       <div class="moment"><span>${libelle}</span>${boite ? `<span class="boite">Tupperware ${lot === "A" ? "du dimanche" : "du mercredi"}</span>` : moment === "midi" ? `<span>À la maison</span>` : ""}</div>
       <div class="nom">${esc(r.nom)}</div></div>
     <div class="infos">${tags}</div>
-    <div class="bas"><button class="btn mini" data-changer="${moment}" data-jour="${d}">Changer${boite ? (lot === "A" ? " (lun–mer)" : " (jeu–ven)") : ""}</button><button class="btn mini" data-bannir="${r.id}" data-moment="${moment}" data-jour="${d}" title="Ne plus proposer ce plat">On n'aime pas</button></div>
+    <div class="bas"><button class="btn mini" data-changer="${moment}" data-jour="${d}">Choisir un autre plat${boite ? (lot === "A" ? " (lun–mer)" : " (jeu–ven)") : ""}</button><button class="btn mini" data-bannir="${r.id}" data-moment="${moment}" data-jour="${d}" title="Ne plus proposer ce plat">On n'aime pas</button></div>
   </article>`;
 }
 function dessinerRepas() {
@@ -846,7 +858,8 @@ document.addEventListener("click", (e) => {
   const ph = t.closest("[data-recette]"); if (ph) { ficheRecette(ph.dataset.recette, ph.dataset.moment, +ph.dataset.jour, +ph.dataset.fois || 1); return; }
   const fr = t.closest("[data-filtrerec]"); if (fr) { filtreRec = fr.dataset.filtrerec; dessinerRecettes(); return; }
   const j = t.closest("[data-j]"); if (j) { jourSel = +j.dataset.j; dessinerRepas(); return; }
-  const ch = t.closest("[data-changer]"); if (ch) { changer(ch.dataset.changer, +ch.dataset.jour); return; }
+  const ch = t.closest("[data-changer]"); if (ch) { ficheChoisir(ch.dataset.changer, +ch.dataset.jour); return; }
+  const cx = t.closest("[data-choix]"); if (cx) { $("fiche").close(); changer(cx.dataset.moment, +cx.dataset.jour, cx.dataset.choix); return; }
   const bn = t.closest("[data-bannir]"); if (bn) { ficheNaimePas(bn.dataset.bannir, bn.dataset.moment, +bn.dataset.jour); return; }
   const ic = t.closest("[data-ingc]"); if (ic) { ic.setAttribute("aria-pressed", ic.getAttribute("aria-pressed") === "true" ? "false" : "true"); majNaimePas(); return; }
   const np = t.closest("[data-np]"); if (np) { naimePas(np.dataset.np); return; }
@@ -905,7 +918,26 @@ function poolPour(moment, d) {
   if (moment === "midi" && d < 5) return ok.filter((r) => r.m === "plat" && r.boite && !actuels.includes(r.id));
   return ok.filter((r) => r.m === "plat" && r.soir && !actuels.includes(r.id));
 }
-async function changer(moment, d) {
+// met un plat à une place du plan (les tupperwares couvrent tout leur lot)
+function placer(p, moment, d, id) {
+  if (moment === "pdj") p.pdj[d] = id;
+  else if (moment === "midi" && d < 5) { const lot = d < 3 ? "A" : "B"; p.lots[lot] = id; for (let i = lot === "A" ? 0 : 3; i < (lot === "A" ? 3 : 5); i++) p.midi[i] = id; }
+  else p[moment][d] = id;
+}
+/* ---------- Choisir soi-même le plat (et voir l'effet sur le plein) ---------- */
+function ficheChoisir(moment, d) {
+  const boite = moment === "midi" && d < 5, actuel = R[S.plan[moment][d]], base = courses(S.plan).total;
+  const liste = poolPour(moment, d).map((r) => { const p = JSON.parse(JSON.stringify(S.plan)); placer(p, moment, d, r.id); return { r, ecart: courses(p).total - base }; }).sort((x, y) => x.ecart - y.ecart);
+  ouvrirFiche(`<div class="corps choisir"><div class="choisir-tete"><div><p class="note">${moment === "pdj" ? "Petit-déjeuner" : boite ? (d < 3 ? "Tupperwares lun–mer" : "Tupperwares jeu–ven") : moment === "midi" ? "Midi" : "Dîner"} · à la place de</p><h2>${esc(actuel.nom)}</h2></div>${btnFermer}</div>
+    <p class="note">Le plein de courses se met à jour avec le plat choisi. Les moins chers pour ton plein sont en haut.</p>
+    <button type="button" class="btn" data-choix="" data-moment="${moment}" data-jour="${d}" style="width:100%;justify-content:center;margin:14px 0">Au hasard</button>
+    <div class="choix-liste">${liste.map(({ r, ecart }) => `<button type="button" class="choix" data-choix="${r.id}" data-moment="${moment}" data-jour="${d}">
+      <span class="choix-nom">${esc(r.nom)}${r.ia ? ' <span class="puce">Idée de l\'assistant</span>' : ""}</span>
+      <span class="choix-info">${r.min} min · ${r.k} kcal</span>
+      <span class="choix-prix ${ecart > 0.05 ? "plus" : ecart < -0.05 ? "moins" : ""}">${Math.abs(ecart) < 0.05 ? "même prix" : (ecart > 0 ? "+" : "−") + euros(Math.abs(ecart))}</span></button>`).join("") || `<p class="note">Plus aucun plat possible ici : utilise « Au hasard » pour en faire chercher de nouveaux.</p>`}</div></div>`);
+}
+async function changer(moment, d, choix) {
+  if (choix && R[choix]) { const avant = courses(S.plan).total; placer(S.plan, moment, d, choix); sauver(); toutAlim(); const e = courses(S.plan).total - avant; toast(`${R[choix].nom} : plein mis à jour (${Math.abs(e) < 0.05 ? "même prix" : (e > 0 ? "+" : "−") + euros(Math.abs(e))}).`); return; }
   // moins de 3 plats possibles : on va chercher de nouvelles idées avant de choisir
   if (poolPour(moment, d).length < 3) {
     const type = moment === "pdj" ? "pdj" : moment === "midi" && d < 5 ? "boite" : "soir";
