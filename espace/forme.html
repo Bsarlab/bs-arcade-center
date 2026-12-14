@@ -167,6 +167,23 @@ details.panneau[open]>summary{margin-bottom:18px}
 .prep .carte h3{font-size:22px;margin-bottom:4px}
 .prep ol{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 .prep li::marker{color:var(--a1);font-weight:800}
+/* ---------- recettes de la semaine ---------- */
+.recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.recs{grid-template-columns:1fr}}
+.rec{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0;padding:0;overflow:hidden;animation:monte .45s cubic-bezier(.2,.8,.2,1) both}
+.rec .vig{position:relative;background:#15161b;cursor:pointer;min-height:100%}
+.rec .vig img,.rec .vig .dessin{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rec .vig .fois{position:absolute;left:8px;top:8px;z-index:1;padding:4px 9px;border-radius:999px;background:var(--a1);color:var(--ink);font-weight:800;font-size:12.5px}
+.rec .txt{padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rec h3{font-size:20px;line-height:1.15;cursor:pointer}
+.rec .quand{font-size:12.5px;color:var(--mute);font-weight:600}
+.rec .achats{display:flex;flex-wrap:wrap;gap:5px}
+.rec .achats span{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px}
+.rec .achats span b{font-weight:800;color:var(--a2)}
+.rec .lien{align-self:flex-start;border:0;background:none;padding:0;min-height:32px;color:var(--a1);font-weight:800;font-size:13.5px;cursor:pointer}
+@media (max-width:420px){.rec{grid-template-columns:96px minmax(0,1fr)}}
+.filtres button{min-height:36px}
+.sert{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 /* ---------- courses ---------- */
 .courses{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:16px;align-items:start}
 .courses>.carte:last-child{position:sticky;top:16px}
@@ -205,6 +222,9 @@ details.panneau[open]>summary{margin-bottom:18px}
 
     <div class="titre-s"><div><h2>Les sessions tupperware</h2><p>Deux sessions de cuisine pour toute la semaine de midis. Les boîtes se gardent 3 jours au frigo.</p></div></div>
     <div class="prep" id="prep"></div>
+
+    <div class="titre-s" id="recettesTitre"><div><h2>Tout ce que ton plein permet de cuisiner</h2><p id="recettesSous">Chaque recette de la semaine, avec ce qu'il faut acheter pour la faire autant de fois que prévu.</p></div><div class="seg filtres" id="filtreRec" role="group" aria-label="Filtrer les recettes"></div></div>
+    <div class="recs" id="recs"></div>
 
     <div class="titre-s" id="courses"><div><h2>Le plein de courses</h2><p>Quantités pour 2, arrondies aux paquets du commerce. Prix estimés au niveau d'un hard-discount.</p></div><div style="display:flex;gap:8px"><button class="btn mini" id="copier">Copier la liste</button><button class="btn mini" id="toutDecocher">Tout décocher</button></div></div>
     <div class="courses">
@@ -636,6 +656,7 @@ function courses(plan) {
   }
   return { lignes, total };
 }
+const pieces = (k, q) => (ING[k][3] === 1 ? Math.ceil(q * 2 - 1e-6) / 2 : Math.ceil(q - 1e-6)).toLocaleString("fr-FR");
 const qte = (q, u) => u === "g" ? (q >= 1000 ? (Math.round(q / 100) / 10).toLocaleString("fr-FR") + " kg" : Math.round(q / 10) * 10 + " g") : u === "ml" ? (q >= 1000 ? (Math.round(q / 100) / 10).toLocaleString("fr-FR") + " L" : Math.round(q / 10) * 10 + " ml") : Math.ceil(q - 1e-6) + "";
 
 /* ---------- Photos (Wikipédia) ---------- */
@@ -657,7 +678,7 @@ async function chargerPhotos() {
   } catch { return; }
   for (const r of manquantes) photos[r.id] = r.ph.map((t) => trouve[t]).find(Boolean) || "";
   try { localStorage.setItem("forme-photos", JSON.stringify(photos)); } catch {}
-  dessinerRepas();
+  dessinerRepas(); dessinerRecettes();
 }
 // assiette dessinée quand il n'y a pas de photo
 const TEINTES = { "Fruits & légumes": "#9BCB7E", "Viande & poisson": "#E9795A", Frais: "#F3E6C8", Surgelés: "#8FD3E0", Pain: "#C9935A", Épicerie: "#E0B868", Placard: "#888" };
@@ -717,12 +738,43 @@ function dessinerPrep() {
   };
   $("prep").innerHTML = bloc("A", "Dimanche soir · pour lundi, mardi, mercredi", p.lots.A, 3) + bloc("B", "Mercredi soir · pour jeudi et vendredi", p.lots.B, 2);
 }
+// chaque recette de la semaine : combien de fois, quand, et ce qu'il faut pour toutes ces fois
+function recettesSemaine(plan) {
+  const f = facteur(), map = new Map();
+  const noter = (id, moment, d) => { if (!id) return; const x = map.get(id) || { id, quand: [], fois: 0 }; x.quand.push([moment, d]); x.fois++; map.set(id, x); };
+  for (let d = 0; d < 7; d++) { noter(plan.pdj[d], "pdj", d); noter(plan.midi[d], "midi", d); noter(plan.soir[d], "soir", d); }
+  return [...map.values()].map((x) => { const acc = {}; ajouter(acc, R[x.id], f * x.fois); return Object.assign(x, { acc }); });
+}
+let filtreRec = "tout";
+const typeRec = (x) => x.quand.some(([m, d]) => m === "midi" && d < 5) ? "boite" : x.quand[0][0] === "pdj" ? "pdj" : "soir";
+function dessinerRecettes() {
+  const liste = recettesSemaine(S.plan), ordre = { pdj: 0, boite: 1, soir: 2 };
+  liste.sort((a, b) => ordre[typeRec(a)] - ordre[typeRec(b)] || a.quand[0][1] - b.quand[0][1]);
+  const n = { tout: liste.length, pdj: 0, boite: 0, soir: 0 }; liste.forEach((x) => n[typeRec(x)]++);
+  $("filtreRec").innerHTML = [["tout", "Tout"], ["pdj", "Matin"], ["boite", "Tupperware"], ["soir", "Repas maison"]].map(([v, t]) => `<button type="button" data-filtrerec="${v}" aria-pressed="${filtreRec === v}">${t} (${n[v]})</button>`).join("");
+  $("recettesSous").textContent = `${liste.length} recettes différentes avec ton plein de courses : touche-en une pour la préparation complète.`;
+  const court = { pdj: "matin", midi: "midi", soir: "soir" };
+  $("recs").innerHTML = liste.filter((x) => filtreRec === "tout" || typeRec(x) === filtreRec).map((x, i) => {
+    const r = R[x.id], boite = typeRec(x) === "boite";
+    const quand = boite ? (x.quand[0][1] < 3 ? "Tupperware du dimanche : lundi, mardi, mercredi midi" : "Tupperware du mercredi : jeudi et vendredi midi") : x.quand.map(([m, d]) => `${JOURS[d].slice(0, 3).toLowerCase()}. ${court[m]}`).join(", ");
+    const achats = Object.entries(x.acc).filter(([k]) => ING[k][1] !== "Placard").map(([k, q]) => `<span>${esc(ING[k][0])} <b>${ING[k][2] === "pc" ? pieces(k, q) : qte(q, ING[k][2])}</b></span>`).join("");
+    const placard = Object.keys(x.acc).filter((k) => ING[k][1] === "Placard").map((k) => ING[k][0].split(" (")[0].toLowerCase());
+    return `<article class="carte rec" style="animation-delay:${Math.min(i, 8) * 40}ms"><div class="vig" data-recette="${x.id}" data-moment="${x.quand[0][0]}" data-jour="${x.quand[0][1]}" data-fois="${boite ? "" : x.fois}">${visuel(r)}<span class="fois">${boite ? (x.fois * S.personnes.length) + " boîtes" : x.fois > 1 ? x.fois + " fois" : "1 fois"}</span></div>
+      <div class="txt"><h3 data-recette="${x.id}" data-moment="${x.quand[0][0]}" data-jour="${x.quand[0][1]}" data-fois="${boite ? "" : x.fois}">${esc(r.nom)}</h3><span class="quand">${esc(quand)}</span>
+      <div class="achats">${achats}</div>${placard.length ? `<span class="quand">Et dans le placard : ${esc(placard.join(", "))}</span>` : ""}
+      <button class="lien" data-recette="${x.id}" data-moment="${x.quand[0][0]}" data-jour="${x.quand[0][1]}" data-fois="${boite ? "" : x.fois}">Voir la préparation →</button></div></article>`;
+  }).join("");
+}
 function dessinerCourses() {
+  // pour chaque article : les recettes qui l'utilisent
+  const sert = {};
+  recettesSemaine(S.plan).forEach((x) => Object.keys(R[x.id].ing).forEach((k) => (sert[k] = sert[k] || []).push(R[x.id].nom)));
+  sert.pomme = [...(sert.pomme || []), "fruit de 16 h"];
   const c = courses(S.plan), par = {};
   c.lignes.forEach((l) => (par[l.rayon] = par[l.rayon] || []).push(l));
   $("liste").innerHTML = RAYONS.filter((r) => par[r]).map((r) => {
     const ls = par[r].sort((a, b) => a.nom.localeCompare(b.nom)), st = ls.filter((l) => !l.aLaMaison).reduce((s, l) => s + l.cout, 0);
-    return `<div class="rayon"><h3><span>${r}</span><span>${st ? euros(st) : ""}</span></h3>${ls.map((l) => `<label class="art${S.coches[l.k] ? " coche" : ""}${l.aLaMaison ? " placard" : ""}"><input type="checkbox" data-coche="${l.k}"${S.coches[l.k] ? " checked" : ""}><span><b>${esc(l.nom)}</b><small>${l.u === "pc" ? qte(l.q, "pc") + " · " : qte(l.q, l.u) + " · "}${l.paquets} × ${esc(l.lib)}${l.placard ? ` · <button type="button" data-placard="${l.k}" style="border:0;background:none;color:var(--a1);font:inherit;font-weight:700;padding:0;cursor:pointer">${l.aLaMaison ? "je n'en ai plus" : "j'en ai déjà"}</button>` : ""}</small></span><span class="px">${l.aLaMaison ? "déjà là" : euros(l.cout)}</span></label>`).join("")}</div>`;
+    return `<div class="rayon"><h3><span>${r}</span><span>${st ? euros(st) : ""}</span></h3>${ls.map((l) => `<label class="art${S.coches[l.k] ? " coche" : ""}${l.aLaMaison ? " placard" : ""}"><input type="checkbox" data-coche="${l.k}"${S.coches[l.k] ? " checked" : ""}><span><b>${esc(l.nom)}</b><small>${l.u === "pc" ? qte(l.q, "pc") + " · " : qte(l.q, l.u) + " · "}${l.paquets} × ${esc(l.lib)}<span class="sert">Pour : ${esc((sert[l.k] || []).slice(0, 4).join(", ") + ((sert[l.k] || []).length > 4 ? "…" : ""))}</span>${l.placard ? ` · <button type="button" data-placard="${l.k}" style="border:0;background:none;color:var(--a1);font:inherit;font-weight:700;padding:0;cursor:pointer">${l.aLaMaison ? "je n'en ai plus" : "j'en ai déjà"}</button>` : ""}</small></span><span class="px">${l.aLaMaison ? "déjà là" : euros(l.cout)}</span></label>`).join("")}</div>`;
   }).join("");
   $("total").textContent = euros(c.total);
   $("noteListe").textContent = "Les paquets entamés (riz, pâtes, épices…) serviront aussi la semaine suivante : le vrai coût par semaine est souvent un peu plus bas.";
@@ -738,18 +790,18 @@ function dessinerReglages() {
   $("chipsBannis").innerHTML = S.bannis.map((id) => R[id] ? `<span class="chip" style="background:rgba(255,255,255,.05);border-color:var(--line2)">${esc(R[id].nom)}<button type="button" data-debannir="${id}" aria-label="Reproposer ${esc(R[id].nom)}">×</button></span>` : "").join("");
   $("listeIngr").innerHTML = Object.values(ING).map((x) => `<option value="${esc(x[0])}">`).join("");
 }
-function toutAlim() { resume(); dessinerRepas(); dessinerPrep(); dessinerCourses(); dessinerReglages(); }
+function toutAlim() { resume(); dessinerRepas(); dessinerPrep(); dessinerRecettes(); dessinerCourses(); dessinerReglages(); }
 
 /* ---------- Fiches ---------- */
 function ouvrirFiche(html) { $("ficheIn").innerHTML = html; const d = $("fiche"); if (!d.open) d.showModal(); $("ficheIn").scrollTop = 0; }
 $("fiche").addEventListener("click", (e) => { if (e.target === $("fiche") || e.target.closest("[data-fermer]")) $("fiche").close(); });
 const btnFermer = `<button class="fermer" data-fermer aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
-function ficheRecette(id, moment, d) {
-  const r = R[id], f = facteur(), boite = moment === "midi" && d < 5, jours = boite ? (d < 3 ? 3 : 2) : 1, fois = f * jours;
+function ficheRecette(id, moment, d, nbFois) {
+  const r = R[id], f = facteur(), boite = moment === "midi" && d < 5, jours = boite ? (d < 3 ? 3 : 2) : (nbFois || 1), fois = f * jours;
   ouvrirFiche(`<div class="haut">${visuel(r)}${btnFermer}</div><div class="corps">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="puce a">${moment === "pdj" ? "Petit-déjeuner" : boite ? "Tupperware" : moment === "midi" ? "Midi" : "Dîner"}</span><span class="puce">${r.min} min</span><span class="puce">${r.k}–${Math.round(r.k * 1.4)} kcal la portion</span><span class="puce">${r.p} g protéines</span></div>
     <h2>${esc(r.nom)}</h2>
-    <div class="deux"><div><h4>Ingrédients ${boite ? `pour ${jours} midis à ${S.personnes.length}` : `pour ${S.personnes.length}`}</h4><ul>${Object.entries(r.ing).map(([k, q]) => `<li>${esc(ING[k][0])} : ${ING[k][2] === "pc" ? (Math.ceil(q * fois * 2 - 1e-6) / 2).toLocaleString("fr-FR") : qte(q * fois, ING[k][2])}</li>`).join("")}</ul></div>
+    <div class="deux"><div><h4>Ingrédients ${boite ? `pour ${jours} midis à ${S.personnes.length}` : jours > 1 ? `pour ${S.personnes.length}, ${jours} fois dans la semaine` : `pour ${S.personnes.length}`}</h4><ul>${Object.entries(r.ing).map(([k, q]) => `<li>${esc(ING[k][0])} : ${ING[k][2] === "pc" ? pieces(k, q * fois) : qte(q * fois, ING[k][2])}</li>`).join("")}</ul></div>
     <div><h4>Préparation</h4><ol>${r.et.map((e) => `<li>${esc(e)}</li>`).join("")}${boite ? `<li>Répartis en ${S.personnes.length * jours} boîtes.</li>` : ""}</ol></div></div>
     <p class="note" style="margin-top:18px">Quantités ajustées à l'appétit de chacun. Sel, poivre et herbes à volonté : ils ne comptent pas.</p></div>`);
 }
@@ -757,7 +809,8 @@ function ficheRecette(id, moment, d) {
 /* ---------- Actions : alimentation ---------- */
 document.addEventListener("click", (e) => {
   const t = e.target;
-  const ph = t.closest("[data-recette]"); if (ph) { ficheRecette(ph.dataset.recette, ph.dataset.moment, +ph.dataset.jour); return; }
+  const ph = t.closest("[data-recette]"); if (ph) { ficheRecette(ph.dataset.recette, ph.dataset.moment, +ph.dataset.jour, +ph.dataset.fois || 1); return; }
+  const fr = t.closest("[data-filtrerec]"); if (fr) { filtreRec = fr.dataset.filtrerec; dessinerRecettes(); return; }
   const j = t.closest("[data-j]"); if (j) { jourSel = +j.dataset.j; dessinerRepas(); return; }
   const ch = t.closest("[data-changer]"); if (ch) { changer(ch.dataset.changer, +ch.dataset.jour); return; }
   const bn = t.closest("[data-bannir]"); if (bn) { S.bannis.push(bn.dataset.bannir); changer(bn.dataset.moment, +bn.dataset.jour); toast("C'est noté : ce plat ne sera plus proposé."); return; }
