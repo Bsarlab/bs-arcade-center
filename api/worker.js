@@ -336,7 +336,7 @@ function trouverImage(o, prof = 0) {
 async function genererGemini(env, prompt, format, refs) {
   if (!env.GEMINI_KEY) throw new Refus("Nano Banana n'est pas encore branché : ajoute ta clé GEMINI_KEY dans Cloudflare.", 503, "gemini_inactif");
   const g = await consoGemini(env);
-  if (g.depense + GEMINI_PRIX_IMAGE > g.plafond) throw new Refus(`Plafond du mois atteint (${g.plafond} $) pour Nano Banana : repasse sur Klein, c'est gratuit.`, 429, "plafond_atteint");
+  if (g.depense + GEMINI_PRIX_IMAGE > g.plafond) throw new Refus("Plus de crédits Nano Banana ce mois-ci : ils reviennent le 1er du mois. En attendant, Klein est gratuit.", 429, "plafond_atteint");
   const modele = env.GEMINI_MODELE || GEMINI_MODELE_DEFAUT, ratio = RATIOS[format] || "1:1";
   const images = refs.map((d) => /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d))).filter(Boolean);
   const entetes = { "x-goog-api-key": env.GEMINI_KEY, "content-type": "application/json" };

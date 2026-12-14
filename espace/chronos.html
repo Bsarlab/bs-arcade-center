@@ -367,7 +367,7 @@ textarea:focus-visible{outline:none}
     </div>
     <div class="g-pied">
       <div class="compteur" id="c-gratuit" title="Part gratuite Cloudflare : 10 000 neurones par jour, rechargée chaque nuit à 1 h"><div><span>Gratuit aujourd'hui</span><b id="c-gratuit-val">…</b></div><div class="barrette"><i></i></div></div>
-      <div class="compteur" id="c-google" hidden title="Crédits Google dépensés ce mois-ci avec Nano Banana, sur le plafond que tu as fixé"><div><span>Nano Banana ce mois</span><b id="c-google-val">…</b></div><div class="barrette"><i></i></div></div>
+      <div class="compteur" id="c-google" hidden title="Crédits Nano Banana du mois : 1 crédit = 1 image"><div><span>Crédits Nano Banana</span><b id="c-google-val">…</b></div><div class="barrette"><i></i></div></div>
       <button class="retour" type="button" id="b-espace" hidden><svg class="ico" style="width:16px;height:16px"><use href="#i-retour"/></svg>Retour à mon espace</button>
     </div>
   </aside>
@@ -423,9 +423,10 @@ textarea:focus-visible{outline:none}
   const MOTEURS = {
     "4b": { nom: "Klein 4B", desc: "Gratuit · rapide, idéal pour chercher" },
     "9b": { nom: "Klein 9B", desc: "Gratuit · plus soigné · pour la prochaine image" },
-    "nb": { nom: "Nano Banana", desc: "Qualité max · ≈ 0,07 $ l'image sur tes crédits Google · pour la prochaine image" },
+    "nb": { nom: "Nano Banana", desc: "Qualité max · 1 crédit par image · pour la prochaine image" },
   };
-  const usd = (n) => Number(n || 0).toLocaleString("fr-FR", { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", maximumFractionDigits: 2 });
+  // Crédits Nano Banana : 1 crédit = 1 image ; le total du mois vient du plafond fixé dans l'API
+  const credits = (g) => { const total = Math.max(0, Math.floor(g.plafond / g.prixImage + 1e-9)); return { total, reste: Math.max(0, Math.floor((g.plafond - g.depense) / g.prixImage + 1e-9)) }; };
   const STYLES = {
     libre: ["Libre", "Aucune direction imposée", ""],
     perso: ["Personnage de jeu", "Feuille de personnage, fond uni à détourer", "character design for a video game, full body, front view, neutral pose, clean readable silhouette, consistent proportions, stylized 3D concept art, soft studio lighting, plain light grey seamless background, highly detailed"],
@@ -533,9 +534,10 @@ textarea:focus-visible{outline:none}
     const g = quota.gemini;
     $("#c-google").hidden = !g?.actif;
     if (g?.actif) {
-      $("#c-google-val").textContent = `${usd(g.depense)} / ${usd(g.plafond)}`;
-      $("#c-google").title = `${g.images} image${g.images > 1 ? "s" : ""} Nano Banana ce mois-ci, ≈ ${usd(g.prixImage)} chacune. Encore ≈ ${Math.max(0, Math.floor((g.plafond - g.depense) / g.prixImage))} images avant ton plafond.`;
-      $("#c-google .barrette i").style.width = Math.min(100, 100 * g.depense / g.plafond).toFixed(1) + "%";
+      const c = credits(g), fin = new Date(); fin.setMonth(fin.getMonth() + 1, 1);
+      $("#c-google-val").textContent = `${c.reste} / ${c.total}`;
+      $("#c-google").title = `Il te reste ${c.reste} crédit${c.reste > 1 ? "s" : ""} sur ${c.total} ce mois-ci (1 crédit = 1 image Nano Banana). ${g.images} utilisé${g.images > 1 ? "s" : ""}. Rechargés le ${fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.`;
+      $("#c-google .barrette i").style.width = (c.total ? 100 * c.reste / c.total : 0).toFixed(1) + "%";
     }
     majMention();
   }
@@ -579,7 +581,7 @@ textarea:focus-visible{outline:none}
   function majMention() {
     const g = quota?.gemini;
     const cout = moteur === "9b" ? "Gratuit · 9B pour cette image puis retour au 4B"
-      : moteur === "nb" ? `≈ ${usd(g?.prixImage || .067)} sur tes crédits Google · Nano Banana pour cette image puis retour au 4B` : "Gratuit";
+      : moteur === "nb" ? `1 crédit${g ? ` (il t'en reste ${credits(g).reste})` : ""} · Nano Banana pour cette image puis retour au 4B` : "Gratuit";
     $("#mention").textContent = `${cout} · ${reglages.direction ? "Direction artistique par CHRONOS activée" : "Ton brief est envoyé tel quel"} · Entrée pour créer`;
   }
 
