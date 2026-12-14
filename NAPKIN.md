@@ -31,8 +31,8 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 
 7. **[2026-12-14] Le menu de la galaxie (index.html) liste ses pages en dur**
    À faire plutôt : quand une page du site classique dépend d'une option de l'admin (ex. pageApropos, désactivée par défaut), la retirer aussi du menu de la galaxie, sinon le volet affiche autre chose.
-8. **[2026-12-14] Le service worker renvoyait la galaxie dans un volet hors connexion**
-   À faire plutôt : pour une navigation d'iframe, se rabattre sur classique.html, jamais index.html ; monter `CACHE` dans sw.js à chaque changement.
+8. **[2026-12-14] « Tout renvoie à l'accueil » = le site est injoignable et le service worker sert sa copie**
+   À faire plutôt : vérifier d'abord le réseau de l'utilisateur (réseau d'entreprise : certificat refusé, ERR_CERT_AUTHORITY_INVALID) ; sw.js affiche maintenant « Le site ne répond pas » au lieu de l'accueil ; monter `CACHE` à chaque changement.
 
 ## Réseau multijoueur
 1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**

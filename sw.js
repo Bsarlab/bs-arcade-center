@@ -1,7 +1,7 @@
 // BS arcade center : petit service qui permet d'installer le site comme une appli.
 // Il va toujours chercher la dernière version sur internet, et ne sert la copie
 // gardée sur l'appareil que si la connexion est coupée. Rien à régler.
-const CACHE = "bs-arcade-v5";
+const CACHE = "bs-arcade-v6";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "classique.html"])).catch(() => {}));
@@ -23,9 +23,20 @@ self.addEventListener("fetch", (e) => {
     requete.then((rep) => {
       if (rep.ok && rep.type === "basic") { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put(cle, copie)).catch(() => {}); }
       return rep;
-    }).catch(() => caches.match(cle).then((c) => c || (r.mode !== "navigate" ? undefined : caches.match(r.destination === "iframe" ? "classique.html" : "index.html"))))
+    }).catch(() => caches.match(cle).then((c) => c || (r.mode !== "navigate" ? undefined
+      // seule la galaxie a le droit de s'afficher hors connexion à la place d'une autre page : sinon, on le dit clairement
+      : u.pathname === "/" || /index\.html$/.test(u.pathname) ? caches.match("index.html") : horsLigne())))
   );
 });
+
+// Page affichée quand le site est injoignable (réseau coupé, ou réseau d'entreprise qui bloque le site)
+function horsLigne() {
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site injoignable</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#02030A;color:#EEF1FB;font:16px/1.5 system-ui,sans-serif;padding:24px;text-align:center}
+h1{font:500 30px/1.1 Georgia,serif;margin:0 0 10px}p{color:#9EA6C4;max-width:36ch;margin:0 auto 20px}button{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#F2CF8A;color:#1A1207;font-weight:800;font-size:15px;cursor:pointer}</style></head>
+<body><div><h1>Le site ne répond pas</h1><p>La connexion à baptsrlbt.fr a échoué. Si tu es sur un réseau d'entreprise ou d'école, il bloque peut-être le site : essaie en 4G ou sur un autre Wi-Fi.</p><button onclick="location.reload()">Réessayer</button></div></body></html>`;
+  return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
 
 // Notification de CHRONOS quand une image est prête : un clic rouvre l'espace
 self.addEventListener("notificationclick", (e) => {
