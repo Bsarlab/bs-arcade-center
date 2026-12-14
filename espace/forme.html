@@ -133,6 +133,7 @@ details.panneau[open]>summary{margin-bottom:18px}
         <div class="reg"><label for="regBudget">Budget courses par semaine (pour 2)</label><input type="number" id="regBudget" min="30" max="250" step="5" inputmode="numeric"><span class="lbl" style="margin-top:12px">Petit-déjeuner</span><div class="seg" id="regPdj"></div></div>
         <div class="reg"><span class="lbl">Repas sans viande ni poisson par semaine</span><div class="seg" id="regVege"></div><span class="lbl" style="margin-top:12px">Temps de cuisine max le soir</span><div class="seg" id="regTemps"></div></div>
         <div class="reg" style="grid-column:1/-1"><label for="regEviter">Aliments à éviter (tapez puis Entrée)</label><input type="text" id="regEviter" placeholder="Ex. champignons, thon, lentilles…" list="listeIngr"><datalist id="listeIngr"></datalist><div class="chips" id="chipsEviter"></div><div class="chips" id="chipsBannis"></div></div>
+        <div class="reg" style="grid-column:1/-1" id="idees"></div>
       </div>
     </details>
 
@@ -386,6 +387,7 @@ const ING = {
   semoule: ["Semoule complète", "Épicerie", "g", 1000, 1.79, "paquet 1 kg"],
   nouilles: ["Nouilles chinoises", "Épicerie", "g", 250, .99, "paquet 250 g"],
   lentc: ["Lentilles corail", "Épicerie", "g", 500, 1.49, "sachet 500 g"],
+  lentv: ["Lentilles vertes", "Épicerie", "g", 500, 1.19, "sachet 500 g"],
   avoine: ["Flocons d'avoine", "Épicerie", "g", 500, .89, "paquet 500 g"],
   muesli: ["Muesli sans sucres ajoutés", "Épicerie", "g", 750, 2.49, "paquet 750 g"],
   hrouges: ["Haricots rouges", "Épicerie", "g", 250, .69, "boîte 400 g (250 g égouttés)"],
@@ -472,6 +474,22 @@ const RECETTES = [
   { id: "c22", m: "plat", soir: 1, nom: "Steak haché, poêlée de légumes et semoule", min: 15, k: 460, p: 32, viande: 1, ph: ["Steak haché"], ing: { boeuf: 120, poelee: 200, semoule: 60 }, et: ["Fais gonfler la semoule dans l'eau bouillante.", "Réchauffe la poêlée de légumes 8 minutes.", "Cuis le steak 2 à 3 minutes par face."] },
   { id: "c23", m: "plat", soir: 1, we: 1, nom: "Pizza maison légère", min: 25, k: 560, p: 26, viande: 1, ph: ["Pizza"], ing: { pizza: .5, tomconc: 80, jambon: 1, champi: 60, emmental: 25, salade: .25 }, et: ["Étale la pâte, couvre de tomates concassées et d'herbes.", "Ajoute jambon, champignons et emmental.", "15 minutes à 220 °C. Sers avec une grosse salade."] },
   { id: "c24", m: "plat", soir: 1, nom: "Velouté de potiron et croque léger", min: 35, k: 400, p: 20, viande: 1, ph: ["Soupe de potiron", "Potiron"], ing: { potiron: 300, pdt: 80, bouillon: .5, pain: 60, jambon: 1, emmental: 15 }, et: ["Cuis potiron et pomme de terre dans l'eau avec le bouillon 20 minutes, mixe.", "Prépare un croque : pain, jambon, emmental, 5 minutes au four."] },
+  { id: "c25", m: "plat", boite: 1, nom: "Poulet basquaise et riz", min: 35, k: 470, p: 33, viande: 1, ph: ["Poulet basquaise"], ing: { poulet: 120, poivrons: 120, tomconc: 150, oignons: 40, riz: 60, ail: 1 }, et: ["Dore le poulet en morceaux, réserve.", "Fais fondre oignon, ail et poivrons en lanières 8 minutes.", "Ajoute tomates et poulet, mijote 20 minutes. Sers avec le riz."] },
+  { id: "c26", m: "plat", boite: 1, nom: "Salade de lentilles, carottes et œuf", min: 25, k: 450, p: 25, vege: 1, ph: ["Salade de lentilles", "Lentille"], ing: { lentv: 70, carottes: 100, oeufs: 1, oignons: 20, huile: 5 }, et: ["Cuis les lentilles 20 minutes à l'eau.", "Cuis un œuf dur (9 minutes).", "Mélange lentilles tièdes, carottes râpées, oignon, filet d'huile et de vinaigre, œuf en quartiers."] },
+  { id: "c27", m: "plat", boite: 1, soir: 1, nom: "Gratin de pâtes, jambon et brocolis", min: 30, k: 500, p: 30, viande: 1, ph: ["Gratin de pâtes", "Brocoli"], ing: { pates: 70, jambon: 2, brocoli: 150, lait: 80, emmental: 20 }, et: ["Cuis pâtes et brocolis ensemble 10 minutes.", "Mélange avec le jambon en dés et le lait.", "Parsème d'emmental : 15 minutes à 200 °C."] },
+  { id: "c28", m: "plat", boite: 1, nom: "Couscous au poulet et légumes", min: 35, k: 520, p: 34, viande: 1, ph: ["Couscous"], ing: { semoule: 60, poulet: 110, carottes: 100, courgettes: 120, poisch: 60, oignons: 30, bouillon: .5, epices: .05 }, et: ["Fais revenir le poulet et l'oignon avec les épices.", "Ajoute carottes, courgettes, pois chiches, bouillon et eau à hauteur : 20 minutes.", "Fais gonfler la semoule, sers avec le bouillon et les légumes."] },
+  { id: "c29", m: "plat", soir: 1, nom: "Croque-monsieur léger et salade", min: 15, k: 430, p: 27, viande: 1, ph: ["Croque-monsieur"], ing: { pain: 100, jambon: 2, emmental: 25, salade: .3, tomates: 80 }, et: ["Garnis le pain de jambon et d'emmental.", "10 minutes à 200 °C ou à la poêle avec un couvercle.", "Sers avec la salade et la tomate."] },
+  { id: "c30", m: "plat", boite: 1, soir: 1, vege: 1, nom: "Minestrone", min: 35, k: 420, p: 17, ph: ["Minestrone"], ing: { pates: 40, hrouges: 80, carottes: 100, courgettes: 120, tomconc: 150, oignons: 30, bouillon: .5 }, et: ["Fais revenir oignon et carottes en dés.", "Ajoute courgettes, tomates, haricots, bouillon et 1 L d'eau : 20 minutes.", "Ajoute les pâtes 10 minutes avant la fin."] },
+  { id: "c31", m: "plat", boite: 1, nom: "Colin à la tomate et semoule", min: 25, k: 430, p: 33, poisson: 1, ph: ["Lieu noir", "Semoule"], ing: { colin: 140, tomconc: 150, oignons: 30, semoule: 60, courgettes: 100 }, et: ["Fais une sauce avec oignon, courgette en dés et tomates : 10 minutes.", "Pose le colin dedans, couvre 10 minutes.", "Fais gonfler la semoule."] },
+  { id: "c32", m: "plat", soir: 1, vege: 1, nom: "Œufs brouillés, épinards et pommes de terre", min: 25, k: 430, p: 23, ph: ["Œufs brouillés"], ing: { oeufs: 3, epinards: 150, pdt: 200, lait: 30 }, et: ["Cuis les pommes de terre en morceaux 15 minutes.", "Réchauffe les épinards à la poêle.", "Brouille les œufs avec le lait à feu doux, sers ensemble."] },
+  { id: "c33", m: "plat", soir: 1, we: 1, nom: "Burger maison au pain complet", min: 20, k: 560, p: 35, viande: 1, ph: ["Hamburger"], ing: { pain: 90, boeuf: 110, emmental: 15, salade: .2, tomates: 80, oignons: 20 }, et: ["Forme un steak avec la viande, sel, poivre.", "Cuis 3 minutes par face, pose l'emmental à la fin.", "Monte le burger avec le pain grillé, salade, tomate, oignon. Salade à côté."] },
+  { id: "c34", m: "plat", boite: 1, nom: "Wraps au poulet et crudités", min: 15, k: 480, p: 32, viande: 1, ph: ["Wrap (cuisine)", "Tortilla de blé"], ing: { tortilla: 2, poulet: 100, carottes: 60, salade: .2, ffrais: 25 }, et: ["Dore le poulet en lanières avec du paprika.", "Tartine les tortillas de fromage frais.", "Garnis de poulet, carottes râpées et salade, roule serré dans du film."] },
+  { id: "c35", m: "plat", soir: 1, nom: "Poêlée pommes de terre, jambon et haricots verts", min: 25, k: 440, p: 24, viande: 1, ph: ["Pomme de terre sautée"], ing: { pdt: 250, jambon: 2, hverts: 150, oignons: 30, huile: 5 }, et: ["Fais sauter les pommes de terre en dés 15 minutes.", "Ajoute haricots verts et oignon 8 minutes.", "Termine avec le jambon en lanières."] },
+  { id: "c36", m: "plat", boite: 1, vege: 1, nom: "Curry de pois chiches et riz", min: 25, k: 490, p: 18, ph: ["Chana masala", "Pois chiche"], ing: { poisch: 130, tomconc: 150, coco: 50, epinards: 80, riz: 50, oignons: 30, epices: .05 }, et: ["Fais revenir l'oignon avec le curry.", "Ajoute pois chiches, tomates, lait de coco : 15 minutes.", "Ajoute les épinards, sers avec le riz."] },
+  { id: "c37", m: "plat", boite: 1, nom: "Salade pommes de terre, thon et œuf", min: 25, k: 460, p: 31, poisson: 1, ph: ["Salade niçoise"], ing: { pdt: 200, thon: 70, oeufs: 1, tomates: 100, hverts: 80, huile: 5 }, et: ["Cuis pommes de terre et haricots verts, et un œuf dur.", "Laisse refroidir.", "Mélange avec le thon et les tomates, filet d'huile et de vinaigre."] },
+  { id: "c38", m: "plat", boite: 1, soir: 1, vege: 1, nom: "Tortilla de pommes de terre", min: 35, k: 450, p: 21, ph: ["Tortilla de patatas"], ing: { oeufs: 3, pdt: 200, oignons: 50, salade: .25, huile: 5 }, et: ["Cuis les pommes de terre en fines tranches et l'oignon à la poêle 15 minutes.", "Verse les œufs battus, cuis 8 minutes à feu doux.", "Retourne avec une assiette, 3 minutes. Se mange chaud ou froid."] },
+  { id: "c39", m: "plat", soir: 1, nom: "Pâtes complètes façon carbonara légère", min: 15, k: 490, p: 30, viande: 1, ph: ["Spaghetti alla carbonara"], ing: { pates: 80, jambon: 2, oeufs: 1, lait: 40, emmental: 15 }, et: ["Cuis les pâtes.", "Dans un bol : œuf, lait, emmental, poivre.", "Hors du feu, mélange pâtes chaudes, jambon en lanières et sauce."] },
+  { id: "c40", m: "plat", boite: 1, soir: 1, nom: "Poulet au citron, riz et courgettes", min: 25, k: 450, p: 34, viande: 1, ph: ["Poulet au citron", "Courgette"], ing: { poulet: 120, riz: 60, courgettes: 150, citron: .3, ail: 1 }, et: ["Dore le poulet avec l'ail.", "Ajoute les courgettes en rondelles 8 minutes.", "Arrose de jus de citron, sers avec le riz."] },
 ];
 
 // indice de prix des enseignes (1 = niveau des prix ci-dessus) : estimations tirées des comparatifs de prix publiés
@@ -557,7 +575,10 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").trim();
 const euros = (x) => (Math.round(x * 100) / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+// les recettes du catalogue + celles trouvées par l'assistant (gardées dans la sauvegarde)
 const R = Object.fromEntries(RECETTES.map((r) => [r.id, r]));
+const TOUTES = () => RECETTES.concat(S.mes || []);
+const majR = () => (S.mes || []).forEach((r) => (R[r.id] = r));
 // les recettes sont dosées « petite faim » : l'appétit multiplie les portions
 const FAIM = [[1, "Petite faim"], [1.2, "Normale"], [1.4, "Grosse faim"]];
 const CLOUD = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
@@ -573,7 +594,7 @@ const dateDu = (i) => { const x = lundi(); x.setDate(x.getDate() + i); return x;
 const indexAujourdhui = () => (new Date().getDay() + 6) % 7;
 
 /* ---------- État ---------- */
-const DEFAUT = () => ({ v: 1, personnes: [{ nom: "Moi", faim: 1.2 }, { nom: "Partenaire", faim: 1.2 }], budget: 100, pdj: "mix", vege: 2, temps: 30, eviter: [], bannis: [], placard: { huile: 1, epices: 1, soja: 1, bouillon: 1 }, plan: null, coches: {}, sport: { planning: PLANNING_CONSEILLE.slice(), faits: {}, course: 0 }, maj: 0 });
+const DEFAUT = () => ({ v: 1, personnes: [{ nom: "Moi", faim: 1.2 }, { nom: "Partenaire", faim: 1.2 }], budget: 100, pdj: "mix", vege: 2, temps: 30, eviter: [], bannis: [], placard: { huile: 1, epices: 1, soja: 1, bouillon: 1 }, mes: [], plan: null, coches: {}, sport: { planning: PLANNING_CONSEILLE.slice(), faits: {}, course: 0 }, maj: 0 });
 let S = (() => { try { const s = JSON.parse(localStorage.getItem("forme-v1")); return s && s.v === 1 ? Object.assign(DEFAUT(), s) : DEFAUT(); } catch { return DEFAUT(); } })();
 let cloudT = 0, cloudPret = false;
 function sauver() {
@@ -608,7 +629,7 @@ function evite(r) {
 }
 function tirer(liste, rnd, deja = []) { const l = liste.filter((r) => !deja.includes(r.id)); const p = l.length ? l : liste; return p.length ? p[Math.floor(rnd() * p.length)].id : null; }
 function genererUne(seed) {
-  const rnd = hasard(seed), ok = RECETTES.filter((r) => !evite(r));
+  const rnd = hasard(seed), ok = TOUTES().filter((r) => !evite(r));
   const pdjs = ok.filter((r) => r.m === "pdj" && (S.pdj === "mix" || (S.pdj === "sucre" ? r.sucre : r.sale)));
   const pdjPool = pdjs.length ? pdjs : ok.filter((r) => r.m === "pdj");
   const vite = pdjPool.filter((r) => r.vite), we = pdjPool.filter((r) => r.we || r.sale);
@@ -632,8 +653,8 @@ function generer() {
   const t0 = performance.now(); let best = null, bs = Infinity;
   const base = Math.floor(Math.random() * 1e9);
   for (let i = 0; i < 40; i++) { const p = genererUne(base + i * 7919); if (!p.lots.A || !p.soir.every(Boolean)) continue; const s = scorer(p); if (s < bs) { bs = s; best = p; } }
-  if (!best) { toast("Trop d'aliments évités : impossible de composer une semaine. Retire-en un ou deux."); return; }
-  S.plan = best; S.coches = {}; sauver();
+  if (!best) { toast(CLOUD ? "Plus assez de plats possibles : je vais chercher de nouvelles idées." : "Trop de plats écartés : retires-en quelques-uns dans les réglages."); return false; }
+  S.plan = best; S.coches = {}; sauver(); return true;
   console.debug("semaine générée en", Math.round(performance.now() - t0), "ms");
 }
 
@@ -662,7 +683,7 @@ const qte = (q, u) => u === "g" ? (q >= 1000 ? (Math.round(q / 100) / 10).toLoca
 /* ---------- Photos (Wikipédia) ---------- */
 let photos = (() => { try { return JSON.parse(localStorage.getItem("forme-photos")) || {}; } catch { return {}; } })();
 async function chargerPhotos() {
-  const manquantes = RECETTES.filter((r) => !(r.id in photos));
+  const manquantes = TOUTES().filter((r) => !(r.id in photos));
   if (!manquantes.length) return;
   const titres = [...new Set(manquantes.flatMap((r) => r.ph))];
   const trouve = {};
@@ -709,7 +730,7 @@ function resume() {
 function carteRepas(moment, id, d) {
   const r = R[id]; if (!r) return "";
   const boite = moment === "midi" && d < 5, lot = boite ? (d < 3 ? "A" : "B") : "";
-  const tags = [`<span class="puce">${r.min} min</span>`, `<span class="puce">${Math.round(r.k * facteur() / S.personnes.length / 10) * 10} kcal</span>`, `<span class="puce">${Math.round(r.p * facteur() / S.personnes.length)} g protéines</span>`, r.vege ? `<span class="puce a">Sans viande</span>` : ""].join("");
+  const tags = [`<span class="puce">${r.min} min</span>`, `<span class="puce">${Math.round(r.k * facteur() / S.personnes.length / 10) * 10} kcal</span>`, `<span class="puce">${Math.round(r.p * facteur() / S.personnes.length)} g protéines</span>`, r.vege ? `<span class="puce a">Sans viande</span>` : "", r.ia ? `<span class="puce">Idée de l'assistant</span>` : ""].join("");
   const libelle = moment === "pdj" ? "Matin" : moment === "midi" ? "Midi" : "Soir";
   return `<article class="carte rp">
     <div class="photo" data-recette="${r.id}" data-moment="${moment}" data-jour="${d}" role="button" tabindex="0" aria-label="Recette : ${esc(r.nom)}">${visuel(r)}
@@ -788,6 +809,9 @@ function dessinerReglages() {
   seg("regTemps", S.temps, [[20, "20 min"], [30, "30 min"], [45, "45 min"]], "temps");
   $("chipsEviter").innerHTML = S.eviter.map((m, i) => `<span class="chip">${esc(m)}<button type="button" data-retirer="${i}" aria-label="Retirer ${esc(m)}">×</button></span>`).join("");
   $("chipsBannis").innerHTML = S.bannis.map((id) => R[id] ? `<span class="chip" style="background:rgba(255,255,255,.05);border-color:var(--line2)">${esc(R[id].nom)}<button type="button" data-debannir="${id}" aria-label="Reproposer ${esc(R[id].nom)}">×</button></span>` : "").join("");
+  const nb = (t) => TOUTES().filter((r) => !evite(r) && (t === "pdj" ? r.m === "pdj" : t === "boite" ? r.boite : r.m === "plat" && r.soir)).length;
+  $("idees").innerHTML = `<span class="lbl">Plats possibles avec tes goûts</span><div class="chips" style="margin-top:0">${[["pdj", "Matin"], ["boite", "Tupperware"], ["soir", "Soir"]].map(([t, l]) => `<span class="puce${nb(t) < 6 ? " a" : ""}">${l} : ${nb(t)}</span>`).join("")}${(S.mes || []).length ? `<span class="puce">dont ${(S.mes || []).length} trouvés par l'assistant</span>` : ""}</div>
+    <div class="chips">${[["boite", "tupperware"], ["soir", "du soir"], ["pdj", "petits-déjeuners"]].map(([t, l]) => `<button type="button" class="btn mini" data-inventer="${t}">Trouver d'autres ${t === "pdj" ? l : "plats " + l}</button>`).join("")}</div>`;
   $("listeIngr").innerHTML = Object.values(ING).map((x) => `<option value="${esc(x[0])}">`).join("");
 }
 function toutAlim() { resume(); dessinerRepas(); dessinerPrep(); dessinerRecettes(); dessinerCourses(); dessinerReglages(); }
@@ -813,7 +837,8 @@ document.addEventListener("click", (e) => {
   const fr = t.closest("[data-filtrerec]"); if (fr) { filtreRec = fr.dataset.filtrerec; dessinerRecettes(); return; }
   const j = t.closest("[data-j]"); if (j) { jourSel = +j.dataset.j; dessinerRepas(); return; }
   const ch = t.closest("[data-changer]"); if (ch) { changer(ch.dataset.changer, +ch.dataset.jour); return; }
-  const bn = t.closest("[data-bannir]"); if (bn) { S.bannis.push(bn.dataset.bannir); changer(bn.dataset.moment, +bn.dataset.jour); toast("C'est noté : ce plat ne sera plus proposé."); return; }
+  const bn = t.closest("[data-bannir]"); if (bn) { S.bannis.push(bn.dataset.bannir); toast("C'est noté : ce plat ne sera plus proposé."); changer(bn.dataset.moment, +bn.dataset.jour); return; }
+  const iv = t.closest("[data-inventer]"); if (iv) { inventer(iv.dataset.inventer, iv); return; }
   const pl = t.closest("[data-placard]"); if (pl) { e.preventDefault(); const k = pl.dataset.placard; S.placard[k] = S.placard[k] ? 0 : 1; sauver(); resume(); dessinerCourses(); return; }
   const r1 = t.closest("[data-retirer]"); if (r1) { S.eviter.splice(+r1.dataset.retirer, 1); sauver(); dessinerReglages(); return; }
   const r2 = t.closest("[data-debannir]"); if (r2) { S.bannis = S.bannis.filter((x) => x !== r2.dataset.debannir); sauver(); dessinerReglages(); return; }
@@ -832,19 +857,90 @@ $("regEviter").addEventListener("keydown", (e) => {
   const v = e.target.value.trim(); if (!v) return;
   S.eviter.push(v.slice(0, 40)); e.target.value = ""; generer(); toutAlim(); toast(`Plus de « ${v} » dans tes repas.`);
 });
-function changer(moment, d) {
-  const p = S.plan, ok = RECETTES.filter((r) => !evite(r)), actuels = [...p.midi, ...p.soir];
+function poolPour(moment, d) {
+  const p = S.plan, ok = TOUTES().filter((r) => !evite(r)), actuels = [...p.midi, ...p.soir];
+  if (moment === "pdj") return ok.filter((r) => r.m === "pdj" && r.id !== p.pdj[d]);
+  if (moment === "midi" && d < 5) return ok.filter((r) => r.m === "plat" && r.boite && !actuels.includes(r.id));
+  return ok.filter((r) => r.m === "plat" && r.soir && !actuels.includes(r.id));
+}
+async function changer(moment, d) {
+  // moins de 3 plats possibles : on va chercher de nouvelles idées avant de choisir
+  if (poolPour(moment, d).length < 3) {
+    const type = moment === "pdj" ? "pdj" : moment === "midi" && d < 5 ? "boite" : "soir";
+    const n = await inventer(type);
+    if (!n && !poolPour(moment, d).length) { dessinerRepas(); dessinerReglages(); return; }
+  }
+  const p = S.plan, ok = TOUTES().filter((r) => !evite(r)), actuels = [...p.midi, ...p.soir];
   if (moment === "pdj") { const pool = ok.filter((r) => r.m === "pdj" && r.id !== p.pdj[d]); const n = pool[Math.floor(Math.random() * pool.length)]; if (n) p.pdj[d] = n.id; }
   else if (moment === "midi" && d < 5) {
     const lot = d < 3 ? "A" : "B", pool = ok.filter((r) => r.m === "plat" && r.boite && !actuels.includes(r.id)), n = pool[Math.floor(Math.random() * pool.length)];
     if (n) { p.lots[lot] = n.id; for (let i = lot === "A" ? 0 : 3; i < (lot === "A" ? 3 : 5); i++) p.midi[i] = n.id; }
   } else {
-    const pool = ok.filter((r) => r.m === "plat" && r.soir && !actuels.includes(r.id) && (d >= 5 || moment === "midi" || r.min <= S.temps)), n = pool[Math.floor(Math.random() * pool.length)] || ok.filter((r) => r.m === "plat" && r.soir)[0];
+    const tous = ok.filter((r) => r.m === "plat" && r.soir && !actuels.includes(r.id)), rapides = tous.filter((r) => d >= 5 || moment === "midi" || r.min <= S.temps);
+    const pool = rapides.length ? rapides : tous, n = pool[Math.floor(Math.random() * pool.length)];
     if (n) p[moment][d] = n.id;
   }
   sauver(); toutAlim();
 }
-$("nouvelle").onclick = () => { generer(); toutAlim(); toast("Nouvelle semaine prête !"); };
+/* ---------- Nouvelles idées de plats (assistant de l'API, gratuit) ---------- */
+// on n'envoie que le type de plat, la liste d'ingrédients autorisés et les plats déjà connus : rien de personnel
+let enCours = false;
+async function inventer(type, bouton) {
+  if (enCours) return 0;
+  if (!CLOUD) { toast("Pour trouver de nouveaux plats, ouvre l'outil depuis ton espace connecté."); return 0; }
+  enCours = true; const lib = bouton && bouton.textContent; if (bouton) { bouton.disabled = true; bouton.textContent = "Recherche de plats…"; }
+  toast("Je cherche de nouveaux plats simples…");
+  const mots = S.eviter.map(norm);
+  const permis = Object.entries(ING).filter(([k, v]) => !mots.some((m) => norm(v[0]).includes(m) || m.includes(norm(v[0])))).map(([k, v]) => `${k} = ${v[0]} (${v[2] === "pc" ? "pièces" : v[2]})`).join("\n");
+  const connus = TOUTES().map((r) => r.nom).join(" ; ");
+  const quoi = type === "pdj" ? "petits-déjeuners (250 à 350 kcal)" : type === "boite" ? "plats qui se préparent à l'avance et se mangent en tupperware le midi (400 à 550 kcal)" : "plats du soir rapides, 30 minutes maximum (400 à 550 kcal)";
+  const consigne = `Propose 3 ${quoi} pour un couple qui veut manger simple, sain et pas cher pour perdre du poids sans frustration. Des recettes familiales très connues en France, faciles, avec 3 à 6 ingrédients, riches en protéines et en légumes.
+Utilise UNIQUEMENT ces ingrédients, avec leur clé :
+${permis}
+Quantités pour UNE personne avec une petite faim, dans l'unité indiquée. Sel, poivre, herbes et vinaigre sont libres (ne les liste pas).
+N'invente pas un plat déjà connu : ${connus}.
+Réponds UNIQUEMENT par un tableau JSON valide, sans texte autour, de cette forme :
+[{"nom":"…","minutes":20,"kcal":450,"proteines":30,"vege":false,"wikipedia":"titre exact d'un article Wikipédia en français sur ce plat ou un plat proche","ing":{"poulet":120,"riz":70},"etapes":["…","…","…"]}]
+Pas plus de 4 étapes courtes par recette.`;
+  let ajoutees = 0;
+  try {
+    const d = await api("POST", "/assistant", JSON.stringify({ messages: [{ role: "user", content: consigne }] }));
+    const t = String(d.reponse || ""), brut = t.slice(t.indexOf("["));
+    // réponse parfois coupée : on garde les recettes complètes
+    let liste = null;
+    try { liste = JSON.parse(brut.slice(0, brut.lastIndexOf("]") + 1)); } catch {
+      for (let pos = brut.lastIndexOf("}"), n = 0; pos > 0 && !liste && n < 40; pos = brut.lastIndexOf("}", pos - 1), n++) { try { liste = JSON.parse(brut.slice(0, pos + 1) + "]"); } catch {} }
+    }
+    if (!Array.isArray(liste)) throw new Error("illisible");
+    const noms = new Set(TOUTES().map((r) => norm(r.nom)));
+    for (const j of Array.isArray(liste) ? liste : []) {
+      const ing = {};
+      for (const [k, q] of Object.entries(j && j.ing || {})) if (ING[k] && Number(q) > 0) ing[k] = Math.min(ING[k][2] === "pc" ? 6 : 600, Number(q));
+      const et = (j.etapes || []).map((e) => String(e).slice(0, 220)).filter(Boolean).slice(0, 6);
+      const nom = String(j.nom || "").slice(0, 60).trim();
+      if (!nom || noms.has(norm(nom)) || Object.keys(ing).length < 2 || et.length < 2) continue;
+      noms.add(norm(nom));
+      const k = Math.max(200, Math.min(650, Math.round(Number(j.kcal) || 450))), vege = !!j.vege && !["poulet", "boeuf", "jambon", "colin", "thon"].some((x) => ing[x]);
+      const r = { id: "ia" + Date.now().toString(36) + ajoutees, ia: 1, m: type === "pdj" ? "pdj" : "plat", nom, min: Math.max(3, Math.min(60, Math.round(Number(j.minutes) || 25))), k, p: Math.max(5, Math.min(60, Math.round(Number(j.proteines) || 20))), ing, et, ph: [String(j.wikipedia || nom).slice(0, 80)] };
+      if (type === "pdj") { r.vite = r.min <= 10 ? 1 : 0; r.sucre = ing.avoine || ing.banane || ing.fblanc || ing.yaourt ? 1 : 0; r.sale = r.sucre ? 0 : 1; }
+      else { if (type === "boite") r.boite = 1; if (type === "soir" || r.min <= 30) r.soir = 1; if (vege) r.vege = 1; else if (ing.colin || ing.thon) r.poisson = 1; else r.viande = 1; }
+      S.mes = [...(S.mes || []), r].slice(-80); R[r.id] = r; ajoutees++;
+    }
+    sauver();
+    toast(ajoutees ? `${ajoutees} nouveau${ajoutees > 1 ? "x" : ""} plat${ajoutees > 1 ? "s" : ""} ajouté${ajoutees > 1 ? "s" : ""} à tes idées.` : "L'assistant n'a rien trouvé de nouveau cette fois, réessaie.");
+    if (ajoutees) chargerPhotos();
+  } catch (e) {
+    toast(String(e.message) === "429" ? "Le quota gratuit de l'assistant est atteint pour aujourd'hui : réessaie demain." : "L'assistant n'a pas répondu, réessaie dans un instant.");
+  }
+  enCours = false; if (bouton) { bouton.disabled = false; bouton.textContent = lib; }
+  dessinerReglages();
+  return ajoutees;
+}
+
+$("nouvelle").onclick = async (e) => {
+  if (!generer()) { await inventer("boite", e.currentTarget); await inventer("soir"); if (!generer()) return; }
+  toutAlim(); toast("Nouvelle semaine prête !");
+};
 $("vueSemaine").onclick = () => { vueEnsemble = !vueEnsemble; dessinerRepas(); };
 $("toutDecocher").onclick = () => { S.coches = {}; sauver(); dessinerCourses(); };
 $("copier").onclick = () => {
@@ -1042,6 +1138,7 @@ $("tAlim").onclick = () => partie("alimentation"); $("tSport").onclick = () => p
 
 /* ---------- Démarrage ---------- */
 function tout() {
+  majR();
   if (!S.plan || S.plan.semaine !== cleSemaine() || !S.plan.midi.every((id) => R[id])) { const ancien = !!S.plan; generer(); if (ancien) toast("Nouvelle semaine : tes repas sont prêts."); }
   toutAlim(); dessinerSport();
 }
