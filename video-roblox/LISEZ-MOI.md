@@ -12,6 +12,7 @@ But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages 
 - `film.lua` : plans, caméra, lumière, écran vert de synchro, tournage au ralenti.
 - `decors/<serie>/*.b64` : décors déjà construits. `prison` : Cellule (0,1000,0), Couloir (600,1000,0), Machines (1200,1000,0).
 - `studio.py` : range le tout, et le fichier des plans, dans un lieu Studio prêt à ouvrir, pour ne pas recoller le code (gros gain de tokens).
+- `exemples/prison-partie-2/` : `plans.lua`, `projet.json` et `mots.json` d'une vidéo complète (43 cadrages). Partir de là : on y trouve aussi la zone buggée, le cœur de l'IA, les gardes, les lasers, le trou et la porte du couloir.
 - `aligne.py`, `montage.py`, `planche.py` (planche contact), `projet.exemple.json`.
 
 ## Étapes
@@ -20,6 +21,7 @@ But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages 
    Pour changer de lieu : arrêter Play, `save_place` puis `close_place` (sinon Studio attend une réponse de l'utilisateur) ; l'identifiant du Studio change ensuite.
    `_G` garde tout d'un appel à l'autre. Ne pas compter sur les corps, animations et cheveux hébergés par Roblox : le réseau de l'utilisateur les refuse (`TlsVerificationFail`). Les acteurs n'en ont pas besoin.
 3. **Créer les acteurs** : par leur nom s'ils existent déjà ; sinon ajouter à `PERSOS` couleurs, `badge`, `graine` et `tenue` (blocs fixés à la tête et au buste). Voir l'en-tête de `acteurs.lua`.
+   Vérifier `mots.json` à la main là où `aligne.py` place un mot avant un silence. Une caméra ne doit jamais partir derrière un mur ou un écran : sans écran vert visible, le montage échoue.
 4. **Écrire les plans** avec `F.plan(...)`, puis `F.verifie()`. Essai complet en accéléré (`F.tourne(0, fin, 3.4, 1)`) → `planche.py` → corrections → tournage final.
 5. **Filmer.** Pour chaque morceau : `video_capture` start, `F.tourne(a, b)`, `video_capture` stop. **6 à 7 s de film au plus par morceau**, coupé sur un changement de plan : au-delà, Studio perd la fin. 15 images/s filmées à ×0,5 donnent 30 images/s.
    Garder **toutes les lumières ponctuelles éteintes** (`F.tourne` le fait) : Studio les allume et les coupe seul selon la charge, et l'image saute. Éclairer avec `F.lumiere` : ambiance 145 à 205, force 0,4 (au-delà, les blocs qui s'inclinent blanchissent), exposition 0,2. `F.soleil(-1)` si les visages regardent vers -Z, `F.soleil(1)` vers +Z. Pas de matière `Fabric` : elle s'assombrit. Les néons restent lumineux.

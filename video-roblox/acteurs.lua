@@ -1,7 +1,7 @@
 -- Acteurs Roblox en blocs : corps R15 construit ici (rien à télécharger), visage de vivant.lua, mouvement simulé.
 -- Côté Client :  local A = Acteur(dossier, "Alex")   personnages prêts : Alex, Sam, Max (table PERSOS)
 -- Autre personnage :  Acteur(dossier, {nom="Léa", haut=C(..), bas=C(..), badge="B-01", graine=3, tenue=function(tete, buste) tete(taille, CFrame, couleur, matière, forme, balancement) buste(taille, CFrame, couleur) end})
--- À chaque image :  A.joue(t, cf, {emo="peur", regarde=point, parle=true, anim="saute", pose={...}, mainD=point, mainG=point, assis=0..1, assise=hauteur du siège, sol=y})
+-- À chaque image :  A.joue(t, cf, {emo="peur", regarde=point, parle=true, anim="saute", pose={...}, mainD=point, mainG=point, assis=0..1, assise=hauteur du siège, couche=0..1 (à plat ventre), sol=y})
 --   cf : pieds + 3, avant vers -Z. La marche et la course Roblox se déclenchent seules d'après le déplacement de cf.
 --   anim (gestes Roblox) : saute, tombe, grimpe, applaudit, rit, salue, montre. `at` : phase du geste (sinon l'horloge).
 --   pose (degrés, par-dessus l'anim) : RS/LS épaules {avant, 0, écart : + à droite, - à gauche}, RE/LE coudes {pli}, W buste {- penché en avant, tourné, incliné}, N tête en plus.
@@ -68,7 +68,7 @@ function Acteur(parent, o)
   m.Parent = parent local visage = Vivant(m, g0)
   -- état simulé
   local Z = V(0, 0, 0)
-  local S = {vit = ressort(5, 1, 0, Z), acc = ressort(3, .8, 0, Z), lacet = ressort(3.2, .8, -.2, 0), air = ressort(7, .6, 1, 0), assis = ressort(2.4, .8, -.4, 0), W = ressort(2.6, .65, -.35, Z), N = ressort(3, .65, -.3, Z), tete = ressort(2.9, .68, -.25, Z), meche = ressort(2.1, .3, 0, Z), tour = ressort(4, 1, 0, 0)}
+  local S = {vit = ressort(5, 1, 0, Z), acc = ressort(3, .8, 0, Z), lacet = ressort(3.2, .8, -.2, 0), air = ressort(7, .6, 1, 0), assis = ressort(2.4, .8, -.4, 0), W = ressort(2.6, .65, -.35, Z), N = ressort(3, .65, -.3, Z), tete = ressort(2.9, .68, -.25, Z), meche = ressort(2.1, .3, 0, Z), tour = ressort(4, 1, 0, 0), couche = ressort(3, .7, 0, 0)}
   for k = -1, 1, 2 do S["e" .. k] = ressort(2.8, .6, -.4, Z) S["c" .. k] = ressort(2.4, .55, -.2, 0) S["p" .. k] = ressort(2, .45, 0, 0) S["m" .. k] = ressort(4, .75, -.2, 0) end
   local F = {} for i = 1, 6 do F[i] = ressort(3.5, .75, 0, CORPS.neutre[i]) end
   local A, av, pp, phi = {modele = m, pieces = P}, nil, nil, g0 / 17
@@ -116,6 +116,7 @@ function Acteur(parent, o)
       local che = (pf * CN(0, .252, 0)).Position local ha = (hip * CN(k * .5, -.2, 0)).Position local ge, c2 = ik(ha, che, .822, .926, B:VectorToWorldSpace(V(k * .06, L(.1, .8, ass), -1))) local r = B.RightVector
       N[s.cu] = membre(ha, ge, r) * CN(0, -.421, 0) N[s.ti] = membre(ge, c2, r) * CN(0, -.379, 0) N[s.pied] = (pf * CN(0, .15, -.05)) + (c2 - che) end
     N[ombre] = CN(hip.X, sol + .04, hip.Z) * AN(0, 0, pi / 2) P[ombre].Transparency = clamp(.72 + air * .08, 0, 1)
+    local co = pas(S.couche, q.couche or 0, dt) if co > .001 then local T_ = B * CN(0, .5 * min(co, 1), 0) * AN(-pi / 2 * co, 0, 0) * B:Inverse() for i = 1, #N do if i ~= ombre then N[i] = T_ * N[i] end end end -- à plat ventre
     workspace:BulkMoveTo(P, N, Enum.BulkMoveMode.FireCFrameChanged) A.tc = tc
     visage.joue(t, q.emo == "effort" and "colère" or q.emo or "neutre", parle, q.regarde) end
   return A
