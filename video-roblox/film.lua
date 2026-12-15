@@ -6,7 +6,8 @@ function Film()
   local RS, Li = game:GetService("RunService"), game:GetService("Lighting") local V = Vector3.new
   local F = {plans = {}, acteurs = {}, decors = {}, dossier = Instance.new("Folder")} F.dossier.Name = "Film" F.dossier.Parent = workspace
   for _, n in {"Baseplate", "SpawnLocation"} do if workspace:FindFirstChild(n) then workspace[n]:Destroy() end end
-  for _, x in Li:GetChildren() do if not x:IsA("Sky") then x:Destroy() end end local CC = Instance.new("ColorCorrectionEffect", Li) Li.GlobalShadows = false Li.ClockTime = 15
+  for _, x in Li:GetChildren() do if not x:IsA("Sky") then x:Destroy() end end local CC = Instance.new("ColorCorrectionEffect", Li) Li.GlobalShadows = false Li.EnvironmentSpecularScale = 0 Li.EnvironmentDiffuseScale = 0
+  function F.soleil(sens) Li.ClockTime = 12.6 Li.GeographicLatitude = sens < 0 and -14 or 60 end F.soleil(-1) -- éclaire les visages : -1 s'ils regardent vers -Z, 1 vers +Z
   function F.doux(u, a, b) local x = math.clamp((u - a) / (b - a), 0, 1) return x * x * (3 - 2 * x) end
   function F.tremble(t, a) return V(math.noise(t * 9, 1) * a, math.noise(t * 9, 7) * a, math.noise(t * 9, 13) * a) end
   function F.cam(p, l, fov, roulis) local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(p, l) * CFrame.Angles(0, 0, math.rad(roulis or 0)) c.Focus = CFrame.new(l) c.FieldOfView = fov or 55 end

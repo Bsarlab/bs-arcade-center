@@ -37,7 +37,7 @@ Style: H,Montserrat Black,84,&H00FFFFFF,&H00FFFFFF,&H002020E0,&H00000000,-1,0,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 E=lambda a,b,s,t,l=0:f"Dialogue: {l},{T(a)},{T(b)},{s},,0,0,0,,{t}\n"
-fin=lambda i:min(mots[i+1]['t'] if i+1<len(mots) else FIN-.6,mots[i]['t']+1.1)
+fin=lambda i:min(mots[i+1]['t'] if i+1<len(mots) else FIN-.6,mots[i]['t']+1.1,mots[i].get('f',FIN))
 ix=0
 for g in grp:
     for k,m in enumerate(g):
