@@ -12,10 +12,10 @@ local function L(a, b, k) return a + (b - a) * k end
 local function doux(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
 -- ressort du second ordre : f vitesse, z amorti, r < 0 anticipe, r > 1 dépasse
 local function ressort(f, z, r, x) return {y = x, v = x * 0, x = x, a = z / (pi * f), b = 1 / (2 * pi * f) ^ 2, c = r * z / (2 * pi * f)} end
-local function pas(s, x, dt) if dt <= 0 then return s.y end local xd = (x - s.x) / dt s.x = x local n = math.ceil(dt * 120) local h = dt / n local b = max(s.b, h * h / 2 + h * s.a / 2, h * s.a) for _ = 1, n do s.y += s.v * h s.v += (x + xd * s.c - s.y - s.v * s.a) * (h / b) end return s.y end
+local function pas(s, x, dt) if x ~= x then _G.nan = (_G.nan or 0) + 1 return s.x end if s.y ~= s.y or s.v ~= s.v then _G.nan2 = (_G.nan2 or 0) + 1 s.y = x s.v = x * 0 s.x = x end if dt <= 0 then return s.y end local xd = (x - s.x) / dt s.x = x local n = math.ceil(dt * 120) local h = dt / n local b = max(s.b, h * h / 2 + h * s.a / 2, h * s.a) for _ = 1, n do s.y += s.v * h s.v += (x + xd * s.c - s.y - s.v * s.a) * (h / b) end return s.y end
 local CORPS = { -- ce que l'émotion fait au corps (le visage vient de vivant.lua) : buste voûté, épaules levées, tête {baissée, penchée}, tremblement, souffle
   neutre = {0,0, 0,0, 0,1}, joie = {-4,.02, -4,4, 0,1.3}, peur = {8,.09, 3,0, .016,2.4}, surprise = {-6,.06, -5,0, 0,1.5}, ["colère"] = {6,.05, 6,0, .005,2},
-  tristesse = {12,-.04, 14,6, 0,.8}, confiance = {-5,0, -4,-4, 0,1}, malaise = {6,.05, 2,8, .005,1.8}, effort = {8,.07, 6,0, .014,2.6},
+  ferme = {8,.09, 10,0, .016,2.4}, tristesse = {12,-.04, 14,6, 0,.8}, confiance = {-5,0, -4,-4, 0,1}, malaise = {6,.05, 2,8, .005,1.8}, effort = {8,.07, 6,0, .014,2.6},
 }
 local ANIM = { -- gestes Roblox, p : phase
   saute = function() return {RS = {135,0,28}, LS = {135,0,-28}, RE = {25}, LE = {25}} end,
@@ -51,21 +51,26 @@ local function membre(a, b, droite) local h = (a - b).Unit local d = droite - h 
 
 function Acteur(parent, o)
   if type(o) == "string" then local p = PERSOS[o] p.nom = o o = p end
-  local Vivant = _G.Vivant or require(game.ReplicatedStorage:WaitForChild("vivant"))
+  local X = require(game.ReplicatedStorage:WaitForChild("formes")) local Vivant = _G.Vivant or require(game.ReplicatedStorage:WaitForChild("vivant"))
   local m = Instance.new("Model") m.Name = o.nom or "Acteur" local g0 = o.graine or 1 local peau = o.peau or C(255,213,92)
   local P, N = {}, {} -- pièces et leurs CFrame de l'image
   local function piece(s, col, mat, forme) local b = Instance.new("Part") b.Anchored = true b.CanCollide = false b.CanQuery = false b.CanTouch = false b.CastShadow = false b.TopSurface = 0 b.BottomSurface = 0 b.Size = s b.Color = col b.Material = mat and Enum.Material[mat] or Enum.Material.SmoothPlastic if forme then b.Shape = Enum.PartType[forme] end b.Parent = m P[#P + 1] = b N[#N + 1] = CN(0, -400, 0) return #P end
-  -- corps R15 en blocs, tailles et articulations d'origine
-  local bassin, buste, tete = piece(V(2,.4,1), o.bas), piece(V(2,1.6,1), o.haut), piece(V(1.2,1.2,1.2), peau) P[tete].Name = "Head"
-  local M = {} for k = -1, 1, 2 do M[k] = {bras = piece(V(1,1.215,1), o.haut), av = piece(V(.97,1.115,.97), peau), main = piece(V(.94,.315,.94), peau), cu = piece(V(1,1.266,1), o.bas), ti = piece(V(.97,1.265,.97), o.bas), pied = piece(V(1,.3,1.14), o.chaussures or C(240,240,245))} end
-  local ombre = piece(V(.04, 2.5, 2.5), C(0,0,0), nil, "Cylinder") P[ombre].Transparency = .72
+  -- corps en blocs à arêtes adoucies : membres d'une seule pièce, manches courtes, ceinture, chaussures à semelle
+  local function forme_(p, _, col) p.Color = col p.CastShadow = true p.Parent = m P[#P + 1] = p N[#N + 1] = CN(0, -400, 0) return #P end
+  local function bloc(s, o_, col) return forme_(X.bloc(s, o_), nil, col) end
+  local chemise, pantalon = o.haut, o.bas
+  local bassin, buste, tete = bloc(V(2,.42,1), {h=0,b=0}, pantalon), bloc(V(2,1.62,1), {h=.16,b=0,eh=1.03}, chemise), bloc(V(1.24,1.2,1.22), {h=.2,b=.2,c=.34}, peau) P[tete].Name = "Head"
+  local M = {} for k = -1, 1, 2 do M[k] = {bras = bloc(V(.94,.8,.94), {h=0,b=0}, peau), manche = bloc(V(1.02,.86,1.04), {h=.16,b=.05,eb=1.09}, chemise), av = bloc(V(.94,1.06,.94), {h=0,b=.17}, peau), coude = bloc(V(.9,.92,.92), {h=.08,b=.08,c=.455}, peau),
+    cu = bloc(V(.985,.94,.98), {h=0,b=0}, pantalon), genou = bloc(V(.94,.96,.96), {h=.08,b=.08,c=.475}, pantalon), ti = bloc(V(.985,.86,.98), {h=0,b=.05,eb=1.02}, pantalon), pied = bloc(V(1.03,.42,1.22), {h=.15,b=.04,c=.2}, o.chaussures or C(240,240,245)), semelle = bloc(V(1.1,.13,1.3), {h=.04,b=.04,c=.22}, o.semelle or C(60,60,68))} end
+  local om_, regleOmbre = X.ombre(m, 5, 3.6) P[#P + 1] = om_ N[#N + 1] = CN(0, -400, 0) local ombre = #P
   local surTete, surBuste = {}, {}
-  local function T(s, cf, col, mat, forme, bal) local i = piece(s, col, mat, forme) surTete[#surTete + 1] = {i, cf, bal} return P[i] end
-  local function B_(s, cf, col, mat, forme) local i = piece(s, col, mat, forme) surBuste[#surBuste + 1] = {i, cf} return P[i] end
+  local function T(s, cf, col, mat, forme, bal) local i if typeof(s) == "Instance" then i = forme_(s, nil, col) if mat then P[i].Material = Enum.Material[mat] end else i = piece(s, col, mat, forme) end surTete[#surTete + 1] = {i, cf, bal} return P[i] end
+  local function B_(s, cf, col, mat, forme) local i if typeof(s) == "Instance" then i = forme_(s, nil, col) if mat then P[i].Material = Enum.Material[mat] end else i = piece(s, col, mat, forme) end surBuste[#surBuste + 1] = {i, cf} return P[i] end
   if o.tenue then o.tenue(T, B_) end
+  if o.ceinture ~= false then B_(X.bloc(V(2.05,.17,1.06), {h=.03,b=.03,c=.14}), CN(0,-.74,0), o.ceinture or C(26,26,32)) B_(X.bloc(V(.3,.22,.1), {h=.03,b=.03,c=.03}), CN(0,-.74,-.53), o.boucle or C(206,208,216)) B_(X.bloc(V(1.02,.13,.8), {h=.05,b=.05,c=.3}), CN(0,.8,-.02), chemise:Lerp(C(0,0,0), .22)) end
   if o.badge then local b = B_(V(.75,.42,.05), CN(.42,.28,-.535), C(240,240,240)) local g = Instance.new("SurfaceGui") g.Face = Enum.NormalId.Front g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud g.PixelsPerStud = 120 g.LightInfluence = .6 g.Parent = b
     local l = Instance.new("TextLabel") l.BackgroundTransparency = 1 l.Size = UDim2.fromScale(1, 1) l.Text = o.badge l.TextScaled = true l.Font = Enum.Font.GothamBlack l.TextColor3 = C(20,20,25) l.Parent = g end
-  m.Parent = parent local visage = Vivant(m, g0)
+  m.Parent = parent local visage = Vivant(m, g0, o)
   -- état simulé
   local Z = V(0, 0, 0)
   local S = {vit = ressort(5, 1, 0, Z), acc = ressort(3, .8, 0, Z), lacet = ressort(3.2, .8, -.2, 0), air = ressort(7, .6, 1, 0), assis = ressort(2.4, .8, -.4, 0), W = ressort(2.6, .65, -.35, Z), N = ressort(3, .65, -.3, Z), tete = ressort(2.9, .68, -.25, Z), meche = ressort(2.1, .3, 0, Z), tour = ressort(4, 1, 0, 0), couche = ressort(3, .7, 0, 0)}
@@ -85,7 +90,7 @@ function Acteur(parent, o)
     local souffle = sin(t * 1.9 * f[6] + g0) local repos = (1 - marche) * (1 - ass) * (1 - vol) local poids = math.noise(t * .23, g0) * 1.6 * repos local trem = math.noise(t * 23, g0) * f[5] * 2
     -- bassin : il descend juste assez pour que les deux pieds touchent le sol
     local D = L(.62, .36, course) local lg = foulee * D local creux = 1.748 - sqrt(max(.5, 1.748 ^ 2 - (lg / 2) ^ 2))
-    local hy = 2.18 + air + marche * L(-creux * (.5 + .5 * cos(2 * w2)), .17 * cos(2 * w2 - 4 * pi * .43) - .13, course) - abs(poids) * .02 hy = L(hy, .72 + (q.assise or 0), ass)
+    local hy = 2.196 + air + marche * L(-creux * (.5 + .5 * cos(2 * w2)), .17 * cos(2 * w2 - 4 * pi * .43) - .13, course) - abs(poids) * .02 hy = L(hy + .16 * (q.pointe or 0), .72 + (q.assise or 0), ass)
     local hip = B * CN(.09 * poids + .05 * marche * (1 - course) * sin(w2) + trem, hy, 0) local pench = clamp(R(1) * va * course + al.Z * -.011, -.3, .38)
     hip *= AN(-pench * .4, .12 * marche * sin(w2), -.03 * poids) N[bassin] = hip
     -- regard : les yeux d'abord (vivant.lua), la tête suit, le buste en dernier
@@ -105,19 +110,20 @@ function Acteur(parent, o)
       local ep = tor * CN(k, .563 + haus, 0) local bf = ep * AN(R(ea.X + bal), R(ea.Y), R(ea.Z)) * CN(k * .5, 0, 0) local cd = bf * CN(0, -.728, 0) * AN(R(max(0, pl + max(0, bal2) * .35)), 0, 0) local po2 = cd * CN(0, -.76, 0) * AN(R(clamp(pg, -25, 25)), 0, 0)
       local cible = q.mainG if k > 0 then cible = q.mainD end local mi = clamp(pas(S["m" .. k], cible and 1 or 0, dt), 0, 1) if cible then s.cible = cible end
       if mi > .01 and s.cible then local a = bf.Position local pm = (po2 * CN(0, -.2, 0)).Position:Lerp(s.cible, mi) local g, b = ik(a, pm, .728, .96, tor:VectorToWorldSpace(V(k * .6, -1, .5))) local r = tor.RightVector bf = bf:Lerp(membre(a, g, r), mi) cd = cd:Lerp(membre(g, b, r), mi) po2 = cd * CN(0, -.76, 0) end
-      N[s.bras] = bf * CN(0, -.394, 0) N[s.av] = cd * CN(0, -.259, 0) N[s.main] = po2 * CN(0, -.125, 0) end
+      N[s.bras] = bf * CN(0, -.33, 0) N[s.manche] = bf * CN(0, -.16, 0) N[s.av] = cd * CN(0, -.53, 0) N[s.coude] = cd * AN(0, 0, pi / 2) end
     -- jambes : pieds posés au sol, genoux calculés ; le pied roule sur le talon puis sur la pointe
     local tourne = clamp((pas(S.tour, abs(S.lacet.v), dt) - .6) / 2, 0, 1) * repos
     for k, s in M do local ph = (phi + (k > 0 and 0 or .5)) % 1 local z, y, pit if ph < D then local x = ph / D z = -lg / 2 + lg * x y = 0 pit = x < .18 and (1 - x / .18) * .3 or x > .65 and -(x - .65) / .35 * .6 or 0 else local x = (ph - D) / (1 - D) z = lg / 2 - lg * doux(x) y = sin(pi * x ^ .85) * L(.26, .75, course) pit = L(-.6 - .4 * course, .3, doux(x)) end
       local pied = V(k * L(.53, .5, marche), 0, k * .08 * repos) - V(dir.X, 0, dir.Z) * z * marche + V(0, y * marche + tourne * .2 * max(0, sin(t * 13 + (k > 0 and 0 or pi))), 0) pit *= marche
       pied += V(0, max(0, air - .05) + (k > 0 and .5 or .05) * vol, (k > 0 and -.4 or .35) * vol) pit -= vol * .45 if grimpe > 0 then pied += V(0, .45 - k * .4 * sin(at), -.3) end
-      local si = q.assise or 0 pied = pied:Lerp(V(k * .54, 0, L(-1.62, -1.05, clamp(si / 1.2, 0, 1))), ass) pit = L(pit, 0, ass)
+      local si = q.assise or 0 pied = pied:Lerp(V(k * .54, 0, L(-1.62, -1.05, clamp(si / 1.2, 0, 1))), ass) pit = L(pit, 0, ass) - .5 * (q.pointe or 0) if q.jambe == k then local v_ = .5 + .5 * sin(t * 36) pied += V(0, .3 * v_, 0) pit -= .34 * v_ end if q.nage then pied += V(0, .25 * max(0, sin(t * 5 + k)), k * .55 * sin(t * 5)) * vol * q.nage end
       local piv = pit < 0 and -.62 or .52 local pf = B * CN(pied) * AN(0, -k * L(.09, .02, marche), 0) * CN(0, 0, piv) * AN(pit, 0, 0) * CN(0, 0, -piv)
       local che = (pf * CN(0, .252, 0)).Position local ha = (hip * CN(k * .5, -.2, 0)).Position local ge, c2 = ik(ha, che, .822, .926, B:VectorToWorldSpace(V(k * .06, L(.1, .8, ass), -1))) local r = B.RightVector
-      N[s.cu] = membre(ha, ge, r) * CN(0, -.421, 0) N[s.ti] = membre(ge, c2, r) * CN(0, -.379, 0) N[s.pied] = (pf * CN(0, .15, -.05)) + (c2 - che) end
-    N[ombre] = CN(hip.X, sol + .04, hip.Z) * AN(0, 0, pi / 2) P[ombre].Transparency = clamp(.72 + air * .08, 0, 1)
-    local co = pas(S.couche, q.couche or 0, dt) if co > .001 then local T_ = B * CN(0, .5 * min(co, 1), 0) * AN(-pi / 2 * co, 0, 0) * B:Inverse() for i = 1, #N do if i ~= ombre then N[i] = T_ * N[i] end end end -- à plat ventre
-    workspace:BulkMoveTo(P, N, Enum.BulkMoveMode.FireCFrameChanged) A.tc = tc
-    visage.joue(t, q.emo == "effort" and "colère" or q.emo or "neutre", parle, q.regarde) end
+      N[s.cu] = membre(ha, ge, r) * CN(0, -.355, 0) local tg = membre(ge, c2, r) N[s.genou] = tg * AN(0, 0, pi / 2) N[s.ti] = tg * CN(0, -.43, 0) N[s.pied] = (pf * CN(0, .29, -.06)) + (c2 - che) N[s.semelle] = (pf * CN(0, .065, -.06)) + (c2 - che) end
+    N[ombre] = CN(hip.X, sol + .05, hip.Z + .1) * AN(0, lac, 0) regleOmbre(q.ombre or clamp(1 - air * .13, .25, 1)) 
+    local co = pas(S.couche, q.couche or 0, dt) if abs(co) > .001 then local T_ = B * CN(0, .5 * min(abs(co), 1), 0) * AN(-pi / 2 * co, 0, 0) * B:Inverse() for i = 1, #N do if i ~= ombre then N[i] = T_ * N[i] end end end -- à plat ventre
+    if q.incline then local T_ = hip * AN(R(q.incline[1]), 0, R(q.incline[2] or 0)) * hip:Inverse() for i = 1, #N do if i ~= ombre then N[i] = T_ * N[i] end end tc = T_ * tc end -- corps incliné autour du bassin (flotte, nage)
+    workspace:BulkMoveTo(P, N, Enum.BulkMoveMode.FireCFrameChanged) A.tc = tc A.hip = hip
+    visage.joue(t, q.emo == "effort" and "colère" or q.emo or "neutre", parle, q.regarde, tc) end
   return A
 end

@@ -4,9 +4,13 @@ Entrées : la fiche de tournage (table D1 `veille_idees`, `json.scripts[]`, ou t
 Sortie : MP4 1080×1920, sous-titres mot à mot, musique et bruitages fabriqués par le script.
 But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages naturels d'abord, décor ensuite.
 
-**Règle de l'utilisateur : les personnages restent des personnages Roblox en blocs** (corps R15, visage plat animé, vêtements et accessoires de la partie 1), avec les gestes Roblox. Jamais de personnages arrondis, de doigts ni d'yeux en volume. On ne rend plus naturels que les mouvements.
+**Règle de l'utilisateur : les personnages restent des personnages Roblox en blocs** (corps R15, visage plat animé, vêtements et accessoires de la partie 1), avec les gestes Roblox. Jamais de personnages arrondis, de doigts ni d'yeux en volume.
+**Style demandé le 15 déc. 2026 (référence : TikTok @goopie.yt)** : blocs Roblox très propres, arêtes adoucies, bras et jambes d'une seule pièce, manches courtes, ceinture, chaussures à semelle, cheveux sculptés en mèches, yeux avec iris et reflets. C'est ce que construit maintenant `acteurs.lua` : le garder pour toutes les vidéos.
 
 ## Fichiers
+- **Modèle à suivre : `exemples/silence-partie-1/`** (41 cadrages, nouveau style) : `persos.lua` (Léo, Marc, un passant), `plans.lua` (rue, deux appartements, lampe, verre qui casse, capteurs, statues), `projet.py` (écrit `projet.json`), `mots.json`. La partie 2 de « La règle du silence total » repart de ces personnages et de ces décors.
+- `formes.lua` : maillages fabriqués sur place : `bloc` (arêtes adoucies), `compose`, `coiffure`, `ombre` douce au sol. Les maillages sont copiés en taille fixe ; sans cela, Studio s'arrête à 8 en Play.
+- `allege.sh` : à lancer sur le Mac, récupère et allège un film de Studio.
 - `acteurs.lua` : corps Roblox R15 en blocs, construits sur place, et mouvement simulé. Alex, Sam et Max y sont prêts, avec couleurs, accessoires et badges (table `PERSOS`) : ne pas les redessiner.
 - `vivant.lua` : le visage (yeux, sourcils, bouche, regard, clignements, parole). `acteurs.lua` l'appelle tout seul.
 - `film.lua` : plans, caméra, lumière, écran vert de synchro, tournage au ralenti.
@@ -17,7 +21,7 @@ But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages 
 
 ## Étapes
 1. **Caler la voix.** `pip install espeakng-loader librosa soundfile` ; `texte.txt` = une ligne par plan (texte exact, sans saut de ligne final) ; `voix.wav` ; `python3 aligne.py` → `mots.json`. Couper dans les silences affichés, juste avant le début de phrase ; un plan de plus de 4 s se coupe en deux cadrages.
-2. **Ouvrir Studio.** `python3 studio.py studio-video.rbxlx prison plans.lua` (`plans.lua` : `return function(F) ... end`, avec décors, acteurs et plans), le copier dans `~/Movies/Videos Roblox/`, puis `open_place` (un seul lieu ouvert à la fois : demander avant de fermer celui de l'utilisateur). Passer en Play. Côté **Client** : `_G.F = require(game.ReplicatedStorage.film)()`, puis `require(game.ReplicatedStorage.plans)(_G.F)`. Dans `plans.lua` : `local Acteur = require(game.ReplicatedStorage.acteurs)`, `F.charge("Cellule", "prison")`, `F.acteurs.Alex = Acteur(F.dossier, "Alex")`.
+2. **Ouvrir Studio.** `python3 studio.py studio-video.rbxlx plans.lua persos.lua` (ajouter `prison` pour charger ses décors) (`plans.lua` : `return function(F) ... end`, avec décors, acteurs et plans), le copier dans `~/Movies/Videos Roblox/`, puis `open_place` (un seul lieu ouvert à la fois : demander avant de fermer celui de l'utilisateur). Passer en Play. Côté **Client** : `_G.F = require(game.ReplicatedStorage.film)()`, puis `require(game.ReplicatedStorage.plans)(_G.F)`. Dans `plans.lua` : `local Acteur = require(game.ReplicatedStorage.acteurs)`, `F.charge("Cellule", "prison")`, `F.acteurs.Alex = Acteur(F.dossier, "Alex")`.
    Pour changer de lieu : arrêter Play, `save_place` puis `close_place` (sinon Studio attend une réponse de l'utilisateur) ; l'identifiant du Studio change ensuite.
    `_G` garde tout d'un appel à l'autre. Ne pas compter sur les corps, animations et cheveux hébergés par Roblox : le réseau de l'utilisateur les refuse (`TlsVerificationFail`). Les acteurs n'en ont pas besoin.
 3. **Créer les acteurs** : par leur nom s'ils existent déjà ; sinon ajouter à `PERSOS` couleurs, `badge`, `graine` et `tenue` (blocs fixés à la tête et au buste). Voir l'en-tête de `acteurs.lua`.
@@ -27,6 +31,15 @@ But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages 
    Garder **toutes les lumières ponctuelles éteintes** (`F.tourne` le fait) : Studio les allume et les coupe seul selon la charge, et l'image saute. Éclairer avec `F.lumiere` : ambiance 145 à 205, force 0,4 (au-delà, les blocs qui s'inclinent blanchissent), exposition 0,2. `F.soleil(-1)` si les visages regardent vers -Z, `F.soleil(1)` vers +Z. Pas de matière `Fabric` : elle s'assombrit. Les néons restent lumineux.
 6. **Rapatrier.** Films dans `~/Library/Roblox/tmp-capture-storage` (accès en lecture seule). Les alléger d'abord sur le Mac avec `device_bash` : `ffmpeg -i film -t <utile> -an -vf crop=568:1008 -c:v libx264 -crf 18`, dans `~/Movies/Videos Roblox/rushes`. Six fois plus légers, sinon l'envoi échoue.
 7. **Monter** : `projet.json`, puis `python3 montage.py sortie.mp4`. Contrôler : planche de 40 images, `freezedetect` (refaire un morceau figé de plus de 0,25 s, surtout dans les 3 premières secondes), niveaux, puis envoyer.
+
+## Nouveautés du moteur (partie 1 du silence)
+- Lumière : `F.studio{amb, force, heure, lat, expo, teinte, contraste, sat, brume, flou}` remplace `F.lumiere` et `F.soleil`. Réglages prêts dans `plans.lua` (tables `LUM` et `SUN`) : froide, blanche, tamisée, jaune, sombre, rouge, halo.
+- Gestes : `jambe` (jambe qui tremble : 1 ou -1), `pointe` (pointe des pieds), `incline = {avant, côté}` et `nage` (corps en l'air), `emo = "ferme"` (yeux fermés), `couche` négatif (sur le dos). `A.tc` et `A.hip` : tête et bassin de l'image précédente, pour poser une main dessus.
+- `pierre(acteur, 0..1)` dans `plans.lua` change un acteur en statue, des pieds à la tête.
+- Les ombres au sol sont dessinées : Studio baisse sa qualité tout seul sur ce Mac et coupe les vraies. Ne pas changer ce réglage sans demander.
+- Montage : `musique` (volume par passage), `calme`, `discrets`, `soustitres_y`, `voix_debut`, sons `verre`, `pierre`, `monte`, `coeur`.
+- Pièges : à chaque coupe, un plan est joué 0,8 s avant son début, donc `u` est négatif (protéger les puissances et les racines avec `max(0, ...)`, sinon la tête disparaît). Rien devant la caméra au début d'un morceau, sinon l'écran vert n'est pas vu. Image en miroir quand la caméra regarde vers +Z : X positif est à gauche. `device_commit_files` refuse d'écraser un lieu que Studio a enregistré : changer le nom à chaque version.
+- Les personnages et vidéos de la prison n'ont pas été retestés avec ces corps : vérifier leurs accessoires avant de les filmer.
 
 ## Animer comme un studio
 Le moteur fait seul : marche et course Roblox, ressorts sur chaque articulation (départ anticipé, dépassement, retard du coude, de la main et des cheveux), pieds posés au sol, transfert de poids, respiration, clignements, yeux puis tête puis buste. Gestes Roblox avec `anim` : saute, tombe, grimpe, applaudit, rit, salue, montre. Il reste à diriger :

@@ -6,8 +6,16 @@ function Film()
   local RS, Li = game:GetService("RunService"), game:GetService("Lighting") local V = Vector3.new
   local F = {plans = {}, acteurs = {}, decors = {}, dossier = Instance.new("Folder")} F.dossier.Name = "Film" F.dossier.Parent = workspace
   for _, n in {"Baseplate", "SpawnLocation"} do if workspace:FindFirstChild(n) then workspace[n]:Destroy() end end
-  for _, x in Li:GetChildren() do if not x:IsA("Sky") then x:Destroy() end end local CC = Instance.new("ColorCorrectionEffect", Li) Li.GlobalShadows = false Li.EnvironmentSpecularScale = 0 Li.EnvironmentDiffuseScale = 0
+  for _, x in Li:GetChildren() do if not x:IsA("Sky") then x:Destroy() end end local CC = Instance.new("ColorCorrectionEffect", Li) Li.GlobalShadows = true Li.ShadowSoftness = .45 Li.EnvironmentSpecularScale = .08 Li.EnvironmentDiffuseScale = .35
+  local BL = Instance.new("BloomEffect") BL.Intensity = .35 BL.Size = 20 BL.Threshold = 1.6 BL.Parent = Li local DO = Instance.new("DepthOfFieldEffect") DO.FarIntensity = 0 DO.NearIntensity = 0 DO.Parent = Li
   function F.soleil(sens) Li.ClockTime = 12.6 Li.GeographicLatitude = sens < 0 and -14 or 60 end F.soleil(-1) -- éclaire les visages : -1 s'ils regardent vers -Z, 1 vers +Z
+  -- lumière de studio : amb (ambiance), force (soleil), heure et lat (sa position), expo, teinte, contraste, sat, brume {début, fin, couleur}, flou {distance nette, rayon, force}
+  function F.studio(o)
+    Li.Ambient = o.amb Li.OutdoorAmbient = o.amb Li.Brightness = o.force or 2 Li.ExposureCompensation = o.expo or 0 Li.ClockTime = o.heure or 14 Li.GeographicLatitude = o.lat or -20
+    CC.TintColor = o.teinte or Color3.new(1,1,1) CC.Contrast = o.contraste or .05 CC.Saturation = o.sat or .1
+    local b = o.brume or {1e5, 1e6, Color3.new()} Li.FogStart = b[1] Li.FogEnd = b[2] Li.FogColor = b[3]
+    local d = o.flou DO.Enabled = d ~= nil if d then DO.FocusDistance = d[1] DO.InFocusRadius = d[2] DO.FarIntensity = d[3] end
+  end
   function F.doux(u, a, b) local x = math.clamp((u - a) / (b - a), 0, 1) return x * x * (3 - 2 * x) end
   function F.tremble(t, a) return V(math.noise(t * 9, 1) * a, math.noise(t * 9, 7) * a, math.noise(t * 9, 13) * a) end
   function F.cam(p, l, fov, roulis) local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(p, l) * CFrame.Angles(0, 0, math.rad(roulis or 0)) c.Focus = CFrame.new(l) c.FieldOfView = fov or 55 end
