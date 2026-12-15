@@ -49,6 +49,16 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 3. **[2026-12-14] Chaque « On n'aime pas » vide le catalogue : sous 3 plats possibles, l'outil appelle /assistant (modèles gratuits, 1 024 jetons max)**
    À faire plutôt : demander peu de recettes (3), étapes courtes, n'accepter que les clés d'ING connues, et récupérer les recettes complètes d'une réponse coupée.
 
+## Veille vidéo (api/veille.js + espace/veille.html)
+1. **[2026-12-15] Module séparé, branché par `creerVeille({...})` dans worker.js ; collecte chaque matin par "triggers" (wrangler.jsonc)**
+   À faire plutôt : ajouter une adresse dans le `switch` de `route()` ; les tables `veille_*` se créent toutes seules.
+2. **[2026-12-15] Les modèles Gemini changent de nom souvent et chacun a sa limite gratuite**
+   À faire plutôt : compléter la liste MODELES (ordre de préférence) ou poser la variable GEMINI_TEXTE ; ne jamais envoyer `temperature` (refusé par les modèles récents).
+3. **[2026-12-15] TikTok ne donne que légende, auteur et miniature (oEmbed) ; Gemini ne regarde que les vidéos YouTube publiques**
+   À faire plutôt : laisser saisir vues, durée et texte dit ; la date vient de l'identifiant de la vidéo.
+4. **[2026-12-15] YouTube : 100 recherches gratuites par jour, une par mot-clé actif**
+   À faire plutôt : garder 12 mots-clés au plus et passer par `conso()` avant toute nouvelle recherche.
+
 ## Animations (anim.js + anim.css, branche refonte)
 1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
    À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.

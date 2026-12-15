@@ -14,7 +14,10 @@
 //   POST   /outils/:id/entrees               ajoute une entrée { donnees }
 //   PUT    /outils/:id/entrees/:entree       modifie une entrée
 //   DELETE /outils/:id/entrees/:entree       supprime une entrée
+//   …      /veille                           veille vidéo : voir veille.js (secrets YOUTUBE_API_KEY et GEMINI_API_KEY)
 //   POST   /assistant                        discuter avec l'assistant { messages } (gratuit, ou Claude si ANTHROPIC_API_KEY)
+
+import { creerVeille } from "./veille.js";
 
 const TYPES = ["texte", "long", "nombre", "date", "case", "choix", "note", "lien"];
 const ICONES = ["etoile", "coeur", "check", "livre", "note", "argent", "sport", "repas", "film", "musique", "idee", "calendrier", "cible", "outil"];
@@ -1054,6 +1057,8 @@ async function memo(request, env, id, sous) {
   throw new Refus("Méthode non gérée", 405);
 }
 
+const veille = creerVeille({ json, Refus, lireCorps, court, nouvelId });
+
 async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
@@ -1074,6 +1079,7 @@ async function router(request, env, parts) {
   if (racine === "chronos") return chronos(request, env, idOutil, sous);
   if (racine === "idees") return idees(request, env, idOutil);
   if (racine === "memo") return memo(request, env, idOutil, sous);
+  if (racine === "veille") return veille.route(request, env, parts);
   if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
 
   // /outils
@@ -1221,6 +1227,8 @@ export class Relais {
 }
 
 export default {
+  // Tâche planifiée (wrangler.jsonc) : la veille vidéo du matin
+  async scheduled(evenement, env, ctx) { ctx.waitUntil(veille.quotidien(env)); },
   async fetch(request, env) {
     origineDemande = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
@@ -1240,7 +1248,7 @@ export default {
     }
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "27", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "28", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

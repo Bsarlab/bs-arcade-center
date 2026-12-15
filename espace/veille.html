@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F3F4F1">
+<title>Veille vidéo – Mon espace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap">
+<style>
+/* Atelier clair : les mêmes jetons que site.css */
+:root{
+  --fond:#F3F4F1;--carte:#FFFFFF;--surface:#E9ECE6;--clair:#D5DAD2;--trait:#DFE3DC;--moyen:#5F6E66;--principal:#2F5D50;--fonce:#1B2A25;--encre:#1B1F1D;--doux:#48504B;
+  --sur-principal:#F6F8F4;--accent-doux:#DCE8E1;--danger:#A23B2C;--r:14px;--r-s:10px;--ease:cubic-bezier(.2,.8,.2,1);
+  --ombre:0 1px 2px rgba(20,28,24,.04),0 8px 24px -14px rgba(20,28,24,.16);--ombre-forte:0 2px 6px rgba(20,28,24,.05),0 28px 60px -28px rgba(20,28,24,.32);color-scheme:light;
+}
+html.theme-sombre{
+  --fond:#121614;--carte:#181D1A;--surface:#1F2521;--clair:#2D3530;--trait:#252C28;--moyen:#93A69C;--principal:#8CC2AC;--fonce:#0C100E;--encre:#E8ECE7;--doux:#B9C2BB;
+  --sur-principal:#0F1A15;--accent-doux:#1E3029;--danger:#E58B7C;--ombre:0 0 0 1px var(--trait);--ombre-forte:0 30px 70px -30px rgba(0,0,0,.85);color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--fond);color:var(--encre);font:15.5px/1.55 "Manrope",system-ui,sans-serif;overflow-x:hidden}
+body.fige{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--principal);outline-offset:2px;border-radius:8px}
+h1,h2,h3,.serif{font-family:"Newsreader",Georgia,serif;font-weight:500;letter-spacing:-.018em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3vw,34px)} h3{font-size:21px} h4{margin:0 0 4px;font-size:14px;font-weight:800}
+p{margin:0;text-wrap:pretty}
+.page{width:min(1180px,100%);margin:0 auto;padding:28px 24px 90px}
+.aide{color:var(--moyen);font-size:14px}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--clair);background:var(--carte);font-weight:700;font-size:14.5px;text-decoration:none;color:var(--encre);transition:border-color .2s,background .2s,transform .15s var(--ease)}
+.btn:hover{border-color:var(--encre)} .btn:active{transform:scale(.97)}
+.btn.plein{background:var(--principal);color:var(--sur-principal);border-color:transparent} .btn.plein:hover{background:color-mix(in srgb,var(--principal) 86%,#000)}
+.btn.danger{color:var(--danger)} .btn:disabled{opacity:.6;cursor:wait}
+.btn.petit{min-height:38px;padding:0 13px;font-size:13.5px}
+.btn.charge::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:tour .8s linear infinite} .btn.charge .ico{display:none}
+@keyframes tour{to{rotate:1turn}}
+.rond{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--clair);background:var(--carte);flex:none} .rond:hover{border-color:var(--encre)}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;min-height:44px;background:var(--carte);border:1px solid var(--clair);border-radius:var(--r-s);padding:10px 13px}
+textarea{resize:vertical;line-height:1.5} input:focus,textarea:focus,select:focus{outline:0;border-color:var(--principal);box-shadow:0 0 0 3px color-mix(in srgb,var(--principal) 16%,transparent)}
+::placeholder{color:var(--moyen);opacity:1}
+label.ch{display:grid;gap:6px;font-size:13.5px;font-weight:700}
+.ligne{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.entre{justify-content:space-between}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--r);padding:20px}
+.puce{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--surface);font-size:12.5px;font-weight:700;color:var(--doux)} .puce.v{background:var(--accent-doux);color:var(--principal)}
+.vide{padding:44px 20px;text-align:center;border:1px dashed var(--clair);border-radius:var(--r);color:var(--moyen)} .vide h3{color:var(--encre);margin-bottom:6px}
+
+/* En-tête et onglets */
+.tete{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.tete h1{font-size:clamp(38px,5vw,56px);letter-spacing:-.028em} .dans-espace .tete h1{display:none} .dans-espace .page{padding-top:20px}
+.onglets{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:0 -24px 26px;padding:10px 24px;background:color-mix(in srgb,var(--fond) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--trait);overflow-x:auto;scrollbar-width:none}
+.onglets button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;font-weight:700;color:var(--moyen);white-space:nowrap;transition:background .25s,color .25s}
+.onglets button:hover{color:var(--encre)} .onglets button[aria-selected=true]{background:var(--fonce);color:#EEF1EC} .theme-sombre .onglets button[aria-selected=true]{background:var(--principal);color:var(--sur-principal)}
+.onglets small{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.vue{display:grid;gap:22px;animation:entre .45s var(--ease)} @keyframes entre{from{opacity:0;translate:0 12px}}
+.titre{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap} .titre p{margin-top:5px;max-width:62ch}
+.alerte{padding:13px 16px;border-radius:var(--r-s);background:color-mix(in srgb,var(--danger) 9%,var(--carte));color:var(--danger);font-weight:600;font-size:14px}
+
+/* Tendances */
+.outils-t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px} 
+.mots{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.mot{display:inline-flex;align-items:center;border:1px solid var(--clair);border-radius:999px;background:var(--fond);font-size:13.5px;font-weight:600;overflow:hidden}
+.mot button{border:0;background:none;min-height:36px;padding:0 12px} .mot button:last-child{padding:0 11px 0 4px;color:var(--moyen)} .mot button:last-child:hover{color:var(--danger)}
+.mot.non{opacity:.55} .mot.non button:first-child{text-decoration:line-through} .mot small{color:var(--moyen);font-weight:700;margin-left:5px}
+.ajout{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:12px} .ajout select{width:auto}
+.filtres{display:flex;flex-wrap:wrap;gap:10px;align-items:center} .filtres select{width:auto;max-width:210px;border-radius:999px;font-weight:600;font-size:14px;padding-right:8px}
+.mur{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:20px 14px;grid-auto-flow:dense}
+.vid{display:grid;gap:9px;align-content:start;border:0;background:none;padding:0;text-align:left;border-radius:var(--r)}
+.vid .img{position:relative;aspect-ratio:9/14;border-radius:var(--r);overflow:hidden;background:linear-gradient(160deg,var(--surface),var(--clair));box-shadow:var(--ombre)}
+.vid img{width:100%;height:100%;object-fit:cover;display:block;transition:scale .6s var(--ease)} .vid:hover img{scale:1.045}
+.vid .img::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(12,16,14,.86));pointer-events:none}
+.vid .sc{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;color:#fff;line-height:1.1} .vid .sc b{font:500 28px/1 "Newsreader",serif;letter-spacing:-.02em;display:block;font-variant-numeric:tabular-nums} .vid .sc small{font-size:12.5px;font-weight:600}
+.vid .rg{position:absolute;z-index:1;left:9px;top:9px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;display:grid;place-items:center;background:#fff;color:#1B1F1D;font-weight:800;font-size:13px}
+.vid .dr{position:absolute;z-index:1;right:9px;top:9px;padding:4px 8px;border-radius:999px;background:rgba(12,16,14,.72);color:#fff;font-size:12px;font-weight:700}
+.vid .fav{position:absolute;z-index:1;right:10px;bottom:11px;color:#fff} .vid .fav .ico{fill:#fff}
+.vid strong{font-size:14px;line-height:1.35;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .vid .aide{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:760px){.vid.une{grid-column:span 2;grid-row:span 2} .vid.une .img{aspect-ratio:auto;height:100%;min-height:500px} .vid.une{grid-template-rows:1fr auto auto} .vid.une .sc b{font-size:58px} .vid.une strong{font:500 23px/1.2 "Newsreader",serif}}
+
+/* Analyse */
+.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.resume{font:400 clamp(21px,2.3vw,27px)/1.4 "Newsreader",serif;letter-spacing:-.01em;max-width:46ch}
+.barres{display:grid;gap:12px;margin-top:14px} .barre{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13.5px;font-weight:600}
+.barre i{height:12px;border-radius:4px;background:var(--principal);min-width:3px;width:var(--l);animation:pousse .8s var(--ease)} .barre b{font-variant-numeric:tabular-nums} .barre.n i{background:var(--clair)}
+@keyframes pousse{from{width:0}}
+.themes{display:grid;gap:0} .themes li{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:6px 24px;padding:15px 0;border-top:1px solid var(--trait)} .themes{list-style:none;margin:12px 0 0;padding:0} .themes strong{font:500 20px/1.2 "Newsreader",serif} .themes em{display:block;color:var(--moyen);font-size:14px;margin-top:3px;font-style:normal}
+.accroches{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px} .accroches .carte{display:grid;gap:8px;align-content:start} .accroches q{font:500 19px/1.3 "Newsreader",serif;quotes:"« " " »"}
+.frise{list-style:none;margin:12px 0 0;padding:0} .frise li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:9px 0;position:relative;font-size:14.5px} .frise b{color:var(--principal);font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
+.listes{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+
+/* Idées */
+.gen{display:grid;gap:14px} .formats{display:flex;flex-wrap:wrap;gap:8px} .formats button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--clair);background:var(--carte);font-weight:700;font-size:14px} .formats button[aria-pressed=true]{background:var(--accent-doux);border-color:var(--principal);color:var(--principal)}
+.gen .envoi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .prop{display:grid;gap:9px;align-content:start;grid-template-rows:auto auto 1fr auto auto;animation:entre .5s var(--ease) both} .prop q{font:italic 400 18px/1.35 "Newsreader",serif;quotes:"« " " »";color:var(--principal)} .prop p{font-size:14.5px}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.col{display:grid;gap:9px;align-content:start;padding:12px;border-radius:var(--r);background:var(--surface);min-height:190px;transition:box-shadow .2s} .col.cible{box-shadow:inset 0 0 0 2px var(--principal)} .col h3{font:700 14px "Manrope",sans-serif;letter-spacing:0;display:flex;justify-content:space-between;padding:2px 4px 4px} .col h3 span{color:var(--moyen)}
+.idee{display:grid;gap:7px;padding:13px;border-radius:var(--r-s);background:var(--carte);border:1px solid var(--trait);text-align:left;cursor:grab;transition:box-shadow .2s,translate .2s} .idee:hover{box-shadow:var(--ombre);translate:0 -1px} .idee.vole{opacity:.4} .idee strong{font-size:14.5px;line-height:1.3} .idee .aide{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Publiées */
+.chiffres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--trait);border:1px solid var(--trait);border-radius:var(--r);overflow:hidden} .chiffres div{background:var(--carte);padding:18px 20px} .chiffres b{display:block;font:500 clamp(28px,3.4vw,40px)/1.05 "Newsreader",serif;font-variant-numeric:tabular-nums} .chiffres span{font-size:13px;color:var(--moyen);font-weight:600}
+.pubs{display:grid;gap:10px} .pub{display:grid;grid-template-columns:54px minmax(0,1fr) 130px auto auto;gap:16px;align-items:center;padding:12px 16px 12px 12px} .pub .mini{width:54px;height:76px;border-radius:8px;object-fit:cover;background:var(--surface)} .pub strong{display:block;line-height:1.35} .pub a{color:inherit;text-decoration:none} .pub a:hover{text-decoration:underline}
+.pub .nb b{font:500 25px/1 "Newsreader",serif;font-variant-numeric:tabular-nums;display:block;text-align:right} .pub .nb{font-size:12.5px;color:var(--moyen);text-align:right;min-width:96px} .pub svg.c{width:130px;height:44px;overflow:visible}
+
+/* Volet */
+.volet{position:fixed;inset:0;z-index:20;display:grid;justify-items:end;background:rgba(18,24,21,.42);animation:fondu .2s} @keyframes fondu{from{opacity:0}}
+.volet>div{width:min(760px,100%);height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--fond);padding:24px 28px 60px;display:grid;gap:20px;align-content:start;box-shadow:var(--ombre-forte);animation:glisse .35s var(--ease)} .volet.large>div{width:min(1080px,100%)} @keyframes glisse{from{translate:50px 0;opacity:0}}
+.vt{display:flex;justify-content:space-between;align-items:flex-start;gap:16px} .vt h2{margin-top:6px}
+.faits{display:flex;flex-wrap:wrap;gap:8px 26px} .faits b{display:block;font:500 24px/1.1 "Newsreader",serif;font-variant-numeric:tabular-nums} .faits span{font-size:12.5px;color:var(--moyen);font-weight:600}
+.parties{display:flex;gap:6px;flex-wrap:wrap}
+.tempo{display:flex;gap:3px;height:46px} .tempo a{flex:var(--d) 1 0;background:var(--clair);border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--doux);text-decoration:none;transition:background .2s} .tempo a:hover{background:var(--moyen);color:var(--carte)} .tempo a.an{background:var(--principal);color:var(--sur-principal)}
+.plan{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.15fr);gap:18px;scroll-margin-top:16px} .plan .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--moyen);font-weight:600} .plan .t b{display:block;font:500 30px/1 "Newsreader",serif;color:var(--encre);margin-bottom:5px}
+.plan textarea{border-color:transparent;background:var(--fond);min-height:0;field-sizing:content} .plan textarea.voix{font:400 18px/1.45 "Newsreader",serif;background:none;padding:0;border-radius:4px} .plan .pr textarea{font-size:13.5px} .plan .d{display:grid;gap:10px;align-content:start} .plan .pr{display:grid;gap:5px} .plan .pr div{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+.copier{border:0;background:none;color:var(--principal);font-weight:800;font-size:13px;min-height:32px;padding:0 6px;border-radius:6px} .copier:hover{background:var(--accent-doux)}
+.barre-bas{position:sticky;bottom:-60px;margin:0 -28px -60px;padding:12px 28px;background:var(--carte);border-top:1px solid var(--trait);display:flex;gap:10px;justify-content:flex-end;align-items:center;z-index:2;bottom:0}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 20px;opacity:0;z-index:40;padding:13px 20px;border-radius:999px;background:var(--fonce);color:#EEF1EC;font-weight:700;font-size:14px;transition:opacity .25s,translate .35s var(--ease);pointer-events:none;max-width:calc(100vw - 32px)} .toast.vu{opacity:1;translate:-50% 0} .toast.ko{background:#A23B2C;color:#fff;border-radius:16px}
+@media(max-width:900px){.kanban{grid-template-columns:repeat(4,minmax(250px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}.col{scroll-snap-align:start}.outils-t{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}.plan .t{display:flex;gap:12px;align-items:baseline}}
+@media(max-width:640px){.page{padding:16px 14px 80px}.onglets{margin:0 -14px 20px;padding:8px 14px}.onglets button{padding:0 13px}.mur{grid-template-columns:repeat(2,minmax(0,1fr))}.vid.une{grid-column:1/-1}.vid.une .img{aspect-ratio:4/5}.vid.une .sc b{font-size:48px}.deux,.props,.gen .envoi{grid-template-columns:minmax(0,1fr)}.chiffres{grid-template-columns:1fr 1fr}.themes li{grid-template-columns:minmax(0,1fr)}.pub{grid-template-columns:54px minmax(0,1fr) auto;gap:12px}.pub svg.c{display:none}.pub .act{grid-column:1/-1;justify-self:end}.volet>div{padding:18px 16px 60px}.barre-bas{margin:0 -16px -60px;padding:12px 16px}.carte{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-maj" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></symbol>
+  <symbol id="i-coeur" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.500 10C19.500 15.400 12 20 12 20z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9zM17.500 9a4 4 0 0 1 0 6"/></symbol>
+</svg>
+<div class="page">
+  <header class="tete"><h1>Veille vidéo</h1><p class="aide" id="etat">Chargement…</p></header>
+  <nav class="onglets" role="tablist" id="onglets" aria-label="Rubriques"></nav>
+  <div id="alerte"></div>
+  <main id="zone"><p class="aide">Chargement…</p></main>
+</div>
+<div class="volet" id="volet" hidden><div role="dialog" aria-modal="true" aria-labelledby="vt" id="vc" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  if (self !== top) document.documentElement.classList.add("dans-espace");
+  else try { if (localStorage.getItem("bs-theme") === "sombre") document.documentElement.classList.add("theme-sombre"); } catch {}
+  const $ = (s, z = document) => z.querySelector(s), $$ = (s, z = document) => [...z.querySelectorAll(s)];
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const MOI = (() => { try { const m = JSON.parse(localStorage.getItem("bs-moi")); return m && m.api && m.cle ? m : null; } catch { return null; } })();
+  async function api(methode, chemin, corps) {
+    if (!MOI) throw new Error("Ouvre d'abord ton espace pour te connecter");
+    const r = await fetch(MOI.api.replace(/\/$/, "") + "/veille" + chemin, { method: methode, cache: "no-store", headers: { Authorization: "Bearer " + MOI.cle, ...(corps ? { "Content-Type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined }).catch(() => { throw new Error("Ton API ne répond pas : vérifie ta connexion."); });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erreur?.message || d.error || "Erreur " + r.status);
+    return d;
+  }
+  function toast(t, ko) { const z = $("#toast"); z.textContent = t; z.className = "toast vu" + (ko ? " ko" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => { z.className = "toast"; }, ko ? 6000 : 3000); }
+  // Un bouton qui attend une réponse : occupé pendant l'appel, erreur affichée, jamais bloqué
+  async function occupe(b, texte, f) {
+    if (b?.disabled) return; const avant = b?.innerHTML;
+    if (b) { b.disabled = true; b.classList.add("charge"); if (texte) b.textContent = texte; }
+    try { return await f(); } catch (e) { toast(e.message, true); } finally { if (b) { b.disabled = false; b.classList.remove("charge"); b.innerHTML = avant; } }
+  }
+  const copier = async (t, quoi = "Copié") => { try { await navigator.clipboard.writeText(t); toast(quoi); } catch { prompt("Copie le texte :", t); } };
+  const nb = (n) => n == null ? "–" : n >= 1e6 ? (n / 1e6).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " M" : n >= 1e4 ? Math.round(n / 1e3).toLocaleString("fr-FR") + " k" : Math.round(n).toLocaleString("fr-FR");
+  const dur = (s) => s ? (s < 60 ? s + " s" : Math.floor(s / 60) + " min" + (s % 60 ? " " + String(s % 60).padStart(2, "0") : "")) : "";
+  const age = (t) => { if (!t) return ""; const h = (Date.now() - t) / 36e5; return h < 1 ? "à l'instant" : h < 24 ? `il y a ${Math.floor(h)} h` : h < 48 ? "hier" : h < 24 * 60 ? `il y a ${Math.floor(h / 24)} j` : new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
+  const photo = (v, cl = "") => v.image ? `<img class="${cl}" src="${esc(v.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-y="${v.source === "youtube" ? esc((v.ext || v.id.slice(2))) : ""}">` : `<span class="${cl}"></span>`;
+  // Vignette verticale absente : on prend la vignette classique, sinon le fond uni
+  document.addEventListener("error", (e) => { const i = e.target; if (i.tagName !== "IMG") return; if (i.dataset.y) { i.src = `https://i.ytimg.com/vi/${i.dataset.y}/hqdefault.jpg`; i.dataset.y = ""; } else i.style.visibility = "hidden"; }, true);
+
+  const FORMATS = { ville: "Dans cette ville…", roblox: "Histoire Roblox", storytime: "Storytime", mystere: "Mystère" };
+  const COLS = [["idee", "À creuser"], ["script", "Script écrit"], ["production", "En production"], ["publiee", "Publiée"]];
+  const ONGLETS = [["tendances", "Tendances", () => D.videos.length], ["analyse", "Ce qui marche", () => ""], ["idees", "Idées et scripts", () => D.idees.length], ["publiees", "Mes vidéos", () => D.publiees.length]];
+  let D = null, onglet = "tendances", tri = "score", filtre = "", propositions = [], gen = { format: "ville", sujet: "", video: null }, vu = 60, analyseId = null;
+  try { const o = localStorage.getItem("veille-onglet"); if (ONGLETS.some((x) => x[0] === o)) onglet = o; } catch {}
+
+  async function charger() {
+    try { D = await api("GET", ""); dessiner(); } catch (e) { $("#etat").textContent = ""; $("#zone").innerHTML = `<div class="vide"><h3>La veille ne s'ouvre pas</h3><p>${esc(e.message)}</p><p style="margin-top:14px"><button class="btn" data-a="recharger">Réessayer</button></p></div>`; }
+  }
+  function dessiner() {
+    const c = D.collecte;
+    $("#etat").textContent = (c?.t ? `Dernière collecte ${age(c.t)}` : "Pas encore de collecte") + ` · ${D.conso.recherches}/${D.conso.max} recherches YouTube du jour`;
+    const al = [!D.cles.youtube && "Le secret YOUTUBE_API_KEY manque dans le Worker.", !D.cles.gemini && "Le secret GEMINI_API_KEY manque dans le Worker.", ...(c?.erreurs || []).map((x) => "Ce matin, " + x), c?.rates?.length && `Mots-clés sans réponse de YouTube : ${c.rates.join(", ")}`].filter(Boolean);
+    $("#alerte").innerHTML = al.length && onglet === "tendances" ? `<p class="alerte" style="margin-bottom:18px">${al.map(esc).join("<br>")}</p>` : "";
+    $("#onglets").innerHTML = ONGLETS.map(([id, nom, n]) => `<button role="tab" data-onglet="${id}" aria-selected="${id === onglet}">${nom}${n() ? `<small>${n()}</small>` : ""}</button>`).join("");
+    { const n = $("#onglets"), b = $("[aria-selected=true]", n); n.scrollLeft = b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; }
+    $("#zone").innerHTML = `<div class="vue">${({ tendances, analyse, idees, publiees })[onglet]()}</div>`;
+  }
+
+  // ---------- Tendances ----------
+  const visibles = () => D.videos.filter((v) => !filtre || (filtre === "!fav" ? v.favori : filtre === "!tiktok" ? v.source === "tiktok" : v.mot === filtre))
+    .sort((a, b) => tri === "recent" ? (b.publie || 0) - (a.publie || 0) : tri === "vues" ? (b.vues || 0) - (a.vues || 0) : tri === "progression" ? (b.progression ?? -1) - (a.progression ?? -1) : b.score - a.score);
+  function tuile(v, i) {
+    const val = tri === "vues" ? [v.vues, "vues"] : tri === "progression" ? [v.progression == null ? null : v.progression, "vues gagnées par jour"] : [v.score || null, "vues/jour"];
+    return `<button class="vid ${i === 0 ? "une" : ""}" data-video="${esc(v.id)}"><span class="img">${photo(v)}<span class="rg">${i + 1}</span>${v.duree ? `<span class="dr">${dur(v.duree)}</span>` : v.source === "tiktok" ? `<span class="dr">TikTok</span>` : ""}
+      <span class="sc">${val[0] == null ? `<small>${v.source === "tiktok" && v.vues == null ? "Ajoute les vues" : "Mesure demain"}</small>` : `<b>${nb(val[0])}</b><small>${val[1]}</small>`}</span>${v.favori ? `<span class="fav">${ico("coeur")}</span>` : ""}</span>
+      <strong>${esc(v.titre)}</strong><span class="aide">${esc(v.chaine)}${v.publie ? " · " + age(v.publie) : ""}</span></button>`;
+  }
+  function tendances() {
+    const r = D.reglages, l = visibles(), mots = [...new Set(D.videos.map((v) => v.mot).filter(Boolean))];
+    return `<div class="outils-t">
+      <section class="carte"><div class="ligne entre"><h3>Mots-clés surveillés</h3><select id="jours" aria-label="Période" style="width:auto">${[7, 14, 30].map((j) => `<option value="${j}" ${j === r.jours ? "selected" : ""}>${j} derniers jours</option>`).join("")}</select></div>
+        <div class="mots">${r.mots.map((m, i) => `<span class="mot ${m.actif ? "" : "non"}"><button data-mot="${i}" aria-pressed="${m.actif}" title="${m.actif ? "Mettre en pause" : "Réactiver"}">${esc(m.q)}${m.langue ? `<small>${m.langue}</small>` : ""}</button><button data-motx="${i}" aria-label="Retirer ${esc(m.q)}">×</button></span>`).join("")}</div>
+        <form class="ajout" id="f-mot"><input type="text" name="q" placeholder="Nouveau mot-clé" aria-label="Nouveau mot-clé" maxlength="80" required><select name="langue" aria-label="Langue"><option value="fr">Français</option><option value="en">Anglais</option><option value="">Toutes</option></select><button class="rond" aria-label="Ajouter le mot-clé">${ico("plus")}</button></form></section>
+      <section class="carte"><h3>Analyser des liens TikTok</h3><form id="f-liens" style="display:grid;gap:10px;margin-top:12px"><textarea name="liens" rows="3" required aria-label="Liens TikTok" placeholder="Colle un ou plusieurs liens, un par ligne (YouTube marche aussi)"></textarea><div class="ligne entre"><span class="aide">10 liens à la fois</span><button class="btn plein">Ajouter</button></div></form></section></div>
+      <div class="titre"><div><h2>Ce qui monte</h2><p class="aide">Classé par vues par jour depuis la publication. Collecte automatique chaque matin.</p></div><button class="btn plein" data-a="collecter">${ico("maj")}Collecter maintenant</button></div>
+      <div class="filtres"><select id="tri" aria-label="Trier">${[["score", "Vues par jour"], ["progression", "Gain depuis hier"], ["vues", "Total de vues"], ["recent", "Plus récentes"]].map(([k, n]) => `<option value="${k}" ${k === tri ? "selected" : ""}>${n}</option>`).join("")}</select>
+        <select id="filtre" aria-label="Filtrer"><option value="">Toutes les vidéos</option><option value="!fav" ${filtre === "!fav" ? "selected" : ""}>Mes favoris</option><option value="!tiktok" ${filtre === "!tiktok" ? "selected" : ""}>TikTok</option>${mots.map((m) => `<option ${m === filtre ? "selected" : ""}>${esc(m)}</option>`).join("")}</select><span class="aide">${l.length} vidéo${l.length > 1 ? "s" : ""}</span></div>
+      ${l.length ? `<div class="mur">${l.slice(0, vu).map(tuile).join("")}</div>${l.length > vu ? `<button class="btn" data-a="plus" style="justify-self:center">Voir plus</button>` : ""}` : `<div class="vide"><h3>${D.videos.length ? "Rien avec ce filtre" : "Lance ta première collecte"}</h3><p>${D.videos.length ? "Choisis « Toutes les vidéos »." : "Les Shorts qui montent sur tes mots-clés s'afficheront ici."}</p></div>`}`;
+  }
+
+  // ---------- Ce qui marche ----------
+  function analyse() {
+    const a = D.analyses.find((x) => x.id === analyseId) || D.analyses[0], m = D.mesures, maxT = Math.max(1, ...m.tranches.map((t) => t.score)), maxH = Math.max(1, ...m.hashtags.map((t) => t.score));
+    const mes = m.n ? `<div class="deux"><section class="carte"><h3>Durées</h3><p class="aide">Vues par jour, vidéo médiane de chaque tranche</p><div class="barres">${m.tranches.map((t) => `<div class="barre ${t.score === maxT ? "" : "n"}"><span>${t.nom}</span><i style="--l:${t.score / maxT * 100}%"></i><b>${nb(t.score)} <span class="aide">· ${t.n} vid.</span></b></div>`).join("")}</div>${a?.durees ? `<p style="margin-top:16px">${esc(a.durees)}</p>` : ""}</section>
+      <section class="carte"><div class="ligne entre"><h3>Hashtags</h3>${m.hashtags.length ? `<button class="copier" data-copie="${esc(m.hashtags.slice(0, 6).map((t) => t.tag).join(" "))}">Copier les 6 premiers</button>` : ""}</div><p class="aide">Les plus présents, avec leurs vues par jour médianes</p>${m.hashtags.length ? `<div class="mots">${m.hashtags.map((t) => `<span class="puce ${t.score >= maxH * .5 ? "v" : ""}">${esc(t.tag)} · ${nb(t.score)}</span>`).join("")}</div>` : `<p style="margin-top:12px">Pas assez de hashtags en commun.</p>`}${a?.hashtags ? `<p style="margin-top:16px">${esc(a.hashtags)}</p>` : ""}</section></div>` : "";
+    return `<div class="titre"><div><h2>Ce qui marche</h2><p class="aide">${a ? `Analyse Gemini du ${new Date(a.cree).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}, sur ${a.base} vidéos${a.regardees ? ` dont ${a.regardees} regardées en entier` : " (titres, chiffres et légendes)"}` : "Gemini lit tes tendances et en tire les recettes."}</p></div>
+      <div class="ligne">${D.analyses.length > 1 ? `<select id="hist" aria-label="Analyses précédentes" style="width:auto">${D.analyses.map((x) => `<option value="${x.id}" ${x === a ? "selected" : ""}>${new Date(x.cree).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</option>`).join("")}</select>` : ""}<button class="btn plein" data-a="analyser">Refaire l'analyse</button></div></div>
+      ${a ? `<p class="resume">${esc(a.resume)}</p>` : `<div class="vide"><h3>Pas encore d'analyse</h3><p>${D.videos.length ? "Lance-la : compte une minute environ." : "Collecte d'abord des vidéos dans Tendances."}</p></div>`}${mes}
+      ${a ? `<section class="carte"><h3>Thèmes porteurs</h3><ul class="themes">${(a.themes || []).map((t) => `<li><strong>${esc(t.nom)}</strong><div>${esc(t.pourquoi)}<em>${esc(t.exemple)}</em></div></li>`).join("")}</ul></section>
+      <section style="display:grid;gap:12px"><h3>Accroches à réutiliser</h3><div class="accroches">${(a.accroches || []).map((x) => `<div class="carte"><q>${esc(x.modele)}</q><p>${esc(x.exemple)}</p><p class="aide">${esc(x.pourquoi)}</p></div>`).join("")}</div></section>
+      <div class="deux">${(a.structures || []).map((s) => `<section class="carte"><h3>${esc(s.nom)}</h3><ol class="frise">${(s.etapes || []).map((e) => `<li><b>${esc(e.moment)}</b><span>${esc(e.role)}</span></li>`).join("")}</ol></section>`).join("")}
+        <section class="carte"><h3>À tenter</h3><ul class="listes">${(a.a_tenter || []).map((x) => `<li>${esc(x)} <button class="copier" data-sujet="${esc(x)}">En faire des idées</button></li>`).join("")}</ul></section><section class="carte"><h3>À éviter</h3><ul class="listes">${(a.a_eviter || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>` : ""}`;
+  }
+
+  // ---------- Idées et scripts ----------
+  function idees() {
+    const src = gen.video && D.videos.find((v) => v.id === gen.video);
+    return `<section class="carte gen"><h2>Trouver une histoire</h2><div class="formats">${Object.entries(FORMATS).map(([k, n]) => `<button data-format="${k}" aria-pressed="${k === gen.format}">${n}</button>`).join("")}</div>
+      ${src ? `<p><span class="puce v">Inspiré de « ${esc(src.titre.slice(0, 60))} » <button class="copier" data-a="sans-video" aria-label="Retirer l'inspiration">×</button></span></p>` : ""}
+      <form class="envoi" id="f-gen"><input type="text" name="sujet" maxlength="400" value="${esc(gen.sujet)}" aria-label="Sujet (facultatif)" placeholder="Un sujet, une contrainte… ou rien, pour être surpris"><button class="btn plein">Proposer 4 idées</button></form></section>
+      ${propositions.length ? `<div class="props">${propositions.map((p, i) => `<article class="carte prop" style="animation-delay:${i * 70}ms"><h3>${esc(p.titre)}</h3><q>${esc(p.accroche)}</q><p>${esc(p.pitch)}</p><p class="aide">${esc(p.pourquoi)}</p><div class="ligne"><button class="btn plein petit" data-garder="${i}">Garder</button><button class="btn petit" data-jeter="${i}">Écarter</button><span class="puce">${p.parties} partie${p.parties > 1 ? "s" : ""}</span></div></article>`).join("")}</div>` : ""}
+      <div class="titre"><div><h2>Banque d'idées</h2><p class="aide">Glisse une carte d'une colonne à l'autre, ou ouvre-la pour écrire son script.</p></div><button class="btn" data-a="noter">${ico("plus")}Noter une idée</button></div>
+      <div class="kanban">${COLS.map(([k, n]) => { const l = D.idees.filter((x) => x.statut === k); return `<section class="col" data-col="${k}"><h3>${n}<span>${l.length}</span></h3>${l.map((x) => `<button class="idee" draggable="true" data-idee="${esc(x.id)}"><strong>${esc(x.titre)}</strong>${x.accroche || x.pitch ? `<span class="aide">${esc(x.accroche || x.pitch)}</span>` : ""}<span class="ligne" style="gap:5px"><span class="puce">${FORMATS[x.format]}</span>${x.scripts.length ? `<span class="puce v">${x.scripts.length}/${x.parties} script${x.parties > 1 ? "s" : ""}</span>` : ""}</span></button>`).join("")}</section>`; }).join("")}</div>`;
+  }
+
+  // ---------- Mes vidéos ----------
+  const dernier = (p) => p.releves.at(-1);
+  function courbe(r) {
+    if (r.length < 2) return `<svg class="c"></svg>`;
+    const x0 = Date.parse(r[0].jour), dx = Math.max(1, Date.parse(r.at(-1).jour) - x0), min = Math.min(...r.map((x) => x.vues)), dy = Math.max(1, Math.max(...r.map((x) => x.vues)) - min);
+    const p = r.map((x) => [(Date.parse(x.jour) - x0) / dx * 126 + 2, 40 - (x.vues - min) / dy * 36]);
+    return `<svg class="c" viewBox="0 0 130 44" role="img" aria-label="De ${nb(r[0].vues)} à ${nb(r.at(-1).vues)} vues"><polyline points="${p.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--principal)" stroke-width="2" stroke-linejoin="round"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="3.5" fill="var(--principal)"/></svg>`;
+  }
+  function publiees() {
+    const l = D.publiees, tot = l.reduce((s, p) => s + (dernier(p)?.vues || 0), 0), il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    const gain = l.reduce((s, p) => { const d = dernier(p); if (!d) return s; const av = p.releves.filter((r) => r.jour <= il7).at(-1) || (p.publie && p.publie > Date.now() - 7 * 864e5 ? { vues: 0 } : p.releves[0]); return s + d.vues - av.vues; }, 0);
+    const eng = l.reduce((s, p) => { const d = dernier(p); return s + (d ? (d.likes || 0) + (d.comms || 0) : 0); }, 0);
+    return `<div class="titre"><div><h2>Mes vidéos publiées</h2><p class="aide">YouTube se met à jour chaque matin. Pour TikTok, note tes vues de temps en temps.</p></div>${l.some((p) => p.source === "youtube") ? `<button class="btn" data-a="actualiser">${ico("maj")}Actualiser YouTube</button>` : ""}</div>
+      <form class="carte" id="f-pub" style="display:grid;gap:12px"><div class="ligne" style="align-items:flex-end"><label class="ch" style="flex:2 1 260px">Lien de la vidéo<input type="url" name="url" required placeholder="https://www.tiktok.com/@toi/video/…"></label><label class="ch" style="flex:1 1 200px">Idée d'origine<select name="idee"><option value="">Aucune</option>${D.idees.map((i) => `<option value="${esc(i.id)}" ${gen.publier === i.id ? "selected" : ""}>${esc(i.titre)}</option>`).join("")}</select></label><label class="ch" style="flex:0 1 130px">Vues (TikTok)<input type="number" name="vues" min="0" inputmode="numeric"></label><button class="btn plein">Suivre</button></div></form>
+      ${l.length ? `<div class="chiffres"><div><b>${nb(tot)}</b><span>vues au total</span></div><div><b>${gain > 0 ? "+" : ""}${nb(gain)}</b><span>sur 7 jours</span></div><div><b>${nb(tot / l.length)}</b><span>vues par vidéo</span></div><div><b>${tot ? (eng / tot * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " %" : "–"}</b><span>likes et commentaires par vue</span></div></div>
+      <div class="pubs">${l.map((p) => { const d = dernier(p), i = D.idees.find((x) => x.id === p.idee); return `<article class="carte pub">${photo(p, "mini")}<div><strong><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.titre)}</a></strong><span class="aide">${p.source === "tiktok" ? "TikTok" : "YouTube"}${p.publie ? " · " + age(p.publie) : ""}${i ? " · " + esc(i.titre) : ""}</span></div>${courbe(p.releves)}<div class="nb"><b>${d ? nb(d.vues) : "–"}</b>vues${d?.likes != null ? ` · ${nb(d.likes)} likes` : ""}</div><button class="btn petit act" data-pub="${esc(p.id)}">Détails</button></article>`; }).join("")}</div>` : `<div class="vide"><h3>Aucune vidéo suivie</h3><p>Colle le lien de ta première vidéo publiée juste au-dessus.</p></div>`}`;
+  }
+
+  // ---------- Volet ----------
+  let ouvert = null, retour = null, sale = false;
+  function volet(html, large, etat) { if ($("#volet").hidden) retour = document.activeElement; ouvert = etat; sale = false; $("#vc").innerHTML = html; $("#volet").classList.toggle("large", !!large); $("#volet").hidden = false; document.body.classList.add("fige"); if (!etat.garde) { $("#vc").scrollTop = 0; $("#vc").focus(); } }
+  function fermer() { if (sale && !confirm("Tes modifications ne sont pas enregistrées. Fermer quand même ?")) return; speechSynthesis?.cancel(); $("#volet").hidden = true; document.body.classList.remove("fige"); ouvert = null; sale = false; if (retour?.isConnected) retour.focus(); }
+  const teteV = (sur, t) => `<div class="vt"><div><p class="aide">${sur}</p><h2 id="vt">${esc(t)}</h2></div><button class="rond" data-a="fermer" aria-label="Fermer">${ico("x")}</button></div>`;
+  function ouvrirVideo(v) {
+    const a = v.analyse;
+    volet(`${teteV(`${v.source === "tiktok" ? "TikTok" : "YouTube Shorts"} · ${esc(v.chaine)}${v.publie ? " · " + age(v.publie) : ""}`, v.titre)}
+      <div class="faits"><div><b>${nb(v.score || null)}</b><span>vues par jour</span></div><div><b>${nb(v.vues)}</b><span>vues</span></div>${v.progression != null ? `<div><b>+${nb(Math.max(0, v.progression))}</b><span>gagnées par jour</span></div>` : ""}${v.likes != null ? `<div><b>${nb(v.likes)}</b><span>likes</span></div>` : ""}${v.duree ? `<div><b>${dur(v.duree)}</b><span>durée</span></div>` : ""}</div>
+      <div class="ligne"><a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">Voir la vidéo</a><button class="btn plein" data-v="analyser">${a ? "Réanalyser" : "Analyser avec Gemini"}</button><button class="btn" data-v="inspirer">M'en inspirer</button><button class="btn" data-v="favori">${v.favori ? "Retirer des favoris" : "Garder en favori"}</button><button class="btn danger" data-v="masquer">Écarter</button></div>
+      ${v.source === "tiktok" ? `<form class="carte" id="f-tt" style="display:grid;gap:12px"><p class="aide">TikTok ne donne que la légende et la date. Ajoute les vues pour le classement, et le texte dit dans la vidéo pour une vraie analyse.</p><div class="deux"><label class="ch">Vues<input type="number" name="vues" min="0" inputmode="numeric" value="${v.vues ?? ""}"></label><label class="ch">Durée (secondes)<input type="number" name="duree" min="0" max="3600" inputmode="numeric" value="${v.duree ?? ""}"></label></div><label class="ch">Texte dit dans la vidéo<textarea name="transcription" rows="4" maxlength="8000">${esc(v.transcription)}</textarea></label><button class="btn" style="justify-self:end">Enregistrer</button></form>` : ""}
+      ${a ? `<section class="carte"><h3>L'accroche</h3><p style="margin-top:8px">${esc(a.accroche)}</p><p class="aide" style="margin-top:6px">${esc(a.type_accroche)} · Thème : ${esc(a.theme)}</p></section>
+      <section class="carte"><h3>La structure</h3><ol class="frise">${(a.structure || []).map((e) => `<li><b>${esc(e.moment)}</b><span><strong>${esc(e.role)}</strong><br>${esc(e.contenu)}</span></li>`).join("")}</ol></section>
+      <div class="deux">${[["Rythme", a.rythme], ["Visuel", a.visuel], ["Voix", a.voix]].map(([n, t]) => `<section class="carte"><h4>${n}</h4><p>${esc(t)}</p></section>`).join("")}<section class="carte"><h4>À reprendre</h4><ul class="listes">${(a.a_reprendre || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>
+      <section class="carte"><h3>Pourquoi ça marche</h3><ul class="listes">${(a.pourquoi || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>${a.regardees ? "" : `<p class="aide">Analyse faite sans voir la vidéo, à partir de la légende et des chiffres.</p>`}` : ""}
+      ${v.tags.length ? `<div class="mots">${v.tags.map((t) => `<span class="puce">${esc(t)}</span>`).join("")}</div>` : ""}`, false, { type: "video", id: v.id });
+  }
+  const majVideo = (v) => { D.videos = D.videos.map((x) => x.id === v.id ? v : x); };
+
+  const voixDe = (s) => s.plans.map((p) => p.voix).join(" ");
+  const temps = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function texteScript(i, s) {
+    return [`${s.titre || i.titre}${i.parties > 1 ? ` (partie ${s.partie})` : ""} · ${dur(s.duree)}`, `VOIX OFF\n${voixDe(s)}`, `STYLE DES IMAGES\n${s.style}`, s.personnages.length ? `PERSONNAGES\n${s.personnages.map((p) => `${p.nom} : ${p.description}`).join("\n")}` : "",
+      ...s.plans.map((p, k) => `PLAN ${k + 1} · ${temps(p.debut)} · ${p.duree} s · ${p.role}\nVoix : ${p.voix}\nImage : ${p.image}\nPrompt image Flow : ${p.prompt_image}\n${p.anime ? "Prompt vidéo Flow" : "Au montage"} : ${p.prompt_video}${p.texte_ecran ? `\nTexte à l'écran : ${p.texte_ecran}` : ""}${p.son ? `\nSon : ${p.son}` : ""}`), `LÉGENDE\n${s.legende}\n${s.hashtags.join(" ")}`].filter(Boolean).join("\n\n");
+  }
+  function ouvrirIdee(i, partie, garde) {
+    const s = i.scripts.find((x) => x.partie === partie) || i.scripts[0], p = partie || s?.partie || 1, sc = i.scripts.find((x) => x.partie === p), prec = p === 1 || i.scripts.some((x) => x.partie === p - 1);
+    volet(`${teteV(`${FORMATS[i.format]}${i.theme ? " · " + esc(i.theme) : ""}`, i.titre)}
+      <div class="ligne"><select id="statut" aria-label="Colonne" style="width:auto">${COLS.map(([k, n]) => `<option value="${k}" ${k === i.statut ? "selected" : ""}>${n}</option>`).join("")}</select><button class="btn" data-i="publier">Publiée : suivre la vidéo</button><button class="btn danger" data-i="supprimer">Supprimer</button></div>
+      <details class="carte" ${sc ? "" : "open"}><summary style="cursor:pointer;font-weight:800">L'idée</summary><form id="f-idee" style="display:grid;gap:12px;margin-top:14px"><label class="ch">Titre<input type="text" name="titre" value="${esc(i.titre)}" maxlength="140" required></label><label class="ch">Accroche<input type="text" name="accroche" value="${esc(i.accroche)}" maxlength="300"></label><label class="ch">Histoire<textarea name="pitch" rows="4" maxlength="1500">${esc(i.pitch)}</textarea></label><label class="ch">Chute<textarea name="chute" rows="2" maxlength="500">${esc(i.chute)}</textarea></label><div class="deux"><label class="ch">Format<select name="format">${Object.entries(FORMATS).map(([k, n]) => `<option value="${k}" ${k === i.format ? "selected" : ""}>${n}</option>`).join("")}</select></label><label class="ch">Nombre de parties<input type="number" name="parties" min="1" max="5" value="${i.parties}"></label></div><label class="ch">Mes notes (Gemini en tient compte)<textarea name="notes" rows="2" maxlength="4000">${esc(i.notes)}</textarea></label><button class="btn" style="justify-self:end">Enregistrer l'idée</button></form></details>
+      <div class="ligne entre"><div class="formats parties">${Array.from({ length: i.parties }, (_, k) => `<button data-partie="${k + 1}" aria-pressed="${k + 1 === p}">${i.parties > 1 ? "Partie " + (k + 1) : "Script"}</button>`).join("")}</div>
+        <div class="ligne"><select id="duree" aria-label="Durée visée" style="width:auto">${[30, 45, 65, 90, 120].map((x) => `<option value="${x}" ${x === 65 ? "selected" : ""}>${dur(x)}</option>`).join("")}</select><button class="btn ${sc ? "" : "plein"}" data-i="script" ${prec ? "" : "disabled"}>${sc ? "Réécrire" : "Écrire le script"}</button></div></div>
+      ${sc ? `<section class="carte" style="display:grid;gap:14px"><div class="ligne entre"><div class="faits"><div><b>${dur(sc.duree)}</b><span>de voix off</span></div><div><b>${sc.plans.length}</b><span>plans</span></div><div><b>${sc.plans.filter((x) => x.anime).length}</b><span>à animer dans Flow</span></div></div>
+        <div class="ligne"><button class="btn petit" data-i="ecouter">${ico("son")}Écouter</button><button class="btn petit" data-i="copier-voix">Copier la voix off</button><button class="btn petit" data-i="copier-prompts">Copier les prompts d'images</button><button class="btn petit" data-i="fichier">Télécharger le script</button></div></div>
+        <div class="tempo" aria-label="Durée de chaque plan">${sc.plans.map((x, k) => `<a href="#plan${k}" class="${x.anime ? "an" : ""}" style="--d:${x.duree}" title="${esc(x.role)} · ${x.duree} s">${k + 1}</a>`).join("")}</div><p class="aide">En vert, les plans à animer. Les autres sont des images fixes, avec un mouvement ajouté au montage.</p></section>
+        ${sc.personnages.length ? `<section class="carte"><h3>Personnages</h3><ul class="themes">${sc.personnages.map((x) => `<li><strong>${esc(x.nom)}</strong><div>${esc(x.description)} <button class="copier" data-copie="${esc(x.description)}">Copier</button></div></li>`).join("")}</ul></section>` : ""}
+        ${sc.plans.map((x, k) => `<article class="carte plan" id="plan${k}" data-plan="${k}"><div class="t"><b>${k + 1}</b>${temps(x.debut)}<br>${x.duree} s</div><div class="d"><span><span class="puce ${x.anime ? "v" : ""}">${esc(x.role)}</span></span><textarea class="voix" name="voix" aria-label="Voix off du plan ${k + 1}">${esc(x.voix)}</textarea>${x.texte_ecran ? `<p class="aide">À l'écran : <strong>${esc(x.texte_ecran)}</strong></p>` : ""}${x.son ? `<p class="aide">Son : ${esc(x.son)}</p>` : ""}</div>
+          <div class="d"><p class="aide">${esc(x.image)}</p><div class="pr"><div>Image Flow<button class="copier" data-champ="prompt_image">Copier</button></div><textarea name="prompt_image" aria-label="Prompt d'image du plan ${k + 1}">${esc(x.prompt_image)}</textarea></div><div class="pr"><div>${x.anime ? "Animation Flow" : "Mouvement au montage"}${x.anime ? `<button class="copier" data-champ="prompt_video">Copier</button>` : ""}</div><textarea name="prompt_video" aria-label="Mouvement du plan ${k + 1}">${esc(x.prompt_video)}</textarea></div></div></article>`).join("")}
+        <section class="carte"><div class="ligne entre"><h3>Légende</h3><button class="copier" data-copie="${esc(sc.legende + "\n" + sc.hashtags.join(" "))}">Copier</button></div><p style="margin-top:8px">${esc(sc.legende)}</p><p class="aide">${esc(sc.hashtags.join(" "))}</p>${sc.suite ? `<p style="margin-top:12px"><strong>${p < i.parties ? "Pour la suite" : "Autre histoire possible"}</strong> : ${esc(sc.suite)}</p>` : ""}</section>
+        <div class="barre-bas" id="bas" hidden><span class="aide">Script modifié</span><button class="btn plein" data-i="enregistrer">Enregistrer</button></div>` : `<div class="vide"><h3>${prec ? "Script à écrire" : "Écris d'abord la partie " + (p - 1)}</h3><p>${prec ? "Gemini découpe l'histoire en plans, avec la voix off et les prompts pour Flow. Compte une minute environ." : "Chaque partie reprend le style et les personnages de la précédente."}</p></div>`}`, true, { type: "idee", id: i.id, partie: p, garde });
+  }
+  const majIdee = (i) => { D.idees = [i, ...D.idees.filter((x) => x.id !== i.id)]; };
+  async function changerStatut(id, statut) {
+    const i = D.idees.find((x) => x.id === id); if (!i || i.statut === statut) return;
+    const avant = i.statut; i.statut = statut; if (onglet === "idees") dessiner();
+    try { majIdee(await api("PUT", "/idees/" + id, { statut })); } catch (e) { i.statut = avant; dessiner(); toast(e.message, true); }
+  }
+  function ouvrirPub(p) {
+    volet(`${teteV(p.source === "tiktok" ? "TikTok" : "YouTube", p.titre)}<div class="faits">${[["vues", "vues"], ["likes", "likes"], ["comms", "commentaires"]].map(([k, n]) => `<div><b>${nb(dernier(p)?.[k])}</b><span>${n}</span></div>`).join("")}</div>
+      <form class="carte" id="f-pubmaj" style="display:grid;gap:12px">${p.source === "tiktok" ? `<h3>Relevé du jour</h3><div class="deux" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["vues", "Vues"], ["likes", "Likes"], ["comms", "Commentaires"]].map(([k, n]) => `<label class="ch">${n}<input type="number" name="${k}" min="0" inputmode="numeric" value="${dernier(p)?.[k] ?? ""}"></label>`).join("")}</div>` : ""}<label class="ch">Ce que j'en retiens<textarea name="notes" rows="3" maxlength="2000">${esc(p.notes)}</textarea></label><div class="ligne entre"><button class="btn danger" type="button" data-p="supprimer">Ne plus suivre</button><button class="btn plein">Enregistrer</button></div></form>
+      ${p.releves.length ? `<section class="carte"><h3>Historique</h3><ul class="themes">${[...p.releves].reverse().slice(0, 30).map((r, k, t) => `<li style="grid-template-columns:1fr auto;padding:9px 0"><span>${new Date(r.jour + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span><b>${r.vues.toLocaleString("fr-FR")}${t[k + 1] ? ` <span class="aide">+${nb(Math.max(0, r.vues - t[k + 1].vues))}</span>` : ""}</b></li>`).join("")}</ul></section>` : ""}`, false, { type: "pub", id: p.id });
+  }
+
+  // ---------- Actions ----------
+  const aller = (o) => { onglet = o; try { localStorage.setItem("veille-onglet", o); } catch {} dessiner(); scrollTo({ top: 0 }); };
+  const reglages = async (f) => { const r = structuredClone(D.reglages); f(r); try { D.reglages = await api("PUT", "/reglages", r); dessiner(); } catch (e) { toast(e.message, true); dessiner(); } };
+  const proposer = (b) => occupe(b, "Gemini réfléchit…", async () => { const r = await api("POST", "/idees/generer", gen); propositions = r.idees; if (onglet === "idees") dessiner(); if (!r.idees.length) toast("Aucune idée reçue, réessaie", true); });
+
+  document.addEventListener("click", async (e) => {
+    if (e.target.id === "volet") return fermer();
+    const b = e.target.closest("button, a.an, .tempo a"); if (!b) return; const d = b.dataset;
+    if (b.matches(".tempo a")) { e.preventDefault(); $(b.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); return; }
+    if (d.onglet) return aller(d.onglet);
+    if (d.copie != null) return copier(d.copie);
+    if (d.champ) return copier($(`[name=${d.champ}]`, b.closest(".plan")).value, "Prompt copié");
+    if (d.video) return ouvrirVideo(D.videos.find((v) => v.id === d.video));
+    if (d.idee) return ouvrirIdee(D.idees.find((i) => i.id === d.idee));
+    if (d.pub) return ouvrirPub(D.publiees.find((p) => p.id === d.pub));
+    if (d.mot) return reglages((r) => { r.mots[d.mot].actif = !r.mots[d.mot].actif; });
+    if (d.motx) return reglages((r) => { r.mots.splice(d.motx, 1); });
+    if (d.format) { gen.sujet = $("#f-gen").sujet.value; gen.format = d.format; return dessiner(); }
+    if (d.sujet) { gen = { ...gen, sujet: d.sujet, video: null }; aller("idees"); return proposer($("#f-gen .btn")); }
+    if (d.jeter) { propositions.splice(d.jeter, 1); return dessiner(); }
+    if (d.garder) return occupe(b, "", async () => { const p = propositions[d.garder]; majIdee(await api("POST", "/idees", p)); propositions = propositions.filter((x) => x !== p); dessiner(); toast("Ajoutée à ta banque d'idées"); });
+    if (d.a) return ({
+      fermer, recharger: charger, plus() { vu += 60; dessiner(); }, "sans-video"() { gen.video = null; dessiner(); },
+      collecter: () => occupe(b, "Collecte en cours…", async () => { const r = await api("POST", "/collecter"); Object.assign(D, r); dessiner(); toast(`${r.collecte.videos} vidéos relevées`); }),
+      analyser: () => occupe(b, "Gemini analyse…", async () => { const a = await api("POST", "/analyser"); D.analyses.unshift(a); analyseId = a.id; dessiner(); toast("Analyse prête"); }),
+      actualiser: () => occupe(b, "Mise à jour…", async () => { D.publiees = (await api("POST", "/publiees/actualiser")).publiees; dessiner(); toast("Chiffres à jour"); }),
+      noter: () => { const titre = prompt("Titre de ton idée :"); if (titre?.trim()) api("POST", "/idees", { titre, format: gen.format }).then((i) => { majIdee(i); dessiner(); ouvrirIdee(i); }, (x) => toast(x.message, true)); },
+    })[d.a]();
+    if (d.v) {
+      const id = ouvert.id, v = D.videos.find((x) => x.id === id);
+      if (d.v === "analyser") return occupe(b, v.source === "youtube" ? "Gemini regarde…" : "Gemini analyse…", async () => { const r = await api("POST", `/videos/${id}/analyser`); majVideo(r); if (ouvert?.id === id) ouvrirVideo(r); });
+      if (d.v === "inspirer") { gen = { ...gen, video: id, sujet: "" }; fermer(); return aller("idees"); }
+      if (d.v === "favori") return occupe(b, "", async () => { majVideo(await api("PUT", "/videos/" + id, { favori: !v.favori })); dessiner(); ouvrirVideo(D.videos.find((x) => x.id === id)); });
+      if (d.v === "masquer") return occupe(b, "", async () => { await api("PUT", "/videos/" + id, { masque: true, favori: false }); D.videos = D.videos.filter((x) => x.id !== id); fermer(); dessiner(); toast("Écartée : elle ne reviendra pas dans la liste"); });
+    }
+    if (d.partie) { if (!sale || confirm("Le script modifié n'est pas enregistré. Changer de partie quand même ?")) ouvrirIdee(D.idees.find((x) => x.id === ouvert.id), +d.partie); return; }
+    if (d.i) {
+      const { id, partie } = ouvert, i = D.idees.find((x) => x.id === id), s = i.scripts.find((x) => x.partie === partie);
+      if (d.i === "script") { if (s && !confirm("Remplacer ce script par un nouveau ?")) return; return occupe(b, "Écriture en cours…", async () => { const r = await api("POST", `/idees/${id}/script`, { partie, duree: $("#duree").value }); majIdee(r); dessiner(); if (ouvert?.id === id) ouvrirIdee(r, partie); else toast("Script prêt : " + r.titre); }); }
+      if (d.i === "enregistrer") return occupe(b, "", async () => { const n = structuredClone(i.scripts); lirePlans(n.find((x) => x.partie === partie)); const r = await api("PUT", "/idees/" + id, { scripts: n }); majIdee(r); ouvrirIdee(r, partie, true); toast("Script enregistré"); });
+      if (d.i === "supprimer") { if (!confirm(`Supprimer « ${i.titre} » et ses scripts ?`)) return; return occupe(b, "", async () => { await api("DELETE", "/idees/" + id); D.idees = D.idees.filter((x) => x.id !== id); sale = false; fermer(); dessiner(); }); }
+      if (d.i === "publier") { fermer(); if (ouvert) return; gen.publier = id; aller("publiees"); return $("#f-pub").url.focus(); }
+      const t = structuredClone(s); lirePlans(t);
+      if (d.i === "copier-voix") return copier(voixDe(t), "Voix off copiée");
+      if (d.i === "copier-prompts") return copier(t.plans.map((p) => p.prompt_image).join("\n\n"), `${t.plans.length} prompts copiés`);
+      if (d.i === "fichier") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texteScript(i, t)], { type: "text/plain;charset=utf-8" })); a.download = (i.titre.normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "script") + `-partie-${partie}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return; }
+      if (d.i === "ecouter") { if (speechSynthesis.speaking) return speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(voixDe(t)); u.lang = "fr-FR"; u.rate = 1.12; return speechSynthesis.speak(u); }
+    }
+    if (d.p === "supprimer") { const id = ouvert.id; if (confirm("Ne plus suivre cette vidéo ? Son historique sera effacé.")) occupe(b, "", async () => { await api("DELETE", "/publiees/" + id); D.publiees = D.publiees.filter((x) => x.id !== id); sale = false; fermer(); dessiner(); }); }
+  });
+  const lirePlans = (s) => $$(".plan").forEach((z) => ["voix", "prompt_image", "prompt_video"].forEach((n) => { s.plans[z.dataset.plan][n] = $(`[name=${n}]`, z).value; }));
+  document.addEventListener("input", (e) => { if (e.target.closest(".plan")) { sale = true; $("#bas").hidden = false; } else if (e.target.closest("#f-idee")) sale = true; });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.id === "tri") { tri = t.value; dessiner(); } if (t.id === "filtre") { filtre = t.value; vu = 60; dessiner(); }
+    if (t.id === "jours") reglages((r) => { r.jours = +t.value; }); if (t.id === "hist") { analyseId = t.value; dessiner(); } if (t.id === "statut") changerStatut(ouvert.id, t.value);
+  });
+  document.addEventListener("submit", (e) => {
+    e.preventDefault(); const f = e.target, c = Object.fromEntries(new FormData(f)), b = e.submitter || $("button:not([type=button])", f), id = ouvert?.id;
+    ({
+      "f-mot": () => reglages((r) => { r.mots.push({ q: c.q, langue: c.langue, actif: true }); }),
+      "f-liens": () => occupe(b, "Lecture…", async () => { const r = await api("POST", "/liens", c); D.videos = r.videos; const ok = r.resultats.filter((x) => x.id), ko = r.resultats.filter((x) => x.erreur); if (ok.length) { filtre = ok.length > 1 ? "!fav" : ""; dessiner(); } if (ok.length === 1) ouvrirVideo(D.videos.find((v) => v.id === ok[0].id) || D.videos[0]); toast(ko.length ? `${ok.length} ajoutée${ok.length > 1 ? "s" : ""}, ${ko.length} refusée${ko.length > 1 ? "s" : ""} : ${ko[0].erreur}` : `${ok.length} vidéo${ok.length > 1 ? "s" : ""} ajoutée${ok.length > 1 ? "s" : ""}`, ko.length); }),
+      "f-gen": () => { gen.sujet = c.sujet; proposer(b); },
+      "f-tt": () => occupe(b, "", async () => { const v = await api("PUT", "/videos/" + id, c); majVideo(v); dessiner(); ouvrirVideo(v); toast("Enregistré"); }),
+      "f-idee": () => occupe(b, "", async () => { const p = ouvert.partie, i = await api("PUT", "/idees/" + id, c); majIdee(i); dessiner(); ouvrirIdee(i, Math.min(p, i.parties), true); toast("Idée enregistrée"); }),
+      "f-pub": () => occupe(b, "", async () => { D.publiees = (await api("POST", "/publiees", c)).publiees; const i = D.idees.find((x) => x.id === c.idee); if (i) i.statut = "publiee"; gen.publier = null; dessiner(); toast("Vidéo suivie"); }),
+      "f-pubmaj": () => occupe(b, "", async () => { D.publiees = (await api("PUT", "/publiees/" + id, c)).publiees; dessiner(); ouvrirPub(D.publiees.find((x) => x.id === id)); toast("Enregistré"); }),
+    })[f.id]?.();
+  });
+  document.addEventListener("keydown", (e) => { if ($("#volet").hidden) return; if (e.key === "Escape") return fermer(); if (e.key === "Tab") { const l = $$("button:not(:disabled),a[href],input,select,textarea,summary", $("#vc")).filter((x) => x.offsetParent); if (e.shiftKey && (document.activeElement === l[0] || document.activeElement === $("#vc"))) { e.preventDefault(); l.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === l.at(-1)) { e.preventDefault(); l[0].focus(); } } });
+  let vole = null;
+  document.addEventListener("dragstart", (e) => { const c = e.target.closest?.(".idee"); if (c) { vole = c.dataset.idee; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", vole); c.classList.add("vole"); } });
+  document.addEventListener("dragover", (e) => { const c = vole && e.target.closest(".col"); $$(".col.cible").forEach((x) => x !== c && x.classList.remove("cible")); if (c) { e.preventDefault(); c.classList.add("cible"); } });
+  document.addEventListener("drop", (e) => { const c = vole && e.target.closest(".col"); if (c) { e.preventDefault(); changerStatut(vole, c.dataset.col); } });
+  document.addEventListener("dragend", () => { vole = null; $$(".vole,.cible").forEach((x) => x.classList.remove("vole", "cible")); });
+  charger();
+})();
+</script>
+</body>
+</html>
