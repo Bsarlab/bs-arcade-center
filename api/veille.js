@@ -40,7 +40,7 @@ const FORMATS = {
 const RECETTE = ["ville", "roblox"];
 // Comptes modèles : chacun apporte une chose précise. Les analyses de leurs vidéos (liens collés puis « Analyser ») nourrissent aussi les idées et les scripts.
 const COMPTES = [
-  { id: "zaylento.yt", nom: "@zaylento.yt", url: "https://www.tiktok.com/@zaylento.yt", apporte: "L'histoire", detail: "Une règle absurde, un héros à part, une escalade, un renversement, une nouvelle image toutes les 2 à 3 secondes." },
+  { id: "zaylento.yt", nom: "@zaylento.yt", url: "https://www.tiktok.com/@zaylento.yt", apporte: "L'histoire et l'image", detail: "Une règle absurde et un renversement, ouverts par une grande vue de la ville, une contre-plongée géante, puis un visage qui réagit." },
   { id: "jexario", nom: "@jexario", url: "https://www.tiktok.com/@jexario", apporte: "Le spectacle", detail: "La règle est un décor géant ou un effet de lumière qu'on voit avant de l'entendre, dans un environnement riche et profond." },
 ];
 // Tiré des légendes publiques de @jexario (15 déc. 2026) : ses règles se voient dans le paysage entier. On reprend le principe, jamais ses règles.
@@ -69,7 +69,8 @@ const recetteScript = (d) => {
 - ${s(.92)} à ${d} : une dernière image courte et énorme, ou une dernière réplique drôle.
 PHRASES : 4 à 12 mots, des mots simples, une seule information chacune. Première personne, présent. Une phrase très courte seule (« Rien. », « Il s'ouvre. ») avant chaque surprise. Au moins une phrase ou un bruit que les gens auront envie de répéter en commentaire.
 IMAGE : chaque phrase montre quelque chose de NOUVEAU. Deux cadrages par plan quand c'est possible (l'action, puis la réaction en gros plan), donc une nouvelle image toutes les 2 à 3 secondes. Ville en plein jour, couleurs vives et saturées, ciel bleu ; l'ambiance ne vire au rouge, à la nuit ou au sombre qu'à la bascule, pour que le danger se voie.
-SPECTACLE : le « décor vedette » est visible dès la première image, puis revient au moins 4 fois à des échelles différentes : au loin derrière le héros, en contre-plongée énorme, tout près, transformé à la fin. Un plan très large qui révèle toute la ville toutes les 20 secondes environ.`;
+SPECTACLE : le « décor vedette » est visible dès la première image, puis revient au moins 4 fois à des échelles différentes : au loin derrière le héros, en contre-plongée énorme, tout près, transformé à la fin. Un plan très large qui révèle toute la ville toutes les 20 secondes environ.
+OUVERTURE, les 3 premiers plans (1,5 à 3 secondes chacun) : 1) vue aérienne ou très large de la ville entière avec le décor vedette, la caméra avance ; 2) le même décor vedette en contre-plongée, énorme, une feuille ou une enseigne au premier plan ; 3) le visage du héros en gros plan, décor flou derrière.`;
 };
 // Style d'image imposé à certains formats, pour que toutes les vidéos se ressemblent
 const STYLES = {
@@ -411,6 +412,8 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
         `DÉCORS : ${recette ? "4 à 6" : "3 à 5"} lieux au plus, réutilisés, faisables avec des blocs, des néons et des matières simples. « objets » : seulement ce qui sert à l'action. Dans chaque plan, « decor » et « personnages » reprennent exactement les noms définis.`,
         flow ? "" : `RENDU DES ENVIRONNEMENTS, aussi important que l'histoire. Les personnages restent des avatars Roblox en blocs : c'est le décor autour d'eux qui doit être superbe.
 - « decor_vedette » : l'élément géant, lumineux ou impossible qui rend la règle visible. Donne sa forme, sa taille par rapport aux maisons, sa couleur, son mouvement, et ce qu'il devient à la bascule puis à la fin.
+- Une image = 2 ou 3 GRANDES MASSES DE COULEUR franches qui se lisent en un coup d'œil (forêt verte, mer turquoise, ciel bleu ; ciel rose, immeubles violets, prairie verte). La nuit, une seule couleur de lumière teinte toute la scène.
+- NOMBRE : des dizaines de maisons et des centaines d'arbres en fond, pas trois. Reliefs, forêts, villages, villes au loin, mer, ciels en dégradé, faisceaux et halos sont faciles à construire : sers-t'en.
 - « palette » : 3 couleurs dominantes et 1 couleur d'accent réservée à la règle, puis la palette après la bascule.
 - Chaque décor a TROIS PLANS DE PROFONDEUR : « premier_plan » (un objet flou ou coupé au bord du cadre : branche, lampadaire, enseigne), les lieux de l'action, « fond » (silhouettes d'immeubles, collines, montagnes, décor vedette au loin dans une brume légère). Rien de nu : auvents, bancs, plantes, fils, enseignes avec de vrais mots.
 - « ciel » : dégradé de 2 ou 3 couleurs, nuages en blocs, soleil, lune ou étoiles. Jamais un fond uni.

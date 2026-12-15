@@ -20,10 +20,11 @@ for i,(n,a,b,*plus) in enumerate(SEG):
     f.append(f"[{i}:{s}]setpts=(PTS-STARTPTS)*{SL},fps=30,tpad=stop_mode=clone:stop_duration=1,trim=0:{b-a:.3f},setpts=PTS-STARTPTS,crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,eq=contrast=1.04:saturation=1.1:gamma=1.14,setsar=1{ajout}[v{i}]")
 # --- sous-titres mot à mot
 mots=json.load(open('mots.json')); T=lambda t:f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
+MOT=PJ.get('soustitres')=='mot' # un mot à la fois, jaune citron (modèle @zaylento.yt)
 grp=[];cur=[]
 for i,m in enumerate(mots):
     cur.append(m); nx=mots[i+1] if i+1<len(mots) else None
-    if not nx or len(cur)==3 or m['m'][-1] in '.,?!' or len(' '.join(x['m'] for x in cur))+len(nx['m'])>14: grp.append(cur);cur=[]
+    if MOT or not nx or len(cur)==3 or m['m'][-1] in '.,?!' or len(' '.join(x['m'] for x in cur))+len(nx['m'])>14: grp.append(cur);cur=[]
 ass="""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -33,6 +34,7 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: S,Montserrat Black,108,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,9,4,5,70,70,0,1
+Style: M,Montserrat Black,138,&H0002FCE0,&H0002FCE0,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,12,0,5,60,60,0,1
 Style: D,Montserrat SemiBold,44,&H30FFFFFF,&H00FFFFFF,&H60101010,&H00000000,0,0,0,0,100,100,9,0,1,2,2,8,60,60,300,1
 Style: H,Montserrat Black,84,&H00FFFFFF,&H00FFFFFF,&H002020E0,&H00000000,-1,0,0,0,100,100,0,0,3,22,0,8,60,60,250,1
 
@@ -43,6 +45,9 @@ E=lambda a,b,s,t,l=0:f"Dialogue: {l},{T(a)},{T(b)},{s},,0,0,0,,{t}\n"
 fin=lambda i:min(mots[i+1]['t'] if i+1<len(mots) else FIN-.6,mots[i]['t']+1.1,mots[i].get('f',FIN))
 ix=0
 for g in grp:
+    if MOT:
+        m=g[0]; t_=m['m'].strip(' .,;:').lower(); y=next((y for a_,b_,y in PJ.get('soustitres_y',[]) if a_<=m['t']<b_),1330)
+        ass+=E(m['t'],fin(ix),'M',r'{\pos(540,%d)%s\fscx88\fscy88\t(0,70,\fscx100\fscy100)}'%(y,r'\fs%d'%int(138*13/len(t_)) if len(t_)>13 else '')+t_); ix+=1; continue
     for k,m in enumerate(g):
         txt=' '.join((r'{\c&H00D7FF&\fscx108\fscy108}'+x['m'].upper()+r'{\c&HFFFFFF&\fscx100\fscy100}') if j==k else x['m'].upper() for j,x in enumerate(g))
         pop=r'\fad(40,0)' if k==0 else ''; L=len(' '.join(x['m'] for x in g)); pop+=(r'\fs%d'%int(108*12/L)) if L>12 else ''

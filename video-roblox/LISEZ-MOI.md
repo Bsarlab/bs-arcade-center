@@ -13,6 +13,7 @@ But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages 
 - **Partie 2 à suivre : `exemples/silence-partie-2/`** (45 cadrages, récap compris) : `persos.lua` ajoute le Robot Patrouilleur, `plans.lua` ajoute la façade, le toit, la rue de nuit, les cônes de lumière, ondes, arcs électriques et la trappe du robot. `mots_voix.json` est calé sur la voix seule, `projet.py` en tire `mots.json`, décalé par le récap.
 - **Modèle à suivre : `exemples/silence-partie-1/`** (41 cadrages, nouveau style) : `persos.lua` (Léo, Marc, un passant), `plans.lua` (rue, deux appartements, lampe, verre qui casse, capteurs, statues), `projet.py` (écrit `projet.json`), `mots.json`. La partie 2 de « La règle du silence total » repart de ces personnages et de ces décors.
 - `formes.lua` : maillages fabriqués sur place : `bloc` (arêtes adoucies), `compose`, `coiffure`, `ombre` douce au sol. Les maillages sont copiés en taille fixe ; sans cela, Studio s'arrête à 8 en Play.
+- `paysage.lua` : paysages riches et légers (voir « Décors plus beaux »).
 - `allege.sh` : à lancer sur le Mac, récupère et allège un film de Studio.
 - `acteurs.lua` : corps Roblox R15 en blocs, construits sur place, et mouvement simulé. Alex, Sam et Max y sont prêts, avec couleurs, accessoires et badges (table `PERSOS`) : ne pas les redessiner.
 - `vivant.lua` : le visage (yeux, sourcils, bouche, regard, clignements, parole). `acteurs.lua` l'appelle tout seul.
@@ -61,17 +62,30 @@ Le moteur fait seul : marche et course Roblox, ressorts sur chaque articulation 
 ## Rythme des prochaines vidéos (modèle : TikTok @zaylento.yt, analysé le 15 déc. 2026)
 Reprendre la mécanique, jamais ses histoires ni ses personnages. Environ 2 min, une nouvelle image toutes les 2 à 3 s : couper chaque plan en deux cadrages, l'action puis la réaction en gros plan. La règle de la ville se comprend dès la première image, sans le son. Plein jour, couleurs vives et saturées, rues et foule vivantes ; rouge, nuit ou sombre seulement à partir de la bascule. Panneaux et écrans du décor avec de vrais mots. Dernière image courte et énorme. Une fiche qui demande une autre ambiance passe avant.
 
-## Décors plus beaux (modèle : TikTok @jexario, ajouté le 15 déc. 2026)
-Demande de l'utilisateur : des environnements et des effets plus beaux, **sans toucher aux personnages ni au principe**. Ce que montrent ses légendes publiques : la règle est un spectacle géant dans le paysage. Ses vidéos n'ont pas pu être regardées image par image : compléter cette partie si l'utilisateur envoie un enregistrement. Ne jamais reprendre ses règles ni ses décors.
-- **Décor vedette** : le construire en premier, 3 à 10 fois plus haut que les maisons, animé (il flotte, pulse, tourne, se fissure). Il doit tenir dans le 9:16 : vérifier un plan large en contre-plongée avant le reste.
-- **Trois plans de profondeur** dans chaque cadrage : un objet coupé par le bord (branche, lampadaire, enseigne), l'action, un fond en 2 rangées de silhouettes de plus en plus proches de la couleur du ciel. Régler `brume` dans `F.studio` pour que le fond s'éclaircisse sans voiler les visages.
-- **Ciel** : bandes ou panneaux en dégradé de 2 ou 3 couleurs, nuages en blocs à arêtes adoucies, soleil ou lune en néon. Jamais un fond uni.
-- **Rien de nu** : auvents, jardinières, bancs, câbles, caisses, vélos, panneaux. Partir de 3 ou 4 objets bien faits, copiés avec des tailles et des couleurs variées (limite de maillages : voir les pièges).
-- **Foule** : une douzaine de passants occupés dans les plans larges, les plus lointains sans visage animé pour garder la fluidité.
-- **Lumière** : soleil bas et chaud de trois quarts, ambiance légèrement plus froide ou violette, ombres longues dessinées au sol si Studio les coupe. Sources visibles en `Neon` avec un halo transparent autour (les lumières ponctuelles restent éteintes).
-- **Effets** : particules en cubes, ondes, rayons (cônes transparents), traînées, brume au sol en grands blocs très transparents, reflet au sol par copie retournée sous un sol semi-transparent.
-- **Focale** : 25 à 35 de FOV et caméra reculée pour les visages, 65 à 75 en contre-plongée pour le décor vedette.
-- **À essayer sur un seul plan avant de généraliser** (pas encore testé sur ce Mac, qui baisse seul sa qualité) : `Atmosphere` (densité vers 0,27, haze 1), `SunRays`, `EnvironmentDiffuseScale` et `EnvironmentSpecularScale` à 1. Garder seulement ce qui reste stable du début à la fin d'un film.
+## Décors plus beaux (modèles : TikTok @zaylento.yt et @jexario, 15 déc. 2026)
+Demande de l'utilisateur : des environnements et des effets plus beaux, **sans toucher aux personnages ni au principe**. Cinq débuts de vidéos du compte « Zay » ont été étudiés image par image ; de @jexario on ne connaît que les légendes (la règle est un spectacle géant dans le paysage). Ne jamais reprendre leurs règles ni leurs décors.
+
+**Ce qu'on voit chez Zay**
+- Ouverture en 3 plans de 1,5 à 3 s : vue aérienne de toute la ville, caméra qui avance nettement (l'image grossit de moitié en 2 s) ; sujet géant en contre-plongée ; visage du héros en gros plan penché, décor flou.
+- 2 ou 3 grandes masses de couleur par image : forêt verte / mer turquoise / ciel bleu ; ciel rose et violet / immeubles mauves / prairie verte ; nuit entièrement teintée par une seule lumière (vert, orange).
+- La quantité fait la richesse : colline couverte de centaines d'arbres, dizaines de maisons colorées à toits rouges et bruns, quais, parasols, bateaux.
+- Premier plan coupé par le cadre : feuille de palmier, fleurs, jambes du monstre.
+- Lumière visible : faisceaux, halo très clair au centre, étincelles, nuage de poussière éclairé de l'intérieur, fumée.
+- Sous-titres : un seul mot à la fois, minuscules, jaune citron (#E0FC02), gros contour noir, aux deux tiers de l'image.
+
+**Le kit `paysage.lua`** (testé sur ce Mac : vallée de 1 100 arbres et 96 maisons construite en 0,2 s, filmée sans perte de cadence). Dans `plans.lua` : `local Y = require(game.ReplicatedStorage.paysage)`.
+- `Y.ciel`, `Y.nuages`, `Y.etoiles`, `Y.relief`, `Y.foret`, `Y.village`, `Y.ville`, `Y.eau`, `Y.fleurs`, `Y.faisceau`, `Y.halo` ; mode d'emploi en tête du fichier, exemple complet dans `exemples/paysages/plans.lua` (vallée, prairie, soir, aurore).
+- `Y.palettes.jour | soir | nuit | aurore` : ciel et lumière assortis, `F.studio(Y.palettes.soir.studio)`.
+- Espacer les décors de 1 200 blocs (rayon du ciel : 420). Construire avec `task.wait()` entre deux gros morceaux.
+- Pièges : la brume s'applique aussi au ciel, garder sa fin au-delà de 1 000 sinon le dégradé disparaît. Un panneau avec `SurfaceGui` ne dépasse pas 1 000 points de côté. Pas de `Neon` pour le ciel : il blanchit tout. Au-delà de 50° vers le haut, le bord du ciel se voit : y mettre le décor vedette ou un halo.
+
+**Règles de construction**
+- **Décor vedette** en premier, 3 à 10 fois plus haut que les maisons, animé (flotte, pulse, tourne, se fissure). Vérifier un plan large en contre-plongée avant le reste.
+- **Trois plans de profondeur** dans chaque cadrage : un objet coupé par le bord, l'action, un fond dont les couleurs se rapprochent du ciel.
+- **Rien de nu** en ville : auvents, jardinières, bancs, câbles, caisses, vélos, panneaux. Une douzaine de passants occupés dans les plans larges.
+- **Effets** : particules en cubes, ondes, faisceaux, halos, traînées, brume au sol en grands blocs très transparents.
+- **Focale** : 25 à 35 de FOV et caméra reculée pour les visages, 60 à 75 en contre-plongée pour le décor vedette.
+- **Montage** : `"soustitres": "mot"` dans `projet.json` pour les sous-titres un mot à la fois.
 - **Contrôle** : une image par décor avant le tournage. Si on cache les personnages, l'image doit rester belle et la règle visible.
 
 ## Cadrage et fin
