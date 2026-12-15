@@ -317,6 +317,7 @@ label.ch{display:grid;gap:6px;font-size:13.5px;font-weight:700}
       <div class="ligne entre"><div class="formats parties">${Array.from({ length: i.parties }, (_, k) => `<button data-partie="${k + 1}" aria-pressed="${k + 1 === p}">${i.parties > 1 ? "Partie " + (k + 1) : "Script"}</button>`).join("")}</div>
         <div class="ligne"><select id="duree" aria-label="Durée visée" style="width:auto">${[30, 45, 65, 90, 120].map((x) => `<option value="${x}" ${x === 65 ? "selected" : ""}>${dur(x)}</option>`).join("")}</select><button class="btn ${sc ? "" : "plein"}" data-i="script" ${prec && !enCours.has(i.id) ? "" : "disabled"}>${enCours.has(i.id) ? "Écriture en cours…" : sc ? "Réécrire" : "Écrire le prompt"}</button></div></div>
       ${sc ? `<section class="carte maitre"><div class="ligne entre"><h3>Prompt complet</h3><button class="btn plein" data-i="copier-tout">Copier le prompt complet</button></div><pre tabindex="0" aria-label="Prompt complet">${esc(promptComplet(i, sc))}</pre><ol><li>Dans Flow, ouvre un projet vertical et colle-le dans l'agent.</li><li>Valide les personnages, puis les plans.</li><li>Monte les images sur ta voix off, dans l'ordre des plans.</li></ol></section>
+        <section class="carte" style="display:grid;gap:12px"><div class="ligne entre"><div><h3>Voix off</h3><p class="aide">Voix de synthèse Gemini, à partir du texte des plans.</p></div><div class="ligne"><select id="voix" aria-label="Voix" style="width:auto">${[["Puck", "enjouée"], ["Fenrir", "excitée"], ["Sadachbia", "vive"], ["Achird", "amicale"], ["Leda", "jeune"], ["Laomedeia", "pétillante"]].map(([v, n]) => `<option value="${v}">${v}, ${n}</option>`).join("")}</select><button class="btn plein" data-i="voix">Créer la voix</button></div></div><div id="son" class="ligne"></div></section>
         <section class="carte" style="display:grid;gap:14px"><div class="ligne entre"><div class="faits"><div><b>${dur(sc.duree)}</b><span>de voix off</span></div><div><b>${sc.plans.length}</b><span>plans</span></div><div><b>${sc.plans.filter((x) => x.anime).length}</b><span>à animer dans Flow</span></div></div>
         <div class="ligne"><button class="btn petit" data-i="ecouter">${ico("son")}Écouter</button><button class="btn petit" data-i="copier-voix">Copier la voix off</button><button class="btn petit" data-i="copier-prompts">Copier les prompts d'images</button><button class="btn petit" data-i="fichier">Télécharger le script</button></div></div>
         <div class="tempo" aria-label="Durée de chaque plan">${sc.plans.map((x, k) => `<a href="#plan${k}" class="${x.anime ? "an" : ""}" style="--d:${x.duree}" title="${esc(x.role)} · ${x.duree} s">${k + 1}</a>`).join("")}</div><p class="aide">En vert, les plans à animer. Les autres sont des images fixes, avec un mouvement ajouté au montage.</p></section>
@@ -326,6 +327,17 @@ label.ch{display:grid;gap:6px;font-size:13.5px;font-weight:700}
         <section class="carte"><div class="ligne entre"><h3>Légende</h3><button class="copier" data-copie="${esc(sc.legende + "\n" + sc.hashtags.join(" "))}">Copier</button></div><p style="margin-top:8px">${esc(sc.legende)}</p><p class="aide">${esc(sc.hashtags.join(" "))}</p>${sc.suite ? `<p style="margin-top:12px"><strong>${p < i.parties ? "Pour la suite" : "Autre histoire possible"}</strong> : ${esc(sc.suite)}</p>` : ""}</section>
         <div class="barre-bas" id="bas" hidden><span class="aide">Script modifié</span><button class="btn plein" data-i="enregistrer">Enregistrer</button></div>` : enCours.has(i.id) ? `<div class="vide ecrit" role="status"><h3>Gemini écrit ton prompt complet</h3><i></i><p>Compte une minute environ. Tu peux fermer et garder d'autres idées, elles s'écriront à la suite.</p></div>` : `<div class="vide"><h3>${prec ? "Prompt à écrire" : "Écris d'abord la partie " + (p - 1)}</h3><p>${prec ? "Tu obtiens le prompt complet pour Flow, la voix off et chaque plan. Compte une minute environ." : "Chaque partie reprend le style et les personnages de la précédente."}</p></div>`}`, true, { type: "idee", id: i.id, partie: p, garde });
   }
+  // Le son arrive en base64, en WAV ou en PCM brut : dans ce cas on lui ajoute l'en-tête WAV
+  function wavDe(d) {
+    let son = null; const chercher = (o) => { if (!o || typeof o !== "object" || son) return; if (typeof o.data === "string" && o.data.length > 2000) { son = o; return; } Object.values(o).forEach(chercher); }; chercher(d);
+    if (!son) throw new Error("Gemini n'a pas renvoyé de son, réessaie");
+    const b = Uint8Array.from(atob(son.data), (c) => c.charCodeAt(0)), taux = +(/rate=(\d+)/.exec(son.mimeType || son.mime_type || "")?.[1] || 24000);
+    if (String.fromCharCode(...b.slice(0, 4)) === "RIFF") return new Blob([b], { type: "audio/wav" });
+    const t = new DataView(new ArrayBuffer(44)), mot = (p, s) => [...s].forEach((c, k) => t.setUint8(p + k, c.charCodeAt(0)));
+    mot(0, "RIFF"); t.setUint32(4, 36 + b.length, true); mot(8, "WAVEfmt "); t.setUint32(16, 16, true); t.setUint16(20, 1, true); t.setUint16(22, 1, true); t.setUint32(24, taux, true); t.setUint32(28, taux * 2, true); t.setUint16(32, 2, true); t.setUint16(34, 16, true); mot(36, "data"); t.setUint32(40, b.length, true);
+    return new Blob([t, b], { type: "audio/wav" });
+  }
+  const nomFichier = (i) => i.titre.normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "video";
   const majIdee = (i) => { D.idees = [i, ...D.idees.filter((x) => x.id !== i.id)]; };
   async function changerStatut(id, statut) {
     const i = D.idees.find((x) => x.id === id); if (!i || i.statut === statut) return;
@@ -382,10 +394,14 @@ label.ch{display:grid;gap:6px;font-size:13.5px;font-weight:700}
       if (d.i === "supprimer") { if (!confirm(`Supprimer « ${i.titre} » et ses scripts ?`)) return; return occupe(b, "", async () => { await api("DELETE", "/idees/" + id); D.idees = D.idees.filter((x) => x.id !== id); sale = false; fermer(); dessiner(); }); }
       if (d.i === "publier") { fermer(); if (ouvert) return; gen.publier = id; aller("publiees"); return $("#f-pub").url.focus(); }
       const t = structuredClone(s); lirePlans(t);
+      if (d.i === "voix") { const v = $("#voix").value; return occupe(b, "Enregistrement…", async () => {
+        const u = URL.createObjectURL(wavDe(await api("POST", "/voix", { texte: t.plans.map((p) => p.voix).join("\n\n"), voix: v })));
+        if (ouvert?.id !== id || !$("#son")) return toast("La fiche a été fermée avant la fin, relance la voix", true);
+        $("#son").innerHTML = `<audio controls src="${u}" style="flex:1 1 260px"></audio><a class="btn" href="${u}" download="${nomFichier(i)}-voix-${v}.wav">Télécharger la voix</a>`; toast("Voix prête"); }); }
       if (d.i === "copier-tout") return copier(promptComplet(i, t), "Prompt complet copié");
       if (d.i === "copier-voix") return copier(voixDe(t), "Voix off copiée");
       if (d.i === "copier-prompts") return copier(t.plans.map((p) => p.prompt_image).join("\n\n"), `${t.plans.length} prompts copiés`);
-      if (d.i === "fichier") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texteScript(i, t)], { type: "text/plain;charset=utf-8" })); a.download = (i.titre.normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "script") + `-partie-${partie}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return; }
+      if (d.i === "fichier") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texteScript(i, t)], { type: "text/plain;charset=utf-8" })); a.download = nomFichier(i) + `-partie-${partie}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return; }
       if (d.i === "ecouter") { if (speechSynthesis.speaking) return speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(voixDe(t)); u.lang = "fr-FR"; u.rate = 1.12; return speechSynthesis.speak(u); }
     }
     if (d.p === "supprimer") { const id = ouvert.id; if (confirm("Ne plus suivre cette vidéo ? Son historique sera effacé.")) occupe(b, "", async () => { await api("DELETE", "/publiees/" + id); D.publiees = D.publiees.filter((x) => x.id !== id); sale = false; fermer(); dessiner(); }); }

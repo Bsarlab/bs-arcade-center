@@ -10,6 +10,7 @@
 //   POST   /veille/idees/generer            { format, sujet, video, idee } → 4 idées non enregistrées
 //   POST   /veille/idees · PUT, DELETE /veille/idees/:id
 //   POST   /veille/idees/:id/script         { partie, duree } → script découpé en plans
+//   POST   /veille/voix                     { texte, voix, style } → réponse audio de Gemini, telle quelle (décodée par la page)
 //   POST   /veille/publiees · PUT, DELETE /veille/publiees/:id · POST /veille/publiees/actualiser
 
 const JOUR = 864e5;
@@ -362,6 +363,26 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
     return { ...idee, parties, scripts: [...idee.scripts.filter((x) => x.partie !== partie), s].sort((x, y) => x.partie - y.partie) };
   }
 
+  // ---------- Voix off (synthèse vocale Gemini, offre gratuite) ----------
+  const VOIX_OFF = ["Puck", "Fenrir", "Sadachbia", "Achird", "Leda", "Laomedeia"];
+  async function voixOff(env, c) {
+    if (!env.GEMINI_API_KEY) throw new Refus("Le secret GEMINI_API_KEY manque dans le Worker.", 503, "gemini_cle");
+    const texte = court(c.texte, 4000), voice = VOIX_OFF.includes(c.voix) ? c.voix : VOIX_OFF[0], style = court(c.style, 200) || "jeune homme français énergique qui raconte une histoire à suspense à un ami, rythme rapide";
+    if (texte.length < 5) throw new Refus("Il n'y a pas de texte à lire");
+    const interactions = (model) => ["interactions", { model, input: [{ type: "user_input", content: [{ type: "text", text: texte, annotations: [{ type: "speech_metadata", style }] }] }], response_format: { type: "audio" }, generation_config: { speech_config: [{ voice }] } }];
+    const contenu = (model) => [`models/${model}:generateContent`, { contents: [{ role: "user", parts: [{ text: `Lis ce texte en français, avec la voix d'un ${style} :\n\n${texte}` }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }];
+    let limite = false;
+    for (const [chemin, corps] of [interactions("gemini-3.8-flash-tts"), interactions("gemini-3.8-flash-lite-tts"), contenu("gemini-3.1-flash-tts-preview")]) {
+      let r; try { r = await fetch("https://generativelanguage.googleapis.com/v1beta/" + chemin, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" }, body: JSON.stringify(corps), signal: AbortSignal.timeout(120000) }); } catch (e) { console.error("Voix", String(e)); continue; }
+      // plusieurs Mo de son : on fait suivre sans décoder, le Worker gratuit n'a que 10 ms de calcul
+      if (r.ok) { await compter(env, "gemini"); return new Response(r.body, { headers: json({}).headers }); }
+      const msg = (await r.text()).slice(0, 400); console.error("Voix", chemin, r.status, msg);
+      if (r.status === 401 || /API_KEY_INVALID|API key not valid/.test(msg)) throw new Refus("Google refuse la clé GEMINI_API_KEY : vérifie-la dans Cloudflare.", 503, "gemini_cle");
+      if (r.status === 429) limite = true;
+    }
+    throw new Refus(limite ? "Limite gratuite de la voix atteinte : réessaie plus tard ou demain." : "La voix Gemini ne répond pas : réessaie dans un instant.", limite ? 429 : 502);
+  }
+
   // ---------- Mes vidéos publiées ----------
   const releve = (env, id, v) => env.DB.prepare("INSERT INTO veille_releves (video, jour, vues, likes, comms) VALUES (?, ?, ?, ?, ?) ON CONFLICT(video, jour) DO UPDATE SET vues = excluded.vues, likes = COALESCE(excluded.likes, likes), comms = COALESCE(excluded.comms, comms)").bind(id, jourDans("Europe/Paris"), v.vues, v.likes ?? null, v.comms ?? null);
   async function actualiserPubliees(env) {
@@ -421,6 +442,7 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
       case "POST videos :id analyser": { const v = ligneVideo(await un("veille_videos")); return json({ ...v, analyse: await analyserVideo(env, v) }); }
       case "POST analyser": return json(await analyserTendances(env));
 
+      case "POST voix": return voixOff(env, await lireCorps(request));
       case "POST idees generer": return json({ idees: await genererIdees(env, await lireCorps(request)) });
       case "POST idees": {
         const c = await lireCorps(request), f = ficheIdee(c), nid = nouvelId(), t = Date.now(), statut = STATUTS.includes(c.statut) ? c.statut : "idee";
