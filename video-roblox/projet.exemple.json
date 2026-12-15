@@ -1,0 +1,97 @@
+{
+ "films": [
+  [
+   "/mnt/user-data/uploads/tmp-capture-storage/mcp/*/wob-263000009.mp4",
+   0,
+   10.4
+  ],
+  [
+   "/mnt/user-data/uploads/tmp-capture-storage/mcp/*/wob-263000010.mp4",
+   10.4,
+   12.9
+  ],
+  [
+   "/mnt/user-data/uploads/tmp-capture-storage/mcp/*/wob-263000014.mp4",
+   12.9,
+   21.5
+  ],
+  [
+   "/mnt/user-data/uploads/tmp-capture-storage/mcp/*/wob-263000011.mp4",
+   21.5,
+   31.75
+  ],
+  [
+   "/mnt/user-data/uploads/tmp-capture-storage/mcp/*/wob-263000012.mp4",
+   31.75,
+   38.9
+  ]
+ ],
+ "ralenti": 0.5,
+ "fin": 38.9,
+ "fin_musique": 36.45,
+ "coupes": [
+  2.7,
+  4.9,
+  6.5,
+  8.15,
+  10.4,
+  12.9,
+  15.4,
+  17.2,
+  21.5,
+  24.5,
+  27.05,
+  29.02,
+  31.75,
+  34.35
+ ],
+ "titres": [
+  [
+   0.05,
+   2.6,
+   "ÉVASION DE L'IA ?"
+  ],
+  [
+   36.46,
+   38.9,
+   "SERVEUR DÉCONNECTÉ"
+  ]
+ ],
+ "folie": [
+  [
+   21.5,
+   29
+  ]
+ ],
+ "boums": [
+  [
+   9.55,
+   0.6
+  ],
+  [
+   13,
+   0.55
+  ],
+  [
+   34.35,
+   0.9
+  ],
+  [
+   36.46,
+   1
+  ]
+ ],
+ "bips": [
+  18.7,
+  19.1,
+  19.6,
+  20,
+  20.4
+ ],
+ "bugs": [
+  [
+   31.9,
+   34.3
+  ]
+ ]
+}

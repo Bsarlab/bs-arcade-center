@@ -67,6 +67,9 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 7. **[2026-12-15] Garder une idée lance tout de suite l'écriture du prompt complet (consigne de Baptiste)**
    À faire plutôt : passer par `ecrire()` (file d'attente, une idée à la fois) ; le prompt pour l'agent Flow se fabrique dans `promptComplet()`, sans nouvel appel à l'IA.
 
+8. **[2026-12-15] Toutes les vidéos sont tournées dans Roblox Studio par Claude à partir de la fiche de tournage**
+   À faire plutôt : suivre `video-roblox/LISEZ-MOI.md` ; scripts de 1 min 30, 3 parties au plus, jamais la voix de Baptiste (synthèse Gemini), ne pas prendre sa souris.
+
 ## Animations (anim.js + anim.css, branche refonte)
 1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
    À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.
