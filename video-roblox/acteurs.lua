@@ -4,6 +4,7 @@
 -- À chaque image :  A.joue(t, cf, {emo="peur", regarde=point, parle=true, anim="saute", pose={...}, mainD=point, mainG=point, assis=0..1, assise=hauteur du siège, couche=0..1 (à plat ventre), sol=y})
 --   cf : pieds + 3, avant vers -Z. La marche et la course Roblox se déclenchent seules d'après le déplacement de cf.
 --   anim (gestes Roblox) : saute, tombe, grimpe, applaudit, rit, salue, montre. `at` : phase du geste (sinon l'horloge).
+-- o.echelle (1.3 = plus grand), o.sansvisage (robot) ; A.surBuste / A.surTete : {pièce, cf} modifiables en direct (trappe, œil)
 --   pose (degrés, par-dessus l'anim) : RS/LS épaules {avant, 0, écart : + à droite, - à gauche}, RE/LE coudes {pli}, W buste {- penché en avant, tourné, incliné}, N tête en plus.
 -- Au début d'un plan : rejouer 0,8 s avant la coupe, image par image (film.lua le fait), pour que le mouvement soit déjà lancé.
 local V, CN, AN, C, R = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB, math.rad
@@ -70,15 +71,16 @@ function Acteur(parent, o)
   if o.ceinture ~= false then B_(X.bloc(V(2.05,.17,1.06), {h=.03,b=.03,c=.14}), CN(0,-.74,0), o.ceinture or C(26,26,32)) B_(X.bloc(V(.3,.22,.1), {h=.03,b=.03,c=.03}), CN(0,-.74,-.53), o.boucle or C(206,208,216)) B_(X.bloc(V(1.02,.13,.8), {h=.05,b=.05,c=.3}), CN(0,.8,-.02), chemise:Lerp(C(0,0,0), .22)) end
   if o.badge then local b = B_(V(.75,.42,.05), CN(.42,.28,-.535), C(240,240,240)) local g = Instance.new("SurfaceGui") g.Face = Enum.NormalId.Front g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud g.PixelsPerStud = 120 g.LightInfluence = .6 g.Parent = b
     local l = Instance.new("TextLabel") l.BackgroundTransparency = 1 l.Size = UDim2.fromScale(1, 1) l.Text = o.badge l.TextScaled = true l.Font = Enum.Font.GothamBlack l.TextColor3 = C(20,20,25) l.Parent = g end
-  m.Parent = parent local visage = Vivant(m, g0, o)
+  m.Parent = parent local visage = Vivant(m, g0, o) if o.sansvisage then m.Visage.SurfaceGui.Enabled = false end
+  local ech = o.echelle if ech then for _, p in P do p.Size *= ech end end
   -- état simulé
   local Z = V(0, 0, 0)
   local S = {vit = ressort(5, 1, 0, Z), acc = ressort(3, .8, 0, Z), lacet = ressort(3.2, .8, -.2, 0), air = ressort(7, .6, 1, 0), assis = ressort(2.4, .8, -.4, 0), W = ressort(2.6, .65, -.35, Z), N = ressort(3, .65, -.3, Z), tete = ressort(2.9, .68, -.25, Z), meche = ressort(2.1, .3, 0, Z), tour = ressort(4, 1, 0, 0), couche = ressort(3, .7, 0, 0)}
   for k = -1, 1, 2 do S["e" .. k] = ressort(2.8, .6, -.4, Z) S["c" .. k] = ressort(2.4, .55, -.2, 0) S["p" .. k] = ressort(2, .45, 0, 0) S["m" .. k] = ressort(4, .75, -.2, 0) end
   local F = {} for i = 1, 6 do F[i] = ressort(3.5, .75, 0, CORPS.neutre[i]) end
-  local A, av, pp, phi = {modele = m, pieces = P}, nil, nil, g0 / 17
+  local A, av, pp, phi = {modele = m, pieces = P, surBuste = surBuste, surTete = surTete}, nil, nil, g0 / 17
   function A.cache() for i = 1, #N do N[i] = CN(0, -400, 0) end workspace:BulkMoveTo(P, N, Enum.BulkMoveMode.FireCFrameChanged) m.Visage.CFrame = CN(0, -400, 0) av = nil end
-  function A.joue(t, cf, q) q = q or {} local pos = cf.Position local sol = q.sol or pos.Y - 3 local h = max(0, pos.Y - 3 - sol) local _, ly = cf:ToOrientation()
+  function A.joue(t, cf, q) q = q or {} local pos = cf.Position local sol = q.sol or pos.Y - 3 local h = max(0, pos.Y - 3 - sol) if ech then local b = V(pos.X, sol, pos.Z) for _, n in {"mainD", "mainG", "regarde"} do if q[n] then q[n] = b + (q[n] - b) / ech end end end local _, ly = cf:ToOrientation()
     local dt = av and clamp(t - av, 0, .12) or 0 if not av then for _, s in S do s.v = s.y * 0 end S.lacet.y = ly S.lacet.x = ly S.vit.y = Z S.acc.y = Z S.air.y = h S.air.x = h S.assis.y = q.assis or 0 S.assis.x = S.assis.y pp = pos end av = t
     local brut = dt > 0 and (pos - pp) * V(1, 0, 1) / dt or S.vit.x if brut.Magnitude > 45 then brut = Z end pp = pos local v0 = S.vit.y local vit = pas(S.vit, brut, dt) local acc = pas(S.acc, dt > 0 and (vit - v0) / dt or S.acc.x, dt)
     while ly - S.lacet.x > pi do ly -= 2 * pi end while ly - S.lacet.x < -pi do ly += 2 * pi end local lac = pas(S.lacet, ly, dt)
@@ -123,6 +125,7 @@ function Acteur(parent, o)
     N[ombre] = CN(hip.X, sol + .05, hip.Z + .1) * AN(0, lac, 0) regleOmbre(q.ombre or clamp(1 - air * .13, .25, 1)) 
     local co = pas(S.couche, q.couche or 0, dt) if abs(co) > .001 then local T_ = B * CN(0, .5 * min(abs(co), 1), 0) * AN(-pi / 2 * co, 0, 0) * B:Inverse() for i = 1, #N do if i ~= ombre then N[i] = T_ * N[i] end end end -- à plat ventre
     if q.incline then local T_ = hip * AN(R(q.incline[1]), 0, R(q.incline[2] or 0)) * hip:Inverse() for i = 1, #N do if i ~= ombre then N[i] = T_ * N[i] end end tc = T_ * tc end -- corps incliné autour du bassin (flotte, nage)
+    if ech then local b = V(pos.X, sol, pos.Z) local function g(c) return c.Rotation + b + (c.Position - b) * ech end for i = 1, #N do N[i] = g(N[i]) end tc = g(tc) hip = g(hip) end
     workspace:BulkMoveTo(P, N, Enum.BulkMoveMode.FireCFrameChanged) A.tc = tc A.hip = hip
     visage.joue(t, q.emo == "effort" and "colère" or q.emo or "neutre", parle, q.regarde, tc) end
   return A

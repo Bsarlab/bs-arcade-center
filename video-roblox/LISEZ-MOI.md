@@ -7,7 +7,10 @@ But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages 
 **Règle de l'utilisateur : les personnages restent des personnages Roblox en blocs** (corps R15, visage plat animé, vêtements et accessoires de la partie 1), avec les gestes Roblox. Jamais de personnages arrondis, de doigts ni d'yeux en volume.
 **Style demandé le 15 déc. 2026 (référence : TikTok @goopie.yt)** : blocs Roblox très propres, arêtes adoucies, bras et jambes d'une seule pièce, manches courtes, ceinture, chaussures à semelle, cheveux sculptés en mèches, yeux avec iris et reflets. C'est ce que construit maintenant `acteurs.lua` : le garder pour toutes les vidéos.
 
+**Règle de l'utilisateur (15 déc. 2026) : toute vidéo qui suit une autre (partie 2, 3…) commence par un petit récap discret de la précédente**, sans qu'il ait à le demander. Environ 2,5 s avant la voix : 3 ou 4 extraits de 0,6 s pris dans les rushes de la partie précédente (la règle du monde, l'événement, la décision, l'image du suspense final), désaturés, texte `PRÉCÉDEMMENT`, battements de cœur, flash blanc, puis l'action reprend à l'endroit exact du suspense. Tout est prêt dans `exemples/silence-partie-2/projet.py` : liste `RECAP` et décalage `D`.
+
 ## Fichiers
+- **Partie 2 à suivre : `exemples/silence-partie-2/`** (45 cadrages, récap compris) : `persos.lua` ajoute le Robot Patrouilleur, `plans.lua` ajoute la façade, le toit, la rue de nuit, les cônes de lumière, ondes, arcs électriques et la trappe du robot. `mots_voix.json` est calé sur la voix seule, `projet.py` en tire `mots.json`, décalé par le récap.
 - **Modèle à suivre : `exemples/silence-partie-1/`** (41 cadrages, nouveau style) : `persos.lua` (Léo, Marc, un passant), `plans.lua` (rue, deux appartements, lampe, verre qui casse, capteurs, statues), `projet.py` (écrit `projet.json`), `mots.json`. La partie 2 de « La règle du silence total » repart de ces personnages et de ces décors.
 - `formes.lua` : maillages fabriqués sur place : `bloc` (arêtes adoucies), `compose`, `coiffure`, `ombre` douce au sol. Les maillages sont copiés en taille fixe ; sans cela, Studio s'arrête à 8 en Play.
 - `allege.sh` : à lancer sur le Mac, récupère et allège un film de Studio.
@@ -38,6 +41,8 @@ But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages 
 - `pierre(acteur, 0..1)` dans `plans.lua` change un acteur en statue, des pieds à la tête.
 - Les ombres au sol sont dessinées : Studio baisse sa qualité tout seul sur ce Mac et coupe les vraies. Ne pas changer ce réglage sans demander.
 - Montage : `musique` (volume par passage), `calme`, `discrets`, `soustitres_y`, `voix_debut`, sons `verre`, `pierre`, `monte`, `coeur`.
+- Acteurs : `echelle` (robot à 1,32), `sansvisage`, `A.surBuste` (pièces mobiles sur le torse).
+- Pièges (partie 2) : trop de maillages différents et Studio refuse d'en créer (« Expected Object, got nil ») : immeubles lointains en simples blocs `B`. Un visage ne se voit pas à travers une pièce transparente (vitre) : ne mettre que des reflets. Fermer le ciel au-dessus des décors de nuit.
 - Pièges : à chaque coupe, un plan est joué 0,8 s avant son début, donc `u` est négatif (protéger les puissances et les racines avec `max(0, ...)`, sinon la tête disparaît). Rien devant la caméra au début d'un morceau, sinon l'écran vert n'est pas vu. Image en miroir quand la caméra regarde vers +Z : X positif est à gauche. `device_commit_files` refuse d'écraser un lieu que Studio a enregistré : changer le nom à chaque version.
 - Les personnages et vidéos de la prison n'ont pas été retestés avec ces corps : vérifier leurs accessoires avant de les filmer.
 
@@ -52,6 +57,9 @@ Le moteur fait seul : marche et course Roblox, ressorts sur chaque articulation 
 - **Le tic du personnage** une fois toutes les 2 ou 3 apparitions, à un moment qui a du sens.
 - **Caméra** : gros plan de visage toutes les 10 s environ, mouvement lent et motivé, regard de l'acteur vers l'espace vide du cadre.
 - **Ralenti ou saut** : `cf` au-dessus du sol avec `sol = y du sol` ; les pieds et la réception suivent.
+
+## Rythme des prochaines vidéos (modèle : TikTok @zaylento.yt, analysé le 15 déc. 2026)
+Reprendre la mécanique, jamais ses histoires ni ses personnages. Environ 2 min, une nouvelle image toutes les 2 à 3 s : couper chaque plan en deux cadrages, l'action puis la réaction en gros plan. La règle de la ville se comprend dès la première image, sans le son. Plein jour, couleurs vives et saturées, rues et foule vivantes ; rouge, nuit ou sombre seulement à partir de la bascule. Panneaux et écrans du décor avec de vrais mots. Dernière image courte et énorme. Une fiche qui demande une autre ambiance passe avant.
 
 ## Cadrage et fin
 On garde le centre 9:16 : demi-largeur visible = 0,56 × tan(fov/2) × distance. Un acteur en blocs fait 4 blocs de large, bras compris. Gros plan : 5 blocs à FOV 50. Trois acteurs : le meneur devant, les deux autres à 3 blocs de côté et 3,5 à 4,5 blocs derrière, caméra à 10,5 blocs, FOV 62. Caméra à 5 blocs de haut au moins : plus bas, la visière cache la casquette. Sous-titres aux deux tiers de la hauteur, visages au-dessus.
