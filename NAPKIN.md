@@ -59,6 +59,11 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 4. **[2026-12-15] YouTube : 100 recherches gratuites par jour, une par mot-clé actif**
    À faire plutôt : garder 12 mots-clés au plus et passer par `conso()` avant toute nouvelle recherche.
 
+5. **[2026-12-15] Un mot-clé très regardé (Roblox) cache tous les autres si on classe seulement par vues**
+   À faire plutôt : garder le mélange par mot-clé de `chargerVideos()` et n'afficher que les mots-clés actifs.
+6. **[2026-12-15] Baptiste veut le style des « fruits IA » (Skibidi Tentafruit) : format `fruits` + `STYLES.fruits`**
+   À faire plutôt : même genre de rendu, mais toujours des personnages et un titre d'émission inventés.
+
 ## Animations (anim.js + anim.css, branche refonte)
 1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
    À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.
