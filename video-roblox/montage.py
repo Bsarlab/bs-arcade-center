@@ -1,4 +1,5 @@
 # Usage : python3 montage.py sortie.mp4, dans un dossier avec voix.wav, mots.json (aligne.py) et projet.json (voir LISEZ-MOI.md)
+# Bruitages (projet.json, sons : [instant, nom, durée, force]) : alarme sirene zap clang pas grince piston sourd servo bip scan pop vapeur bourdon clic rafale descente explose grave
 # Montage réutilisable : films Roblox (au ralenti, départ marqué par un écran vert) + voix.wav + mots.json → vidéo verticale
 import json,subprocess as sp,numpy as np,glob,sys
 from scipy.io import wavfile
@@ -14,7 +15,7 @@ for i,(n,a,b) in enumerate(SEG):
     while not all(g[k:k+6]): k+=1
     while g[k]: k+=1
     d=k/30+.02; print(n,'départ',round(d,2),'dispo',round((len(g)/30-d)*SL,2),'besoin',round(b-a,2)); ins+=['-ss',str(d),'-i',p]
-    f.append(f"[{i}:{s}]setpts=(PTS-STARTPTS)*{SL},fps=30,tpad=stop_mode=clone:stop_duration=1,trim=0:{b-a:.3f},setpts=PTS-STARTPTS,crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,eq=contrast=1.05:saturation=1.12,setsar=1[v{i}]")
+    f.append(f"[{i}:{s}]setpts=(PTS-STARTPTS)*{SL},fps=30,tpad=stop_mode=clone:stop_duration=1,trim=0:{b-a:.3f},setpts=PTS-STARTPTS,crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,eq=contrast=1.04:saturation=1.1:gamma=1.14,setsar=1[v{i}]")
 # --- sous-titres mot à mot
 mots=json.load(open('mots.json')); T=lambda t:f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
 grp=[];cur=[]
@@ -70,7 +71,31 @@ for b0,g0 in PJ.get('boums',[]): boum(b0,g0)
 for b0 in PJ.get('bips',[]): q,e=env(.12,k=22); pose(fx,b0,np.sin(2*np.pi*1250*q)*e,.16)
 for a0,b0 in PJ.get('bugs',[]):
     for k in range(int((b0-a0)/.095)): q,e=env(.07,k=20); pose(fx,a0+k*.095,np.sign(np.sin(2*np.pi*rng.uniform(200,1800)*q))*e,.10)
+def bruit(n,d):
+    q=np.arange(int(d*sr))/sr; w=rng.standard_normal(len(q)); S=lambda f:np.sin(2*np.pi*f*q); bord=np.minimum(1,np.minimum(q/.05,(d-q)/.12)); ph=lambda f:np.sin(2*np.pi*np.cumsum(f)/sr)
+    if n=='alarme': return lp(np.sign(ph(np.where((q*4).astype(int)%2,980,740))),3500)*bord
+    if n=='sirene': return lp(np.sign(ph(620+260*np.sin(2*np.pi*.9*q))),2600)*bord
+    if n=='zap': return hp(np.sign(ph(90+60*np.sign(S(37))))*.5+w*.6,900)*np.exp(-9*q)
+    if n=='clang': return sum(S(f)*np.exp(-k*q) for f,k in((412,5),(873,7),(1391,9),(2210,12),(3307,16)))*.35+hp(w,2500)*np.exp(-45*q)*.6
+    if n=='pas': return (lp(w,500)*2.2*np.exp(-30*q)+S(310)*np.exp(-22*q)*.4+hp(w,3000)*np.exp(-80*q)*.3)
+    if n=='grince': return lp(ph(260+120*np.sin(2*np.pi*1.1*q)+70*lp(w,9)*30)*(.6+.4*np.sign(S(31))),2600)*bord
+    if n=='piston': return hp(w,1500)*np.exp(-16*q)*.5+np.sin(2*np.pi*70*q)*np.exp(-18*q)
+    if n=='sourd': return S(62)*np.exp(-9*q)+lp(w,350)*2*np.exp(-16*q)
+    if n=='servo': return lp(np.sign(ph(140+170*q/d)),1500)*bord
+    if n=='bip': return S(1560)*bord*np.exp(-6*q)
+    if n=='scan': return ph(2600+700*np.sin(2*np.pi*7*q))*bord
+    if n=='pop': return ph(260+900*q/d)*np.exp(-18*q)
+    if n=='vapeur': return hp(w,2500)*np.exp(-2*q)*bord
+    if n=='bourdon': return lp(np.sign(S(100))+np.sign(S(50.4)),420)*bord
+    if n=='clic': return hp(w,1800)*np.exp(-70*q)+S(1900)*np.exp(-50*q)
+    if n=='rafale': return lp(hp(w,180),900)*(.6+.4*np.sin(2*np.pi*.6*q))*bord*1.6
+    if n=='descente': return ph(420*np.exp(-2.2*q))*bord
+    if n=='explose': return lp(w,1400)*np.exp(-5*q)*1.4+np.round(S(120)*2)/2*np.exp(-7*q)
+    if n=='grave': return (lp(w,120)*5+S(41)*.7)*bord
+for t0,n_,d_,g_ in PJ.get('sons',[]): pose(fx,t0,bruit(n_,d_),g_)
+for x_ in (mus,fx):
+    if 'silence' in PJ: x_[int(PJ['silence']*sr):]=0
 pv=lp(np.abs(voix),6,1); duck=1-.55*np.clip(pv/.06,0,1)
 mix=voix*1.25+mus*.30*duck+fx*.42; mix/=max(1,np.abs(mix).max()/.97); wavfile.write('mix.wav',sr,(mix*32767).astype(np.int16))
 f.append(''.join(f'[v{i}]' for i in range(len(SEG)))+f"concat=n={len(SEG)}:v=1:a=0,ass=st.ass:fontsdir=/usr/share/fonts/truetype/google-fonts[v]")
-out=sys.argv[1]; sp.run(['ffmpeg','-v','error','-y',*ins,'-i','mix.wav','-filter_complex',';'.join(f),'-map','[v]','-map',f'{len(SEG)}:a','-af','loudnorm=I=-14:TP=-1.5:LRA=9','-ar','48000','-c:v','libx264','-crf','18','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(FIN),out],check=True)
+out=sys.argv[1]; sp.run(['ffmpeg','-v','error','-y',*ins,'-i','mix.wav','-filter_complex',';'.join(f),'-map','[v]','-map',f'{len(SEG)}:a','-af','loudnorm=I=-14:TP=-1.5:LRA=9','-ar','48000','-c:v','libx264','-crf',str(PJ.get('crf',23)),'-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(FIN),out],check=True)

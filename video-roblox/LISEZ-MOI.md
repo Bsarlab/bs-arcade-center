@@ -2,17 +2,38 @@
 
 Entrées : la fiche de tournage (table D1 `veille_idees`, `json.scripts[]`, ou texte collé) et la voix `.wav` (bouton « Créer la voix »).
 Sortie : MP4 1080×1920, sous-titres mot à mot, musique et bruitages fabriqués par le script.
+But : que l'image ait l'air de sortir d'un vrai studio d'animation. Personnages naturels d'abord, décor ensuite.
 
-1. **Caler la voix.** `pip install espeakng-loader librosa soundfile` ; `texte.txt` = une ligne par plan (texte exact) ; `voix.wav` ; `python3 aligne.py` → `mots.json` (instant de chaque mot). Les coupes tombent sur les débuts de phrase ; couper un plan de plus de 4 s en deux cadrages.
-2. **Construire** avec le connecteur Roblox Studio, en mode Play, côté **Client** (rien n'est enregistré dans le lieu), dans un lieu vide Baseplate. Un dossier par décor, à 600 blocs les uns des autres, vers Y = 1000. Ne garder dans `workspace` que le décor du plan en cours.
-3. **Acteurs** : côté Server, `Players:CreateHumanoidModelFromDescriptionAsync(HumanoidDescription, R15)` avec couleurs et `HairAccessory`, rangés dans ReplicatedStorage, puis clonés côté Client, `HumanoidRootPart.Anchored = true`, déplacés par `PivotTo` (sol + 3). L'avant regarde vers -Z.
-   Cheveux sûrs : 376548738 (brun court), 62234425 (noir), 451220849 (chignon mauve).
-   Animations sûres : courir 507767714, marcher 507777826, attendre 507766388, sauter 507765000, tomber 507767968, nager/ramper 507784897, grimper 507765644, applaudir 507770677, saluer 507770239, montrer 507770453, rire 507770818, danses 507771019, 507776043, 507777268.
-   **Les rendre vivants, obligatoire** : `vivant.lua` (testé le 15/12/2026) remplace le visage fixe par un visage animé : `a.joue(t, emotion, parle, pointRegarde)` à chaque image, `a.corps(t, emotion)` multiplié à la position. Donner à chacun l'émotion et la réaction de la fiche (pas la même pour tous), le faire regarder celui qui agit, décaler les départs de 0,1 à 0,3 s, jouer son tic, et ajouter une anticipation avant chaque saut ou course. Prévoir un gros plan de visage toutes les 10 s environ.
-4. **Film** : une fonction `image(t)` sans état par plan, pilotée par l'horloge dans `BindToRenderStep` (caméra Scriptable). Essai complet en accéléré (×1,5) → planche contact → corrections → tournage final.
-5. **Lumière** : `GlobalShadows = false`, ClockTime 15 (17,75 dehors au crépuscule), Brightness 1,3 à 2,4, Ambient 110 à 170, Exposure 0,2 à 0,35. Les PointLight seules donnent une image presque noire.
-6. **Capture** : `video_capture` sort du 1072×1008 sans interface, **30 s au plus, 15 images/s** si Studio est derrière une autre fenêtre. Tourner donc au ralenti ×0,5 (animations aussi), par morceaux de 11 s de vidéo au plus, chacun précédé d'un écran vert de synchro (bloc néon vert devant la caméra, 1,2 s).
-   Fichiers dans `~/Library/Roblox/tmp-capture-storage` : demander l'accès en lecture seule, copier 2 films à la fois. Ne pas utiliser la souris de l'utilisateur.
-7. **Cadrage** : on ne garde que le centre 9:16. Champ horizontal ≈ 0,56 × le vertical ; trois acteurs espacés de 3,5 blocs demandent 13 blocs de recul à FOV 72. Sous-titres aux deux tiers de la hauteur. Vérifier que la caméra reste dans la pièce et que les géants tiennent sous le plafond.
-   Parties 1 et 2 : finir sur le suspense (dernier plan figé ou coupe au noir, musique coupée net). Partie 3 : vraie fin.
-8. **Monter** : `projet.json` (voir `projet.exemple.json`), puis `python3 montage.py sortie.mp4`. Contrôler une planche de 30 images, puis envoyer.
+## Fichiers
+- `acteurs.lua` : personnages arrondis (mains à doigts, yeux en volume, paupières, bouche) et mouvement simulé. Remplace `vivant.lua` (ancienne méthode, gardée pour mémoire).
+- `film.lua` : plans, caméra, lumière, écran vert de synchro, tournage au ralenti.
+- `decors/<serie>/*.b64` : décors déjà construits. `prison` : Cellule (0,1000,0), Couloir (600,1000,0), Machines (1200,1000,0).
+- `studio.py` : range le tout dans un lieu Studio prêt à ouvrir, pour ne pas recoller le code (gros gain de tokens).
+- `aligne.py`, `montage.py`, `planche.py` (planche contact), `projet.exemple.json`.
+
+## Étapes
+1. **Caler la voix.** `pip install espeakng-loader librosa soundfile` ; `texte.txt` = une ligne par plan (texte exact, sans saut de ligne final) ; `voix.wav` ; `python3 aligne.py` → `mots.json`. Couper dans les silences affichés, juste avant le début de phrase ; un plan de plus de 4 s se coupe en deux cadrages.
+2. **Ouvrir Studio.** `python3 studio.py studio-video.rbxlx prison`, le copier dans `~/Movies/Videos Roblox/`, puis `open_place` (un seul lieu ouvert à la fois : demander avant de fermer celui de l'utilisateur). Passer en Play. Côté **Client** : `_G.Acteur = require(game.ReplicatedStorage.acteurs)`, `_G.F = require(game.ReplicatedStorage.film)()`, `_G.F.charge("Cellule", "prison")`. Sinon, coller `acteurs.lua` puis `film.lua` avec `execute_luau`.
+   `_G` garde tout d'un appel à l'autre. Ne pas compter sur les corps, animations et cheveux hébergés par Roblox : le réseau de l'utilisateur les refuse (`TlsVerificationFail`). Les acteurs n'en ont pas besoin.
+3. **Créer les acteurs** d'après la fiche : couleurs, `coiffure`, `accessoire`, `badge`. Voir l'en-tête de `acteurs.lua`.
+4. **Écrire les plans** avec `F.plan(...)`, puis `F.verifie()`. Essai complet en accéléré (`F.tourne(0, fin, 3.4, 1)`) → `planche.py` → corrections → tournage final.
+5. **Filmer.** Pour chaque morceau : `video_capture` start, `F.tourne(a, b)`, `video_capture` stop. **6 à 7 s de film au plus par morceau**, coupé sur un changement de plan : au-delà, Studio perd la fin. 15 images/s filmées à ×0,5 donnent 30 images/s.
+   Garder **toutes les lumières ponctuelles éteintes** (`F.tourne` le fait) : Studio les allume et les coupe seul selon la charge, et l'image saute. Éclairer avec `F.lumiere` : ambiance 110 à 190, force 0,8 à 1,1, exposition 0,1 à 0,25. Les néons restent lumineux.
+6. **Rapatrier.** Films dans `~/Library/Roblox/tmp-capture-storage` (accès en lecture seule). Les alléger d'abord sur le Mac avec `device_bash` : `ffmpeg -i film -t <utile> -an -vf crop=568:1008 -c:v libx264 -crf 18`, dans `~/Movies/Videos Roblox/rushes`. Six fois plus légers, sinon l'envoi échoue.
+7. **Monter** : `projet.json`, puis `python3 montage.py sortie.mp4`. Contrôler : planche de 40 images, `freezedetect` (refaire un morceau figé de plus de 0,25 s, surtout dans les 3 premières secondes), niveaux, puis envoyer.
+
+## Animer comme un studio
+Le moteur fait seul : ressorts sur chaque articulation (départ anticipé, dépassement, retard du coude, du poignet et des cheveux), pas posés au sol, transfert de poids, respiration, clignements, micro-regards, yeux puis tête puis buste. Il reste à diriger :
+- **Une intention par plan.** Chaque acteur a un but, un regard (`regarde`) et une émotion à lui ; les émotions changent en cours de plan, sur un mot précis de la voix.
+- **Réagir en décalé** : 0,1 à 0,3 s entre les acteurs. Celui qui agit part d'abord, les autres le regardent, puis réagissent.
+- **Poses lisibles en silhouette** : bras écartés du corps, une seule idée par pose, tenue 0,4 s au moins. Jamais une main devant un visage, sauf si c'est le geste.
+- **Anticiper** : recul ou flexion de 0,15 à 0,3 s avant une course, un saut, un coup.
+- **Toucher pour de vrai** : `mainD` / `mainG` posent la main sur un mur, une épaule, des lunettes, une barre.
+- **Déplacer `cf` en vitesse réelle** (marche 3 à 5, course 10 à 14 blocs/s), avec départ et freinage progressifs. Pas de téléportation, pas de rotation instantanée dans un plan.
+- **Le tic du personnage** une fois toutes les 2 ou 3 apparitions, à un moment qui a du sens.
+- **Caméra** : gros plan de visage toutes les 10 s environ, mouvement lent et motivé, regard de l'acteur vers l'espace vide du cadre.
+- **Ralenti ou saut** : `cf` au-dessus du sol avec `sol = y du sol` ; les pieds et la réception suivent.
+
+## Cadrage et fin
+On garde le centre 9:16 : demi-largeur visible = 0,56 × tan(fov/2) × distance. Deux acteurs : 2,6 à 3 blocs d'écart, 8 blocs de recul à FOV 52. Trois acteurs : 2,1 blocs d'écart, 9 blocs à FOV 60. Sous-titres aux deux tiers de la hauteur, visages au-dessus.
+Parties 1 et 2 : finir sur le suspense (image figée, `silence` dans `projet.json`). Partie 3 : vraie fin.

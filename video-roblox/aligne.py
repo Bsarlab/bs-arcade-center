@@ -29,6 +29,15 @@ for m in re.finditer(r'\S+',txt):
     mots.append(dict(m=m[0],p=m.start(),e=t))
 e=[x['e'] for x in mots]; idx=[i for i,v in enumerate(e) if v is not None]; e=np.interp(range(len(e)),idx,[e[i] for i in idx])
 for x,t in zip(mots,e): x['t']=round(float(ty[min(np.searchsorted(ta,t),len(ty)-1)]),2)
+# un mot placé dans un silence démarre à la fin de ce silence
+import subprocess
+s=subprocess.run("ffmpeg -i voix.wav -af silencedetect=n=-38dB:d=0.22 -f null - 2>&1",shell=True,capture_output=True,text=True).stdout
+S=list(zip(map(float,re.findall(r'silence_start: ([\d.]+)',s)),map(float,re.findall(r'silence_end: ([\d.]+)',s))))
+for a0,b0 in S:
+    for x in mots:
+        if a0+.03<x['t']<b0: x['t']=round(b0-.03,2)
+for i in range(1,len(mots)): mots[i]['t']=max(mots[i]['t'],round(mots[i-1]['t']+.07,2))
+print('silences',[(round(a0,2),round(b0,2)) for a0,b0 in S])
 o=0
 for k,l in enumerate(T):
     for x in mots:
