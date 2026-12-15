@@ -70,6 +70,9 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 8. **[2026-12-15] Toutes les vidéos sont tournées dans Roblox Studio par Claude à partir de la fiche de tournage**
    À faire plutôt : suivre `video-roblox/LISEZ-MOI.md` ; scripts de 1 min 30, 3 parties au plus, jamais la voix de Baptiste (synthèse Gemini), ne pas prendre sa souris.
 
+9. **[2026-12-15] Modèle à suivre pour les histoires : TikTok @zaylento.yt (« In this town… »), analysé à la demande de Baptiste**
+   À faire plutôt : `RECETTE_IDEES` et `recetteScript()` dans api/veille.js (formats `ville` et `roblox`) : une règle absurde, 2 min, histoire complète en une vidéo, suite seulement si elle marche. Reprendre la mécanique, jamais ses histoires.
+
 ## Animations (anim.js + anim.css, branche refonte)
 1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
    À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.
