@@ -61,6 +61,19 @@ Le moteur fait seul : marche et course Roblox, ressorts sur chaque articulation 
 ## Rythme des prochaines vidéos (modèle : TikTok @zaylento.yt, analysé le 15 déc. 2026)
 Reprendre la mécanique, jamais ses histoires ni ses personnages. Environ 2 min, une nouvelle image toutes les 2 à 3 s : couper chaque plan en deux cadrages, l'action puis la réaction en gros plan. La règle de la ville se comprend dès la première image, sans le son. Plein jour, couleurs vives et saturées, rues et foule vivantes ; rouge, nuit ou sombre seulement à partir de la bascule. Panneaux et écrans du décor avec de vrais mots. Dernière image courte et énorme. Une fiche qui demande une autre ambiance passe avant.
 
+## Décors plus beaux (modèle : TikTok @jexario, ajouté le 15 déc. 2026)
+Demande de l'utilisateur : des environnements et des effets plus beaux, **sans toucher aux personnages ni au principe**. Ce que montrent ses légendes publiques : la règle est un spectacle géant dans le paysage. Ses vidéos n'ont pas pu être regardées image par image : compléter cette partie si l'utilisateur envoie un enregistrement. Ne jamais reprendre ses règles ni ses décors.
+- **Décor vedette** : le construire en premier, 3 à 10 fois plus haut que les maisons, animé (il flotte, pulse, tourne, se fissure). Il doit tenir dans le 9:16 : vérifier un plan large en contre-plongée avant le reste.
+- **Trois plans de profondeur** dans chaque cadrage : un objet coupé par le bord (branche, lampadaire, enseigne), l'action, un fond en 2 rangées de silhouettes de plus en plus proches de la couleur du ciel. Régler `brume` dans `F.studio` pour que le fond s'éclaircisse sans voiler les visages.
+- **Ciel** : bandes ou panneaux en dégradé de 2 ou 3 couleurs, nuages en blocs à arêtes adoucies, soleil ou lune en néon. Jamais un fond uni.
+- **Rien de nu** : auvents, jardinières, bancs, câbles, caisses, vélos, panneaux. Partir de 3 ou 4 objets bien faits, copiés avec des tailles et des couleurs variées (limite de maillages : voir les pièges).
+- **Foule** : une douzaine de passants occupés dans les plans larges, les plus lointains sans visage animé pour garder la fluidité.
+- **Lumière** : soleil bas et chaud de trois quarts, ambiance légèrement plus froide ou violette, ombres longues dessinées au sol si Studio les coupe. Sources visibles en `Neon` avec un halo transparent autour (les lumières ponctuelles restent éteintes).
+- **Effets** : particules en cubes, ondes, rayons (cônes transparents), traînées, brume au sol en grands blocs très transparents, reflet au sol par copie retournée sous un sol semi-transparent.
+- **Focale** : 25 à 35 de FOV et caméra reculée pour les visages, 65 à 75 en contre-plongée pour le décor vedette.
+- **À essayer sur un seul plan avant de généraliser** (pas encore testé sur ce Mac, qui baisse seul sa qualité) : `Atmosphere` (densité vers 0,27, haze 1), `SunRays`, `EnvironmentDiffuseScale` et `EnvironmentSpecularScale` à 1. Garder seulement ce qui reste stable du début à la fin d'un film.
+- **Contrôle** : une image par décor avant le tournage. Si on cache les personnages, l'image doit rester belle et la règle visible.
+
 ## Cadrage et fin
 On garde le centre 9:16 : demi-largeur visible = 0,56 × tan(fov/2) × distance. Un acteur en blocs fait 4 blocs de large, bras compris. Gros plan : 5 blocs à FOV 50. Trois acteurs : le meneur devant, les deux autres à 3 blocs de côté et 3,5 à 4,5 blocs derrière, caméra à 10,5 blocs, FOV 62. Caméra à 5 blocs de haut au moins : plus bas, la visière cache la casquette. Sous-titres aux deux tiers de la hauteur, visages au-dessus.
 Parties 1 et 2 : finir sur le suspense (image figée, `silence` dans `projet.json`). Partie 3 : vraie fin.

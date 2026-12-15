@@ -73,6 +73,9 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 9. **[2026-12-15] Modèle à suivre pour les histoires : TikTok @zaylento.yt (« In this town… »), analysé à la demande de Baptiste**
    À faire plutôt : `RECETTE_IDEES` et `recetteScript()` dans api/veille.js (formats `ville` et `roblox`) : une règle absurde, 2 min, histoire complète en une vidéo, suite seulement si elle marche. Reprendre la mécanique, jamais ses histoires.
 
+10. **[2026-12-15] Deuxième compte modèle : TikTok @jexario, pour le spectacle et la beauté des décors (personnages inchangés)**
+   À faire plutôt : compléter `COMPTES` et `SPECTACLE_IDEES` dans api/veille.js, `RENDU` dans espace/veille.html, « Décors plus beaux » dans video-roblox/LISEZ-MOI.md. Les analyses des vidéos de ces comptes entrent seules dans les idées et scripts (`apprisDesComptes()`).
+
 ## Animations (anim.js + anim.css, branche refonte)
 1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
    À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.

@@ -38,6 +38,17 @@ const FORMATS = {
 // Recette tirée de l'analyse du compte TikTok @zaylento.yt (15 déc. 2026, 70 vidéos) : une seule règle absurde, un héros à part, une escalade, un renversement.
 // On reprend la mécanique, jamais ses histoires ni ses phrases.
 const RECETTE = ["ville", "roblox"];
+// Comptes modèles : chacun apporte une chose précise. Les analyses de leurs vidéos (liens collés puis « Analyser ») nourrissent aussi les idées et les scripts.
+const COMPTES = [
+  { id: "zaylento.yt", nom: "@zaylento.yt", url: "https://www.tiktok.com/@zaylento.yt", apporte: "L'histoire", detail: "Une règle absurde, un héros à part, une escalade, un renversement, une nouvelle image toutes les 2 à 3 secondes." },
+  { id: "jexario", nom: "@jexario", url: "https://www.tiktok.com/@jexario", apporte: "Le spectacle", detail: "La règle est un décor géant ou un effet de lumière qu'on voit avant de l'entendre, dans un environnement riche et profond." },
+];
+// Tiré des légendes publiques de @jexario (15 déc. 2026) : ses règles se voient dans le paysage entier. On reprend le principe, jamais ses règles.
+const SPECTACLE_IDEES = `SPECTACLE (ce qui fait la force des vidéos les plus belles du genre) :
+- La règle SE VOIT DANS LE PAYSAGE : quelque chose de géant, de lumineux ou d'impossible domine la ville ou change tous ses habitants. Une seule image arrêtée doit donner envie de cliquer.
+- Au moins 2 des 4 idées reposent sur ce « décor vedette » ; les autres ont au moins un effet visible sur toute la foule. Dis dans « pitch » ce qu'on voit exactement dans la première image.
+- Le décor vedette se construit en blocs, néons et grands volumes simples, et il évolue : calme au début, anormal à la bascule, énorme à la fin.
+- Déjà faits par d'autres, interdits : ville à l'envers dans le ciel, tsunami figé, empreintes qui brillent, bus de minuit, cou qui s'allonge, bébé géant, sol que personne n'a jamais vu.`;
 const RECETTE_IDEES = `RECETTE À SUIVRE (celle des vidéos « Dans cette ville… » qui font des millions de vues) :
 - UNE SEULE RÈGLE, dite en 12 mots au plus, comprise par un enfant de 10 ans et visible à l'image sans le son : une interdiction, un prix à payer, un classement entre riches et pauvres, un monstre avec une contrainte précise, ou « tout le monde a X sauf moi ». Le spectateur doit se demander aussitôt « et moi, je ferais quoi ? ».
 - « titre » et « accroche » sont cette règle : « Dans cette ville, … » ou « Dans ce monde, … ».
@@ -57,7 +68,8 @@ const recetteScript = (d) => {
 - ${s(.75)} à ${s(.92)} : la découverte qui renverse le sens de la règle, montrée par un objet, une porte ou un écran qui affiche quelques mots.
 - ${s(.92)} à ${d} : une dernière image courte et énorme, ou une dernière réplique drôle.
 PHRASES : 4 à 12 mots, des mots simples, une seule information chacune. Première personne, présent. Une phrase très courte seule (« Rien. », « Il s'ouvre. ») avant chaque surprise. Au moins une phrase ou un bruit que les gens auront envie de répéter en commentaire.
-IMAGE : chaque phrase montre quelque chose de NOUVEAU. Deux cadrages par plan quand c'est possible (l'action, puis la réaction en gros plan), donc une nouvelle image toutes les 2 à 3 secondes. Ville en plein jour, couleurs vives et saturées, ciel bleu ; l'ambiance ne vire au rouge, à la nuit ou au sombre qu'à la bascule, pour que le danger se voie.`;
+IMAGE : chaque phrase montre quelque chose de NOUVEAU. Deux cadrages par plan quand c'est possible (l'action, puis la réaction en gros plan), donc une nouvelle image toutes les 2 à 3 secondes. Ville en plein jour, couleurs vives et saturées, ciel bleu ; l'ambiance ne vire au rouge, à la nuit ou au sombre qu'à la bascule, pour que le danger se voie.
+SPECTACLE : le « décor vedette » est visible dès la première image, puis revient au moins 4 fois à des échelles différentes : au loin derrière le héros, en contre-plongée énorme, tout près, transformé à la fin. Un plan très large qui révèle toute la ville toutes les 20 secondes environ.`;
 };
 // Style d'image imposé à certains formats, pour que toutes les vidéos se ressemblent
 const STYLES = {
@@ -79,9 +91,9 @@ const choix = (...v) => ({ type: "STRING", enum: v });
 const CAMERAS = ["plan large", "plan moyen", "gros plan", "plongée", "contre-plongée", "suit de dos", "recule devant eux", "tourne autour", "avance lentement", "caméra qui tremble"];
 const EMOTIONS = ["neutre", "joie", "peur", "surprise", "colère", "tristesse", "confiance", "malaise"];
 const sScript = (flow) => O({
-  titre: T, intention: T, style: T,
+  titre: T, intention: T, style: T, ...(flow ? {} : { decor_vedette: T, palette: T }),
   personnages: L(O({ nom: T, role: T, haut: T, bas: T, peau: T, cheveux: T, signe: T, caractere: T, tic: T })),
-  decors: L(O({ nom: T, description: T, couleurs: T, objets: T })),
+  decors: L(O({ nom: T, description: T, couleurs: T, objets: T, ...(flow ? {} : { premier_plan: T, fond: T, ciel: T, lumiere: T, vie: T }) })),
   plans: L(O({ role: T, voix: T, intention: T, decor: T, personnages: L(T), action: T, emotion: choix(...EMOTIONS), reactions: T, parle: T, camera: choix(...CAMERAS), lumiere: T, effet: T, texte_ecran: T, son: T, ...(flow ? { prompt_image: T, anime: B, prompt_video: T } : {}) })),
   legende: T, hashtags: L(T), suite: T,
 });
@@ -339,10 +351,10 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
     // 3 plans animés au plus (crédits Flow) : on garde les deux premiers et le dernier
     const an = plans.filter((p) => p.anime); an.slice(2, -1).forEach((p) => { p.anime = false; });
     return {
-      partie, debit, titre: court(s.titre, 140), intention: court(s.intention, 500), style: court(s.style, 600),
+      partie, debit, titre: court(s.titre, 140), intention: court(s.intention, 500), style: court(s.style, 600), decor_vedette: court(s.decor_vedette, 600), palette: court(s.palette, 300),
       personnages: (Array.isArray(s.personnages) ? s.personnages : []).slice(0, 6).map((x) => ({ nom: court(x.nom, 60), role: court(x.role, 200), haut: court(x.haut, 80), bas: court(x.bas, 80), peau: court(x.peau, 60), cheveux: court(x.cheveux, 120), signe: court(x.signe, 160), caractere: court(x.caractere, 200), tic: court(x.tic, 160),
         description: court(x.description, 600) || [x.role, x.haut && "haut " + x.haut, x.bas && "bas " + x.bas, x.peau && "peau " + x.peau, x.cheveux && "cheveux " + x.cheveux, x.signe].filter(Boolean).join(", ").slice(0, 600) })),
-      decors: (Array.isArray(s.decors) ? s.decors : []).slice(0, 6).map((x) => ({ nom: court(x.nom, 80), description: court(x.description, 500), couleurs: court(x.couleurs, 160), objets: court(x.objets, 300) })),
+      decors: (Array.isArray(s.decors) ? s.decors : []).slice(0, 6).map((x) => ({ nom: court(x.nom, 80), description: court(x.description, 500), couleurs: court(x.couleurs, 160), objets: court(x.objets, 300), premier_plan: court(x.premier_plan, 240), fond: court(x.fond, 300), ciel: court(x.ciel, 200), lumiere: court(x.lumiere, 200), vie: court(x.vie, 240) })),
       plans, duree: Math.round(t), legende: court(s.legende, 500), hashtags: listeTextes(s.hashtags, 10, 40).map((x) => "#" + x.replace(/^#+/, "").replace(/\s+/g, "")), suite: court(s.suite, 400), cree: Number(s.cree) || Date.now(),
     };
   }
@@ -354,6 +366,12 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
       format: FORMATS[o.format] ? o.format : "ville", style_ref: court(o.style_ref, 900), univers: court(o.univers, 3000), parties: Math.min(PARTIES_MAX, Math.max(1, entier(o.parties) || 1)),
       scripts: (Array.isArray(o.scripts) ? o.scripts : []).slice(0, PARTIES_MAX).map((s, i) => ficheScript(s, entier(s.partie) || i + 1)),
     };
+  }
+  // Ce que Gemini a appris des vidéos des comptes modèles (les plus récentes d'abord)
+  async function apprisDesComptes(env) {
+    const { results } = await env.DB.prepare(`SELECT url, analyse FROM veille_videos WHERE masque = 0 AND analyse IS NOT NULL AND (${COMPTES.map(() => "instr(lower(url), ?) > 0").join(" OR ")}) ORDER BY maj DESC LIMIT 6`).bind(...COMPTES.map((x) => `/@${x.id}/`)).all();
+    const l = results.map((r) => { const a = lireJson(r.analyse, {}); return { compte: COMPTES.find((x) => r.url.toLowerCase().includes(`/@${x.id}/`))?.nom, accroche: a.accroche, rythme: a.rythme, visuel: a.visuel, style: a.prompt_style, a_reprendre: a.a_reprendre }; });
+    return l.length ? `VIDÉOS MODÈLES DÉJÀ ANALYSÉES (reprends la qualité d'image, la lumière et le rythme ; jamais l'histoire, la règle ni les personnages) : ${JSON.stringify(l)}` : "";
   }
   async function genererIdees(env, c) {
     const a = await derniereAnalyse(env), format = FORMATS[c.format] ? c.format : "ville";
@@ -367,7 +385,7 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
       consigne: AUTEUR, schema: S_IDEES, texte: [
         `Propose 4 idées de vidéos très différentes entre elles. FORMAT : ${FORMATS[format]}`,
         court(c.sujet, 400) ? `DEMANDE DE BAPTISTE, à respecter en priorité : « ${court(c.sujet, 400)} »` : "Sujet libre : surprends-le.",
-        RECETTE.includes(format) ? RECETTE_IDEES : "",
+        ...(RECETTE.includes(format) ? [RECETTE_IDEES, SPECTACLE_IDEES, await apprisDesComptes(env)] : []),
         "Pour chacune : titre, accroche (la première phrase dite, 15 mots au plus), pitch (3 ou 4 phrases), thème, chute, pourquoi ça peut marcher (appuyé sur les tendances), nombre de parties conseillé (1 à 3). L'histoire doit pouvoir se tourner dans Roblox : peu de personnages, peu de lieux, des actions visibles.",
         mere ? `SÉRIE : ce sont les épisodes suivants de « ${mere.titre} » (${mere.pitch}). Garde l'univers et les personnages ${serie.univers}, mais change vraiment à chaque épisode le lieu, l'enjeu, l'accroche et la chute : deux épisodes ne doivent jamais se ressembler. Chaque épisode se comprend seul.` : "",
         v ? `MÉCANIQUE À TRANSPOSER dans une histoire neuve, sans copier : ${JSON.stringify({ titre: v.titre, analyse: lireJson(v.analyse, null) })}` : "",
@@ -391,18 +409,26 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
         `INTENTION : « intention » du script dit en une ou deux phrases ce que le spectateur doit ressentir et comprendre du début à la fin. « intention » de chaque plan dit ce que l'image doit faire comprendre, en plus de la voix.`,
         `PERSONNAGES : 2 à 4 avatars Roblox classiques, reconnaissables de loin par leurs couleurs, plus un monstre ou robot en blocs si l'histoire en a besoin. « haut », « bas », « peau » : une couleur simple chacun. « cheveux » : forme et couleur. « signe » : un détail visible ou la taille. « caractere » : deux traits humains qui expliquent ses choix (peureux mais loyal, frimeur qui panique…). « tic » : un geste à lui qui revient (se retourne sans cesse, saute quand il a peur, penche la tête). Aucun personnage ni marque existants.`,
         `DÉCORS : ${recette ? "4 à 6" : "3 à 5"} lieux au plus, réutilisés, faisables avec des blocs, des néons et des matières simples. « objets » : seulement ce qui sert à l'action. Dans chaque plan, « decor » et « personnages » reprennent exactement les noms définis.`,
+        flow ? "" : `RENDU DES ENVIRONNEMENTS, aussi important que l'histoire. Les personnages restent des avatars Roblox en blocs : c'est le décor autour d'eux qui doit être superbe.
+- « decor_vedette » : l'élément géant, lumineux ou impossible qui rend la règle visible. Donne sa forme, sa taille par rapport aux maisons, sa couleur, son mouvement, et ce qu'il devient à la bascule puis à la fin.
+- « palette » : 3 couleurs dominantes et 1 couleur d'accent réservée à la règle, puis la palette après la bascule.
+- Chaque décor a TROIS PLANS DE PROFONDEUR : « premier_plan » (un objet flou ou coupé au bord du cadre : branche, lampadaire, enseigne), les lieux de l'action, « fond » (silhouettes d'immeubles, collines, montagnes, décor vedette au loin dans une brume légère). Rien de nu : auvents, bancs, plantes, fils, enseignes avec de vrais mots.
+- « ciel » : dégradé de 2 ou 3 couleurs, nuages en blocs, soleil, lune ou étoiles. Jamais un fond uni.
+- « lumiere » du décor : direction, hauteur et couleur du soleil (bas et chaud, ombres longues, ciel plus froid en face), et les sources visibles : fenêtres, néons, écrans, lave, cristaux.
+- « vie » : ce qui bouge tout seul dans le décor (feuilles, poussières, bulles, oiseaux, drapeaux, voitures, passants occupés).`,
         `ACTION : ce qu'on voit bouger, dans l'ordre, avec qui, d'où vers où et à quel moment de la phrase. Une seule action principale par plan. Mouvements possibles : attendre, marcher, courir, sauter, tomber, ramper, grimper, danser, saluer, montrer du doigt, applaudir, rire, se retourner, s'asseoir. Les objets peuvent apparaître, tomber, glisser, grandir, s'allumer, exploser en cubes. Pas de doigts, de larmes, de liquide ni de petits gestes : ça ne se voit pas.`,
         `VIE : ce sont des êtres vivants, pas des pions. Leurs visages sont animés (yeux, sourcils, bouche, regard). « emotion » est celle du personnage principal du plan. « reactions » dit ce que font LES AUTRES pendant ce temps : qui regarde qui, qui recule, qui sursaute, qui fait semblant d'être courageux, avec l'émotion de chacun. Personne ne reste immobile sans raison. « parle » : le nom du personnage dont la bouche bouge si la voix cite ses mots, sinon vide. Fais évoluer les émotions d'un plan à l'autre, avec au moins un moment drôle ou touchant entre eux.`,
-        `« lumiere » : couleur et ambiance, toujours assez claire pour reconnaître les personnages. « effet » : tremblement, flash, ralenti, image figée, changement de couleur… ou vide. Change de caméra à chaque plan.`,
+        `« lumiere » : couleur et ambiance, toujours assez claire pour reconnaître les personnages. « effet » : un effet visuel précis quand il sert l'image (particules en cubes, onde de choc, éclats de néon, rayons de lumière, halo, traînée lumineuse, brume au sol, reflet au sol, flash, ralenti, image figée, changement de couleur), ou vide. Un plan sur deux environ en a un, et les plus gros sont gardés pour la bascule et la fin. Change de caméra à chaque plan.`,
         !flow ? "" : `IMAGES : en plus de la fiche Roblox, une version sera faite dans Google Flow. « prompt_image » est en anglais et se suffit à lui-même : style visuel complet, description physique complète du personnage répétée à l'identique à chaque plan, action, décor, cadrage, lumière, et « vertical 9:16, no text ». Pas de marque ni de personnage existant.`,
         style ? `STYLE D'IMAGE IMPOSÉ, à reprendre tel quel dans « style » et au début de chaque « prompt_image » : ${style}` : "",
         !flow ? "" : `CRÉDITS : animer un plan coûte des crédits Flow. Mets « anime » à true pour 3 plans au plus, ceux où le mouvement compte vraiment (l'accroche, la bascule, la chute), avec « prompt_video » en anglais (mouvement du sujet et de la caméra). Pour les autres, « prompt_video » décrit en français un mouvement simple à faire au montage (zoom lent, panoramique).`,
         partie > 1 ? "ENCHAÎNEMENT : pars exactement de la situation où la partie précédente s'est arrêtée, réponds à son suspense dans les 10 premières secondes, puis fais monter l'enjeu." : "",
         partie > 1 ? "DÉBUT : la première phrase rappelle la situation en moins de 12 mots pour ceux qui n'ont pas vu la partie d'avant, puis accroche tout de suite." : "",
         seule ? `FIN : l'histoire se referme sur la découverte (le spectateur a sa réponse), puis le tout dernier plan montre une conséquence énorme et inattendue qui donne envie d'une suite et de commenter. Jamais de « la suite dans la prochaine partie », jamais de morale. « suite » résume ce que raconterait une partie 2, à ne tourner que si la vidéo marche.` : partie < PARTIES_MAX ? `FIN EN SUSPENS, obligatoire : la vidéo s'arrête net au moment le plus tendu. Les deux derniers plans montent la tension (silence, regard, quelque chose apparaît), et la dernière phrase ouvre une question précise sans y répondre. Pas de résolution, pas de morale, pas de « la suite dans la prochaine partie ». Ne révèle pas la chute de l'idée : elle est réservée à la partie ${PARTIES_MAX}. Le rôle du dernier plan est « suspense ». « suite » résume ce qui se passe juste après.` : "FIN DE L'HISTOIRE : c'est la dernière partie. Tout se résout, la chute arrive dans les 8 dernières secondes, surprend et renvoie à la toute première accroche. Aucun suspense laissé ouvert. « suite » propose en une phrase une autre histoire du même univers.",
+        recette ? await apprisDesComptes(env) : "",
         `« style » : une phrase sur l'ambiance visuelle commune à toute la vidéo. « legende » : ${recette ? "la règle de la ville en une phrase, un emoji, puis une question courte à laquelle on répond en un mot" : "une phrase qui donne envie de commenter"}. « hashtags » : 4 à 6.`,
         !avant.length && idee.univers ? `PERSONNAGES DE LA SÉRIE, à reprendre à l'identique : ${idee.univers}` : "",
-        avant.length ? `PARTIES DÉJÀ ÉCRITES (garde exactement le même style et les mêmes personnages) : ${JSON.stringify(avant.map((s) => ({ partie: s.partie, style: s.style, personnages: s.personnages, decors: s.decors, voix: s.plans.map((p) => p.voix).join(" "), suite: s.suite })))}` : "",
+        avant.length ? `PARTIES DÉJÀ ÉCRITES (garde exactement le même style et les mêmes personnages) : ${JSON.stringify(avant.map((s) => ({ partie: s.partie, style: s.style, decor_vedette: s.decor_vedette, palette: s.palette, personnages: s.personnages, decors: s.decors, voix: s.plans.map((p) => p.voix).join(" "), suite: s.suite })))}` : "",
         a ? `ACCROCHES ET STRUCTURES QUI MARCHENT : ${JSON.stringify({ accroches: a.accroches, structures: a.structures, hashtags: a.hashtags })}` : "",
       ].filter(Boolean).join("\n");
     const compte = (x) => (x?.plans || []).reduce((n, p) => n + nbMots(p.voix), 0);
@@ -464,9 +490,10 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
 
     switch (chemin) {
       case "GET": {
-        const [reglages, collecte, videos, an, id_, pub, c] = await Promise.all([lireReglage(env, "reglages", DEFAUTS), lireReglage(env, "collecte", null), chargerVideos(env),
-          env.DB.prepare("SELECT json FROM veille_analyses ORDER BY cree DESC LIMIT 10").all(), env.DB.prepare("SELECT * FROM veille_idees ORDER BY maj DESC LIMIT 300").all(), chargerPubliees(env), conso(env)]);
-        return json({ reglages, collecte, videos, mesures: mesures(videos), analyses: an.results.map((r) => lireJson(r.json, null)).filter(Boolean), idees: id_.results.map(ligneIdee), publiees: pub,
+        const [reglages, collecte, videos, an, id_, pub, c, cm] = await Promise.all([lireReglage(env, "reglages", DEFAUTS), lireReglage(env, "collecte", null), chargerVideos(env),
+          env.DB.prepare("SELECT json FROM veille_analyses ORDER BY cree DESC LIMIT 10").all(), env.DB.prepare("SELECT * FROM veille_idees ORDER BY maj DESC LIMIT 300").all(), chargerPubliees(env), conso(env),
+          env.DB.prepare(`SELECT ${COMPTES.map((_, i) => `SUM(analyse IS NOT NULL AND instr(lower(url), ?) > 0) AS n${i}`).join(", ")} FROM veille_videos WHERE masque = 0`).bind(...COMPTES.map((x) => `/@${x.id}/`)).first()]);
+        return json({ reglages, collecte, videos, mesures: mesures(videos), analyses: an.results.map((r) => lireJson(r.json, null)).filter(Boolean), idees: id_.results.map(ligneIdee), publiees: pub, comptes: COMPTES.map((x, i) => ({ ...x, analysees: cm?.["n" + i] || 0 })),
           conso: { ...c, max: RECHERCHES_MAX }, cles: { youtube: !!env.YOUTUBE_API_KEY, gemini: !!env.GEMINI_API_KEY } });
       }
       case "PUT reglages": {
