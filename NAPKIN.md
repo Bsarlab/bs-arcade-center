@@ -64,6 +64,9 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 6. **[2026-12-15] Baptiste veut le style des « fruits IA » (Skibidi Tentafruit) : format `fruits` + `STYLES.fruits`**
    À faire plutôt : même genre de rendu, mais toujours des personnages et un titre d'émission inventés.
 
+7. **[2026-12-15] Garder une idée lance tout de suite l'écriture du prompt complet (consigne de Baptiste)**
+   À faire plutôt : passer par `ecrire()` (file d'attente, une idée à la fois) ; le prompt pour l'agent Flow se fabrique dans `promptComplet()`, sans nouvel appel à l'IA.
+
 ## Animations (anim.js + anim.css, branche refonte)
 1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**
    À faire plutôt : ajouter un effet dans anim.js/anim.css (sous `html.anim`), monter leur `?v=` dans index.html et `CACHE` dans sw.js ; utiliser `translate`/`scale` (propriétés indépendantes) pour ne pas écraser les `transform` de .revele.

@@ -1248,7 +1248,7 @@ export default {
     }
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "29", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "30", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

@@ -7,7 +7,7 @@
 //   PUT    /veille/videos/:id               { favori, masque, vues, duree, transcription }   DELETE : supprime
 //   POST   /veille/videos/:id/analyser      Gemini décortique une vidéo
 //   POST   /veille/analyser                 Gemini résume ce qui marche en ce moment
-//   POST   /veille/idees/generer            { format, sujet, video } → 4 idées non enregistrées
+//   POST   /veille/idees/generer            { format, sujet, video, idee } → 4 idées non enregistrées
 //   POST   /veille/idees · PUT, DELETE /veille/idees/:id
 //   POST   /veille/idees/:id/script         { partie, duree } → script découpé en plans
 //   POST   /veille/publiees · PUT, DELETE /veille/publiees/:id · POST /veille/publiees/actualiser
@@ -312,25 +312,30 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
     if (!titre) throw new Refus("Donne un titre à l'idée");
     return {
       titre, accroche: court(o.accroche, 300), pitch: court(o.pitch, 1500), theme: court(o.theme, 80), chute: court(o.chute, 500), pourquoi: court(o.pourquoi, 500), notes: court(o.notes, 4000),
-      format: FORMATS[o.format] ? o.format : "ville", style_ref: court(o.style_ref, 900), parties: Math.min(5, Math.max(1, entier(o.parties) || 1)),
+      format: FORMATS[o.format] ? o.format : "ville", style_ref: court(o.style_ref, 900), univers: court(o.univers, 3000), parties: Math.min(5, Math.max(1, entier(o.parties) || 1)),
       scripts: (Array.isArray(o.scripts) ? o.scripts : []).slice(0, 5).map((s, i) => ficheScript(s, entier(s.partie) || i + 1)),
     };
   }
   async function genererIdees(env, c) {
     const a = await derniereAnalyse(env), format = FORMATS[c.format] ? c.format : "ville";
     const deja = (await env.DB.prepare("SELECT titre FROM veille_idees ORDER BY maj DESC LIMIT 40").all()).results.map((r) => r.titre);
+    // « idee » : d'autres épisodes du même univers (mêmes personnages, même style d'image)
+    const r = c.idee ? await env.DB.prepare("SELECT titre, json FROM veille_idees WHERE id = ?").bind(String(c.idee)).first() : null;
+    const mere = r && ficheIdee({ ...lireJson(r.json, {}), titre: r.titre }), sc = mere?.scripts[0];
+    const serie = mere && { format: mere.format, theme: mere.theme, style_ref: sc?.style || mere.style_ref, univers: sc ? JSON.stringify(sc.personnages) : mere.univers };
     const v = c.video ? await env.DB.prepare("SELECT * FROM veille_videos WHERE id = ?").bind(String(c.video)).first() : null;
     const d = await gemini(env, {
       consigne: AUTEUR, schema: S_IDEES, texte: [
         `Propose 4 idées de vidéos très différentes entre elles. FORMAT : ${FORMATS[format]}`,
         court(c.sujet, 400) ? `DEMANDE DE BAPTISTE, à respecter en priorité : « ${court(c.sujet, 400)} »` : "Sujet libre : surprends-le.",
         "Pour chacune : titre, accroche (la première phrase dite, 15 mots au plus), pitch (3 ou 4 phrases), thème, chute, pourquoi ça peut marcher (appuyé sur les tendances), nombre de parties conseillé (1 à 3).",
+        mere ? `SÉRIE : ce sont les épisodes suivants de « ${mere.titre} » (${mere.pitch}). Garde l'univers et les personnages ${serie.univers}, mais change vraiment à chaque épisode le lieu, l'enjeu, l'accroche et la chute : deux épisodes ne doivent jamais se ressembler. Chaque épisode se comprend seul.` : "",
         v ? `MÉCANIQUE À TRANSPOSER dans une histoire neuve, sans copier : ${JSON.stringify({ titre: v.titre, analyse: lireJson(v.analyse, null) })}` : "",
         a ? `CE QUI MARCHE EN CE MOMENT : ${JSON.stringify({ themes: a.themes, accroches: a.accroches, a_tenter: a.a_tenter })}` : "",
         deja.length ? `IDÉES DÉJÀ NOTÉES, à ne pas reproposer : ${deja.join(" ; ")}` : "",
       ].filter(Boolean).join("\n"),
     });
-    return (d.idees || []).slice(0, 4).filter((x) => x?.titre).map((x) => ficheIdee({ ...x, format, style_ref: lireJson(v?.analyse, null)?.prompt_style, scripts: [] }));
+    return (d.idees || []).slice(0, 4).filter((x) => x?.titre).map((x) => ficheIdee({ ...x, format, style_ref: lireJson(v?.analyse, null)?.prompt_style, ...serie, scripts: [] }));
   }
   async function ecrireScript(env, idee, c) {
     const partie = Math.min(5, Math.max(1, entier(c.partie) || 1)), duree = Math.min(170, Math.max(20, entier(c.duree) || 65)), a = await derniereAnalyse(env);
@@ -347,6 +352,7 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
         `CRÉDITS : animer un plan coûte des crédits Flow. Mets « anime » à true pour 3 plans au plus, ceux où le mouvement compte vraiment (l'accroche, la bascule, la chute), avec « prompt_video » en anglais (mouvement du sujet et de la caméra). Pour les autres, « prompt_video » décrit en français un mouvement simple à faire au montage (zoom lent, panoramique).`,
         partie < parties ? "FIN : coupe sur un suspense précis qui oblige à voir la suite ; « suite » résume ce qui doit arriver dans la partie suivante." : "FIN : la chute arrive dans les 5 dernières secondes et renvoie à l'accroche ; « suite » propose en une phrase une autre histoire du même univers.",
         "« style » : une phrase en anglais à garder pour toutes les images. « personnages » : description physique précise en anglais. « legende » : une phrase qui donne envie de commenter. « hashtags » : 4 à 6.",
+        !avant.length && idee.univers ? `PERSONNAGES DE LA SÉRIE, à reprendre à l'identique : ${idee.univers}` : "",
         avant.length ? `PARTIES DÉJÀ ÉCRITES (garde exactement le même style et les mêmes personnages) : ${JSON.stringify(avant.map((s) => ({ partie: s.partie, style: s.style, personnages: s.personnages, voix: s.plans.map((p) => p.voix).join(" "), suite: s.suite })))}` : "",
         a ? `ACCROCHES ET STRUCTURES QUI MARCHENT : ${JSON.stringify({ accroches: a.accroches, structures: a.structures, hashtags: a.hashtags })}` : "",
       ].filter(Boolean).join("\n"),
@@ -424,7 +430,11 @@ DONNÉES : ${JSON.stringify({ titre: v.titre, chaine: v.chaine, vues: v.vues, vu
       }
       case "PUT idees :id": case "POST idees :id script": {
         const r = await un("veille_idees"), c = await lireCorps(request), avant = ficheIdee({ ...lireJson(r.json, {}), titre: r.titre }), t = Date.now();
-        const f = action ? await ecrireScript(env, avant, c) : ficheIdee({ ...avant, ...c });
+        let f;
+        if (action) {   // l'écriture dure une minute : on relit la fiche ensuite, pour garder ce qui a changé entre-temps
+          const { parties, scripts } = await ecrireScript(env, avant, c), frais = await un("veille_idees");
+          r.statut = frais.statut; f = ficheIdee({ ...lireJson(frais.json, {}), titre: frais.titre, parties, scripts });
+        } else f = ficheIdee({ ...avant, ...c });
         const statut = action ? (r.statut === "idee" ? "script" : r.statut) : STATUTS.includes(c.statut) ? c.statut : r.statut;
         await env.DB.prepare("UPDATE veille_idees SET titre = ?, statut = ?, json = ?, maj = ? WHERE id = ?").bind(f.titre, statut, JSON.stringify(f), t, id).run();
         return json({ ...f, id, statut, cree: r.cree, maj: t });
