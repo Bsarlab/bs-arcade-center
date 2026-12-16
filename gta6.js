@@ -542,7 +542,7 @@
   async function monter() {
     racine = document.getElementById("g6racine"); if (!racine) return;
     document.title = "GTA6-100% · BS arcade center";
-    if (window.BS_LANGUE === "en" && !document.getElementById("g6en")) { const l = document.createElement("script"); l.id = "g6en"; l.src = "jeux/en/gta6.js?v=1"; document.head.appendChild(l); }
+    if (window.BS_LANGUE === "en" && !document.getElementById("g6en")) { const l = document.createElement("script"); l.id = "g6en"; l.src = "jeux/en/gta6.js?v=2"; document.head.appendChild(l); }
     if (!document.getElementById("g6css")) { const l = document.createElement("link"); l.id = "g6css"; l.rel = "stylesheet"; l.href = "gta6.css?v=3"; document.head.appendChild(l); }
     try { const v = JSON.parse(localStorage.getItem("bs-gta6-vue") || "{}"); if (v.onglet) etat.onglet = v.onglet; if (v.chap) etat.chap = v.chap; } catch {}
     dessiner(); brancher();

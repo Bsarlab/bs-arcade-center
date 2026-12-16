@@ -156,7 +156,7 @@
       ],
       "solo": true,
       "enLigne": true,
-      "version": "ef043829cen",
+      "version": "ef043829cen2",
       "accroche": "Tiens le quota, ou les aliens t'embarquent.",
       "profil": {
         "duree": "15 à 40 min",
@@ -219,7 +219,7 @@
       "captures": [],
       "solo": true,
       "enLigne": false,
-      "version": "e6373e94en",
+      "version": "e6373e94en2",
       "video": "images/cards-center-apercu.mp4",
       "accroche": "Déchire, collectionne, défie.",
       "profil": {
@@ -294,7 +294,7 @@
         "abysses/assets/modeles/cannon_01.glb",
         "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
-      "version": "a25fb5a6bcntken"
+      "version": "a25fb5a6bcntken2"
     },
     {
       "id": "jmdmcr4m8q",

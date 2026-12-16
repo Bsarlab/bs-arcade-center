@@ -140,7 +140,7 @@ BS_TRADUCTION({ mots: {
 "Passe à la checklist 100 % pour finir le jeu.": "Move on to the 100% checklist to finish the game.",
 "Prochaine étape · §": "Next step · §",
 "Mission de fin de chapitre": "Final mission of the chapter",
-"élément§ ratable§ dans ce chapitre": "§ missable item§ in this chapter",
+"élément§ ratable§ dans ce chapitre": "missable item§ in this chapter",
 "Chargement de Leonida…": "Loading Leonida…",
 "Guide de progression · Grand Theft Auto VI": "Progress guide · Grand Theft Auto VI",
 "Toutes les missions dans l'ordre, les annexes, les collectibles et les secrets de Leonida. Coche au fur et à mesure : rien ne t'échappe.": "Every mission in order, plus the side quests, collectibles and secrets of Leonida. Tick as you go: nothing gets past you.",

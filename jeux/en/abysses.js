@@ -735,8 +735,6 @@ BS_TRADUCTION({ mots: {
 "Poisson-lanterne": "Lanternfish",
 "Raie des ruines": "Ruins ray",
 "Méduse": "Jellyfish",
-"Air": "Air",
-"port": "port",
 "bouteille": "tank",
 "Coque renforcée": "Reinforced hull",
 "Poisson clown": "Clownfish",
@@ -750,7 +748,6 @@ BS_TRADUCTION({ mots: {
 "monter, descendre": "go up, go down",
 "scanner (maintenir)": "scan (hold)",
 "ramasser": "pick up",
-"sonar": "sonar",
 "Maj": "Shift",
 "Fabrication§": "Crafting§"
 } });

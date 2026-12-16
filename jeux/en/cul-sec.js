@@ -166,5 +166,6 @@ BS_TRADUCTION({ mots: {
 "Le chargement a échoué : §": "Loading failed: §",
 "Connexion…": "Connecting…",
 "multiplicateur": "multiplier",
-"§ (toi)": "§ (you)"
+"§ (toi)": "§ (you)",
+"Jeu Cul Sec": "Cul Sec game"
 } });

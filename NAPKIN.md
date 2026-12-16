@@ -117,3 +117,4 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
    À faire plutôt : `data-intact` = ce qu'écrivent les joueurs (réponses, dessins), `data-exact` = une discussion avec phrases toutes faites ; les textes dessinés sur canvas passent tout seuls ; un texte tapé lettre par lettre doit passer par `TR(texte)` avant.
 3. **[2026-12-16] Ne jamais traduire les noms des jeux ; le bouton montre le drapeau de la langue affichée (images/drapeau-*.svg)**
    À faire plutôt : choix du visiteur dans localStorage `bs-langue` ; Golf a son propre système (6 langues) et suit ce choix. Dans Dessine-moi ça, les mots sont dans la langue de celui qui crée la salle.
+- langue.js : un texte déjà traduit n’est plus retraduit (« code » devenait « co of » à cause du motif « de § »). Après toute modif des dictionnaires : monter `?v=` et vérifier que chaque valeur anglaise ressort inchangée.

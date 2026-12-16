@@ -630,5 +630,7 @@ BS_TRADUCTION({ mots: {
 "Recherche…": "Searching…",
 "Son": "Sound",
 "L’image": "Picture",
-"§ (toi)": "§ (you)"
+"§ (toi)": "§ (you)",
+"§, mort": "§, dead",
+"§, morte": "§, dead"
 } });

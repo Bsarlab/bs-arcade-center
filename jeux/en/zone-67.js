@@ -672,7 +672,6 @@ BS_TRADUCTION({ mots: {
 "Skin de la semaine : §": "Skin of the week: §",
 "Encore § jour§. Chaque lundi : 3 nouvelles missions et un nouveau skin.": "§ day§ left. Every Monday: 3 new missions and a new skin.",
 "Garde-robe": "Wardrobe",
-"Crash": "Crash",
 "Garder": "Hold",
 "1 000 €, aucun quota, et ta femme au téléphone": "€1,000, no quota, and your wife on the phone",
 "2 cerises": "2 cherries",
@@ -682,8 +681,10 @@ BS_TRADUCTION({ mots: {
 "rendus": "returned",
 "À": "A",
 "L’agent": "The officer",
-"mines": "mines",
 "§ (toi)": "§ (you)",
 "Bas": "Low",
-"Son": "Sound"
+"Son": "Sound",
+"V": "J",
+"D": "Q",
+"R": "K"
 } });

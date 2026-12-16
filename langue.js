@@ -39,16 +39,16 @@
   if (langue !== "en") return;
 
   var propre = function (s) { return s.replace(/[\s  ]+/g, " ").replace(/’/g, "'").trim(); };
-  var dico = null, motifs = [], modeles = [], memoire = new Map(), minuscules = new Map();
+  var dico = null, motifs = [], modeles = [], memoire = new Map(), minuscules = new Map(), sorties = new Set();
   // « Manche § / § » -> « Round § / § » : chaque § prend n'importe quel morceau (§1, §2… pour changer l'ordre)
   var modele = function (k, v) {
     var l = k.split("§"), reste = l.slice().sort(function (a, b) { return b.length - a.length; })[0];
-    var re = new RegExp("^" + l.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("(.*?)").replace(/^\(\.\*\?\) /, "(.*?) ?").replace(/ \(\.\*\?\)$/, " ?(.*?)") + "$");
-    return { re: re, cle: reste.trim(), poids: k.replace(/§/g, "").length, f: function (m) { var i = 0; return v.replace(/§(\d)?/g, function (x, n) { return TR(m[n ? +n : ++i] || ""); }); } };
+    var re = new RegExp("^" + l.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("(.*?)").replace(/^\(\.\*\?\) /, "(?:(.*?) )?").replace(/ \(\.\*\?\)$/, "(?: (.*?))?") + "$");
+    return { re: re, cle: reste.trim(), poids: k.replace(/§/g, "").length, f: function (m) { var i = 0; return v.replace(/§(\d)?/g, function (x, n) { return TR(m[n ? +n : ++i] || ""); }).trim(); } };
   };
   window.BS_TRADUCTION = function (d) {
     dico = dico || new Map();
-    Object.keys(d.mots).forEach(function (k) { var p = propre(k); if (p.indexOf("§") < 0) { dico.set(p, d.mots[k]); minuscules.set(p.toLowerCase(), d.mots[k]); } else modeles.push(modele(p, d.mots[k])); });
+    Object.keys(d.mots).forEach(function (k) { var p = propre(k); if (d.mots[k].indexOf("§") < 0) sorties.add(propre(d.mots[k])); if (p.indexOf("§") < 0) { dico.set(p, d.mots[k]); minuscules.set(p.toLowerCase(), d.mots[k]); } else modeles.push(modele(p, d.mots[k])); });
     modeles.sort(function (a, b) { return b.poids - a.poids; });
     motifs = motifs.concat(d.motifs || []); memoire.clear();
     // ce qui est déjà dans la page (en-tête, menu, pied de page)
@@ -59,11 +59,15 @@
   var TR = window.TR = function (s) {
     if (!dico || typeof s !== "string" || s.length > 4000 || !/[a-zà-ÿ]/i.test(s) || s[0] === "\u2060") return s;
     var r = memoire.get(s);
-    if (r === undefined) { r = chercher(s); if (memoire.size > 6000) memoire.clear(); memoire.set(s, r); }
+    if (r === undefined) { r = chercher(s); if (memoire.size > 6000) { memoire.clear(); } memoire.set(s, r); if (r !== s) { if (sorties.size > 20000) sorties.clear(); sorties.add(propre(r)); } }
     return r;
   };
   var chercher = function (s) {
     var p = propre(s), r = dico.get(p); if (!p) return s;
+    // déjà en anglais (l'observateur repasse sur ce qu'on vient d'écrire) : ne pas retraduire
+    if (r === undefined && sorties.has(p)) return s;
+    // citation entière : « … » -> “…”
+    var ci = r === undefined && p.match(/^« ?([^«»]+?) ?»$/); if (ci) { var dd = TR(ci[1]); if (dd !== ci[1]) r = "“" + dd + "”"; }
     // tout en capitales (« CARRÉ ») : même texte que « Carré »
     if (r === undefined && p === p.toUpperCase() && minuscules.has(p.toLowerCase())) r = minuscules.get(p.toLowerCase()).toUpperCase();
     if (r === undefined) for (var i = 0; i < motifs.length; i++) {
@@ -116,5 +120,5 @@
     if (C) ["fillText", "strokeText", "measureText"].forEach(function (n) { var f = C.prototype[n]; C.prototype[n] = function (t) { arguments[0] = TR(String(t)); return f.apply(this, arguments); }; });
   });
   var base = script.src.replace(/langue\.js.*$/, "");
-  (dicos || "langue-en.js?v=3").split(" ").forEach(function (u) { document.write('<script src="' + base + u + '"><\/script>'); });
+  (dicos || "langue-en.js?v=4").split(" ").forEach(function (u) { document.write('<script src="' + base + u + '"><\/script>'); });
 })();
