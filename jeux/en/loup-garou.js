@@ -632,5 +632,6 @@ BS_TRADUCTION({ mots: {
 "L’image": "Picture",
 "§ (toi)": "§ (you)",
 "§, mort": "§, dead",
-"§, morte": "§, dead"
+"§, morte": "§, dead",
+"l'aubergiste": "the innkeeper"
 } });
