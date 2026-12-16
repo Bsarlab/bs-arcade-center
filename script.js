@@ -67,7 +67,7 @@ const dessin = (nom, cls = "") => (option("illustrations") && window.ILLUS?.[nom
 const dateJeu = (j) => (j.date ? Date.parse(j.date) : 0) || parseInt(String(j.id).slice(1), 36) || 0;
 const aUneDate = (j) => dateJeu(j) > 1.6e12;
 const estNouveau = (j) => aUneDate(j) && Date.now() - dateJeu(j) < 30 * 864e5;
-const formatDate = (j, opts = { day: "numeric", month: "long", year: "numeric" }) => (aUneDate(j) ? new Date(dateJeu(j)).toLocaleDateString("fr-FR", opts) : "");
+const formatDate = (j, opts = { day: "numeric", month: "long", year: "numeric" }) => (aUneDate(j) ? new Date(dateJeu(j)).toLocaleDateString(window.BS_LOCALE || "fr-FR", opts) : "");
 const jeuxTries = () => [...(donnees?.jeux || [])].sort((a, b) => dateJeu(b) - dateJeu(a));
 const trouverJeu = (id) => (donnees?.jeux || []).find((j) => j.id === id);
 
@@ -332,6 +332,7 @@ const TEXTES_DEFAUT = Object.fromEntries((window.TEXTES_SITE || []).flatMap((g) 
 function T(cle, vars = {}) {
   const perso = donnees?.textes?.[cle];
   let v = typeof perso === "string" && perso.trim() ? perso : (TEXTES_DEFAUT[cle] ?? cle);
+  if (window.TR) v = TR(v); // langue.js : version anglaise
   for (const [k, val] of Object.entries(vars)) v = v.split("{" + k + "}").join(val);
   return v;
 }
@@ -1738,7 +1739,7 @@ if (apercu) {
 } else {
   fetch("site.json?v=" + Date.now())
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(demarrer)
+    .then((d) => demarrer(window.TR_DONNEES ? TR_DONNEES(d) : d))
     .catch((err) => {
       console.error(err);
       if (donnees) return;

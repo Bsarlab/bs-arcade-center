@@ -319,3 +319,8 @@ html.vt-theme::view-transition-new(root) { animation: vtCercle .6s var(--ease) b
 .champ-recherche input, .champ-recherche input:focus { border: 0; background: none; box-shadow: none; }
 .coord-texte b { font-family: var(--f-corps); font-weight: 700; font-size: 17px; letter-spacing: 0; }
 .entete-page + .section, .entete-page + .section.serree { padding-top: 24px; }
+
+/* Bouton de langue : affiche la langue vers laquelle on passe */
+.btn-langue { font: 700 13px/1 var(--f-corps); letter-spacing: .04em; }
+@media (max-width: 400px) { .entete-actions { gap: 2px; } .entete-int { gap: 8px; } .marque-nom { font-size: 16px; } }
+@media (max-width: 380px) { .entete-actions .bouton-rond, .entete-actions .bouton-compte, .burger { width: 32px; height: 32px; } .marque { gap: 6px; } .marque-nom { font-size: 15px; } }

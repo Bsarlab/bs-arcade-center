@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script type="importmap">{ "imports": { "three": "./abysses/lib/three.module.js", "three/addons/": "./abysses/lib/addons/" } }</script>
 <link rel="modulepreload" href="abysses/lib/three.core.js">
 <link rel="modulepreload" href="abysses/lib/three.module.js">
@@ -464,6 +465,8 @@ body.fievre #fievre{opacity:1;animation:pouls .4s infinite alternate}
 .ms-bloc,.wr-vue,.wr-s,.ms-vide{border-radius:14px;border-width:2px}
 .ms-bloc.or,#wr-hebdo{border-color:var(--gold);border-radius:14px}
 @media (prefers-reduced-motion:reduce){.logo .l6,.logo .l7,#h-fever .fv-l b,#title::after,#banner::before,body.fievre .tl,body.fievre #fievre{animation:none}}
+/* Téléphone couché : le menu tient en entier dans la hauteur */
+@media (max-height:480px){#title{padding-top:8px;padding-bottom:44px;grid-template-columns:minmax(0,1fr) minmax(0,300px)}#title .m-l{gap:6px}#title .logo{font-size:40px}#title .sub{display:none}#title nav{gap:6px;margin-top:0}#title .mode{padding-top:7px;padding-bottom:7px}#title .mode b{font-size:17px}#title .mode small{font-size:13px}#title .mi{padding:.3em}.m-r{padding:12px}.m-r img{max-height:30vh}}
 </style>
 
 

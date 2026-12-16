@@ -411,8 +411,8 @@
   function texteScore(l) {
     const v = Number(l?.score);
     if (l?.libelle === "chrono") return duree(v);
-    if (l?.libelle === "chrono+argent" || l?.libelle === "chrono+max") { const sec = Math.ceil(v - 1e-9), argent = Math.round((sec - v) * 1e7); return duree(sec) + " (" + argent.toLocaleString("fr-FR") + " $)"; }
-    return v.toLocaleString("fr-FR");
+    if (l?.libelle === "chrono+argent" || l?.libelle === "chrono+max") { const sec = Math.ceil(v - 1e-9), argent = Math.round((sec - v) * 1e7); return duree(sec) + " (" + argent.toLocaleString(window.BS_LOCALE || "fr-FR") + " $)"; }
+    return v.toLocaleString(window.BS_LOCALE || "fr-FR");
   }
   const uniteScore = (l) => (l?.ordre === "cumul" ? T("classement_victoires") : FORMATS[l?.libelle] || l?.libelle || T("classement_score"));
 
@@ -709,7 +709,7 @@
   // =========================================================
   const P = window.BS_PLATEFORME;
   const pret = async () => { if (!sb && actifs()) { try { await window.demarrerComptes(); } catch {} } return !!sb; };
-  const nombre = (n) => Number(n).toLocaleString("fr-FR");
+  const nombre = (n) => Number(n).toLocaleString(window.BS_LOCALE || "fr-FR");
   const medaille = (i) => ["🥇", "🥈", "🥉"][i] || String(i + 1);
   const trier = (l) => l.sort((a, b) => ((a.ordre || "haut") === "bas" ? a.score - b.score : b.score - a.score));
   const uniteDe = uniteScore;
@@ -844,14 +844,14 @@
   // =========================================================
   // Partie 3 : communauté (badges, réactions, livre d'or, notifications)
   // =========================================================
-  const ordinal = (n) => (n === 1 ? "1er" : n + "e");
+  const ordinal = (n) => { const o = n === 1 ? "1er" : n + "e"; return window.TR ? TR(o) : o; };
   const ilYa = (d) => {
     const s = (Date.now() - new Date(d).getTime()) / 1000;
     if (s < 60) return "à l'instant";
     if (s < 3600) return "il y a " + Math.floor(s / 60) + " min";
     if (s < 86400) return "il y a " + Math.floor(s / 3600) + " h";
     if (s < 7 * 86400) return "il y a " + Math.floor(s / 86400) + " j";
-    return new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    return new Date(d).toLocaleDateString(window.BS_LOCALE || "fr-FR", { day: "numeric", month: "short" });
   };
   const jeuDuDefi = () => {
     const jeux = [...(donnees.jeux || [])].sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -1326,7 +1326,8 @@
     let dlg = $("recapSemaine");
     if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "recapSemaine"; dlg.className = "recap"; document.body.appendChild(dlg); dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-fermer]")) dlg.close(); }); }
     const pseudo = profil?.pseudo || "Joueur";
-    const texte = `Ma semaine sur BS arcade center : ${lignes.length} record${lignes.length > 1 ? "s" : ""} battu${lignes.length > 1 ? "s" : ""}${meilleur?.rang ? `, ${ordinal(meilleur.rang)} sur ${meilleur.j.titre}` : ""}. Viens me battre !`;
+    const recap = `Ma semaine sur BS arcade center : ${lignes.length} record${lignes.length > 1 ? "s" : ""} battu${lignes.length > 1 ? "s" : ""}${meilleur?.rang ? `, ${ordinal(meilleur.rang)} sur ${meilleur.j.titre}` : ""}. Viens me battre !`;
+    const texte = window.TR ? TR(recap) : recap;
     dlg.innerHTML = `<button class="bouton-rond recap-fermer" type="button" data-fermer aria-label="Fermer">×</button>
       <div class="recap-scene r1"><p>Ta semaine, ${esc(pseudo)}</p><b class="recap-grand">${lignes.length}</b><span>record${lignes.length > 1 ? "s" : ""} battu${lignes.length > 1 ? "s" : ""} en 7 jours</span></div>
       ${meilleur?.rang ? `<div class="recap-scene r2" style="--c:var(--rose)"><p>Ton plus beau coup</p><b class="recap-moyen">${ordinal(meilleur.rang)}</b><span>sur ${esc(meilleur.j.titre)} · ${esc(texteScore(meilleur))}</span></div>` : ""}

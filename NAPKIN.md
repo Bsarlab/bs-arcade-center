@@ -109,3 +109,9 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
    À faire plutôt : secrets côté Worker, outils gratuits uniquement.
 4. **[2026-12-12] Refonte de l'espace = améliorer aussi l'admin**
    À faire plutôt : à chaque refonte de moi.html, retoucher le design de admin.html.
+
+## Langues (langue.js + langue-en.js)
+1. **[2026-12-16] Le français est la source ; l'anglais est un dictionnaire « texte français exact → anglais » dans langue-en.js**
+   À faire plutôt : à chaque texte ajouté ou modifié (script, textes.js, site.json, fiche de jeu), ajouter sa ligne dans `mots` (ou un motif s'il contient un nombre ou un nom) et monter `langue-en.js?v=` dans langue.js et `langue.js?v=` dans index.html. Sans ligne, le texte reste en français.
+2. **[2026-12-16] Ne jamais traduire les noms des jeux ; les jeux et l'outil GTA 6 sont encore en français (Golf a déjà ses 6 langues)**
+   À faire plutôt : le choix du visiteur est dans localStorage `bs-langue` (fr / en), à lire par les jeux quand on les traduira.

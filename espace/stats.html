@@ -229,7 +229,7 @@ const depuis = (t) => { const s = (Date.now() - t) / 1000; if (s < 60) return "�
 const jourCourt = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 function nomPage(p) {
   const m = /#jouer-([a-z0-9]+)/i.exec(p || ""); if (m) return "Jeu : " + (jeux[m[1]]?.titre || m[1]);
-  if (!p || p === "/") return "Accueil (la galaxie)";
+  if (!p || p === "/") return "Accueil";
   if (/^\/classique\.html/.test(p)) { const h = p.split("#")[1] || ""; return "Site classique" + (h && h !== "/" ? " · " + decodeURIComponent(h.replace(/^\//, "")).slice(0, 30) : ""); }
   if (/^\/moi\.html/.test(p)) return "Mon espace";
   if (/^\/jeux\//.test(p)) { const f = p.split("/").pop(); const j = Object.values(jeux).find((x) => x.fichier && x.fichier.endsWith(f)); return "Jeu : " + (j ? j.titre : f); }
@@ -251,7 +251,7 @@ function dessiner() {
   const R = D.resume || {}, P = D.precedent || {};
   const vides = !Number(R.vues);
   $("bandeau").hidden = !(!D.depuis || Date.now() - D.depuis < 3 * 86400e3);
-  $("bandeau").innerHTML = `<span><b>La mesure vient de démarrer.</b> Les chiffres se remplissent au fil des visites ; les parties « depuis toujours » viennent du compteur de la galaxie, déjà en place avant.</span>`;
+  $("bandeau").innerHTML = `<span><b>La mesure vient de démarrer.</b> Les chiffres se remplissent au fil des visites ; les parties « depuis toujours » viennent du compteur du site, déjà en place avant.</span>`;
   $("heroNb").textContent = nb(R.visiteurs);
   $("heroTxt").textContent = `visiteur${Number(R.visiteurs) > 1 ? "s" : ""} unique${Number(R.visiteurs) > 1 ? "s" : ""} ${periode === 1 ? "en 24 h" : periode === 365 ? "sur un an" : "en " + periode + " jours"}`;
   $("direct").hidden = false; $("directTxt").textContent = D.enDirect ? `${D.enDirect} en ce moment` : "Personne en ce moment";
