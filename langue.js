@@ -85,5 +85,5 @@
       else attributs(m.target);
     });
   }).observe(h, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
-  document.write('<script src="langue-en.js?v=1"><\/script>');
+  document.write('<script src="langue-en.js?v=2"><\/script>');
 })();

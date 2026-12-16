@@ -131,6 +131,7 @@
     // Chaque motif : [expression, anglais] ; une fonction reçoit TR puis les morceaux capturés
     motifs: [
       [/^(\d+) jeux?$/, function (t, n) { return n + " game" + s(n); }],
+      [/^(Ends in |Fin dans )?(\d+) j( \d+ h)?$/, function (t, a, n, r) { return (a ? "Ends in " : "") + n + " d" + (r || ""); }],
       [/^(\d+)(?:er|e)$/, function (t, n) { return rang(n); }],
       [/^il y a (\d+) j$/, "$1 d ago"], [/^il y a (\d+) (min|h)$/, "$1 $2 ago"], [/^(Vu) il y a (\d+) (min|h|j)$/, function (t, a, n, u) { return "Seen " + n + " " + (u === "j" ? "d" : u) + " ago"; }], [/^Vu à l'instant$/, "Seen just now"],
       [/^[Aa]jouté le (.+)$/, "Added on $1"], [/^Jouer à (.+)$/, "Play $1"], [/^Capture (\d+) de (.+)$/, "Screenshot $1 of $2"], [/^Carte (\d+)$/, "Card $1"], [/^Avancement : (\d+) %$/, "Progress: $1%"],
