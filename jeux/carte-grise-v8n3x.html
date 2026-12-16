@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="../langue.js?v=3" data-dico="jeux/en/cards-center.js?v=1 langue-en.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CARDS CENTER · le jeu de cartes à collectionner</title>
 <meta name="description" content="Déchire, collectionne, défie. Le jeu de cartes à collectionner ! Ouvre 5 boosters par heure, complète ta collection et envoie tes 5 meilleures cartes en duel. Série 1 « Châssis en folie » : les véhicu">
@@ -9038,7 +9039,7 @@ const mesPoints = () => CARTES.reduce((a, c) => a + (possede(c.id) ? POINTS[c.r]
 function majCompteurs() {
   const n = CARTES.filter((c) => possede(c.id) > 0).length;
   $("compteurBarre").textContent = `${n}/${CARTES.length}`;
-  const p = mesPoints().toLocaleString("fr-FR");
+  const p = mesPoints().toLocaleString(window.BS_LOCALE || "fr-FR");
   $("pointsAccueil").textContent = p; $("pointsGarage").textContent = p;
   return n;
 }
@@ -9173,7 +9174,7 @@ const lettres = (t) => [...t].map((ch, i) => `<span style="--i:${i}">${ch === " 
 async function tape(elt, texte, vitesse = 40) { for (const ch of texte) { elt.textContent += ch; if (ch !== " ") Son.tic(.025); await pause(vitesse); } }
 function compteur(elt, cible, ms) {
   const t0 = performance.now();
-  const pas = (t) => { const k = Math.min(1, (t - t0) / ms); elt.textContent = Math.round(cible * (1 - Math.pow(1 - k, 3))).toLocaleString("fr-FR"); if (k < 1) requestAnimationFrame(pas); };
+  const pas = (t) => { const k = Math.min(1, (t - t0) / ms); elt.textContent = Math.round(cible * (1 - Math.pow(1 - k, 3))).toLocaleString(window.BS_LOCALE || "fr-FR"); if (k < 1) requestAnimationFrame(pas); };
   requestAnimationFrame(pas);
 }
 function tampon(fx, texte) {
@@ -9277,7 +9278,7 @@ function cinema(cle, r) {
       el.classList.add("tremble-fort");
       for (let n = 1; n <= 11; n++) {
         fx.insertAdjacentHTML("beforeend", fen(n)); Son.erreur();
-        const w = fx.lastElementChild; w.querySelector(".jauge i").style.width = "100%"; w.querySelector("small span").textContent = Math.round(100 * Math.pow(1.9, n)).toLocaleString("fr-FR");
+        const w = fx.lastElementChild; w.querySelector(".jauge i").style.width = "100%"; w.querySelector("small span").textContent = Math.round(100 * Math.pow(1.9, n)).toLocaleString(window.BS_LOCALE || "fr-FR");
         await pause(Math.max(55, 230 - n * 18));
       }
       Son.boum(); flash();
@@ -9398,7 +9399,7 @@ async function afficherClassement() {
   const bloc = $("classement");
   if (!enLigne) {
     bloc.hidden = false;
-    bloc.innerHTML = `<h3>Classement des points</h3><p>Tu as ${mesPoints().toLocaleString("fr-FR")} points sur ${POINTS_MAX.toLocaleString("fr-FR")}. Connecte-toi sur le site pour entrer dans le classement : chaque carte différente rapporte des points, les doublons ne comptent pas.</p>`;
+    bloc.innerHTML = `<h3>Classement des points</h3><p>Tu as ${mesPoints().toLocaleString(window.BS_LOCALE || "fr-FR")} points sur ${POINTS_MAX.toLocaleString(window.BS_LOCALE || "fr-FR")}. Connecte-toi sur le site pour entrer dans le classement : chaque carte différente rapporte des points, les doublons ne comptent pas.</p>`;
     return;
   }
   if (Date.now() - dernierClassement < 5000) return;
@@ -9412,7 +9413,7 @@ async function afficherClassement() {
   if (!r || r.erreur || !r.joueurs) { bloc.hidden = true; dernierClassement = 0; return; }
   bloc.hidden = false;
   bloc.innerHTML = `<h3>Classement des points</h3><p>Chaque carte différente, toutes séries confondues, rapporte des points (Commune 10 · Rare 25 · Épique 75 · Mythique 250 · Suprême 2000). Les doublons ne comptent pas.</p>
-    <ol>${r.joueurs.map((j, i) => `<li class="${j.id === r.moi ? "moi" : ""}"><span class="rang">${i + 1}</span>${j.avatar ? `<img src="${esc(j.avatar)}" alt="">` : `<span class="av"></span>`}<span>${esc(j.pseudo)}</span><span class="pts">${j.points.toLocaleString("fr-FR")} pts</span></li>`).join("") || "<li><span></span><span></span><span>Personne pour l'instant</span><span></span></li>"}</ol>`;
+    <ol>${r.joueurs.map((j, i) => `<li class="${j.id === r.moi ? "moi" : ""}"><span class="rang">${i + 1}</span>${j.avatar ? `<img src="${esc(j.avatar)}" alt="">` : `<span class="av"></span>`}<span>${esc(j.pseudo)}</span><span class="pts">${j.points.toLocaleString(window.BS_LOCALE || "fr-FR")} pts</span></li>`).join("") || "<li><span></span><span></span><span>Personne pour l'instant</span><span></span></li>"}</ol>`;
 }
 
 // ---------- Zoom avec inclinaison 3D ----------
@@ -9755,7 +9756,7 @@ async function afficherBoite() {
   const attente = r.filter((m) => !m.recupere), total = attente.reduce((s, m) => s + (m.boosters || 0), 0);
   const ligne = (m) => `<div class="msg ${m.recupere ? "lu" : ""}">
       <span class="msg-ico">${m.cadre ? "🖼️" : "📦"}</span>
-      <div class="msg-texte"><b>${esc(m.titre)}</b><p>${esc(m.texte)}</p><small>${new Date(m.cree).toLocaleDateString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small></div>
+      <div class="msg-texte"><b>${esc(m.titre)}</b><p>${esc(m.texte)}</p><small>${new Date(m.cree).toLocaleDateString(window.BS_LOCALE || "fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small></div>
       <span class="msg-gain">${m.boosters ? `+${m.boosters} booster${m.boosters > 1 ? "s" : ""}` : ""}${m.cadre ? `<span>Cadre « ${esc(CADRES[m.cadre] || m.cadre)} »</span>` : ""}</span>
       ${m.recupere ? `<span class="msg-ok">Récupéré ✓</span>` : `<button class="btn alerte" type="button" data-recup="${m.id}">Récupérer</button>`}
     </div>`;
@@ -9926,7 +9927,7 @@ const PROBA = {
   moyNormal: { C: 2.76, R: 1.9, E: .309, L: .03, S: .001 }, moyGod: { E: 1.4, L: 3.45, S: .15 },
 };
 const pct = (x) => (x >= 1 ? x.toFixed(1) : x >= .1 ? x.toFixed(2) : x.toFixed(3)).replace(/\.?0+$/, "").replace(".", ",") + " %";
-const unSur = (x) => x > 0 && x < 1 ? ` <small>(1 sur ${Math.round(100 / x).toLocaleString("fr-FR")})</small>` : "";
+const unSur = (x) => x > 0 && x < 1 ? ` <small>(1 sur ${Math.round(100 / x).toLocaleString(window.BS_LOCALE || "fr-FR")})</small>` : "";
 function dessinerProbas() {
   const se = serieActive, n = {}; CARTES.forEach((c) => { if (c.se === se) n[c.r] = (n[c.r] || 0) + 1; });
   const rar = (r) => `<span class="r${r}">${RARETES[r]}</span>`;
@@ -10190,7 +10191,7 @@ Local.poussiereEtoile = async function (id) {
 Serveur.poussiereBooster = function (n) { return this.appel("poussiere_booster", { n }); };
 Serveur.poussiereEtoile = function (carte) { return this.appel("poussiere_etoile", { carte }); };
 
-const nf = (n) => Number(n || 0).toLocaleString("fr-FR");
+const nf = (n) => Number(n || 0).toLocaleString(window.BS_LOCALE || "fr-FR");
 blocPoussiere = function () {
   const q = (etat && etat.poussiere) || 0, { cartes, gain } = doublons();
   const pct = Math.min(100, q / PRIX_ETOILE * 100);
@@ -10419,6 +10420,7 @@ const Gege = {
     if (h && ms) this.humeurT = setTimeout(() => this.svg?.classList.remove("content", "triste", "epate"), ms);
   },
   async dire(texte, humeur = "", ms = 3200) {
+    if (window.TR) texte = TR(texte);
     const j = ++this.jeton, s = this.svg, p = $("gegeTexte"); if (!s || !p) return;
     this.derniere = Date.now();
     if (humeur) this.calme = Date.now() + texte.length * 26 + 2500;

@@ -252,7 +252,7 @@
   function vueCent() {
     const p = pourcents(), rows = [["Histoire", compte(histoireCles())], ["Quêtes annexes", compte(annexeCles())], ["Tâches de chapitre", compte(tacheCles())], ["Collectibles", compte(colCles())], ["Secrets", compte(secretCles())]];
     const grp = (a, b, t) => `<section class="g6-groupe"><header class="sans-photo"><div><h3>${t}</h3></div></header>${D.C100.slice(a, b).map((r, j) => { const i = a + j, v = VAL(i), au = AUTO(i), pc = Math.round(ratio(v, r[1]) * 100);
-      return `<div class="g6-compteur${pc >= 100 ? " fait" : ""}" data-texte="${esc(r[0].toLowerCase())}"><div><b>${esc(r[0])}</b><small>${r[2] ? esc(r[2]) + " · " : ""}objectif ${r[1].toLocaleString("fr-FR")}${au ? ` · ${au.toLocaleString("fr-FR")} cochés ici` : ""}</small>${barre(Math.min(v, r[1]), r[1])}</div>
+      return `<div class="g6-compteur${pc >= 100 ? " fait" : ""}" data-texte="${esc(r[0].toLowerCase())}"><div><b>${esc(r[0])}</b><small>${r[2] ? esc(r[2]) + " · " : ""}objectif ${r[1].toLocaleString(window.BS_LOCALE || "fr-FR")}${au ? ` · ${au.toLocaleString(window.BS_LOCALE || "fr-FR")} cochés ici` : ""}</small>${barre(Math.min(v, r[1]), r[1])}</div>
         <div class="g6-pas"><button type="button" data-pas="-1" data-i="${i}" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="0" data-p="${i}" value="${+(S["p" + i] || 0) || ""}" placeholder="${au || 0}" aria-label="${esc(r[0])}"><button type="button" data-pas="1" data-i="${i}" aria-label="Plus">+</button></div><span class="g6-pc">${pc} %</span></div>`; }).join("")}</section>`;
     return `<div class="g6-cent"><div class="g6-anneau" style="--p:${p.cent}"><b>${p.cent}<small>%</small></b><span>100 % estimé</span></div>
         <div class="g6-cent-barres">${rows.map(([t, [d, n]]) => `<div><span>${t}</span><b>${d}/${n}</b>${barre(d, n)}</div>`).join("")}</div>
@@ -477,8 +477,8 @@
   function filtrer() {
     if (!racine) return;
     const q = etat.q.trim().toLowerCase(), f = etat.filtre;
-    racine.querySelectorAll("#g6vue .g6-ligne").forEach((el) => { const okQ = !q || el.dataset.texte.includes(q), okF = f === "tout" || (el.dataset.etat || "").includes(f); el.hidden = !(okQ && okF); });
-    racine.querySelectorAll("#g6vue .g6-compteur").forEach((el) => { el.hidden = !!q && !el.dataset.texte.includes(q); });
+    racine.querySelectorAll("#g6vue .g6-ligne").forEach((el) => { const okQ = !q || (el.dataset.texte + " " + el.textContent.toLowerCase()).includes(q), okF = f === "tout" || (el.dataset.etat || "").includes(f); el.hidden = !(okQ && okF); });
+    racine.querySelectorAll("#g6vue .g6-compteur").forEach((el) => { el.hidden = !!q && !(el.dataset.texte + " " + el.textContent.toLowerCase()).includes(q); });
     racine.querySelectorAll("#g6vue [data-groupe]").forEach((g) => { g.hidden = !!(q || f !== "tout") && ![...g.querySelectorAll(".g6-ligne")].some((x) => !x.hidden); });
   }
 
@@ -542,6 +542,7 @@
   async function monter() {
     racine = document.getElementById("g6racine"); if (!racine) return;
     document.title = "GTA6-100% · BS arcade center";
+    if (window.BS_LANGUE === "en" && !document.getElementById("g6en")) { const l = document.createElement("script"); l.id = "g6en"; l.src = "jeux/en/gta6.js?v=1"; document.head.appendChild(l); }
     if (!document.getElementById("g6css")) { const l = document.createElement("link"); l.id = "g6css"; l.rel = "stylesheet"; l.href = "gta6.css?v=3"; document.head.appendChild(l); }
     try { const v = JSON.parse(localStorage.getItem("bs-gta6-vue") || "{}"); if (v.onglet) etat.onglet = v.onglet; if (v.chap) etat.chap = v.chap; } catch {}
     dessiner(); brancher();

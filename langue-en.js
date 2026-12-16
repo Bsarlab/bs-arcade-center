@@ -13,7 +13,7 @@
       "Derniers jeux": "Latest games", "Chercher un jeu ou une page…": "Search for a game or a page…", "Aller au contenu": "Skip to content", "Navigation principale": "Main navigation",
       "Passer en mode sombre": "Switch to dark mode", "Passer en mode nuit": "Switch to dark mode", "Passer en mode jour": "Switch to light mode", "Rechercher (raccourci : /)": "Search (shortcut: /)", "Rechercher": "Search", "Recherche": "Search",
       "Ouvrir le menu": "Open menu", "Fermer le menu": "Close menu", "Échap": "Esc", "Revoir l'intro de la borne": "Replay the arcade intro", "Pages": "Pages", "Ouvrir": "Open", "Fermer": "Close", "Voir": "View",
-      "Missions, carte, secrets : ne rien rater": "Missions, map, secrets (in French)",
+      "Missions, carte, secrets : ne rien rater": "Missions, map, secrets: don't miss a thing",
       // ---------- Accueil ----------
       "Des jeux faits maison,": "Homemade games,", "à lancer en un clic.": "just one click away.",
       "Ici, pas de pièce à glisser dans la fente : tu choisis une borne, tu joues tout de suite, et tu envoies le lien à tes potes pour les défier.": "No coins needed here: pick a cabinet, play right away, and send the link to your friends to challenge them.",

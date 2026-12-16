@@ -21,7 +21,7 @@ const frame = () => new Promise((r) => requestAnimationFrame(r));
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const tactile = matchMedia("(pointer: coarse)").matches;
 if (tactile) document.body.classList.add("tactile");
-const fmt = (n) => Math.round(n).toLocaleString("fr-FR");
+const fmt = (n) => Math.round(n).toLocaleString(window.BS_LOCALE || "fr-FR");
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const q4 = (q) => new THREE.Quaternion(q[0], q[1], q[2], q[3]);
 
@@ -877,9 +877,9 @@ function radioSuivant() {
   if (!S || !fileRadio.length) { radioOcc = false; el.classList.remove("on"); return; }
   radioOcc = true;
   if (mode === "cine" || mode === "titre" || mode === "base" || enPause) { setTimeout(radioSuivant, 900); return; }
-  const [qui, txt] = fileRadio.shift(), p = $("p", el);
+  let [qui, txt] = fileRadio.shift(), p = $("p", el);
   $(".qui", el).textContent = qui; p.textContent = ""; el.classList.add("on"); try { AB.son.bip(880, 0.05, 0.035); setTimeout(() => AB.son.bip(660, 0.05, 0.03), 90); } catch (e) {}
-  let i = 0;
+  if (window.TR) txt = TR(txt); let i = 0;
   radioTic = setInterval(() => {
     i = Math.min(txt.length, i + 2); p.textContent = txt.slice(0, i);
     if (i >= txt.length) { clearInterval(radioTic); setTimeout(() => { el.classList.remove("on"); setTimeout(radioSuivant, 800); }, 2800 + txt.length * 38); }
@@ -1753,7 +1753,7 @@ function majMenu() {
 }
 function ouvrirSlots(nouvelle) {
   const m = $("#slotsM"); m.classList.remove("cache"); $("h2", m).textContent = nouvelle ? "Nouvelle partie" : "Charger une partie";
-  const L = $("#slotsListe"); L.innerHTML = [1, 2, 3].map((n) => { const d = slotLire(n); return `<div class="slot ${!nouvelle && !d ? "off" : ""}" data-n="${n}" role="button" tabindex="0"><b>Emplacement ${n}</b><small>${d ? resumeSlot(d) + "<br>Sauvegardé le " + new Date(d.majLe).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "Vide"}</small>${d && !nouvelle ? `<button class="suppr" data-sup="${n}" title="Supprimer">✕</button>` : ""}</div>`; }).join("");
+  const L = $("#slotsListe"); L.innerHTML = [1, 2, 3].map((n) => { const d = slotLire(n); return `<div class="slot ${!nouvelle && !d ? "off" : ""}" data-n="${n}" role="button" tabindex="0"><b>Emplacement ${n}</b><small>${d ? resumeSlot(d) + "<br>Sauvegardé le " + new Date(d.majLe).toLocaleString(window.BS_LOCALE || "fr-FR", { dateStyle: "short", timeStyle: "short" }) : "Vide"}</small>${d && !nouvelle ? `<button class="suppr" data-sup="${n}" title="Supprimer">✕</button>` : ""}</div>`; }).join("");
   $$(".slot", L).forEach((b) => (b.onclick = async (e) => {
     const n = +b.dataset.n;
     if (e.target.dataset.sup) { e.stopPropagation(); const r = await dialogue({ titre: "Supprimer ?", texte: `Effacer définitivement l'emplacement ${n} ?`, boutons: [{ txt: "Supprimer" }, { txt: "Annuler", plein: true }] }); if (r === 0) { localStorage.removeItem(CLE_SLOT(n)); if (META.dernier === n) META.dernier = 0; sauverMeta(); ouvrirSlots(false); majMenu(); } return; }

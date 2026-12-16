@@ -156,7 +156,7 @@
       ],
       "solo": true,
       "enLigne": true,
-      "version": "ef043829c",
+      "version": "ef043829cen",
       "accroche": "Tiens le quota, ou les aliens t'embarquent.",
       "profil": {
         "duree": "15 à 40 min",
@@ -171,7 +171,7 @@
       "precharger": [
         "abysses/lib/three.core.js",
         "abysses/lib/three.module.js",
-        "zone67/jeu.js?v=7",
+        "zone67/jeu.js?v=8",
         "zone67/modeles/humain.glb",
         "zone67/modeles/alien_a.glb",
         "zone67/modeles/alien_b.glb",
@@ -219,7 +219,7 @@
       "captures": [],
       "solo": true,
       "enLigne": false,
-      "version": "e6373e94",
+      "version": "e6373e94en",
       "video": "images/cards-center-apercu.mp4",
       "accroche": "Déchire, collectionne, défie.",
       "profil": {
@@ -286,7 +286,7 @@
       "precharger": [
         "abysses/lib/three.core.js",
         "abysses/lib/three.module.js",
-        "abysses/jeu.js?v=15",
+        "abysses/jeu.js?v=16",
         "abysses/assets/modeles/dutch_ship_large_01.glb",
         "abysses/assets/modeles/treasure_chest.glb",
         "abysses/assets/modeles/pp/homme.glb",
@@ -294,7 +294,7 @@
         "abysses/assets/modeles/cannon_01.glb",
         "abysses/lib/addons/libs/meshopt_decoder.module.js"
       ],
-      "version": "a25fb5a6bcntk"
+      "version": "a25fb5a6bcntken"
     },
     {
       "id": "jmdmcr4m8q",

@@ -110,8 +110,10 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 4. **[2026-12-12] Refonte de l'espace = améliorer aussi l'admin**
    À faire plutôt : à chaque refonte de moi.html, retoucher le design de admin.html.
 
-## Langues (langue.js + langue-en.js)
-1. **[2026-12-16] Le français est la source ; l'anglais est un dictionnaire « texte français exact → anglais » dans langue-en.js**
-   À faire plutôt : à chaque texte ajouté ou modifié (script, textes.js, site.json, fiche de jeu), ajouter sa ligne dans `mots` (ou un motif s'il contient un nombre ou un nom) et monter `langue-en.js?v=` dans langue.js et `langue.js?v=` dans index.html. Sans ligne, le texte reste en français.
-2. **[2026-12-16] Ne jamais traduire les noms des jeux ; les jeux et l'outil GTA 6 sont encore en français (Golf a déjà ses 6 langues)**
-   À faire plutôt : le choix du visiteur est dans localStorage `bs-langue` (fr / en), à lire par les jeux quand on les traduira.
+## Langues (langue.js + langue-en.js + jeux/en/*.js)
+1. **[2026-12-16] Le français est la source ; l'anglais est un dictionnaire « texte français exact → anglais »**
+   À faire plutôt : à chaque texte ajouté ou modifié, ajouter sa ligne dans langue-en.js (site) ou jeux/en/<jeu>.js (jeu, GTA 6) ; `§` = un morceau variable (« Manche § / § »). Monter le `?v=` du dictionnaire. Sans ligne, le texte reste en français.
+2. **[2026-12-16] Un nouveau jeu : `<script src="../langue.js?v=3" data-dico="jeux/en/xxx.js?v=1"></script>` juste après le meta charset**
+   À faire plutôt : `data-intact` = ce qu'écrivent les joueurs (réponses, dessins), `data-exact` = une discussion avec phrases toutes faites ; les textes dessinés sur canvas passent tout seuls ; un texte tapé lettre par lettre doit passer par `TR(texte)` avant.
+3. **[2026-12-16] Ne jamais traduire les noms des jeux ; le bouton montre le drapeau de la langue affichée (images/drapeau-*.svg)**
+   À faire plutôt : choix du visiteur dans localStorage `bs-langue` ; Golf a son propre système (6 langues) et suit ce choix. Dans Dessine-moi ça, les mots sont dans la langue de celui qui crée la salle.

@@ -903,6 +903,7 @@ function autoLang(){ const l=(navigator.language||'fr').slice(0,2).toLowerCase()
 let S;
 try { S = JSON.parse(localStorage.getItem('tec3h-golf-settings')||localStorage.getItem('fairway-settings')||'null'); } catch(e){ S=null; }
 S = Object.assign({ lang:autoLang(), music:0.5, sfx:0.75, sens:1, invertY:false, name:'', quality:'auto', yt:'bassine' }, S||{}); if((S.ytBassine||0)<3){ S.ytBassine=3; S.yt='bassine'; }
+{ let l=''; try { l=localStorage.getItem('bs-langue')||''; } catch(e){} if(l && STR[l] && S.langSite!==l){ S.lang=l; S.langSite=l; } } // langue choisie sur le site
 S.keys = Object.assign({}, DEFAULT_KEYS, S.keys||{});
 S.ball = Object.assign({}, DEFAULT_BALL, S.ball||{});
 if(S.ball.photo && !S.ball.photoSrc) S.ball.photoSrc=S.ball.photo;

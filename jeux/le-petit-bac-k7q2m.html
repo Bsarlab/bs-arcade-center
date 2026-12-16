@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="../langue.js?v=3" data-dico="jeux/en/petit-bac.js?v=1" data-intact=".rep:not(.vide)"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le Petit Bac</title>
 <meta name="description" content="La lettre tombe, à vos stylos ! Le jeu de la cour de récré, en ligne entre potes ! La roulette tire une lettre, remplis ta copie (prénom, animal, pays…), crie STOP, puis corrigez ensemble au tableau.">
@@ -311,6 +312,7 @@ label.etiq { font: 400 16px/1 var(--f-craie); color: var(--craie-b); }
   .ecrit { clip-path: none; }
 }
 
+html[lang="en"] .case.doute::after { content: "articles don't count: the class will decide"; }
 </style>
 </head>
 <body>
@@ -504,7 +506,7 @@ const Net = {
 
 /* ---------- Vérification des réponses ---------- */
 const sansAccents = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
-const sansArticle = (s) => s.replace(/^(le |la |les |l'|l’|un |une |des |du |de la |de l')/, "");
+const sansArticle = (s) => s.replace(/^(the |an? |le |la |les |l'|l’|un |une |des |du |de la |de l')/, "");
 function verifier(rep, lettre) {
   const brut = sansAccents(rep).replace(/^[^a-z0-9]+/, ""), t = sansArticle(brut).replace(/^[^a-z0-9]+/, ""), l = lettre.toLowerCase();
   if (!t) return { ok: false, m: "vide" };

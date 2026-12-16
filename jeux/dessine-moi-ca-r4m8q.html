@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="../langue.js?v=3" data-dico="jeux/en/dessine-moi-ca.js?v=1" data-intact=".pr:not(.sys):not(.ok) span, .bulle"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Dessine-moi ça</title>
 <meta name="description" content="Un crayon, des potes, zéro talent requis. Le jeu de dessin entre potes, en ligne avec un code de salle. Trois modes : le Classique (un joueur dessine, les autres devinent en direct), le Monstre en 3 m">
@@ -39,6 +40,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:3px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html[lang="en"] .pola.hote::after { content: "Host"; }
+html[lang="en"] .pr.presque span::after { content: " — so close!"; }
 </style>
 </head>
 <body>
@@ -622,7 +625,8 @@ const TEST = !APERCU && new URLSearchParams(location.search).has("test");
 const atelier = (m) => { try { window.Atelier && window.Atelier.mode(m); } catch {} window.__modeAtelier = m; };
 
 /* ---------- Les mots : connus de tous, pop culture comprise ---------- */
-const MOTS = (
+const ANGLAIS = window.BS_LANGUE === "en" && window.BS_DESSIN; // langue de celui qui crée la salle
+const MOTS = (ANGLAIS ? ANGLAIS.mots :
   "avion,voiture,vélo,bateau,fusée,train,hélicoptère,moto,tracteur,sous-marin,montgolfière,trottinette,camion de pompiers,ambulance,skateboard," +
   "parapluie,lunettes,chapeau,chaussure,montre,téléphone,ordinateur,télévision,guitare,piano,batterie,micro,appareil photo,clé,cadenas,bougie,ampoule,lampe,horloge,réveil," +
   "ciseaux,crayon,livre,valise,sac à dos,ballon de foot,trophée,couronne,épée,bouclier,marteau,échelle,arrosoir,balai,aspirateur,frigo,machine à laver,canapé,lit,baignoire," +
@@ -645,7 +649,7 @@ const MOTS = (
 ).split(",").map((s) => s.trim()).filter((v, i, a) => v && a.indexOf(v) === i);
 
 /* ---------- Phrases de départ du Bouche-à-oreille ---------- */
-const PHRASES = [
+const PHRASES = ANGLAIS ? ANGLAIS.phrases : [
   "Un chat qui fait du ski sur une pizza", "Une girafe coincée dans un ascenseur", "Mon patron qui danse sur la table", "Un requin qui passe son permis",
   "Une vache astronaute qui mange une glace", "Un pirate qui a peur de l'eau", "Le père Noël en vacances à la plage", "Un dinosaure qui fait ses courses",
   "Une licorne qui joue au foot", "Un escargot qui gagne une course de voitures", "Un fantôme qui fait la lessive", "Un pingouin dans le désert",
@@ -695,7 +699,7 @@ function avatarSVG(av) {
 /* ---------- Comparaison des propositions ---------- */
 function norm(s) {
   return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae")
-    .replace(/^\s*(le|la|les|un|une|des|du|l')\s*/i, "").replace(/[^a-z0-9]/g, "");
+    .replace(/^\s*(the|an?)\s+/i, "").replace(/^\s*(le|la|les|un|une|des|du|l')\s*/i, "").replace(/[^a-z0-9]/g, "");
 }
 function lev(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 9;

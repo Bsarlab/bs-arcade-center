@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="fr"><head><meta charset="utf-8"><script src="../langue.js?v=3" data-dico="jeux/en/loup-garou.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="../bs-jeux.js"></script>
 <title>Loup-Garou de Brumeval</title>
 <meta name="description" content="Cette nuit, quelqu&#x27;un ne se réveillera pas. Chaque nuit, la meute choisit une proie. Chaque jour, le village vote. Vingt-trois cartes, de quatre à seize joueurs autour d&#x27;un feu qui ne s&#x27;éteint jamais.">
@@ -5117,12 +5118,12 @@ const UI = (() => {
   }
   function chatAdd(m) {
     addMsg(m, 'v');
-    if (SET.bubbles && St.pub && St.pub.ph !== 'lobby') { const seat = m.seat >= 0 ? m.seat : St.pub.s.findIndex(s => s[6] === m.pid); if (seat >= 0) bubble(seat, m.text, 'v'); }
+    if (SET.bubbles && St.pub && St.pub.ph !== 'lobby') { const seat = m.seat >= 0 ? m.seat : St.pub.s.findIndex(s => s[6] === m.pid); if (seat >= 0) bubble(seat, m.bot === false ? '\u2060' + m.text : m.text, 'v'); }
   }
   function msgEl(m) {
     const d = document.createElement('div'); d.className = 'msg' + (m.sys ? ' sys' : '') + (m.mine ? ' mine' : '');
     if (m.sys) d.textContent = m.text;
-    else { const b = document.createElement('b'); b.style.color = COLORS[m.c] || COLORS[0]; b.textContent = m.nm + ' '; d.append(b, document.createTextNode(m.text)); }
+    else { const b = document.createElement('b'); b.style.color = COLORS[m.c] || COLORS[0]; b.textContent = m.nm + ' '; d.append(b, document.createTextNode(m.text)); if (m.bot === false) d.translate = false; }
     return d;
   }
   function addMsg(m, ch) {

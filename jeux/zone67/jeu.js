@@ -12723,7 +12723,7 @@ var U0 = {
       } catch {}
       return [
         "Meilleur bilan",
-        s === null ? "Aucune soir\xE9e" : (+s >= 0 ? "+ " : "\u2212 ") + Math.abs(+s).toLocaleString("fr-FR") + " \u20AC",
+        s === null ? "Aucune soir\xE9e" : (+s >= 0 ? "+ " : "\u2212 ") + Math.abs(+s).toLocaleString(window.BS_LOCALE || "fr-FR") + " \u20AC",
       ];
     },
   },
