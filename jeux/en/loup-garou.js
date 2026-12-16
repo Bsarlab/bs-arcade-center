@@ -633,5 +633,6 @@ BS_TRADUCTION({ mots: {
 "§ (toi)": "§ (you)",
 "§, mort": "§, dead",
 "§, morte": "§, dead",
-"l'aubergiste": "the innkeeper"
+"l'aubergiste": "the innkeeper",
+"§, l'aubergiste": "§, the innkeeper"
 } });
