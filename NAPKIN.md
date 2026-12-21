@@ -125,3 +125,5 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
    À faire plutôt : vérifier `<jeu>\TAGame\Config\DefaultStatsAPI.ini` puis relancer le jeu ; l'agent v5 le répare seul (`reglage` et `relancer` dans /etat).
 2. **[2026-12-21] Le zip contient une copie de kickoff-agent.ps1**
    À faire plutôt : à chaque modification de l'agent, monter `version`, refaire le zip et le seuil `agent.version<N` de la page.
+3. **[2026-12-21] La commande d'installation annonçait « installé » avec un fichier de 0 octet**
+   À faire plutôt : télécharger à côté, vérifier la taille, puis remplacer, et n'annoncer la réussite que si `/etat` répond.
