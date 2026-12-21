@@ -698,6 +698,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;
 @keyframes dentre{from{opacity:0;transform:translateY(-6px)}}
 /* ===== Animation de but plein écran ===== */
 .butfx{position:fixed;inset:0;z-index:60;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .4s}
+.butfx[hidden]{display:none}  /* sinon le calque invisible avale tous les clics */
 .butfx.on{opacity:1}
 .butfx .bfond{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 55%,transparent),rgba(7,8,11,.92) 70%)}
 .butfx .brayons{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c2) 22%,transparent) 0 6deg,transparent 6deg 18deg);animation:brot 9s linear infinite;opacity:.7}

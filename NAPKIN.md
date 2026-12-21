@@ -25,6 +25,7 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 ## Pièges propres au projet
 1. **[2026-12-14] `[hidden]` ne masque pas un élément en display:flex/grid**
    À faire plutôt : mettre `[hidden]{display:none!important}` dans chaque page.
+   Vécu le 21/12/2026 : `#butFx` (animation de but de espace/kickoff.html), invisible mais plein écran, bloquait tous les clics de l'outil.
 2. **[2026-12-14] Un centrage vertical coupe le haut des écrans trop hauts sur téléphone**
    À faire plutôt : `align-items:flex-start` + `margin:auto` sur le bloc intérieur.
 3. **[2026-12-14] Les pages de l'espace s'ouvrent dans un iframe de moi.html**
