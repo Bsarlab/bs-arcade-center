@@ -1527,7 +1527,7 @@ async function agentGet(path){
 async function syncAgent(verbose){
   if(agent.enCours)return;agent.enCours=true;
   try{
-    const etat=await agentGet("/etat");agent.ok=true;agent.jeu=etat.jeu||"";agent.version=num(etat.version)||1;agent.partage=!!etat.partage;
+    const etat=await agentGet("/etat");agent.ok=true;agent.jeu=etat.jeu||"";agent.version=num(etat.version)||1;agent.partage=!!etat.partage;agent.reglage=etat.reglage||"";agent.relancer=!!etat.relancer;
     donnerCleAgent();
     if(agent.version>=3)await maybeRestore();
     const list=[].concat(await agentGet("/matchs")||[]);
@@ -1566,13 +1566,19 @@ async function maybeRestore(){
   state=Object.assign(state,st);save();renderAll();renderFiltres();autoDraft();
   toast(`♻️ Kickoff restauré depuis ton PC : ${st.matches.length} matchs et ${st.players.length} joueurs`);
 }
+/* Une mise à jour du jeu coupe souvent l'API Stats : l'agent la réactive, il reste à relancer le jeu */
+function alerteReglage(){
+  const t=agent.relancer?"🔁 <b>Ferme et relance Rocket League.</b> Une mise à jour avait coupé l'envoi des matchs : c'est réparé, mais le jeu ne le voit qu'à son démarrage."
+    :agent.reglage==="bloque"?"⚠️ <b>L'envoi des matchs est coupé dans Rocket League</b> et Windows empêche l'agent de le réactiver. Dans le dossier du jeu, ouvre TAGame\\Config\\DefaultStatsAPI.ini, mets <b>PacketSendRate=10</b>, puis relance le jeu.":"";
+  return t?`<div role="alert" style="flex-basis:100%;font-size:14px;color:#ECD198">${t}</div>`:"";
+}
 function renderAgent(){
   const box=$("agentBox");if(!box)return;
   if(live.status!=="live")renderLive();
   if(agent.ok){
-    const jeu={deconnecte:"Rocket League fermé",connecte:"connecté au jeu","en-match":"match en cours"}[agent.jeu]||agent.jeu;
+    const jeu={deconnecte:agent.relancer?"Rocket League à relancer":"Rocket League fermé",connecte:"connecté au jeu","en-match":"match en cours"}[agent.jeu]||agent.jeu;
     box.innerHTML=`<div class="agentcard ok"><span class="ic">🟢</span><div class="grow"><b>Agent PC actif</b> (${esc(jeu)}). Tes matchs sont enregistrés même quand cette page est fermée : ils arrivent ici dès que tu l'ouvres.</div><button class="btn" id="syncBtn">↻ Récupérer maintenant</button>
-      ${agent.version<4?`<div style="flex-basis:100%;font-size:13px;color:#ECD198">⬆️ <b>Nouvelle version de l'agent : le suivi en direct</b>. Score, chrono, terrain avec les joueurs, fil du match et grande animation à chaque but, visibles par tout le monde depuis le site. Ouvre PowerShell, colle la commande, puis Entrée.</div><button class="btn share" id="copyCmd">📋 Copier la commande de mise à jour</button>`:agent.partage?`<div style="flex-basis:100%;font-size:13px;color:var(--ok)">📡 Direct partagé : pendant tes matchs, tout le monde peut les suivre ici.</div>`:CLOUD?"":`<div style="flex-basis:100%;font-size:13px">Pour partager le direct avec les autres, ouvre cette page une fois depuis ton espace.</div>`}</div>`;
+      ${alerteReglage()}${agent.version<5?`<div style="flex-basis:100%;font-size:13px;color:#ECD198">⬆️ <b>Nouvelle version de l'agent.</b> Il répare tout seul le réglage que les mises à jour de Rocket League coupent (plus de matchs perdus)${agent.version<4?", et tout le monde peut suivre tes matchs en direct depuis le site":""}. Ouvre PowerShell, colle la commande, puis Entrée.</div><button class="btn share" id="copyCmd">📋 Copier la commande de mise à jour</button>`:agent.partage?`<div style="flex-basis:100%;font-size:13px;color:var(--ok)">📡 Direct partagé : pendant tes matchs, tout le monde peut les suivre ici.</div>`:CLOUD?"":`<div style="flex-basis:100%;font-size:13px">Pour partager le direct avec les autres, ouvre cette page une fois depuis ton espace.</div>`}</div>`;
     $("syncBtn").onclick=()=>syncAgent(true);
     if($("copyCmd"))$("copyCmd").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(AGENT_CMD):Promise.reject()).then(()=>toast("✅ Commande copiée : colle-la dans PowerShell")).catch(()=>prompt("Copie cette commande :",AGENT_CMD));};
   }else{
@@ -1881,7 +1887,7 @@ function renderLive(){
   live.built=false;
   const msg={off:agent.ok?`Tes matchs sont déjà enregistrés par l'agent PC. Le direct est un bonus : il affiche le score, le chrono et les buteurs en temps réel quand cette page est ouverte pendant le match.`:`Le score s'enregistre tout seul à la fin de chaque match, sans rien saisir. Il faut jouer sur PC avec cette page ouverte dans le navigateur (ou installer l'agent PC juste en dessous), et avoir activé une seule fois l'API Stats dans les fichiers du jeu. Clique sur « Activer le direct ».`,
     connecting:"Connexion à Rocket League sur ce PC…",
-    retry:`Rocket League ne répond pas. Vérifie que le jeu est lancé et que <b>WebPort=49124</b> est bien réglé dans le fichier TAStatsAPI.ini (puis relance le jeu). Si le navigateur te demande d'autoriser l'accès au réseau local, accepte.${window.self!==window.top?" Si ça bloque encore, ouvre la page en <b>plein onglet</b> (bouton ↗ en haut à droite).":""}`,
+    retry:`Rocket League ne répond pas. ${agent.relancer?"<b>Ferme et relance le jeu</b> : son réglage vient d'être réparé.":"Vérifie que le jeu est lancé et que <b>PacketSendRate=10</b> et <b>WebPort=49124</b> sont bien réglés dans TAGame\\Config\\DefaultStatsAPI.ini (une mise à jour du jeu peut les remettre à zéro), puis relance le jeu."} Si le navigateur te demande d'autoriser l'accès au réseau local, accepte.${window.self!==window.top?" Si ça bloque encore, ouvre la page en <b>plein onglet</b> (bouton ↗ en haut à droite).":""}`,
     waiting:"Connecté au jeu ✔ Lance la partie privée : le tableau de score s'affichera ici en direct."}[live.status];
   box.innerHTML=`<div class="lempty">${live.status==="off"?heroSVG(true):""}<div>${msg}</div></div>`;
 }

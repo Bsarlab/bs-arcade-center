@@ -9,6 +9,8 @@
 #     position de la balle et des joueurs à chaque contact, buts, arrêts, démos.
 #     Servi sur http://localhost:49125/direct et, si la page Kickoff de ton espace
 #     a donné sa clé, envoyé à ton API pour que tout le monde suive le match.
+#  5. (version 5) Une mise à jour du jeu remet souvent PacketSendRate à 0 (plus aucun match reçu) :
+#     l'agent le remet à 10 tout seul et signale quand il faut relancer le jeu.
 #  État de l'agent : ouvrir http://localhost:49125/etat dans le navigateur.
 # =====================================================================
 $ErrorActionPreference = 'Continue'
@@ -238,7 +240,7 @@ function Traiter([string]$texte) {
 # --- Petit serveur HTTP local pour la page Kickoff
 $serveur = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $PortAgent)
 try { $serveur.Start() } catch { Log "Port $PortAgent déjà utilisé : $_"; exit }
-Log 'Agent démarré (version 4)'
+Log 'Agent démarré (version 5)'
 
 function LireFichier([string]$chemin, [string]$defaut) {
   if (Test-Path $chemin) { try { return [System.IO.File]::ReadAllText($chemin, $Utf8) } catch {} }
@@ -295,8 +297,9 @@ function Repondre {
     elseif ($chemin.StartsWith('/sauvegarde')) { $corps = LireFichier $FichierSauvegarde '{}' }
     elseif ($chemin.StartsWith('/rangs')) { $corps = LireFichier $FichierRangs '{}' }
     elseif ($chemin.StartsWith('/etat') -or $chemin -eq '/') {
-      $corps = ConvertTo-Json -Compress -InputObject ([ordered]@{ agent = 'kickoff-du-midi'; version = 4; jeu = $script:Jeu; canal = $script:Canal
-        matchs = $Historique.Count; derniereErreur = $script:DerniereErreur; dossier = $Dossier; direct = $true; partage = [bool]$script:Cle; envoi = $script:EtatEnvoi })
+      $corps = ConvertTo-Json -Compress -InputObject ([ordered]@{ agent = 'kickoff-du-midi'; version = 5; jeu = $script:Jeu; canal = $script:Canal
+        matchs = $Historique.Count; derniereErreur = $script:DerniereErreur; dossier = $Dossier; direct = $true; partage = [bool]$script:Cle; envoi = $script:EtatEnvoi
+        reglage = $script:Reglage; relancer = [bool]$script:Relancer })
     }
     else { $statut = '404 Not Found'; $corps = '{}' }
     $octets = $Utf8.GetBytes($corps)
@@ -340,7 +343,7 @@ function Connecter {
       $c.EndConnect($ar)
       if ($c.Connected) {
         $script:jeuTcp = $c; $script:fluxJeu = $c.GetStream(); $decoupe.Reset(); $script:decodeur = $Utf8.GetDecoder()
-        $script:Canal = 'tcp'; $script:Jeu = 'connecte'; $script:DerniereErreur = ''; Log "Connecté à Rocket League (TCP $PortTcp)"; return
+        $script:Canal = 'tcp'; $script:Jeu = 'connecte'; $script:Relancer = $false; $script:DerniereErreur = ''; Log "Connecté à Rocket League (TCP $PortTcp)"; return
       }
     } else { $erreurs += "TCP $PortTcp : pas de réponse" }
   } catch { $erreurs += "TCP $PortTcp : " + (Message $_) }
@@ -352,7 +355,7 @@ function Connecter {
     $t = $w.ConnectAsync([Uri]"ws://127.0.0.1:$PortJeu", $aucun)
     if ($t.Wait(3000) -and $w.State -eq [System.Net.WebSockets.WebSocketState]::Open) {
       $script:ws = $w; $script:reception = $null; [void]$morceau.Clear()
-      $script:Canal = 'websocket'; $script:Jeu = 'connecte'; $script:DerniereErreur = ''; Log "Connecté à Rocket League (WebSocket $PortJeu)"; return
+      $script:Canal = 'websocket'; $script:Jeu = 'connecte'; $script:Relancer = $false; $script:DerniereErreur = ''; Log "Connecté à Rocket League (WebSocket $PortJeu)"; return
     }
     $erreurs += "WebSocket $PortJeu : état " + $w.State
   } catch { $erreurs += "WebSocket $PortJeu : " + (Message $_) }
@@ -389,12 +392,80 @@ function EnvoyerDirect {
   $script:DernierEnvoi = [DateTime]::Now; $script:Change = $false; $script:ButImmediat = $false
 }
 
+# --- Réglage du jeu : l'API Stats est coupée si PacketSendRate vaut 0
+$script:Reglage = 'inconnu'   # ok, repare, bloque (écriture refusée) ou inconnu (fichier introuvable)
+$script:Relancer = $false     # le jeu tourne avec un réglage lu avant la réparation
+$script:ProchainReglage = [DateTime]::MinValue
+
+function CorrigerReglage([string]$texte) {
+  # Renvoie le texte corrigé, ou $null s'il n'y a rien à changer
+  $ligne = [regex]::Match($texte, '(?im)^([ \t]*PacketSendRate[ \t]*=[ \t]*)([^\r\n;]*)')
+  if ($ligne.Success) {
+    $valeur = 0
+    if ([int]::TryParse($ligne.Groups[2].Value.Trim(), [ref]$valeur) -and $valeur -gt 0) { return $null }
+    $debut = $ligne.Groups[2].Index
+    return $texte.Substring(0, $debut) + '10' + $texte.Substring($debut + $ligne.Groups[2].Length)
+  }
+  $section = [regex]::Match($texte, '(?im)^[ \t]*\[TAGame\.MatchStatsExporter_TA\][ \t]*')
+  if (-not $section.Success) { return $null }
+  $fin = $section.Index + $section.Length
+  return $texte.Substring(0, $fin) + "`r`nPacketSendRate=10" + $texte.Substring($fin)
+}
+
+function DossiersReglage([string]$exe) {
+  $racines = @()
+  if ($exe) { $racines += (Split-Path (Split-Path (Split-Path $exe))) }   # ...\Binaries\Win64\RocketLeague.exe
+  if ($env:ProgramData) {
+    $manifestes = Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests'
+    foreach ($f in @(Get-ChildItem -Path $manifestes -Filter '*.item' -ErrorAction SilentlyContinue)) {
+      try { $i = [System.IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json
+        if ([string]$i.DisplayName -like 'Rocket League*' -and $i.InstallLocation) { $racines += [string]$i.InstallLocation } } catch {}
+    }
+  }
+  $racines += 'C:\Program Files\Epic Games\rocketleague'
+  $racines += 'C:\Program Files (x86)\Steam\steamapps\common\rocketleague'
+  return @($racines | ForEach-Object { $_.TrimEnd('\', '/') + '\TAGame\Config' } | Select-Object -Unique)
+}
+
+function VerifierReglage {
+  $script:ProchainReglage = [DateTime]::Now.AddSeconds(30)
+  try {
+    $proc = Get-CimInstance Win32_Process -Filter "Name='RocketLeague.exe'" -ErrorAction SilentlyContinue | Select-Object -First 1
+    $exe = ''; if ($proc) { $exe = [string]$proc.ExecutablePath }
+    $etat = 'inconnu'; $modifie = [DateTime]::MinValue
+    foreach ($dossierJeu in @(DossiersReglage $exe)) {
+      foreach ($nom in @('TAStatsAPI.ini', 'DefaultStatsAPI.ini')) {
+        $ini = Join-Path $dossierJeu $nom
+        if (-not (Test-Path -LiteralPath $ini)) { continue }
+        if ($etat -eq 'inconnu') { $etat = 'ok' }
+        $corrige = CorrigerReglage ([System.IO.File]::ReadAllText($ini))
+        if ($null -ne $corrige) {
+          try {
+            [System.IO.File]::WriteAllText($ini, $corrige, $Utf8)
+            $etat = 'repare'; Log "Réglage du jeu réparé (PacketSendRate=10) : $ini"
+          } catch {
+            if ($script:Reglage -ne 'bloque') { Log "Réglage du jeu à 0, écriture refusée : $ini ($_)" }
+            $etat = 'bloque'; break
+          }
+        }
+        $date = (Get-Item -LiteralPath $ini).LastWriteTime
+        if ($date -gt $modifie) { $modifie = $date }
+      }
+      if ($etat -ne 'inconnu') { break }
+    }
+    $script:Reglage = $etat
+    # Le jeu ne lit ce fichier qu'à son démarrage
+    $script:Relancer = [bool]($proc -and $etat -ne 'inconnu' -and $etat -ne 'bloque' -and $proc.CreationDate -lt $modifie)
+  } catch { Log "Vérification du réglage impossible : $_" }
+}
+
 # --- Boucle principale
 while ($true) {
   if ($serveur.Pending()) { Repondre; continue }
   EnvoyerDirect
 
   if ($null -eq $jeuTcp -and $null -eq $ws) {
+    if ([DateTime]::Now -ge $script:ProchainReglage) { VerifierReglage }
     if ([DateTime]::Now -ge $prochainEssai) { $prochainEssai = [DateTime]::Now.AddSeconds(10); Connecter }
     Start-Sleep -Milliseconds 150
     continue
