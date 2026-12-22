@@ -123,6 +123,9 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 - langue.js : un texte déjà traduit n’est plus retraduit (« code » devenait « co of » à cause du motif « de § »). Après toute modif des dictionnaires : monter `?v=` et vérifier que chaque valeur anglaise ressort inchangée.
 
 ## Kickoff du midi (espace/kickoff.html + espace/kickoff-agent.ps1)
+0. **[2026-12-22] Deux pages : kickoff.js + kickoff.css (`#/kickoff`, publique, lecture seule : classement et cartes) et espace/kickoff.html (réglages, clé de l'espace obligatoire, sinon renvoi vers la page publique)**
+   À faire plutôt : si une règle de calcul des notes ou du classement change dans espace/kickoff.html, la reporter dans kickoff.js. L'API `/public/kickoff` ne renvoie que les champs affichés.
+   Agent v6 : les autres sites sont refusés, `/sauvegarde` demande l'en-tête `X-Kickoff-Cle`, une clé n'est gardée que si l'API la reconnaît.
 1. **[2026-12-21] « Jeu introuvable » alors que l'agent tourne = une mise à jour de Rocket League a remis `PacketSendRate=0`**
    À faire plutôt : vérifier `<jeu>\TAGame\Config\DefaultStatsAPI.ini` puis relancer le jeu ; l'agent v5 le répare seul (`reglage` et `relancer` dans /etat).
 2. **[2026-12-21] Le zip contient une copie de kickoff-agent.ps1**

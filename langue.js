@@ -120,5 +120,5 @@
     if (C) ["fillText", "strokeText", "measureText"].forEach(function (n) { var f = C.prototype[n]; C.prototype[n] = function (t) { arguments[0] = TR(String(t)); return f.apply(this, arguments); }; });
   });
   var base = script.src.replace(/langue\.js.*$/, "");
-  (dicos || "langue-en.js?v=4").split(" ").forEach(function (u) { document.write('<script src="' + base + u + '"><\/script>'); });
+  (dicos || "langue-en.js?v=5").split(" ").forEach(function (u) { document.write('<script src="' + base + u + '"><\/script>'); });
 })();

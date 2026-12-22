@@ -14,6 +14,11 @@
       "Passer en mode sombre": "Switch to dark mode", "Passer en mode nuit": "Switch to dark mode", "Passer en mode jour": "Switch to light mode", "Rechercher (raccourci : /)": "Search (shortcut: /)", "Rechercher": "Search", "Recherche": "Search",
       "Ouvrir le menu": "Open menu", "Fermer le menu": "Close menu", "Échap": "Esc", "Revoir l'intro de la borne": "Replay the arcade intro", "Pages": "Pages", "Ouvrir": "Open", "Fermer": "Close", "Voir": "View",
       "Missions, carte, secrets : ne rien rater": "Missions, map, secrets: don't miss a thing",
+      // ---------- Kickoff du midi ----------
+      "Rocket League entre collègues": "Rocket League with colleagues", "Classement et cartes des joueurs": "Leaderboard and player cards", "matchs joués": "matches played", "Dernier match :": "Last match:",
+      "Les cartes": "The cards", "Touche une carte pour la retourner.": "Tap a card to flip it.", "gagné": "won", "perdu, sur les 5 derniers matchs": "lost, over the last 5 matches",
+      "Aucun match pour l'instant. Le classement se remplira dès la première partie.": "No matches yet. The leaderboard fills up after the first game.", "Le classement ne répond pas pour l'instant.": "The leaderboard isn't responding right now.",
+      "Matchs": "Matches", "victoires": "wins", "victoire": "win", "Buts": "Goals", "Passes": "Assists", "Arrêts": "Saves", "Démolitions": "Demolitions", "Chargement du classement": "Loading leaderboard",
       // ---------- Accueil ----------
       "Des jeux faits maison,": "Homemade games,", "à lancer en un clic.": "just one click away.",
       "Ici, pas de pièce à glisser dans la fente : tu choisis une borne, tu joues tout de suite, et tu envoies le lien à tes potes pour les défier.": "No coins needed here: pick a cabinet, play right away, and send the link to your friends to challenge them.",
@@ -130,6 +135,10 @@
     },
     // Chaque motif : [expression, anglais] ; une fonction reçoit TR puis les morceaux capturés
     motifs: [
+      [/^(\d+) % sur (\d+) matchs?$/, function (t, p, n) { return p + "% of " + n + (n > 1 ? " matches" : " match"); }], [/^sur (\d+) matchs?$/, function (t, n) { return "of " + n + (n > 1 ? " matches" : " match"); }], [/^Carte de (.+), note (\d+)\. Retourner la carte\.$/, "$1's card, rating $2. Flip the card."],
+      [/^(\d+) victoires sur les (\d+) derniers matchs$/, "$1 wins in the last $2 matches"],
+      [/^(Buteur|Meneur|Gardien|Démolisseur|Gagneur|Homme du match)$/, function (t, r) { return { "Buteur": "Scorer", "Meneur": "Playmaker", "Gardien": "Keeper", "Démolisseur": "Demolisher", "Gagneur": "Winner", "Homme du match": "Man of the match" }[r]; }],
+      [/^(Argent|Or|Platine|Diamant) (I{1,3})$/, function (t, r, d) { return { "Argent": "Silver", "Or": "Gold", "Platine": "Platinum", "Diamant": "Diamond" }[r] + " " + d; }],
       [/^(\d+) jeux?$/, function (t, n) { return n + " game" + s(n); }],
       [/^(Ends in |Fin dans )?(\d+) j( \d+ h)?$/, function (t, a, n, r) { return (a ? "Ends in " : "") + n + " d" + (r || ""); }],
       [/^(\d+)(?:er|e)$/, function (t, n) { return rang(n); }],

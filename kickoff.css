@@ -1,0 +1,90 @@
+/* Kickoff du midi, page publique (#/kickoff) : podium, classement, cartes. Jetons de site.css. */
+.kk { padding-bottom: clamp(64px, 8vw, 112px); --ecu: polygon(50% 0, 100% 9%, 100% 80%, 50% 100%, 0 80%, 0 9%); }
+:where(.kk) ol { list-style: none; margin: 0; padding: 0; }
+.kk-entete { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; padding: clamp(32px, 5vw, 60px) 0 28px; }
+.kk-entete h1 { font-size: clamp(40px, 6vw, 68px); margin: 0; }
+.kk-infos { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 8px; color: var(--doux); font-size: 15px; }
+.kk-infos b { color: var(--encre); }
+
+/* ---------- Podium ---------- */
+.kk-podium { position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(3, minmax(0, 190px)); justify-content: center; align-items: end; gap: clamp(8px, 2vw, 24px);
+  padding: clamp(28px, 4vw, 48px) clamp(12px, 3vw, 32px) 0; border-radius: var(--r-l) var(--r-l) 0 0; color: #F1F5EE; background: radial-gradient(90% 80% at 50% 0, #2C5B4C, transparent 70%), linear-gradient(#1D4237, #0F2A22); }
+.kk-podium:last-of-type { border-radius: var(--r-l); }
+.kk-pelouse { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kk-marche { position: relative; display: grid; justify-items: center; text-align: center; min-width: 0; }
+.kk-marche.m1 { order: 2; --metal: #E9C46A; --h: 196px; --d: .3s; } .kk-marche.m2 { order: 1; --metal: #D3DAD9; --h: 160px; --d: .15s; } .kk-marche.m3 { order: 3; --metal: #D49A6A; --h: 136px; --d: 0s; }
+.kk-portrait { display: block; width: var(--p, 48px); aspect-ratio: 1 / 1.12; clip-path: var(--ecu); background: var(--metal, var(--clair)); padding: var(--bord, 2px); flex: none; }
+.kk-portrait > span { display: grid; place-items: center; width: 100%; height: 100%; clip-path: var(--ecu); overflow: hidden; background: var(--surface); color: var(--doux); }
+.kk-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kk-portrait b { font: 600 calc(var(--p, 48px) * .34)/1 var(--f-corps); }
+.kk-marche .kk-portrait { --p: clamp(76px, 11vw, 112px); --bord: 4px; }
+.kk-marche .kk-portrait > span { background: #24493E; color: #F1F5EE; }
+.kk-marche.m1 .kk-portrait { --p: clamp(96px, 15vw, 150px); --bord: 5px; }
+.kk-nom { max-width: 100%; margin-top: 12px; font-size: clamp(13px, 1.7vw, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-taux { font: 500 clamp(24px, 4vw, 40px)/1.15 var(--f-titres); color: var(--metal); letter-spacing: -.02em; } .kk-taux b { font-weight: 500; } .kk-taux small { font: 600 14px/1 var(--f-corps); letter-spacing: 0; }
+.kk-bloc { width: 100%; height: var(--h); margin-top: 12px; padding-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 6px 6px 0 0; border-top: 4px solid var(--metal);
+  background: linear-gradient(rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)); }
+.kk-place { font: 500 clamp(40px, 6vw, 62px)/.95 var(--f-titres); }
+.kk-vict { font-size: 14px; font-weight: 600; }
+.kk-forme { display: inline-flex; gap: 4px; vertical-align: middle; }
+.kk-forme i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--clair); }
+.kk-forme i.g { background: var(--principal); box-shadow: none; }
+.kk-podium .kk-forme i { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .38); } .kk-podium .kk-forme i.g { background: #9FDCC1; box-shadow: none; }
+
+/* ---------- Suite du classement ---------- */
+.kk-suite { background: var(--carte); border-radius: 0 0 var(--r-l) var(--r-l); box-shadow: var(--ombre), inset 0 0 0 1px var(--trait); }
+.kk-ligne { display: grid; grid-template-columns: 32px 48px minmax(140px, 1.1fr) minmax(80px, 1.6fr) 104px 128px 66px; align-items: center; gap: 16px; padding: 12px clamp(14px, 2.4vw, 28px); }
+.kk-ligne + .kk-ligne { border-top: 1px solid var(--trait); }
+.kk-pos { font: 500 26px/1 var(--f-titres); color: var(--pale); text-align: center; }
+.kk-qui { min-width: 0; display: grid; } .kk-qui b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-qui small { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--pale); }
+.kk-barre { height: 8px; border-radius: 9px; background: var(--surface); overflow: hidden; } .kk-barre i { display: block; height: 100%; width: var(--v); border-radius: inherit; background: var(--principal); }
+.kk-pc { text-align: right; white-space: nowrap; } .kk-pc b { font: 500 26px/1 var(--f-titres); } .kk-pc small { font-size: 13px; color: var(--doux); } .kk-vm { font-size: 14px; color: var(--doux); white-space: nowrap; }
+.kk-legende { margin: 14px 4px 0; font-size: 13px; color: var(--doux); } .kk-legende .kk-forme + .kk-forme, .kk-legende .kk-forme:nth-of-type(2) { margin-left: 8px; }
+.kk-rang { width: 18px; height: 18px; flex: none; } .kk-rang path { fill: color-mix(in srgb, var(--r) 22%, transparent); stroke: var(--r); stroke-width: 1.8; stroke-linejoin: round; } .kk-rang .chev { fill: none; stroke-linecap: round; }
+
+/* ---------- Cartes ---------- */
+.kk-joueurs { margin-top: clamp(56px, 7vw, 88px); }
+.kk-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; margin-bottom: 28px; } .kk-titre h2, .kk-titre p { margin: 0; } .kk-titre p { color: var(--doux); }
+.kk-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 44%), 1fr)); gap: clamp(20px, 3vw, 36px) clamp(12px, 2.4vw, 28px); }
+.kk-carte { --a: #C98B5B; --b: #6B3F22; --or: #F3C58F; --txt: #26140A; container-type: inline-size; position: relative; width: 100%; aspect-ratio: 3 / 4.3; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; cursor: pointer; perspective: 900px; -webkit-tap-highlight-color: transparent; }
+.kk-carte.argent { --a: #AEB7BF; --b: #707B86; --or: #F4F7FA; --txt: #171C22; } .kk-carte.or { --a: #DDB048; --b: #A5781E; --or: #FFF1BD; --txt: #2B1D02; }
+.kk-carte.platine { --a: #55C6D1; --b: #1F8794; --or: #DDFBFF; --txt: #04232A; } .kk-carte.diamant { --a: #2F62C9; --b: #0E2560; --or: #6F9BEF; --txt: #F2F6FF; }
+.kk-carte.champion { --a: #7336BD; --b: #2C0F54; --or: #A673E6; --txt: #FBF4FF; } .kk-carte.gc { --a: #B92237; --b: #460914; --or: #E0596C; --txt: #FFF5F6; }
+.kk-carte.ssl { --a: #DDE1F5; --b: #A9B1DC; --or: #FFF; --txt: #1B1733; } .kk-carte.icone { --a: #2C2275; --b: #0D0B26; --or: #C9A95C; --txt: #FBF3D6; }
+.kk-carte::before { content: ""; position: absolute; inset: 12% 8% -1%; border-radius: 40%; background: var(--b); filter: blur(22px); opacity: .34; transition: opacity .3s; }
+.kk-tour, .kk-face { position: absolute; inset: 0; display: block; }
+.kk-tour { transform-style: preserve-3d; transition: transform .65s cubic-bezier(.3, 1.2, .4, 1); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.kk-carte[style] .kk-tour { transition-duration: .18s; } .kk-carte[aria-pressed="true"] .kk-tour { transform: rotateY(180deg); transition-duration: .65s; }
+.kk-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; clip-path: polygon(50% 0, 100% 5%, 100% 88%, 50% 100%, 0 88%, 0 5%); padding: 11cqw 9cqw 0;
+  background: radial-gradient(110% 60% at var(--mx, 50%) 0, rgba(255, 255, 255, .34), transparent 60%), repeating-linear-gradient(118deg, transparent 0 9cqw, rgba(255, 255, 255, .05) 9cqw 18cqw), linear-gradient(165deg, var(--or), var(--a) 34%, var(--b)); }
+.kk-face.dos { transform: rotateY(180deg); padding-top: 13cqw; }
+.kk-tete { position: relative; z-index: 1; display: grid; justify-items: center; width: 24cqw; gap: 1cqw; }
+.kk-tete b { font: 600 21cqw/.9 var(--f-titres); letter-spacing: -.04em; } .kk-tete i { font: 800 7cqw/1.2 var(--f-corps); }
+.kk-tete .kk-rang { width: 13cqw; height: 13cqw; } .kk-carte .kk-rang path { stroke: currentColor; fill: rgba(255, 255, 255, .14); } .kk-carte .kk-rang .chev { fill: none; }
+.kk-photo { position: absolute; top: 9cqw; right: 6cqw; width: 62cqw; height: 72cqw; display: grid; place-items: center; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
+.kk-photo img { width: 100%; height: 100%; object-fit: cover; clip-path: polygon(16% 0, 100% 4%, 100% 100%, 0 100%); } .kk-photo b { font: 500 30cqw/1 var(--f-titres); opacity: .45; }
+.kk-cnom { display: block; text-align: center; font: 600 10.5cqw/1.2 var(--f-titres); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avant .kk-cnom { position: absolute; left: 8cqw; right: 8cqw; top: 81cqw; padding-bottom: 2cqw; border-bottom: 1px solid color-mix(in srgb, currentColor 32%, transparent); }
+.kk-notes { position: absolute; left: 8cqw; right: 8cqw; top: 98cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqw 2cqw; }
+.kk-notes span { display: flex; justify-content: center; align-items: baseline; gap: 1.6cqw; } .kk-notes b { font: 700 9.6cqw/1.2 var(--f-corps); font-variant-numeric: tabular-nums; } .kk-notes i { font: 700 5.6cqw/1 var(--f-corps); opacity: .9; }
+.kk-dosrole { display: block; text-align: center; font-size: max(12px, 5.6cqw); font-weight: 600; margin-bottom: 3cqw; }
+.kk-totaux { display: grid; } .kk-totaux span { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1cqw 2cqw; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.kk-totaux i { font: 500 max(11.5px, 6cqw)/1.25 var(--f-corps); } .kk-totaux b { font: 700 max(12px, 7cqw)/1.2 var(--f-corps); }
+
+/* Lignes d'outils du menu : la phrase passe sous le nom */
+.menu-liens .menu-outil small { display: block; padding: 0; margin-top: 2px; background: none; color: var(--doux); font-weight: 500; }
+/* ---------- États ---------- */
+.kk-vide { padding: 56px 24px; text-align: center; background: var(--carte); border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--trait); color: var(--doux); }
+.kk-attente { height: 420px; border-radius: var(--r-l); background: linear-gradient(100deg, var(--surface) 30%, var(--carte) 50%, var(--surface) 70%) 0 0 / 300% 100%; animation: kkAttente 1.6s linear infinite; }
+@keyframes kkAttente { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .kk-bloc { transform-origin: 50% 100%; animation: kkMonte .7s var(--d) cubic-bezier(.2, .9, .2, 1) both; } .kk-marche .kk-portrait { animation: kkPose .6s calc(var(--d) + .25s) var(--ease-ressort) both; } .kk-barre i { animation: kkBarre .9s .3s var(--ease) both; }
+  @keyframes kkMonte { from { transform: translateY(100%); } } @keyframes kkPose { from { transform: translateY(40px) scale(.7); opacity: 0; } } @keyframes kkBarre { from { width: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .kk-tour { transition: none !important; } .kk-attente { animation: none; } }
+@media (max-width: 760px) {
+  .kk-ligne { grid-template-columns: 24px 44px minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px; } .kk-ligne .kk-portrait { --p: 44px; grid-row: 1 / 3; } .kk-pos { grid-row: 1 / 3; font-size: 22px; }
+  .kk-barre { display: none; } .kk-pc b { font-size: 22px; } .kk-ligne > .kk-forme { grid-column: 4; grid-row: 2; justify-self: end; } .kk-vm { grid-column: 3; grid-row: 2; font-size: 13px; }
+  .kk-marche.m1 { --h: 150px; } .kk-marche.m2 { --h: 124px; } .kk-marche.m3 { --h: 106px; } .kk-vict .kk-sur { display: none; } .kk-vict { font-size: 13px; }
+}

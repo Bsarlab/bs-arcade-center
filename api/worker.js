@@ -602,13 +602,16 @@ async function routesPubliques(request, env, parts) {
     rep.headers.set("Cache-Control", "no-store");
     return rep;
   }
-  // Kickoff du midi : tout ce qui concerne les joueurs (fiches, photos, matchs, tournoi) est visible par tous les visiteurs, en lecture seule
+  // Kickoff du midi : le classement et les cartes des joueurs, en lecture seule (rien d'autre ne sort)
   if (parts[1] === "kickoff" && request.method === "GET") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS sauvegardes (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj INTEGER NOT NULL)").run();
     const r = await env.DB.prepare("SELECT valeur, maj FROM sauvegardes WHERE cle = 'kickoff'").first();
     if (!r) return json({ maj: 0, valeur: null });
-    const v = JSON.parse(r.valeur), pub = {};
-    for (const k of ["players", "matches", "tournoi", "colorMode", "supprimes", "t"]) if (v[k] !== undefined) pub[k] = v[k];
+    const v = JSON.parse(r.valeur), garder = (o, cles) => Object.fromEntries(cles.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+    const pub = {
+      players: (v.players || []).map((p) => garder(p, ["id", "name", "rank", "photo", "fut"])),
+      matches: (v.matches || []).map((m) => garder(m, ["id", "t", "blue", "orange", "sb", "so", "goals", "stats", "mvp"])),
+    };
     const rep = json({ maj: r.maj, valeur: pub });
     rep.headers.set("Cache-Control", "public, max-age=20");
     return rep;
@@ -1193,7 +1196,7 @@ async function traiter(request, env) {
     }
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "35", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "36", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

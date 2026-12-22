@@ -11,6 +11,8 @@
 #     a donné sa clé, envoyé à ton API pour que tout le monde suive le match.
 #  5. (version 5) Une mise à jour du jeu remet souvent PacketSendRate à 0 (plus aucun match reçu) :
 #     l'agent le remet à 10 tout seul et signale quand il faut relancer le jeu.
+#  6. (version 6) Seul Baptiste peut modifier : les autres sites sont refusés, la sauvegarde demande
+#     la clé de son espace, et une clé n'est acceptée qu'après vérification auprès de l'API.
 #  État de l'agent : ouvrir http://localhost:49125/etat dans le navigateur.
 # =====================================================================
 $ErrorActionPreference = 'Continue'
@@ -30,6 +32,7 @@ $FichierSauvegarde = Join-Path $Dossier 'sauvegarde.json'   # copie de la page K
 $FichierRangs = Join-Path $Dossier 'rangs.json'             # ranks vérifiés sur RL Tracker
 $FichierConfig = Join-Path $Dossier 'config.json'           # clé de l'espace (donnée par la page Kickoff), jamais dans ce script
 $ApiDirect = 'https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/kickoff/direct'
+$ApiMoi = 'https://baptsrlbt-api.sarrelaboutbaptiste.workers.dev/moi'   # répond 200 seulement avec la bonne clé
 $OriginesOk = @('https://baptsrlbt.fr', 'https://www.baptsrlbt.fr', 'https://bsarlab.github.io')
 $Journal = Join-Path $Dossier 'agent.log'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -240,11 +243,21 @@ function Traiter([string]$texte) {
 # --- Petit serveur HTTP local pour la page Kickoff
 $serveur = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $PortAgent)
 try { $serveur.Start() } catch { Log "Port $PortAgent déjà utilisé : $_"; exit }
-Log 'Agent démarré (version 5)'
+Log 'Agent démarré (version 6)'
 
 function LireFichier([string]$chemin, [string]$defaut) {
   if (Test-Path $chemin) { try { return [System.IO.File]::ReadAllText($chemin, $Utf8) } catch {} }
   return $defaut
+}
+
+# Une clé n'est gardée que si l'API la reconnaît
+function CleValide([string]$cle) {
+  try {
+    $h = New-Object System.Net.Http.HttpClient; $h.Timeout = [TimeSpan]::FromSeconds(6)
+    $q = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Get, $ApiMoi)
+    $q.Headers.TryAddWithoutValidation('Authorization', 'Bearer ' + $cle) | Out-Null
+    return [bool]$h.SendAsync($q).Result.IsSuccessStatusCode
+  } catch { return $false }
 }
 
 function Repondre {
@@ -254,18 +267,25 @@ function Repondre {
     $flux = $client.GetStream()
     $lecteur = New-Object System.IO.StreamReader($flux, [System.Text.Encoding]::UTF8, $false, 65536, $true)
     $premiere = $lecteur.ReadLine()
-    $longueur = 0; $origine = ''
+    $longueur = 0; $origine = ''; $hote = ''; $cleRecue = ''
 
     while ($true) {
       $l = $lecteur.ReadLine(); if ($null -eq $l -or $l -eq '') { break }
       if ($l -match '^(?i)content-length:\s*(\d+)') { $longueur = [int]$Matches[1] }
       if ($l -match '^(?i)origin:\s*(.+)$') { $origine = $Matches[1].Trim() }
+      if ($l -match '^(?i)host:\s*(.+)$') { $hote = $Matches[1].Trim() }
+      if ($l -match '^(?i)x-kickoff-cle:\s*(.+)$') { $cleRecue = $Matches[1].Trim() }
     }
     if (-not $premiere) { return }
     $morceaux = $premiere.Split(' ')
     $methode = $morceaux[0]; $chemin = if ($morceaux.Length -gt 1) { $morceaux[1] } else { '/' }
     $statut = '200 OK'; $corps = ''
-    if ($methode -eq 'OPTIONS') { $statut = '204 No Content' }
+    $origineOk = $OriginesOk -contains $origine
+    $hoteOk = ($hote -eq "localhost:$PortAgent") -or ($hote -eq "127.0.0.1:$PortAgent")
+    $moi = [bool]$script:Cle -and ($cleRecue -ceq $script:Cle)
+    if (-not $hoteOk -or ($origine -ne '' -and -not $origineOk)) { $statut = '403 Forbidden'; $corps = '{"ok":false}' }
+    elseif ($methode -eq 'OPTIONS') { $statut = '204 No Content' }
+    elseif ($chemin.StartsWith('/sauvegarde') -and -not $moi) { $statut = '403 Forbidden'; $corps = '{"ok":false}' }
     elseif ($methode -eq 'POST' -and $chemin.StartsWith('/sauvegarde')) {
       # La page envoie sa sauvegarde en JSON (caractères ASCII uniquement)
       if ($longueur -le 0 -or $longueur -gt 30MB) { $statut = '400 Bad Request'; $corps = '{"ok":false}' }
@@ -286,7 +306,7 @@ function Repondre {
         $buf = New-Object char[] $longueur; $lu = 0
         while ($lu -lt $longueur) { $r = $lecteur.Read($buf, $lu, $longueur - $lu); if ($r -le 0) { break }; $lu += $r }
         try { $cfg = ([string]::new($buf, 0, $lu)) | ConvertFrom-Json } catch { $cfg = $null }
-        if ($cfg -and ([string]$cfg.cle) -match '^[\x21-\x7E]{16,300}$') {
+        if ($cfg -and ([string]$cfg.cle) -match '^[\x21-\x7E]{16,300}$' -and (CleValide ([string]$cfg.cle))) {
           [System.IO.File]::WriteAllText($FichierConfig, (ConvertTo-Json -Compress -InputObject ([ordered]@{ cle = [string]$cfg.cle })), $Utf8)
           $script:Cle = [string]$cfg.cle; $statut = '200 OK'; $corps = '{"ok":true}'; Log 'Clé de l''espace reçue : le direct sera partagé'
         }
@@ -297,14 +317,16 @@ function Repondre {
     elseif ($chemin.StartsWith('/sauvegarde')) { $corps = LireFichier $FichierSauvegarde '{}' }
     elseif ($chemin.StartsWith('/rangs')) { $corps = LireFichier $FichierRangs '{}' }
     elseif ($chemin.StartsWith('/etat') -or $chemin -eq '/') {
-      $corps = ConvertTo-Json -Compress -InputObject ([ordered]@{ agent = 'kickoff-du-midi'; version = 5; jeu = $script:Jeu; canal = $script:Canal
+      $corps = ConvertTo-Json -Compress -InputObject ([ordered]@{ agent = 'kickoff-du-midi'; version = 6; moi = $moi; jeu = $script:Jeu; canal = $script:Canal
         matchs = $Historique.Count; derniereErreur = $script:DerniereErreur; dossier = $Dossier; direct = $true; partage = [bool]$script:Cle; envoi = $script:EtatEnvoi
         reglage = $script:Reglage; relancer = [bool]$script:Relancer })
     }
     else { $statut = '404 Not Found'; $corps = '{}' }
     $octets = $Utf8.GetBytes($corps)
+    # Seules les pages du site peuvent lire les réponses
+    $partageAvec = $OriginesOk[0]; if ($origineOk) { $partageAvec = $origine }
     $entete = "HTTP/1.1 $statut`r`nContent-Type: application/json; charset=utf-8`r`nContent-Length: " + $octets.Length +
-      "`r`nAccess-Control-Allow-Origin: *`r`nAccess-Control-Allow-Methods: GET, POST, OPTIONS`r`nAccess-Control-Allow-Headers: *" +
+      "`r`nAccess-Control-Allow-Origin: $partageAvec`r`nVary: Origin`r`nAccess-Control-Allow-Methods: GET, POST, OPTIONS`r`nAccess-Control-Allow-Headers: Content-Type, X-Kickoff-Cle" +
       "`r`nAccess-Control-Allow-Private-Network: true`r`nCache-Control: no-store`r`nConnection: close`r`n`r`n"
     $e = [System.Text.Encoding]::ASCII.GetBytes($entete)
     $flux.Write($e, 0, $e.Length)

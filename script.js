@@ -989,6 +989,7 @@ function lireAdresse() {
   if (/[#&?/](access_token|error)=/.test(h) && PAGES.compte) return { page: "compte" };
   if (h === "#/amis" && PAGES.amis) return { page: "amis" };
   if (h === "#/gta6" && PAGES.gta6) return { page: "gta6" };
+  if (h === "#/kickoff" && PAGES.kickoff) return { page: "kickoff" };
   if (h.startsWith("#/")) return { page: "introuvable" };
   return null; // ancre interne (ex. #contenu) : on ne change pas de page
 }
@@ -1027,7 +1028,7 @@ function naviguer() {
     const source = a.page === "jeu" && derniereJaquette?.isConnected && derniereJaquette.dataset.jeuCible === a.id ? derniereJaquette : null;
     if (source) source.style.viewTransitionName = "jaquette";
     // Balayage entre les pages : vers la droite quand on « entre » (liste → fiche), vers la gauche quand on revient
-    const PROF = { accueil: 0, jeux: 1, classements: 1, "a-propos": 1, contact: 1, amis: 1, compte: 1, gta6: 1, jeu: 2, joueur: 2 };
+    const PROF = { accueil: 0, jeux: 1, classements: 1, "a-propos": 1, contact: 1, amis: 1, compte: 1, gta6: 1, kickoff: 1, jeu: 2, joueur: 2 };
     const h = document.documentElement;
     h.style.setProperty("--sens-page", (PROF[a.page] ?? 1) >= (PROF[pageActuelle] ?? 1) ? 1 : -1);
     h.classList.add("vt-page"); if (source) h.classList.add("vt-jaquette");
@@ -1061,7 +1062,7 @@ function afficherPage(page, id, sansEntree = false) {
   vue.innerHTML = PAGES[page](id);
   vue.classList.remove("entree"); if (!sansEntree) { void vue.offsetWidth; vue.classList.add("entree"); }
   const j = page === "jeu" ? trouverJeu(id) : null;
-  document.title = (j ? j.titre + " · " : page === "joueur" ? T("joueur_etiquette") + " · " : page === "amis" ? T("nav_amis") + " · " : NOMS_PAGES[page] && page !== "accueil" ? NOMS_PAGES[page] + " · " : "") + (donnees.site.nom || "");
+  document.title = (j ? j.titre + " · " : page === "joueur" ? T("joueur_etiquette") + " · " : page === "amis" ? T("nav_amis") + " · " : page === "kickoff" ? "Kickoff du midi · " : NOMS_PAGES[page] && page !== "accueil" ? NOMS_PAGES[page] + " · " : "") + (donnees.site.nom || "");
   majNav();
   if (page === "accueil") { initCarrousel(); initVitrine(); initDefiJour(); window.BS_PLATEFORME?.afficherActivite?.(); }
   if (page === "jeux") majListeJeux();
@@ -1136,6 +1137,7 @@ function afficherCommun() {
   const blocsMenu = blocsPerso().filter((b) => b.dansMenu && b.titre && htmlBloc(b));
   $("menuLiens").innerHTML = pages.map(([p, href], i) => `<li><a href="${href}" data-page="${p}"><span class="menu-num">0${i + 1}</span>${NOMS_PAGES[p]}${p === "jeux" && jeux.length ? `<small>${jeux.length}</small>` : ""}</a></li>`).join("")
     + blocsMenu.map((b, i) => `<li><a href="#bloc-${echapper(b.id)}"><span class="menu-num">0${pages.length + i + 1}</span>${echapper(b.titre.trim())}</a></li>`).join("")
+    + (PAGES.kickoff ? `<li class="menu-outil"><a href="#/kickoff" class="menu-gta" data-page="kickoff"><span class="menu-gta-logo" aria-hidden="true">K</span><span><b translate="no">Kickoff du midi</b><small>Classement et cartes des joueurs</small></span></a></li>` : "")
     + (PAGES.gta6 ? `<li class="menu-outil"><a href="#/gta6" class="menu-gta"><span class="menu-gta-logo" aria-hidden="true">VI</span><span><b>GTA6-100%</b><small>Missions, carte, secrets : ne rien rater</small></span></a></li>` : "");
   $("menuJeux").innerHTML = jeux.slice(0, 3).map((j) => `<a class="menu-jeu" href="#/jeu/${echapper(j.id)}" ${attrCouleur(j)}><span class="menu-jeu-image">${imageJeu(j)}</span><span><b>${echapper(j.titre)}</b><small>${echapper(majuscule(j.genre || T("jeu_genre_defaut")))}</small></span></a>`).join("");
   $("menuReseaux").innerHTML = liens.map(pastilleReseau).join("");
