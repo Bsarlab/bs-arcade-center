@@ -70,22 +70,23 @@ async function assistant(request, env) {
 // Seules ces pages peuvent appeler l'API depuis un navigateur (la clé reste obligatoire de toute façon).
 const ORIGINES = ["https://baptsrlbt.fr", "https://www.baptsrlbt.fr", "https://bsarlab.github.io"];
 const origineOk = (o) => !!o && (ORIGINES.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
-let origineDemande = "";
-function corsHeaders() {
+// L'origine est toujours lue sur la demande elle-même : une variable partagée se mélangeait entre deux appels simultanés.
+const origineDe = (request) => request.headers.get("Origin") || "";
+function corsHeaders(origine) {
   const h = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
-  if (origineOk(origineDemande)) h["Access-Control-Allow-Origin"] = origineDemande;
+  if (origineOk(origine)) h["Access-Control-Allow-Origin"] = origine;
   return h;
 }
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", ...corsHeaders() },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" },
   });
 }
 
@@ -504,7 +505,7 @@ async function preparerStats(env) {
 const limiteStats = new Map();
 const nettoie = (x, n) => String(x || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
 async function noterStat(request, env) {
-  if (!origineOk(origineDemande)) throw new Refus("Origine refusée", 403);
+  if (!origineOk(origineDe(request))) throw new Refus("Origine refusée", 403);
   const ua = request.headers.get("User-Agent") || "";
   if (/bot|crawl|spider|slurp|headless|preview|lighthouse|facebookexternalhit/i.test(ua)) return json({ ok: true });
   const t = await request.text(); if (t.length > 2000) throw new Refus("Trop long", 400);
@@ -577,7 +578,7 @@ async function routesPubliques(request, env, parts) {
   if (parts[1] === "partie" && parts[2] && request.method === "POST") {
     const jeu = parts[2];
     if (!/^[a-z0-9_-]{3,40}$/i.test(jeu)) throw new Refus("Jeu inconnu");
-    if (!origineOk(origineDemande)) throw new Refus("Origine refusée", 403);
+    if (!origineOk(origineDe(request))) throw new Refus("Origine refusée", 403);
     const ip = request.headers.get("CF-Connecting-IP") || "";
     const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + jeu));
     const cle = [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -598,7 +599,6 @@ async function routesPubliques(request, env, parts) {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS kickoff_direct (id INTEGER PRIMARY KEY, json TEXT NOT NULL, maj INTEGER NOT NULL)").run();
     const r = await env.DB.prepare("SELECT json, maj FROM kickoff_direct WHERE id = 1").first();
     const rep = new Response(JSON.stringify({ maj: r ? r.maj : 0, maintenant: Date.now(), direct: r ? JSON.parse(r.json) : null }), { headers: { "Content-Type": "application/json; charset=utf-8" } });
-    const o = json({}); for (const [k, v] of o.headers) if (k.toLowerCase().startsWith("access-control")) rep.headers.set(k, v);
     rep.headers.set("Cache-Control", "no-store");
     return rep;
   }
@@ -647,7 +647,7 @@ async function iaCourte(env, consigne, texte, max) {
   return "";
 }
 async function tickTockBoom(request, env, action) {
-  if (!origineOk(origineDemande)) throw new Refus("Origine refusée", 403);
+  if (!origineOk(origineDe(request))) throw new Refus("Origine refusée", 403);
   await quotaTtb(request, env);
   const c = await lireCorps(request);
   const sansAcc = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -1166,6 +1166,14 @@ const sujetOk = (f, t) => {
   for (let i = 0; i < a.length; i++) { if (a[i] === "#") return true; if (i >= b.length) return false; if (a[i] !== "+" && a[i] !== b[i]) return false; }
   return a.length === b.length;
 };
+// Un sujet s'écrit « jeu/CODE/… » : le jeu et le code doivent être écrits en entier, sinon n'importe qui écouterait toutes les salles.
+const salleDe = (t) => { const p = t.split("/"); return p.length >= 3 && p[0] && p[1] && !/[#+]/.test(p[0] + p[1]) ? p[0] + "/" + p[1] : ""; };
+// Une connexion reste dans la première salle qu'elle utilise.
+const dansSaSalle = (ws, a, t) => {
+  const s = salleDe(t); if (!s) return false;
+  if (!a.salle) { a.salle = s; ws.serializeAttachment(a); }
+  return a.salle === s;
+};
 export class Relais {
   constructor(ctx) {
     this.ctx = ctx; this.ret = null;
@@ -1203,14 +1211,14 @@ export class Relais {
     if (typeof brut !== "string" || brut.length > 900000) return;
     let m; try { m = JSON.parse(brut); } catch { return; }
     const a = ws.deserializeAttachment() || { subs: [], will: null };
-    if (m.o === "pub" && typeof m.t === "string" && m.t && m.t.length <= 200 && !/[#+]/.test(m.t)) await this.publier(m.t, typeof m.p === "string" ? m.p : "", !!m.r);
-    else if (m.o === "sub" && typeof m.t === "string" && m.t.length <= 200) {
+    if (m.o === "pub" && typeof m.t === "string" && m.t && m.t.length <= 200 && !/[#+]/.test(m.t) && dansSaSalle(ws, a, m.t)) await this.publier(m.t, typeof m.p === "string" ? m.p : "", !!m.r);
+    else if (m.o === "sub" && typeof m.t === "string" && m.t.length <= 200 && dansSaSalle(ws, a, m.t)) {
       if (!a.subs.includes(m.t) && a.subs.length < 60) { a.subs.push(m.t); ws.serializeAttachment(a); }
       await this.charger();
       for (const [t, v] of this.ret) if (sujetOk(m.t, t)) try { ws.send(JSON.stringify({ t, p: v.p, r: 1 })); } catch {}
     }
     else if (m.o === "unsub") { a.subs = a.subs.filter((x) => x !== m.t); ws.serializeAttachment(a); }
-    else if (m.o === "hello") { a.will = m.will && typeof m.will.t === "string" && m.will.t.length <= 200 ? { t: m.will.t, p: String(m.will.p ?? "").slice(0, 8000), r: !!m.will.r } : null; ws.serializeAttachment(a); }
+    else if (m.o === "hello") { a.will = m.will && typeof m.will.t === "string" && m.will.t.length <= 200 && dansSaSalle(ws, a, m.will.t) ? { t: m.will.t, p: String(m.will.p ?? "").slice(0, 8000), r: !!m.will.r } : null; ws.serializeAttachment(a); }
     else if (m.o === "bye") { a.will = null; ws.serializeAttachment(a); }
   }
   async webSocketClose(ws) {
@@ -1229,11 +1237,18 @@ export class Relais {
 export default {
   // Tâche planifiée (wrangler.jsonc) : la veille vidéo du matin
   async scheduled(evenement, env, ctx) { ctx.waitUntil(veille.quotidien(env)); },
+  // Un seul endroit ajoute les en-têtes CORS, avec l'origine de cette demande-là
   async fetch(request, env) {
-    origineDemande = request.headers.get("Origin") || "";
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders() });
-    }
+    const rep = await traiter(request, env);
+    if (rep.status === 101) return rep; // WebSocket du relais : à rendre tel quel
+    const sortie = new Response(rep.body, rep);
+    for (const [k, v] of Object.entries(corsHeaders(origineDe(request)))) sortie.headers.set(k, v);
+    return sortie;
+  },
+};
+
+async function traiter(request, env) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204 });
     let parts;
     try { parts = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent); }
     catch { return erreur("Adresse mal formée", 400); }
@@ -1241,14 +1256,14 @@ export default {
     // Relais des salles de jeu (WebSocket) : un objet durable par jeu
     if (parts[0] === "public" && parts[1] === "relais" && parts[2]) {
       if (request.headers.get("Upgrade") !== "websocket") return erreur("WebSocket attendu", 426);
-      if (!origineOk(origineDemande)) return erreur("Origine refusée", 403);
+      if (!origineOk(origineDe(request))) return erreur("Origine refusée", 403);
       if (!env.RELAIS) return erreur("Relais indisponible", 503);
       const jeu = parts[2].replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "site";
       return env.RELAIS.get(env.RELAIS.idFromName(jeu)).fetch(request);
     }
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "33", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "34", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {
@@ -1267,5 +1282,4 @@ export default {
       console.error("Erreur API", err && err.stack || err);
       return erreur("Erreur serveur : réessaie dans un instant.", 500);
     }
-  },
-};
+}
