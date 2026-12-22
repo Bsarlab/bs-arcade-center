@@ -10,6 +10,15 @@
   var enc = new TextEncoder(), dec = new TextDecoder();
   var charge = function (s) { var u = enc.encode(s); u.toString = function () { return s; }; return u; };
   var texte = function (p) { return typeof p === "string" ? p : p == null ? "" : p instanceof Uint8Array ? dec.decode(p) : String(p); };
+  // Messages reçus des autres joueurs : aucun texte ne peut contenir de code HTML (les jeux affichent ces valeurs à l'écran).
+  var REMPLACE = { "<": "\u2039", ">": "\u203A", '"': "\u201D" };
+  var propre = window.BS_PROPRE = function (v) {
+    if (typeof v === "string") return v.replace(/[<>"]/g, function (c) { return REMPLACE[c]; });
+    if (Array.isArray(v)) return v.map(propre);
+    if (v && typeof v === "object" && !ArrayBuffer.isView(v) && !(v instanceof ArrayBuffer)) { var o = {}; Object.keys(v).forEach(function (k) { if (k !== "__proto__") o[propre(k)] = propre(v[k]); }); return o; }
+    return v;
+  };
+  var recu = function (s) { if (!s) return s; try { return JSON.stringify(propre(JSON.parse(s))); } catch (e) { return propre(s); } };
   // la vraie bibliothèque mqtt.js, chargée seulement en secours
   var reelP = null, reelDeja = window.mqtt && window.mqtt.connect ? window.mqtt : null;
   function reel() {
@@ -56,7 +65,7 @@
       self._emit("connect", { sessionPresent: false });
       clearInterval(self.ping); self.ping = setInterval(function () { if (ws.readyState === 1) ws.send('{"o":"ping"}'); }, 25000);
     };
-    ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (!m || !m.t) return; self._emit("message", m.t, charge(m.p == null ? "" : m.p), { retain: !!m.r, topic: m.t }); };
+    ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (!m || !m.t) return; self._emit("message", m.t, charge(m.p == null ? "" : recu(String(m.p))), { retain: !!m.r, topic: m.t }); };
     ws.onclose = function () {
       clearTimeout(delai); clearInterval(self.ping);
       var etait = self.connected; self.connected = false;
@@ -80,7 +89,7 @@
         self._emit.apply(self, ["connect"].concat([].slice.call(arguments)));
       });
       ["message", "close", "offline", "reconnect", "error", "end"].forEach(function (ev) {
-        c.on(ev, function () { if (ev === "close" || ev === "offline") self.connected = false; self._emit.apply(self, [ev].concat([].slice.call(arguments))); });
+        c.on(ev, function () { if (ev === "message") { self._emit("message", arguments[0], charge(recu(texte(arguments[1]))), arguments[2]); return; } if (ev === "close" || ev === "offline") self.connected = false; self._emit.apply(self, [ev].concat([].slice.call(arguments))); });
       });
     }).catch(function (e) { self._emit("error", e); self._emit("close"); });
   };

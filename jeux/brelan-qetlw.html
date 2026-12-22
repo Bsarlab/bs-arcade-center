@@ -8,7 +8,7 @@
 <style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<script src="../relais.js?v=1"></script>
+<script src="../relais.js?v=2"></script>
 <script src="../bs-jeux.js"></script>
 <title>Brelan</title>
 <meta property="og:type" content="website">
@@ -2070,7 +2070,7 @@ const P2P = {
       p.on('open', id => { ok = true; this.myPid = id; this.list.set(id, this.snap()); Net.state = 'online'; this.push(); res(); });
       p.on('connection', c => {
         c.on('open', () => { this.conns.set(c.peer, c); this.push(); });
-        c.on('data', d => { if (d && d.t === 'pres' && d.p && typeof d.p === 'object') { this.list.set(c.peer, d.p); this.push(); } });
+        c.on('data', d => { if (d && d.t === 'pres' && d.p && typeof d.p === 'object') { this.list.set(c.peer, BS_PROPRE(d.p)); this.push(); } });
         c.on('close', () => { this.conns.delete(c.peer); this.list.delete(c.peer); this.push(); });
         c.on('error', () => {});
       });
@@ -2088,7 +2088,7 @@ const P2P = {
         this.myPid = id;
         const c = p.connect('brelan-tbl-' + code, { reliable: true, serialization: 'json' }); this.hub = c;
         c.on('open', () => { clearTimeout(to); ok = true; Net.state = 'online'; this.sendMine(); res(); });
-        c.on('data', d => { if (d && d.t === 'all' && Array.isArray(d.l)) { Net.peers = d.l.map(x => ({ peer: x.k, presence: x.p || {}, sameTab: x.k === this.myPid, isMe: x.k === this.myPid })); onNet(); } });
+        c.on('data', d => { if (d && d.t === 'all' && Array.isArray(d.l)) { Net.peers = BS_PROPRE(d.l).map(x => ({ peer: x.k, presence: x.p || {}, sameTab: x.k === this.myPid, isMe: x.k === this.myPid })); onNet(); } });
         c.on('close', () => { if (this.hub === c) { this.hub = null; Net.state = 'lost'; Net.peers = []; onNet(); } });
       });
       p.on('error', e => { clearTimeout(to); fail(e); if (ok && e.type === 'network') { Net.state = 'lost'; onNet(); } });

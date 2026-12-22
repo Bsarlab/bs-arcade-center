@@ -91,7 +91,9 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 
 ## Réseau multijoueur
 1. **[2026-12-14] Les jeux en ligne passent par relais.js (salles sur l'API, objet durable Relais)**
-   À faire plutôt : inclure `<script src="../relais.js?v=1">` avant le code du jeu ; il imite mqtt.js et bascule tout seul sur les relais publics si l'API ne répond pas en 3,5 s.
+   À faire plutôt : inclure `<script src="../relais.js?v=2">` avant le code du jeu ; il imite mqtt.js et bascule tout seul sur les relais publics si l'API ne répond pas en 3,5 s.
+   Sujets toujours au format « jeu/CODE/… » : le relais refuse `#` à la place du jeu ou du code, et une connexion reste dans une seule salle (22/12/2026).
+   Les messages reçus sont nettoyés par relais.js (`BS_PROPRE` : plus de < > "). Un jeu en PeerJS doit appeler `BS_PROPRE(données)` lui-même.
 2. **[2026-12-14] L'hôte arbitre la partie dans son navigateur**
    À faire plutôt : état retenu sur le sujet « etat », présences retenues « p/<id> » avec dernier message, reprise par le plus ancien joueur si l'hôte disparaît.
 
