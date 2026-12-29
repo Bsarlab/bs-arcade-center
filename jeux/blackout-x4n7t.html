@@ -1194,6 +1194,7 @@ function majReseau(dt){
   }
 }
 function dessinerSalon(m){
+  const cle=JSON.stringify([m,net.code,net.role]); if(cle===net.dessin) return; net.dessin=cle; // ne redessine que si quelque chose a changé
   const hote=net.role==='hote', moi=m.P.findIndex(x=>x&&x.id===monId);
   $('leCode').textContent=net.code; $('places').replaceChildren(...m.P.map((x,i)=>{
     const b=document.createElement('button'),n=document.createElement('b'),e=document.createElement('span'); b.className='espion'+(x?'':' vide')+(i===moi?' moi':''); b.style.setProperty('--qui',ROLES[i].c); b.disabled=!!x; b.innerHTML=SILHOUETTE;
