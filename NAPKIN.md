@@ -132,3 +132,11 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
    À faire plutôt : à chaque modification de l'agent, monter `version`, refaire le zip et le seuil `agent.version<N` de la page.
 3. **[2026-12-21] La commande d'installation annonçait « installé » avec un fichier de 0 octet**
    À faire plutôt : télécharger à côté, vérifier la taille, puis remplacer, et n'annoncer la réussite que si `/etat` répond.
+
+## BLACKOUT (jeux/blackout-x4n7t.html)
+1. **[2026-12-29] Page cachée : lien direct seulement, absente de site.json et sitemap.xml, balise noindex**
+   À faire plutôt : pour la rendre visible, ajouter jaquette + entrée site.json + sitemap, et retirer noindex.
+2. **[2026-12-29] L'hôte fait tourner la partie, les invités envoient leurs touches (relais.js, sujets blackout/CODE/h et /j)**
+   À faire plutôt : tout nouvel effet décidé par l'hôte passe par `emettre()` et doit être traité dans `appliquer()`.
+3. **[2026-12-29] L'école est construite avec une graine partagée**
+   À faire plutôt : n'utiliser que `rnd()` dans `construireMonde`, jamais Math.random ni un tri au hasard.
