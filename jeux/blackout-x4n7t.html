@@ -18,7 +18,7 @@ body.vise{cursor:none}
 .ecran>:first-child{margin-top:auto}
 h1,h2{font-family:"Stardos Stencil",Georgia,serif;font-weight:700;line-height:.82;margin:0;flex:none;letter-spacing:-.01em}
 /* Le titre est presque éteint : c'est la lampe (souris) qui le révèle */
-h1{font-size:clamp(44px,13vw,232px);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:radial-gradient(circle 24vw at var(--lx,30%) var(--ly,40%),#fff6df 0,#f3cf93 32%,#6d675a 72%,#565349 100%)}
+h1{padding:.12em 0 .06em;font-size:clamp(44px,13vw,232px);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:radial-gradient(circle 24vw at var(--lx,30%) var(--ly,40%),#fff6df 0,#f3cf93 32%,#6d675a 72%,#565349 100%)}
 h2{font-size:clamp(40px,10.5vw,152px)}
 .ecran p{margin:0;color:var(--brume);max-width:64ch}
 .ecran p b{color:var(--os);font-weight:500}
@@ -161,7 +161,9 @@ const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
 const ecartAngle = (a,b) => Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
 /* ───────────── 2. Moteur, caméra, lumières ───────────── */
-const rendu = new THREE.WebGLRenderer({canvas:$('jeu'),antialias:true,powerPreference:'high-performance'});
+let rendu;
+try { rendu = new THREE.WebGLRenderer({canvas:$('jeu'),antialias:true,powerPreference:'high-performance'}); }
+catch { $('titre').querySelector('p').textContent = 'Ton navigateur n’affiche pas la 3D. Active l’accélération matérielle dans ses réglages, ou essaie avec Chrome.'; throw new Error('WebGL indisponible'); }
 rendu.toneMapping = THREE.ACESFilmicToneMapping;
 rendu.toneMappingExposure = 1.15;
 rendu.shadowMap.enabled = true;
