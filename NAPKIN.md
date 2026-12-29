@@ -140,3 +140,5 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
    À faire plutôt : tout nouvel effet décidé par l'hôte passe par `emettre()` et doit être traité dans `appliquer()`.
 3. **[2026-12-29] L'école est construite avec une graine partagée**
    À faire plutôt : n'utiliser que `rnd()` dans `construireMonde`, jamais Math.random ni un tri au hasard.
+4. **[2026-12-29] Sébastien (jeux/blackout-seb.mp3) : extraits de BANQUISE mis bout à bout, repérés par SEB_INDEX dans la page**
+   À faire plutôt : une nouvelle phrase = ajouter ses octets au mp3 ET son entrée dans SEB_INDEX, puis l'utiliser dans REPLIQUES.

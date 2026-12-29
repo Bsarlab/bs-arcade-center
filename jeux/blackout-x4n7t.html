@@ -73,6 +73,8 @@ button:focus-visible{background:#ffb06a;outline:3px solid var(--os);outline-offs
 #vert{position:absolute;inset:0;box-shadow:inset 0 0 180px 50px rgba(140,175,30,.3);opacity:0;transition:opacity .4s}
 #hud.touche::after{content:"";position:absolute;inset:0;background:rgba(255,60,30,.35);animation:touche .35s forwards}@keyframes touche{to{opacity:0}}
 #mire.ok circle{animation:ok .3s}@keyframes ok{0%{stroke:#ff6a2b;stroke-width:6}}
+#seb{position:fixed;left:24px;top:24px;max-width:min(320px,34vw);display:flex;gap:12px;align-items:flex-start;padding:12px 16px 12px 12px;background:rgba(5,7,10,.78);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);font-size:16px;line-height:1.35;opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .25s cubic-bezier(.2,.7,.2,1);pointer-events:none;z-index:3}
+#seb.on{opacity:1;transform:none}#seb svg{width:24px;flex:none;fill:#ffb06a}
 #zone{position:absolute;bottom:176px;left:50%;width:min(360px,80vw);transform:translateX(-50%);text-align:center;color:#ffd9d0;font-weight:500;opacity:0;transition:opacity .15s}
 #zone i{display:block;height:6px;background:rgba(255,74,48,.25);margin-top:8px}
 #zone i::after{content:"";display:block;height:100%;background:var(--alerte);transform:scaleX(var(--z,1));transform-origin:0 0}
@@ -100,6 +102,7 @@ button:focus-visible{background:#ffb06a;outline:3px solid var(--os);outline-offs
     <circle id="arc" r="13" transform="rotate(-90)" pathLength="1" stroke-dasharray="1 1"/>
   </svg>
 </div>
+<div id="seb" aria-live="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4v5a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11z"/></svg><span id="sebTexte"></span></div>
 
 <section class="ecran on" id="titre">
   <h1>BLACKOUT</h1>
@@ -122,7 +125,7 @@ button:focus-visible{background:#ffb06a;outline:3px solid var(--os);outline-offs
   <div class="ligne"><button id="rejouer">REJOUER</button><p id="attente"></p></div><div id="rebours"></div>
 </section>
 <section class="ecran" id="pause" inert>
-  <h2>Pause</h2><p><b>Échap</b> : pause. <b>M</b> : couper le son.</p><div class="ligne"><button id="reprendre">REPRENDRE</button><button id="quitter" class="second">QUITTER</button></div>
+  <h2>Pause</h2><p><b>Échap</b> : pause. <b>M</b> : couper le son. <b>C</b> : couper Sébastien.</p><div class="ligne"><button id="reprendre">REPRENDRE</button><button id="quitter" class="second">QUITTER</button></div>
 </section>
 
 <script src="../relais.js?v=2"></script>
@@ -535,7 +538,7 @@ function majZone(dt){
   const p=R.phases[zone.i];
   if(p){
     const avant=zone.t; zone.t+=dt;
-    if(avant<p[0]&&zone.t>=p[0]){annoncer('La zone se resserre');emettre('z');if(mode==='jeu')sonZone();}
+    if(avant<p[0]&&zone.t>=p[0]){annoncer('La zone se resserre');emettre('z');Seb.dit('zone',{},1,.8);if(mode==='jeu')sonZone();}
     const k=clamp((zone.t-p[0])/p[1],0,1);
     zone.x=zone.x0+(zone.x1-zone.x0)*k; zone.z=zone.z0+(zone.z1-zone.z0)*k; zone.r=zone.r0+(zone.r1-zone.r0)*k;
     if(k>=1) phase(zone.i+1);
@@ -583,7 +586,7 @@ function sortirTrousse(ev){ // au 2e agent touché ou au 1er éliminé
   if(ev){trousse.x=ev[0];trousse.z=ev[1];}
   else if(Math.hypot(trousse.x-zone.x,trousse.z-zone.z)>zone.r-1.5){const c=caseEnZone();trousse.x=c.x;trousse.z=c.z;} // infirmerie hors zone
   emettre('s',arr(trousse.x),arr(trousse.z));
-  annoncer('Une trousse de soin vient d’apparaître'); sonSoin(trousse);
+  annoncer('Une trousse de soin vient d’apparaître'); Seb.dit('trousse',{},1,3.6); sonSoin(trousse);
 }
 /* Chargeurs posés au sol, à trouver à la lampe */
 const caseEnZone=()=>{for(let i=0;i<60;i++){const c=centre(acces[rnd(acces.length)|0]);if(Math.hypot(c.x-zone.x,c.z-zone.z)<zone.r-1.5&&chargeurs.every(k=>!k.la||dist(k,c)>5))return c;}return centre(acces[rnd(acces.length)|0]);};
@@ -629,7 +632,7 @@ function peter(p){
   for(let i=0;i<NV/6;i++){ // point d'arrivée de chaque volute
     const a=rnd(6.28), d=Math.sqrt(rnd())*(R.gazRayon-.35); g.v.push({x:p.x+Math.cos(a)*d,z:p.z+Math.sin(a)*d,y:rnd(.2,1.5),s:rnd(.35,.8),f:rnd(6.28)});
   }
-  gaz.push(g); sonProut(p); alerter(p);
+  gaz.push(g); sonProut(p); alerter(p); Seb.dit('prout',{},1,1.3);
   eclater(p.x-Math.sin(p.cap)*.5,.7,p.z-Math.cos(p.cap)*.5,12,['#a9c93a','#6f8a24'],2.4);
   // Le bruit trahit : les bots proches viennent voir
   if(maitre()) for(const b of persos) if(b!==p&&b.vivant&&!b.humain&&!b.mem&&dist(b,p)<13&&rnd()<.35) allerA(b,p.x+rnd(-5,5),p.z+rnd(-5,5),7);
@@ -704,6 +707,7 @@ function initSon(){
   // Écho des couloirs pour les coups de feu
   echo=ac.createGain(); const del=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();
   del.delayTime.value=.13; fb.gain.value=.55; lp.frequency.value=1500; echo.connect(del).connect(lp).connect(fb).connect(del); lp.connect(sortie);
+  Seb.init();
   // Vent
   const v=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
   v.buffer=bruit; v.loop=true; f.type='bandpass'; f.frequency.value=320; f.Q.value=.7; g.gain.value=.035; lfo.frequency.value=.11; lg.gain.value=.018;
@@ -750,6 +754,166 @@ function sonZone(){if(!audible())return;const d=voie(.28,0,true);note(d,'sawtoot
 function sonCoeur(){if(!audible())return;const d=voie(.8,0);note(d,'sine',70,40,.14,.9);note(d,'sine',62,36,.14,.7,.17);}
 function sonFin(ok){if(!ac||muet)return;const d=voie(.35,0,true);(ok?[220,277,330,440]:[220,207,165,110]).forEach((f,i)=>note(d,'triangle',f,f*.995,1.1,.5,i*.16));}
 
+/* ───────────── 8 bis. Sébastien, le commentateur (uniquement ses vrais enregistrements) ───────────── */
+/* « | » = respiration ; {a} = l'auteur, {b} = la victime. Un pseudo jamais enregistré : il prend une phrase sans nom */
+const SEB_INDEX={"c:abysse":[0,6837],"c:baptiste":[6837,7621],"c:batou":[14458,5531],"c:kbis":[19989,6837],"c:kevduterter":[26826,12062],"c:kevter":[38888,7621],"c:marc":[46509,6315],"c:mathias":[52824,8143],"c:peter":[60967,6576],"c:petersuib":[67543,9188],"c:tutur":[76731,7098],"c:tuturlcr":[83829,12062],"c:vandal":[95891,7882],"c:vandalist":[103773,8927],"c:yanasboy":[112700,8666],"c:yanis":[121366,7098],"l:abysse":[128464,9711],"l:baptiste":[138175,10494],"l:batou":[148669,8404],"l:kbis":[157073,9711],"l:kevduterter":[166784,15196],"l:kevter":[181980,10494],"l:marc":[192474,9188],"l:mathias":[201662,11017],"l:peter":[212679,9449],"l:petersuib":[222128,12323],"l:tutur":[234451,9972],"l:tuturlcr":[244423,15196],"l:vandal":[259619,10755],"l:vandalist":[270374,12062],"l:yanasboy":[282436,11800],"l:yanis":[294236,9972],"n:abysse":[304208,6837],"n:baptiste":[311045,7621],"n:batou":[318666,5531],"n:kbis":[324197,6837],"n:kevduterter":[331034,12323],"n:kevter":[343357,7621],"n:marc":[350978,6315],"n:mathias":[357293,8143],"n:peter":[365436,6576],"n:petersuib":[372012,9449],"n:tutur":[381461,7098],"n:tuturlcr":[388559,12323],"n:vandal":[400882,7882],"n:vandalist":[408764,9188],"n:yanasboy":[417952,8927],"n:yanis":[426879,7098],"q:abysse":[433977,7360],"q:baptiste":[441337,8143],"q:batou":[449480,6053],"q:kbis":[455533,7360],"q:kevduterter":[462893,12845],"q:kevter":[475738,8143],"q:marc":[483881,6837],"q:mathias":[490718,8666],"q:peter":[499384,7098],"q:petersuib":[506482,9972],"q:tutur":[516454,7621],"q:tuturlcr":[524075,12845],"q:vandal":[536920,8404],"q:vandalist":[545324,9711],"q:yanasboy":[555035,9449],"q:yanis":[564484,7621],"s:A pas niaisé avec la puck":[572105,15719],"s:Attache ta tuque avec de la broche, ça va brasser":[587824,28258],"s:Au revoir":[616082,6315],"s:Ayoye donc":[622397,11017],"s:Bang":[633414,7098],"s:Beau travail":[640512,9449],"s:Belle job, c'était écœurant":[649961,20943],"s:Ben là":[670904,7360],"s:Ben voyons donc, y a pus personne":[678264,19637],"s:Bon, là c'est vrai":[697901,14674],"s:Bye bye":[712575,8666],"s:C'est Noël ! Y a des bonus à la pelletée":[721241,25123],"s:C'est fini":[746364,9449],"s:C'est pas le temps de niaiser, là":[755813,14151],"s:C'est une machine":[769964,12323],"s:Entendez-vous ça ? C'est pas bon signe pantoute":[782287,26690],"s:Envoye, ça part":[808977,14413],"s:Fait pas dans la dentelle":[823390,12062],"s:Fallait se tasser":[835452,9711],"s:Heads up":[845163,6837],"s:Heille, attachez vos tuques, ça commence":[852000,24078],"s:J'ai déjà joué, dans mon jeune temps. J'ai pris une méchante débarque":[876078,43147],"s:J'ai laissé ma poutine dans le char, elle doit être gelée ben dur":[919225,31653],"s:L'a pas vue venir pantoute ! Beau travail":[950878,27735],"s:Le truc, c'est de deviner ce que l'autre va faire. Ou ben d'être chanceux":[978613,40013],"s:Mes amis ! On remet ça":[1018626,15458],"s:Mon voisin mange du hareng depuis tantôt. Lâchez-moi un break":[1034084,35572],"s:Oh boy, tout le monde en même temps":[1069656,20682],"s:Oh non":[1090338,9449],"s:Oh oh, ça rapetisse":[1099787,15719],"s:Oh que oui":[1115506,8404],"s:Oh que ça va brasser":[1123910,14151],"s:On dirait la cour d'école":[1138061,14413],"s:On est ben mieux icitte que dans le trafic, je vous le dis":[1152474,29302],"s:Personne dit un mot. C'est tranquille en pas pour rire":[1181776,31131],"s:Pis c'est parti mon kiki":[1212907,13368],"s:Quelle manche":[1226275,10233],"s:Regardez-moi donc la belle aurore. Ça donne des frissons":[1236508,31392],"s:Servez-vous, gênez-vous pas ! C'est la tournée de la maison":[1267900,31915],"s:Si vous avez trouvé une mitaine rouge, est à moé":[1299815,23817],"s:Sortez les feux d'artifice":[1323632,14935],"s:T'a pogné les culottes à terre":[1338567,15719],"s:T'as gagné la partie ! C'est écœurant, lâche pas":[1354286,30347],"s:Tabarnouche":[1384633,11278],"s:Tabarnouche, le vent se lève ! Tenez ben vos tuques":[1395911,31915],"s:Tassez-vous, ça s'en vient":[1427826,14935],"s:Tiens toé":[1442761,7621],"s:Un peu trop de gaz":[1450382,11800],"s:Voyons donc":[1462182,9449],"s:Watchez-vous":[1471631,7882],"s:Y en reste deux":[1479513,8666],"s:Y en reste juste trois":[1488179,12323],"s:Y reste pus grand temps":[1500502,11800],"s:Ça craque, tassez-vous":[1512302,15458],"s:Ça niaise pas":[1527760,10494],"s:Ça sent la fin":[1538254,11278],"s:Ça vente en titi, j'ai failli perdre ma tuque":[1549532,25123],"s:Ça, c'était du spectacle":[1574655,16764]};
+const {makeVoice,tokens}=(()=>{const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const seg=t=>t.replace(/^[\s!?.,:;]+/,'').replace(/\s+/g,' ').trim();
+/* découpe une phrase modèle en morceaux enregistrés */
+const NB=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze'];
+/* interpellations qui s'enchaînent avec le prénom */
+const LEAD=/^(bye bye|au revoir|oh non|voyons donc|ben là|bon ben|grouille|lâche pas la patate)$/i;
+function tokens(t,v={}){const out=[],S=x=>{const s=seg(x);if(s)out.push({s,gap:.3})},N=(n,x)=>{const b=out[out.length-1];out.push({n,x,gap:b&&LEAD.test(b.s)?.05:.26})};
+ const parts=t.split(/(\{\w+\})/);parts.forEach((p,i)=>{const m=/^\{(\w+)\}$/.exec(p);if(!m)return p.split('|').forEach(S);const k=m[1],w=v[k];if(w===undefined)return;const z=parts[i+1]||'',ex=/^\s*!!!/.test(z)?'l':/^\s*!/.test(z)?'c':/^\s*\?/.test(z)?'q':'';
+  if(typeof w=='number')S(NB[w]||String(w));else if(k=='o')S(w);else if(k=='tete'){const q=/^(.*) (mène la danse !)$/.exec(w);q?(N(q[1],0),S(q[2])):S(w)}
+  else if(k=='liste'||k=='tous'||k=='vivants'){const l=w.split(/, | et /);l.forEach((n,j)=>{N(n,j==l.length-1?ex:j%2?'':'c');if(j)out[out.length-1].gap=.14})}else N(w,ex)});return out}
+/* pseudo écrit par un joueur -> enregistrement exact, sinon le plus proche */
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]==b[i])i++;return a.slice(i+1)==b.slice(i+1)||a.slice(i)==b.slice(i+1)||a.slice(i+1)==b.slice(i)};
+function match(n,keys){const s=norm(n),f=x=>x.replace(/[^a-z0-9]/g,''),q=f(s);if(keys.includes(q))return q;
+ const l=[...keys].sort((a,b)=>b.length-a.length),L=[s,q,s.replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[c])];
+ for(const k of l)for(const w of L){const i=w.indexOf(k);if(i<0)continue;if(k.length>4)return k;const e=w.slice(i+k.length);if(!/[a-z]$/.test(w.slice(0,i))&&/^($|[^a-z]|(du|de|le|la)[^a-z]*)/.test(e)&&!/^(de|le|la)$/.test(e))return k}
+ const d=x=>x.replace(/(.)\1+/g,'$1');return l.find(k=>d(k)==d(q))||(q.length>4?l.find(k=>k.startsWith(q)&&k.length-q.length<2):'')||(q.length>5?l.find(k=>k.length>4&&near(k,q)):'')||''}
+function makeVoice(){let x,out,an,buf=null,ix=null,run=0,live=[],cache=new Map(),data;
+ const init=(ctx,dest)=>{if(x)return;x=ctx;out=x.createGain();out.gain.value=1.15;an=x.createAnalyser();an.fftSize=512;data=new Float32Array(512);out.connect(an);out.connect(dest);
+  ix=SEB_INDEX;fetch('blackout-seb.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{buf=b}).catch(()=>{})};
+ const mem=new Map(),who=n=>{if(!mem.has(n))mem.set(n,match(n,Object.keys(ix).filter(k=>k[1]==':'&&k[0]=='n').map(k=>k.slice(2))));return mem.get(n)};
+ const key=t=>{if(t.s!==undefined)return's:'+t.s;const n=who(t.n)||'?';return(t.x&&ix[t.x+':'+n]?t.x+':':'n:')+n};
+ const clip=k=>{if(cache.has(k))return cache.get(k);const r=ix[k]||ix[k.replace(/[\s,.…!?]+$/,'')];const p=r?x.decodeAudioData(buf.slice(r[0],r[0]+r[1])).then(b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<.012)i++;while(j>i&&Math.abs(d[j])<.012)j--;return{b,o:i/b.sampleRate,l:(j-i)/b.sampleRate}}):Promise.reject(k);cache.set(k,p);p.catch(()=>{});if(cache.size>160)cache.delete(cache.keys().next().value);return p};
+ const stop=()=>{run++;live.forEach(([s,g])=>{try{g.gain.setTargetAtTime(0,x.currentTime,.045);s.stop(x.currentTime+.2)}catch{}});live=[]};
+ const has=k=>!!(ix[k]||ix[k.replace(/[\s,.…!?]+$/,'')]);
+ return{init,stop,get ready(){return!!ix},can:tk=>!!ix&&tk.length>0&&tk.every(t=>has(key(t))),get ok(){return!!buf&&!!ix&&x.state=='running'},knows(n){return!ix||!n||!!who(n)},get n(){return ix?Object.keys(ix).filter(k=>k[0]=='n').length:0},
+  level(){if(!an)return 0;an.getFloatTimeDomainData(data);let e=0;for(const v of data)e+=v*v;return Math.sqrt(e/512)},
+  play(tk,rate,on,end){stop();const id=run;Promise.all(tk.map(t=>clip(key(t)))).then(c=>{if(id!==run)return;let t=x.currentTime+.03;const t0=t;c.forEach((q,i)=>{if(i)t+=(tk[i].gap||.04)*(.85+Math.random()*.4);const s=x.createBufferSource(),g=x.createGain();s.buffer=q.b;s.playbackRate.value=rate;g.gain.value=1;s.connect(g).connect(out);s.start(t,Math.max(0,q.o-.01),q.l+.03);live.push([s,g]);t+=q.l/rate});on(t-t0);setTimeout(()=>{if(id===run)end()},(t-t0)*1000+60)}).catch(()=>{if(id===run)end()})}}}
+
+return {makeVoice,tokens};})();
+const REPLIQUES={
+ "debut": [
+  "Heille, attachez vos tuques, ça commence !",
+  "Pis c'est parti mon kiki !",
+  "Attache ta tuque avec de la broche, ça va brasser !"
+ ],
+ "manche": [
+  "Mes amis ! On remet ça !",
+  "Heille, attachez vos tuques, ça commence !",
+  "Envoye, ça part !"
+ ],
+ "prout": [
+  "Un peu trop de gaz !",
+  "Tabarnouche, le vent se lève ! Tenez ben vos tuques !",
+  "Ça vente en titi, j'ai failli perdre ma tuque !",
+  "Entendez-vous ça ? C'est pas bon signe pantoute !",
+  "Mon voisin mange du hareng depuis tantôt. Lâchez-moi un break !",
+  "Ayoye donc ! |Un peu trop de gaz !",
+  "Envoye, ça part !",
+  "Oh non ! |Un peu trop de gaz !"
+ ],
+ "gaz": [
+  "{b} !!! |Un peu trop de gaz !",
+  "Bye bye {b} ! |Un peu trop de gaz !",
+  "Tabarnouche ! |Un peu trop de gaz !"
+ ],
+ "touche": [
+  "Bang ! |Ayoye donc !",
+  "Ayoye donc !",
+  "Tiens toé !"
+ ],
+ "mort": [
+  "{b} !!! |Fallait se tasser !",
+  "Bye bye {b} ! |Beau travail !",
+  "Au revoir {b} ! |Oh que oui !",
+  "{a} ! |C'est une machine !",
+  "{a} !!! |Beau travail !",
+  "{a} ! |Fait pas dans la dentelle !",
+  "{b} ! |L'a pas vue venir pantoute ! Beau travail !",
+  "{a} ! |A pas niaisé avec la puck !",
+  "{b} ? |Ayoye donc ! |Fallait se tasser !",
+  "Oh non {b} ! |T'a pogné les culottes à terre !"
+ ],
+ "mort0": [
+  "Bang ! |Fallait se tasser !",
+  "Tabarnouche ! |Ça niaise pas !",
+  "Oh que oui ! |C'est une machine !",
+  "Bang ! |Ça niaise pas !",
+  "Ayoye donc ! |Fallait se tasser !"
+ ],
+ "zoneMort": [
+  "Voyons donc {b} ! |C'est pas le temps de niaiser, là !",
+  "Ben là {b} ! |Fallait se tasser !",
+  "C'est pas le temps de niaiser, là !"
+ ],
+ "zone": [
+  "Oh oh, ça rapetisse !",
+  "Ça craque, tassez-vous !",
+  "Tassez-vous, ça s'en vient !",
+  "Y reste pus grand temps !"
+ ],
+ "neons": [
+  "Oh boy, tout le monde en même temps !",
+  "Regardez-moi donc la belle aurore. Ça donne des frissons.",
+  "Heads up ! |Watchez-vous !",
+  "On dirait la cour d'école !"
+ ],
+ "trousse": [
+  "C'est Noël ! Y a des bonus à la pelletée !",
+  "Servez-vous, gênez-vous pas ! C'est la tournée de la maison !"
+ ],
+ "trois": [
+  "Y en reste juste trois ! |Ça sent la fin !"
+ ],
+ "deux": [
+  "Y en reste deux ! |Oh que ça va brasser !",
+  "Bon, là c'est vrai ! |Y en reste deux !",
+  "Y en reste deux ! |Ça sent la fin !"
+ ],
+ "gagne": [
+  "{a} !!! |Quelle manche !",
+  "{a} ! |Belle job, c'était écœurant !",
+  "C'est fini ! |{a} !!! |Beau travail !",
+  "C'est fini ! |Quelle manche !",
+  "Belle job, c'était écœurant !"
+ ],
+ "personne": [
+  "Ben voyons donc, y a pus personne !"
+ ],
+ "match": [
+  "C'est fini ! |{a} !!! |Sortez les feux d'artifice !",
+  "{a} !!! |Ça, c'était du spectacle !",
+  "C'est fini ! |Ça, c'était du spectacle !"
+ ],
+ "matchMoi": [
+  "T'as gagné la partie ! C'est écœurant, lâche pas !"
+ ],
+ "calme": [
+  "Personne dit un mot. C'est tranquille en pas pour rire.",
+  "C'est pas le temps de niaiser, là !",
+  "On dirait la cour d'école !",
+  "J'ai laissé ma poutine dans le char, elle doit être gelée ben dur.",
+  "Le truc, c'est de deviner ce que l'autre va faire. Ou ben d'être chanceux.",
+  "Si vous avez trouvé une mitaine rouge, est à moé.",
+  "On est ben mieux icitte que dans le trafic, je vous le dis !",
+  "J'ai déjà joué, dans mon jeune temps. J'ai pris une méchante débarque."
+ ]
+};
+const Seb=(()=>{
+  const V=makeVoice(); let on=true, cur=0, id=0, silence=0, recents=[], tCache;
+  const possible=(t,v)=>V.can(tokens(t,v));
+  function dit(k,v={},p=1,attente=0){
+    silence=0; if(!on||muet||mode!=='jeu'||!V.ready) return;
+    if(attente){setTimeout(()=>dit(k,v,p),attente*1000);return;}
+    if(cur&&p<=cur) return;
+    let l=REPLIQUES[k].filter(t=>possible(t,v)); if(k==='mort'&&(!l.length||Math.random()<.2)) l=REPLIQUES.mort0;
+    const neuf=l.filter(t=>!recents.includes(t)); if(neuf.length) l=neuf; if(!l.length) return;
+    const t=l[Math.random()*l.length|0], n=++id; recents.push(t); if(recents.length>24) recents.shift();
+    const txt=t.replace(/\|/g,'').replace(/\{(\w)\}/g,(m,x)=>v[x]||'').replace(/!!+/g,'!').replace(/\s+/g,' ').replace(/ ([!?])/g,'\u00a0$1');
+    const montre=d=>{$('sebTexte').textContent=txt;$('seb').classList.add('on');clearTimeout(tCache);tCache=setTimeout(()=>{$('seb').classList.remove('on');if(n===id)cur=0;},d*1000+500);};
+    cur=p; montre(1.2+txt.length*.07);
+    if(V.ok) V.play(tokens(t,v),1,montre,()=>{if(n===id)cur=0;});
+  }
+  return {dit,init(){if(ac)V.init(ac,sortie);},stop(){V.stop();cur=0;id++;$('seb').classList.remove('on');},
+    basculer(){on=!on;if(!on)this.stop();annoncer(on?'Sébastien reprend le micro':'Sébastien est coupé');},
+    temps(dt){if(mode==='jeu'&&!fini&&(silence+=dt)>26)dit('calme',{},0);}};
+})();
+
 /* ───────────── 9. Tir et éliminations ───────────── */
 let mode='demo', temps=0, fini=0, duree=0, ralenti=0, pause=false, tueur=null;
 const arr = v => Math.round(v*100)/100;
@@ -781,6 +945,7 @@ function blesser(p,deg,par,odeur=false){
   if(p.pv<=.01) eliminer(p,par,odeur);
 }
 function effetTouche(p,par){
+  if(p.pv>1&&Math.random()<.35) Seb.dit('touche',{},1,.2);
   emettre('b',p.i,par.i); p.coup=1; eclater(p.x,1.2,p.z,12,[ROLES[p.i].c,'#fff1c4'],3.4); sonTouche(p);
   if(p.joueur){secousse=.55;$('hud').classList.remove('touche');void $('hud').offsetWidth;$('hud').classList.add('touche');}
   if(par.joueur){$('mire').classList.remove('ok');void $('mire').getBoundingClientRect();$('mire').classList.add('ok');}
@@ -793,6 +958,7 @@ function eliminer(p,par,odeur=false){
   if(par&&par!==p){par.elim++;par.score++;} // 1 point par élimination
   if(maitre()) sortirTrousse();
   if(mode!=='jeu') return;
+  Seb.dit(odeur?'gaz':par?'mort':'zoneMort',{a:par?.nom,b:p.nom},3,.35); { const n=vivants(); if(n===3) Seb.dit('trois',{},2,4); else if(n===2) Seb.dit('deux',{},2,4); }
   const reste=vivants(), ligne=document.createElement('div');
   ligne.textContent = odeur?(par.joueur?`Ton odeur achève ${p.nom}`:`L’odeur de ${par.nom} ${p.joueur?'t’achève':'achève '+p.nom}`):par?(par.joueur?`Tu élimines ${p.nom}`:`${par.nom} ${p.joueur?'t’élimine':'élimine '+p.nom}`):(p.joueur?'La zone t’élimine':`La zone élimine ${p.nom}`);
   $('journal').append(ligne); setTimeout(()=>ligne.remove(),4000);
@@ -877,6 +1043,7 @@ addEventListener('keydown',e=>{
     if(e.code==='ArrowLeft'||e.code==='KeyA') changerCam(-1); else if(e.code==='ArrowRight'||e.code==='KeyD') changerCam(1); else if(e.code==='Enter'&&!net.role&&!fini){e.preventDefault();for(let n=0;n<9000&&vivants()>1;n++)simuler(1/30);fini=.6;return;}
   }
   if(e.code==='Escape'&&!e.repeat) mettrePause(net.role?!menu:!pause);
+  if(e.key.toLowerCase()==='c'&&!e.repeat&&mode==='jeu') Seb.basculer();
   if(e.key.toLowerCase()==='m'&&!e.repeat){muet=!muet;if(sortie)sortie.gain.value=muet?0:.8;annoncer(muet?'Son coupé':'Son activé');}
 });
 addEventListener('keyup',e=>{if(TOUCHES[e.code])t[TOUCHES[e.code]]=false;});
@@ -932,7 +1099,7 @@ function nouveauMatch(){match.manche=0;for(const p of persos)p.score=0;}
 /* Une fois par manche, les néons de l'école se rallument 2 secondes : tout le monde voit tout le monde */
 let neons=0, tNeons=99;
 function allumerNeons(){
-  neons=R.neons; emettre('n'); annoncer('Les néons se rallument !'); sonNeons();
+  neons=R.neons; emettre('n'); annoncer('Les néons se rallument !'); sonNeons(); Seb.dit('neons',{},2,.5);
   if(maitre()) for(const b of persos) if(b.vivant&&!b.humain&&!b.mem&&rnd()<.55){const c=persos.filter(q=>q!==b&&q.vivant&&dist(b,q)<17&&ligneLibre(b,q)).sort((u,v)=>dist(b,u)-dist(b,v))[0];if(c)viser(b,c,rnd(.5,1.3));}
 }
 const eclairage=()=>{ if(neons<=0) return .08; const e=R.neons-neons; // deux hoquets, plein feu, puis extinction
@@ -943,7 +1110,7 @@ function lancerManche(){ // appelé en solo et chez l'hôte
     ch:chargeurs.map(c=>[c.x,c.z]),qui:persos.map(p=>[p.nom,p.humain?1:0,p.absent?1:0,p.score,p.id||''])}); }
   entrer();
 }
-function entrer(){montrer(null);document.activeElement?.blur();$('passer').style.display=net.role?'none':'';annoncer(match.manche===1?'Marche pour rester dans le noir':`Manche ${match.manche} sur ${match.total}`);}
+function entrer(){montrer(null);document.activeElement?.blur();$('passer').style.display=net.role?'none':'';annoncer(match.manche===1?'Marche pour rester dans le noir':`Manche ${match.manche} sur ${match.total}`);Seb.stop();Seb.dit(match.manche===1?'debut':'manche',{},2,.6);}
 function jouerSeul(){initSon();net.role=null;joueur=persos[0];persos.forEach((p,i)=>{p.humain=i===0;p.absent=false;p.nom=i?ROLES[i].nom:pseudo();});nouveauMatch();lancerManche();}
 function terminer(){
   const g=persos.find(p=>p.vivant); if(g) g.score+=3;
@@ -959,12 +1126,13 @@ function afficherBilan(d){
     li.style.setProperty('--qui',ROLES[x.i].c);li.style.setProperty('--l',x.s/max);li.style.animationDelay=n*70+'ms';li.className=x.i===moi?'moi':'';
     b.textContent=x.n;e.textContent=`${x.e+(x.w?3:0)?'+ '+(x.e+(x.w?3:0)):'0'}`;p.textContent=x.s;li.append(b,t,e,p);return li;}));
   if(fin&&gagne) window.BS?.victoire?.();
+  Seb.stop(); Seb.dit(fin?(gagne?'matchMoi':'match'):g?'gagne':'personne',{a:fin?l[0].n:g?.n},4,.7);
   const attend=net.role==='invite'; $('rejouer').style.display=fin&&attend?'none':''; $('rejouer').textContent=fin?(net.role?'RETOUR AU SALON':'REJOUER'):'MANCHE SUIVANTE'; if(!fin&&attend)$('rejouer').style.display='none';
   $('attente').textContent=fin?(attend?'L’hôte peut relancer un match.':''):'La manche suivante démarre toute seule.'; suite=fin?0:8;
   menu=false; montrer('fin'); if(!attend)$('rejouer').focus({preventScroll:true}); sonFin(gagne);
 }
 function continuer(){ if(match.manche<match.total) lancerManche(); else if(net.role==='hote'){lancer('demo');ouvrirSalon();} else jouerSeul(); }
-function quitter(msg=''){ quitterReseau(); pause=false; if(ac)ac.resume(); joueur=persos[0]; persos.forEach((p,i)=>{p.nom=ROLES[i].nom;}); lancer('demo'); montrer('titre'); dire(msg); }
+function quitter(msg=''){ Seb.stop(); quitterReseau(); pause=false; if(ac)ac.resume(); joueur=persos[0]; persos.forEach((p,i)=>{p.nom=ROLES[i].nom;}); lancer('demo'); montrer('titre'); dire(msg); }
 
 /* ───────────── 13. Simulation ───────────── */
 /* Invité : son espion bouge tout de suite chez lui, puis se recale doucement sur la position de l'hôte */
@@ -1175,7 +1343,7 @@ function appliquer(m){
     else if(a==='c') ramasser(p,chargeurs[e[2]]);
     else if(a==='d') mettreChargeur(chargeurs[e[1]],e[2],e[3]);
     else if(a==='n') allumerNeons();
-    else if(a==='z'){annoncer('La zone se resserre');sonZone();}
+    else if(a==='z'){annoncer('La zone se resserre');sonZone();Seb.dit('zone',{},1,.8);}
   }
 }
 function majReseau(dt){
@@ -1219,6 +1387,7 @@ function avancer(dt){
   uni.uT.value+=d; if(d>0) simuler(d);
   if(mode==='jeu'&&fini>0&&(fini-=dt)<=0){fini=-1;if(maitre())terminer();}
   if(suite>0){suite-=dt;$('fin').style.setProperty('--t',Math.max(0,suite/8));if(suite<=0&&maitre()&&$('fin').classList.contains('on'))continuer();}
+  Seb.temps(d);
   if(neons>0) neons-=d; else if(mode==='jeu'&&maitre()&&!fini&&temps>tNeons&&vivants()>2){tNeons=1e9;allumerNeons();}
   majReseau(dt); return d;
 }
