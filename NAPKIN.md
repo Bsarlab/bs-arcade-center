@@ -142,3 +142,7 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
    À faire plutôt : n'utiliser que `rnd()` dans `construireMonde`, jamais Math.random ni un tri au hasard.
 4. **[2026-12-29] Sébastien (jeux/blackout-seb.mp3) : extraits de BANQUISE mis bout à bout, repérés par SEB_INDEX dans la page**
    À faire plutôt : une nouvelle phrase = ajouter ses octets au mp3 ET son entrée dans SEB_INDEX, puis l'utiliser dans REPLIQUES.
+5. **[2026-12-30] Menu filmé : SCENES et ALIGNE dans la page, décor fixe GRAINE_MENU ; les tests entre bots doivent mettre cine=false**
+   À faire plutôt : vérifier chaque plan par capture après tout changement de construireMonde.
+6. **[2026-12-30] Musique jeux/blackout-musique.mp3 : 0,5 s de marge avant et après la boucle (BOUCLE = 40 mesures à 116 bpm)**
+   À faire plutôt : garder ces marges si on la remplace, sinon la boucle claque.
