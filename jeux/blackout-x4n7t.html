@@ -1615,7 +1615,7 @@ function image(maintenant){
   const reel=(maintenant-avant)/1000, dt=clamp(reel,0,.05); avant=maintenant; dernierRaf=performance.now();
   if(pause) return;
   // Qualité adaptative : on baisse la résolution si la machine peine
-  if(reel<.5){nImg++;tImg+=reel;if(tImg>2){if(nImg/tImg<48&&ratio>.7){ratio=Math.max(.7,ratio-.25);redim();}nImg=tImg=0;}}
+  if(reel<.25&&document.hasFocus()){nImg++;tImg+=reel;if(tImg>2){if(nImg/tImg<48&&ratio>.7){ratio=Math.max(.7,ratio-.25);redim();}nImg=tImg=0;}}
   let d=0; if(net.role) for(let r=clamp(reel,0,.4);r>0;r-=.05) d+=avancer(Math.min(r,.05)); else d=avancer(dt); // en ligne, on rattrape le temps perdu
   majVue(dt); habiller(d); majAlertes(dt); majHud(); if(ac) Musique.suivre();
   rendu.render(scene,camera);
