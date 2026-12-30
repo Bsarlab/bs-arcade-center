@@ -1,7 +1,7 @@
 // BS arcade center : petit service qui permet d'installer le site comme une appli.
 // Il va toujours chercher la dernière version sur internet, et ne sert la copie
 // gardée sur l'appareil que si la connexion est coupée. Rien à régler.
-const CACHE = "bs-arcade-v14";
+const CACHE = "bs-arcade-v15";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "site.css"])).catch(() => {}));
@@ -37,12 +37,3 @@ h1{font:500 30px/1.1 Georgia,serif;margin:0 0 10px}p{color:#9EA6C4;max-width:36c
 <body><div><h1>Le site ne répond pas</h1><p>La connexion à baptsrlbt.fr a échoué. Si tu es sur un réseau d'entreprise ou d'école, il bloque peut-être le site : essaie en 4G ou sur un autre Wi-Fi.</p><button onclick="location.reload()">Réessayer</button></div></body></html>`;
   return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
-
-// Notification de CHRONOS quand une image est prête : un clic rouvre l'espace
-self.addEventListener("notificationclick", (e) => {
-  e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((l) => {
-    const c = l.find((x) => /moi\.html|chronos\.html/.test(x.url));
-    return c ? c.focus() : self.clients.openWindow("moi.html#outils/chronos");
-  }));
-});

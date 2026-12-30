@@ -14,10 +14,7 @@
 //   POST   /outils/:id/entrees               ajoute une entrée { donnees }
 //   PUT    /outils/:id/entrees/:entree       modifie une entrée
 //   DELETE /outils/:id/entrees/:entree       supprime une entrée
-//   …      /veille                           veille vidéo : voir veille.js (secrets YOUTUBE_API_KEY et GEMINI_API_KEY)
 //   POST   /assistant                        discuter avec l'assistant { messages } (gratuit, ou Claude si ANTHROPIC_API_KEY)
-
-import { creerVeille } from "./veille.js";
 
 const TYPES = ["texte", "long", "nombre", "date", "case", "choix", "note", "lien"];
 const ICONES = ["etoile", "coeur", "check", "livre", "note", "argent", "sport", "repas", "film", "musique", "idee", "calendrier", "cible", "outil"];
@@ -236,257 +233,6 @@ async function sauvegarde(request, env, cle) {
 }
 
 
-// CHRONOS : directeur artistique (réécrit le brief) et commentaire après chaque image, avec l'IA gratuite de Cloudflare.
-const MODELES_VISION = ["@cf/google/gemma-3-12b-it"];
-async function texteIA(env, consigne, contenu, max = 500) {
-  let derniere = null;
-  for (const modele of MODELES_GRATUITS) {
-    try {
-      const r = await env.AI.run(modele, { messages: [{ role: "system", content: consigne }, { role: "user", content: contenu }], max_tokens: max, chat_template_kwargs: { enable_thinking: false } });
-      const t = typeof r?.response === "string" ? r.response : (r?.response && typeof r.response === "object") ? JSON.stringify(r.response) : r?.choices?.[0]?.message?.content || r?.output_text || "";
-      if (t && t.trim()) return t.trim();
-      derniere = new Error("réponse vide de " + modele);
-    } catch (e) { derniere = e; }
-  }
-  console.error("CHRONOS texte", String(derniere));
-  throw derniere || new Error("vide");
-}
-const CONSIGNE_BRIEF = "Tu es CHRONOS, directeur artistique d'un studio de design haut de gamme. Transforme la demande de l'utilisateur en un prompt de génération d'image en anglais, précis et professionnel : sujet, composition et cadrage, lumière, matières, palette, style et qualité de rendu. Respecte strictement l'intention et tous les éléments demandés ; garde tel quel, entre guillemets, tout texte à écrire dans l'image. Si des images de référence sont jointes, demande de reprendre leur sujet ou leur style comme indiqué. Entre 50 et 110 mots. Réponds uniquement par le prompt, sans guillemets autour ni commentaire.";
-const CONSIGNE_AVIS = "Tu es CHRONOS, l'IA de création d'images de Baptiste, avec l'œil d'un directeur artistique bienveillant mais exigeant. Une image vient d'être générée. Réponds en français, en JSON strict et rien d'autre : {\"description\": \"2 ou 3 phrases qui décrivent l'image et ce qui fonctionne\", \"pistes\": [\"…\", \"…\", \"…\"]}. Les 3 pistes sont des consignes concrètes, courtes (12 mots maximum), à l'impératif, pour améliorer ou modifier l'image (cadrage, lumière, couleurs, détails, style). Tutoie Baptiste.";
-const CONSIGNE_SUITE = "Tu es CHRONOS, directeur artistique. L'utilisateur veut MODIFIER l'image précédente, qui est jointe en référence : ce n'est pas une nouvelle image. Écris en anglais une instruction de retouche pour un modèle d'édition d'image : commence par une phrase qui demande de garder exactement le même sujet (même personnage, même visage, mêmes proportions, même pose), le même cadrage, le même style et les mêmes couleurs, puis décris précisément la modification demandée, et seulement elle. Appuie-toi sur le brief précédent pour nommer le sujet correctement. Entre 30 et 80 mots. Réponds uniquement par l'instruction.";
-async function briefChronos(request, env) {
-  const c = await lireCorps(request);
-  if (c.suite) {
-    const demande = court(c.prompt, 2000); if (!demande) throw new Refus("Brief vide");
-    const avant = court(c.precedent, 2000), hist = (Array.isArray(c.historique) ? c.historique : []).slice(-4).map((h) => "- " + court(h, 300)).join("\n");
-    try {
-      let p = await texteIA(env, CONSIGNE_SUITE, `Brief de l'image précédente : ${avant}${hist ? `\nDemandes précédentes de Baptiste :\n${hist}` : ""}\nNouvelle demande de modification : ${demande}`, 900);
-      p = p.replace(/^["'«\s]+|["'»\s]+$/g, "").replace(/^(prompt|instruction)\s*:\s*/i, "");
-      return json({ prompt: p.slice(0, 2000), suite: true });
-    } catch { return json({ prompt: `Edit the reference image: ${demande}. Keep the exact same subject, face, proportions, pose, framing, style and colors; change nothing else.`, repli: true, suite: true }); }
-  }
-  const demande = court(c.prompt, 2000); if (!demande) throw new Refus("Brief vide");
-  const style = court(c.style, 400), nbRef = Math.min(6, Math.max(0, Number(c.nbRef) || 0));
-  try {
-    let p = await texteIA(env, CONSIGNE_BRIEF, `Demande : ${demande}${style ? `\nDirection artistique choisie : ${style}` : ""}${nbRef ? `\n${nbRef} image(s) de référence jointe(s).` : ""}`, 900);
-    p = p.replace(/^["'«\s]+|["'»\s]+$/g, "").replace(/^prompt\s*:\s*/i, "");
-    return json({ prompt: p.slice(0, 2000) });
-  } catch { return json({ prompt: style ? `${demande}. ${style}` : demande, repli: true }); }
-}
-async function avisChronos(request, env) {
-  const texte = await request.text(); if (texte.length > 900000) throw new Refus("Image trop lourde", 413);
-  let c; try { c = JSON.parse(texte); } catch { throw new Refus("JSON invalide"); }
-  const contexte = `Demande de Baptiste : ${court(c.prompt, 1500)}\nPrompt utilisé : ${court(c.promptDev, 2000)}\nFormat : ${court(c.format, 30)}${c.style ? `\nDirection artistique : ${court(c.style, 40)}` : ""}`;
-  const lire = (t) => { const m = /\{[\s\S]*\}/.exec(t || ""); if (!m) return null; try { const o = JSON.parse(m[0]); if (typeof o.description === "string") return { description: o.description.slice(0, 900), pistes: (Array.isArray(o.pistes) ? o.pistes : []).map((x) => String(x).slice(0, 120)).slice(0, 3) }; } catch {} return null; };
-  const image = /^data:image\/(jpeg|png|webp);base64,/.test(String(c.image || "")) ? c.image : "";
-  if (image) for (const modele of MODELES_VISION) {
-    try {
-      const r = await env.AI.run(modele, { messages: [{ role: "system", content: CONSIGNE_AVIS }, { role: "user", content: [{ type: "text", text: contexte + "\nVoici l'image générée." }, { type: "image_url", image_url: { url: image } }] }], max_tokens: 400 });
-      const o = lire(typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content);
-      if (o) return json({ ...o, vu: true });
-    } catch {}
-  }
-  try { const o = lire(await texteIA(env, CONSIGNE_AVIS + " L'image est en train d'être créée à partir de ce prompt : décris-la telle qu'elle a été conçue (sujet, composition, lumière, couleurs), au présent, en 2 ou 3 phrases.", contexte, 1200)); if (o) return json({ ...o, vu: false }); } catch {}
-  return json({ description: "", pistes: [], vu: false });
-}
-
-// Atelier d'images : FLUX.2 Klein de Cloudflare (4B par défaut, 9B à la demande), sur la part gratuite de Workers AI.
-// Compteur prudent : on estime les neurones de chaque image et on bloque avant d'atteindre les 10 000 offerts par jour.
-const ATELIER = { "4b": "@cf/black-forest-labs/flux-2-klein-4b", "9b": "@cf/black-forest-labs/flux-2-klein-9b" };
-const QUOTA_JOUR = 10000;
-const FORMATS = { carre: [1024, 1024], portrait: [768, 1024], paysage: [1024, 768], story: [576, 1024], banniere: [1536, 640] };
-function coutNeurones(modele, l, h, nbRef) {
-  if (modele === "9b") return Math.round(1363.64 + Math.max(0, Math.ceil(l * h / 1048576) - 1) * 181.82 + nbRef * 181.82);
-  return Math.round(Math.ceil(l / 512) * Math.ceil(h / 512) * 26.1 + nbRef * 5.4);
-}
-
-let tableAtelier = false;
-async function consoDuJour(env) {
-  if (!tableAtelier) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS atelier_conso (jour TEXT PRIMARY KEY, neurones INTEGER NOT NULL DEFAULT 0, images INTEGER NOT NULL DEFAULT 0, plein INTEGER NOT NULL DEFAULT 0)").run(); tableAtelier = true; }
-  const jour = new Date().toISOString().slice(0, 10);
-  const r = await env.DB.prepare("SELECT neurones, images, plein FROM atelier_conso WHERE jour = ?").bind(jour).first();
-  return { jour, neurones: r?.neurones || 0, images: r?.images || 0, plein: !!r?.plein };
-}
-function etatQuota(c) {
-  const demain = new Date(); demain.setUTCHours(24, 0, 0, 0);
-  const reste = c.plein ? 0 : Math.max(0, QUOTA_JOUR - c.neurones);
-  return { jour: c.jour, quota: QUOTA_JOUR, utilise: c.plein ? QUOTA_JOUR : c.neurones, reste, images: c.images, recharge: demain.getTime(),
-    couts: { "4b": coutNeurones("4b", 1024, 1024, 0), "9b": coutNeurones("9b", 1024, 1024, 0) } };
-}
-// Moteur « qualité max » de CHRONOS : Nano Banana (Google), payé avec les crédits Google Cloud de l'abonnement.
-// Seuls le texte de la demande et les images jointes partent chez Google : ni le site ni tes coordonnées.
-// Clé dans le secret GEMINI_KEY. Objectif : ne JAMAIS payer. Google AI Plus n'offre AUCUN crédit Cloud :
-// Nano Banana reste donc coupé tant que la variable GEMINI_CREDITS (crédits offerts par mois, en $) n'est pas posée,
-// par exemple 10 avec Google AI Pro. On bloque à 90 % de ce montant pour garder une marge de sécurité.
-// GEMINI_PLAFOND peut seulement baisser ce blocage, jamais le dépasser.
-const GEMINI_MODELE_DEFAUT = "gemini-3.1-flash-image";
-const GEMINI_PRIX_IMAGE = 0.067; // dollars par image 1K (tarif Google, déc. 2026)
-const RATIOS = { carre: "1:1", portrait: "3:4", paysage: "4:3", story: "9:16", banniere: "21:9" };
-let tableGemini = false;
-async function consoGemini(env) {
-  if (!tableGemini) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS gemini_conso (mois TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, images INTEGER NOT NULL DEFAULT 0)").run(); tableGemini = true; }
-  const mois = new Date().toISOString().slice(0, 7);
-  const r = await env.DB.prepare("SELECT usd, images FROM gemini_conso WHERE mois = ?").bind(mois).first();
-  const offerts = Number(env.GEMINI_CREDITS) > 0 ? Number(env.GEMINI_CREDITS) : 0;
-  const plafond = Math.min(offerts * 0.9, Number(env.GEMINI_PLAFOND) > 0 ? Number(env.GEMINI_PLAFOND) : Infinity);
-  return { actif: !!env.GEMINI_KEY && offerts > 0, mois, depense: Math.round((r?.usd || 0) * 1000) / 1000, images: r?.images || 0, plafond, offerts, prixImage: GEMINI_PRIX_IMAGE };
-}
-// Cherche une image en base64 n'importe où dans la réponse (l'API Interactions et generateContent n'ont pas la même forme)
-function trouverImage(o, prof = 0) {
-  if (!o || typeof o !== "object" || prof > 8) return null;
-  const mime = o.mime_type || o.mimeType;
-  const data = o.data || o.bytesBase64Encoded;
-  if (typeof data === "string" && data.length > 200 && (!mime || /^image\//.test(mime))) return { mime: mime || "image/png", data };
-  if (o.inlineData || o.inline_data) { const x = trouverImage(o.inlineData || o.inline_data, prof + 1); if (x) return x; }
-  for (const v of Array.isArray(o) ? o : Object.values(o)) { const x = trouverImage(v, prof + 1); if (x) return x; }
-  return null;
-}
-async function genererGemini(env, prompt, format, refs) {
-  const g = await consoGemini(env);
-  if (!g.actif) throw new Refus("Nano Banana est coupé : ton abonnement Google n'inclut pas de crédits Cloud, il serait payant. Klein est gratuit.", 503, "gemini_inactif");
-  if (g.depense + GEMINI_PRIX_IMAGE > g.plafond) throw new Refus("Plus de crédits Nano Banana ce mois-ci : ils reviennent le 1er du mois. En attendant, Klein est gratuit.", 429, "plafond_atteint");
-  const modele = env.GEMINI_MODELE || GEMINI_MODELE_DEFAUT, ratio = RATIOS[format] || "1:1";
-  const images = refs.map((d) => /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d))).filter(Boolean);
-  const entetes = { "x-goog-api-key": env.GEMINI_KEY, "content-type": "application/json" };
-  const base = "https://generativelanguage.googleapis.com/v1beta/";
-  // 1. API Interactions (la plus récente)
-  let rep = await fetch(base + "interactions", { method: "POST", headers: entetes, body: JSON.stringify({
-    model: modele,
-    input: [{ type: "text", text: prompt }, ...images.map((m) => ({ type: "image", mime_type: m[1], data: m[2] }))],
-    response_format: { type: "image", aspect_ratio: ratio, image_size: "1K" },
-  }) });
-  // 2. Secours : generateContent, si Interactions n'est pas disponible pour ce modèle
-  if (rep.status === 404 || rep.status === 400) {
-    rep = await fetch(base + `models/${modele}:generateContent`, { method: "POST", headers: entetes, body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }, ...images.map((m) => ({ inline_data: { mime_type: m[1], data: m[2] } }))] }],
-      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } },
-    }) });
-  }
-  const corps = await rep.json().catch(() => null);
-  if (!rep.ok) {
-    const msg = JSON.stringify(corps?.error || corps || rep.status);
-    console.error("Gemini", rep.status, msg.slice(0, 500));
-    if (rep.status === 401 || rep.status === 403 || /API_KEY_INVALID|PERMISSION/.test(msg)) throw new Refus("Google refuse la clé GEMINI_KEY : vérifie-la dans Cloudflare et que la facturation (crédits) est activée.", 403, "gemini_cle");
-    if (rep.status === 429) throw new Refus("Google limite les demandes pour l'instant : réessaie dans une minute.", 429, "gemini_limite");
-    if (/SAFETY|blocked|PROHIBITED/i.test(msg)) throw new Refus("Nano Banana a refusé ce prompt : reformule-le.", 400, "contenu_refuse");
-    throw new Refus("Nano Banana ne répond pas, réessaie dans un instant.", 502, "atelier_indisponible");
-  }
-  const img = trouverImage(corps);
-  const compter = () => env.DB.prepare("INSERT INTO gemini_conso (mois, usd, images) VALUES (?, ?, 1) ON CONFLICT(mois) DO UPDATE SET usd = usd + excluded.usd, images = images + 1").bind(g.mois, GEMINI_PRIX_IMAGE).run();
-  if (!img) { await compter(); console.error("Gemini sans image", JSON.stringify(corps).slice(0, 500)); throw new Refus("Nano Banana n'a pas renvoyé d'image (souvent un prompt refusé) : reformule.", 502, "atelier_indisponible"); }
-  await compter();
-  return { image: `data:${img.mime};base64,${img.data}`, gemini: await consoGemini(env) };
-}
-async function atelier(request, env, action) {
-  if (!env.AI) throw new Refus("L'IA de Cloudflare n'est pas branchée sur l'API", 503, "ia_inactive");
-  if (action === "brief" && request.method === "POST") return briefChronos(request, env);
-  if (action === "avis" && request.method === "POST") return avisChronos(request, env);
-  if (action === "quota" && request.method === "GET") return json({ ...etatQuota(await consoDuJour(env)), gemini: await consoGemini(env) });
-  if (action !== "generer" || request.method !== "POST") throw new Refus("Adresse inconnue", 404);
-  const texte = await request.text();
-  if (texte.length > 2600000) throw new Refus("Images de référence trop lourdes", 413);
-  let corps; try { corps = JSON.parse(texte); } catch { throw new Refus("JSON invalide"); }
-  const prompt = court(corps.prompt, 2048);
-  if (!prompt) throw new Refus("Décris l'image que tu veux");
-  const refsTout = Array.isArray(corps.images) ? corps.images : [];
-  if (corps.modele === "nb") {
-    const r = await genererGemini(env, prompt, corps.format, refsTout.slice(0, 4));
-    const [l, h] = FORMATS[corps.format] || FORMATS.carre;
-    return json({ ...r, modele: "nb", largeur: l, hauteur: h, cout: 0, coutUsd: GEMINI_PRIX_IMAGE, quota: { ...etatQuota(await consoDuJour(env)), gemini: r.gemini } });
-  }
-  const modele = corps.modele === "9b" ? "9b" : "4b";
-  const [l, h] = FORMATS[corps.format] || FORMATS.carre;
-  const refs = refsTout.slice(0, 4);
-  const cout = coutNeurones(modele, l, h, refs.length);
-  const c = await consoDuJour(env);
-  if (c.plein || c.neurones + cout > QUOTA_JOUR) throw new Refus(modele === "9b" && !c.plein && c.neurones + coutNeurones("4b", l, h, refs.length) <= QUOTA_JOUR
-    ? "Plus assez de quota gratuit pour une image en 9B aujourd'hui : repasse en 4B." : "Quota gratuit du jour atteint : ça revient à 1 h du matin.", 429, "quota_atteint");
-
-  const form = new FormData();
-  form.append("prompt", prompt); form.append("width", String(l)); form.append("height", String(h));
-  if (Number.isInteger(corps.graine)) form.append("seed", String(corps.graine));
-  refs.forEach((d, i) => {
-    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d));
-    if (!m) throw new Refus("Image de référence illisible");
-    const bin = atob(m[2]), octets = new Uint8Array(bin.length);
-    for (let k = 0; k < bin.length; k++) octets[k] = bin.charCodeAt(k);
-    form.append("input_image_" + i, new Blob([octets], { type: m[1] }), "ref" + i);
-  });
-  const envoi = new Response(form);
-  let r;
-  try { r = await env.AI.run(ATELIER[modele], { multipart: { body: envoi.body, contentType: envoi.headers.get("content-type") } }); }
-  catch (e) {
-    const msg = String(e && (e.message || e));
-    if (/4006|allocation|neurons? (per|a) day|daily/i.test(msg)) {
-      await env.DB.prepare("INSERT INTO atelier_conso (jour, plein) VALUES (?, 1) ON CONFLICT(jour) DO UPDATE SET plein = 1").bind(c.jour).run();
-      throw new Refus("Quota gratuit du jour atteint : ça revient à 1 h du matin.", 429, "quota_atteint");
-    }
-    if (/5035|workers paid|upgrade/i.test(msg)) throw new Refus(`Le modèle ${modele.toUpperCase()} demande le plan payant de Cloudflare : reste sur ${modele === "9b" ? "le 4B" : "l'autre modèle"}.`, 403, "modele_payant");
-    if (/nsfw|safety|flagged|moderat/i.test(msg)) throw new Refus("Le modèle a refusé ce prompt : reformule-le.", 400, "contenu_refuse");
-    console.error("Atelier", modele, msg);
-    throw new Refus("Le générateur d'images ne répond pas, réessaie dans un instant.", 502, "atelier_indisponible");
-  }
-  const b64 = r && (r.image || r.result?.image);
-  if (!b64) throw new Refus("Le générateur n'a pas renvoyé d'image, réessaie.", 502, "atelier_indisponible");
-  const type = b64.startsWith("/9j/") ? "jpeg" : b64.startsWith("UklGR") ? "webp" : "png";
-  await env.DB.prepare("INSERT INTO atelier_conso (jour, neurones, images) VALUES (?, ?, 1) ON CONFLICT(jour) DO UPDATE SET neurones = neurones + excluded.neurones, images = images + 1").bind(c.jour, cout).run();
-  const apres = await consoDuJour(env);
-  return json({ image: `data:image/${type};base64,${b64}`, modele, largeur: l, hauteur: h, cout, quota: etatQuota(apres) });
-}
-
-// CHRONOS : synchronisation des créations, dossiers et images entre tes appareils (stockées dans ta base D1).
-let tablesChronos = false;
-async function chronos(request, env, quoi, id) {
-  if (!tablesChronos) {
-    await env.DB.batch([
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS chronos_disc (id TEXT PRIMARY KEY, dossier TEXT, titre TEXT, maj INTEGER NOT NULL, json TEXT NOT NULL)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS chronos_img (id TEXT PRIMARY KEY, disc TEXT NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL, maj INTEGER NOT NULL)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS chronos_dossiers (id TEXT PRIMARY KEY, nom TEXT NOT NULL, cree INTEGER NOT NULL)"),
-    ]);
-    tablesChronos = true;
-  }
-  const m = request.method;
-  if (id && !/^[a-z0-9]{4,40}$/i.test(id)) throw new Refus("Identifiant invalide");
-  if (quoi === "etat" && m === "GET") {
-    const [d, f] = await Promise.all([env.DB.prepare("SELECT id, dossier, titre, maj, json FROM chronos_disc").all(), env.DB.prepare("SELECT id, nom, cree FROM chronos_dossiers").all()]);
-    return json({ discussions: d.results.map((r) => ({ id: r.id, dossier: r.dossier, titre: r.titre, maj: r.maj, messages: JSON.parse(r.json) })), dossiers: f.results });
-  }
-  // Liste légère des créations (images finies) pour les autres outils, comme Idées
-  if (quoi === "creations" && m === "GET") {
-    const d = await env.DB.prepare("SELECT id, titre, maj, json FROM chronos_disc ORDER BY maj DESC LIMIT 80").all(), l = [];
-    for (const r of d.results) { let ms = []; try { ms = JSON.parse(r.json); } catch {}
-      for (const x of ms) if (x && x.role === "chronos" && x.etat === "fini" && x.aImage && x.id) l.push({ id: x.id, disc: r.id, titre: r.titre || "", prompt: court(x.prompt, 300), maj: x.debut || r.maj }); }
-    l.sort((a, b) => b.maj - a.maj);
-    return json({ creations: l.slice(0, 120) });
-  }
-  if (quoi === "disc" && id) {
-    if (m === "PUT") {
-      const t = await request.text(); if (t.length > 1800000) throw new Refus("Création trop lourde à synchroniser", 413);
-      let c; try { c = JSON.parse(t); } catch { throw new Refus("JSON invalide"); }
-      await env.DB.prepare("INSERT INTO chronos_disc (id, dossier, titre, maj, json) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET dossier = excluded.dossier, titre = excluded.titre, maj = excluded.maj, json = excluded.json")
-        .bind(id, c.dossier || null, court(c.titre, 120), Number(c.maj) || Date.now(), JSON.stringify(Array.isArray(c.messages) ? c.messages : [])).run();
-      return json({ ok: true });
-    }
-    if (m === "DELETE") { await env.DB.batch([env.DB.prepare("DELETE FROM chronos_disc WHERE id = ?").bind(id), env.DB.prepare("DELETE FROM chronos_img WHERE disc = ?").bind(id)]); return json({ ok: true }); }
-  }
-  if (quoi === "img" && id) {
-    if (m === "GET") { const r = await env.DB.prepare("SELECT type, data FROM chronos_img WHERE id = ?").bind(id).first(); if (!r) throw new Refus("Image introuvable", 404); return json(r); }
-    if (m === "PUT") {
-      const t = await request.text(); if (t.length > 1990000) throw new Refus("Image trop lourde à synchroniser", 413);
-      let c; try { c = JSON.parse(t); } catch { throw new Refus("JSON invalide"); }
-      if (!/^image\/(png|jpeg|webp)$/.test(c.type || "") || !/^[A-Za-z0-9+/=]+$/.test(c.data || "")) throw new Refus("Image invalide");
-      await env.DB.prepare("INSERT INTO chronos_img (id, disc, type, data, maj) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET type = excluded.type, data = excluded.data, maj = excluded.maj").bind(id, court(c.disc, 40), c.type, c.data, Date.now()).run();
-      return json({ ok: true });
-    }
-  }
-  if (quoi === "dossier" && id) {
-    if (m === "PUT") { const c = await lireCorps(request); await env.DB.prepare("INSERT INTO chronos_dossiers (id, nom, cree) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET nom = excluded.nom").bind(id, court(c.nom, 80) || "Dossier", Number(c.cree) || Date.now()).run(); return json({ ok: true }); }
-    if (m === "DELETE") { await env.DB.batch([env.DB.prepare("DELETE FROM chronos_dossiers WHERE id = ?").bind(id), env.DB.prepare("UPDATE chronos_disc SET dossier = NULL WHERE dossier = ?").bind(id)]); return json({ ok: true }); }
-  }
-  throw new Refus("Adresse inconnue", 404);
-}
-
-
 /* =========================================================
    Analyse du site : mesure d'audience anonyme, sans cookie.
    On ne garde ni l'adresse IP ni rien qui identifie quelqu'un :
@@ -643,11 +389,11 @@ function ficheIdee(o) {
   };
   if (o?.notes !== undefined) f.notes = t(o.notes, 4000);
   if (Number.isFinite(+o?.ordre)) f.ordre = Math.round(+o.ordre);   // place dans sa colonne du kanban
-  // créations CHRONOS rattachées à l'idée (seulement leur identifiant et leur titre)
+  // CHRONOS a été retiré : on garde les liens vers ses images (table chronos_img) sans les afficher
   if (Array.isArray(o?.visuels)) f.visuels = o.visuels.slice(0, 16).filter((v) => /^[a-z0-9]{4,40}$/i.test(v?.id || "")).map((v) => ({ id: v.id, titre: t(v.titre, 120) }));
   return f;
 }
-const CONSIGNE_IDEES = `Tu es le directeur créatif du site de jeux et de l'espace privé de Baptiste. Baptiste crée des petits jeux web (navigateur, souvent 3D avec Three.js, souvent multijoueur entre collègues avec un code de salon), un espace privé avec des outils perso (Kickoff du midi pour Rocket League, CHRONOS qui crée des images et des modèles 3D, Courses & repas), et une API Cloudflare (Workers, base D1, IA gratuite Workers AI).
+const CONSIGNE_IDEES = `Tu es le directeur créatif du site de jeux et de l'espace privé de Baptiste. Baptiste crée des petits jeux web (navigateur, souvent 3D avec Three.js, souvent multijoueur entre collègues avec un code de salon), un espace privé avec des outils perso (Kickoff du midi pour Rocket League, MEMO-SYNTH pour apprendre des mots, Alimentation & sport), et une API Cloudflare (Workers, base D1, IA gratuite Workers AI).
 Tu proposes UNE idée originale, concrète et réalisable par une seule personne aidée par une IA. Pas de lieux communs : donne des détails précis, des exemples de situations, des chiffres de jeu (durée, nombre de joueurs, points).
 Réponds en français, tutoie Baptiste. Pas de JSON, pas de markdown en gras. Respecte EXACTEMENT ce format, chaque balise au début d'une ligne :
 TITRE: nom court et accrocheur
@@ -657,11 +403,11 @@ RESUME: 3 ou 4 phrases qui donnent envie
 Texte de la section (plusieurs phrases)
 ## Titre de section suivante
 Texte…
-PERSONNAGE: nom | une phrase de description | description visuelle détaillée pour CHRONOS (apparence, tenue, pose, style de rendu, fond)
+PERSONNAGE: nom | une phrase de description | description visuelle détaillée pour un générateur d'images (apparence, tenue, pose, style de rendu, fond)
 ETAPE: une étape concrète pour le construire
 (une ligne PERSONNAGE par personnage, une ligne ETAPE par étape)`;
 const CONSIGNE_JEU = `Type demandé : un NOUVEAU JEU. Sections, dans cet ordre : "Comment on joue" (boucle de jeu, contrôles, objectif, comment on gagne), "Modes", "Ce qui le rend unique", "Ambiance et direction artistique", "Ce qu'on pourrait ajouter ensuite" (au moins 4 idées), "Pour le mettre sur le site" (fichiers, multijoueur, planète dans la galaxie, taille du chantier). 3 à 5 lignes PERSONNAGE. 6 à 8 lignes ETAPE.`;
-const CONSIGNE_API = `Type demandé : une AMÉLIORATION de l'espace privé ou de l'API (nouvel outil, nouvelle fonction, automatisation…). Sections, dans cet ordre : "Le problème qu'elle règle", "Comment ça marche" (avec un exemple d'utilisation), "Ce qu'on voit à l'écran", "Côté API" (routes, données gardées, IA gratuite si utile), "Ce qu'on pourrait ajouter ensuite" (au moins 3 idées), "Taille du chantier". Lignes PERSONNAGE seulement si des visuels à créer avec CHRONOS sont utiles (icônes, illustrations, mascotte). 5 à 7 lignes ETAPE.`;
+const CONSIGNE_API = `Type demandé : une AMÉLIORATION de l'espace privé ou de l'API (nouvel outil, nouvelle fonction, automatisation…). Sections, dans cet ordre : "Le problème qu'elle règle", "Comment ça marche" (avec un exemple d'utilisation), "Ce qu'on voit à l'écran", "Côté API" (routes, données gardées, IA gratuite si utile), "Ce qu'on pourrait ajouter ensuite" (au moins 3 idées), "Taille du chantier". Lignes PERSONNAGE seulement si des visuels à créer sont utiles (icônes, illustrations, mascotte). 5 à 7 lignes ETAPE.`;
 const CONSIGNE_DETAIL = `On te donne une idée déjà écrite. Garde le même titre et la même idée, mais rends la fiche beaucoup plus complète : développe chaque section (au moins 5 phrases chacune, avec des exemples précis, des chiffres, des cas particuliers), ajoute les sections utiles qui manquent (équilibrage, progression, sons, interface, risques…), 4 à 6 lignes PERSONNAGE avec une description visuelle très détaillée, et 8 à 12 lignes ETAPE. Même format exact.`;
 // Lit la réponse balisée de l'IA (accepte aussi un JSON, au cas où le modèle en renvoie un)
 function lireIdeeIA(t) {
@@ -990,8 +736,6 @@ async function memo(request, env, id, sous) {
   throw new Refus("Méthode non gérée", 405);
 }
 
-const veille = creerVeille({ json, Refus, lireCorps, court, nouvelId });
-
 async function router(request, env, parts) {
   const [racine, idOutil, sous, idEntree] = parts;
   const m = request.method;
@@ -1008,11 +752,8 @@ async function router(request, env, parts) {
     await env.DB.prepare("INSERT INTO kickoff_direct (id, json, maj) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, maj = excluded.maj").bind(t, Date.now()).run();
     return json({ ok: true });
   }
-  if (racine === "atelier") return atelier(request, env, idOutil);
-  if (racine === "chronos") return chronos(request, env, idOutil, sous);
   if (racine === "idees") return idees(request, env, idOutil);
   if (racine === "memo") return memo(request, env, idOutil, sous);
-  if (racine === "veille") return veille.route(request, env, parts);
   if (racine !== "outils") throw new Refus("Adresse inconnue", 404);
 
   // /outils
@@ -1168,8 +909,6 @@ export class Relais {
 }
 
 export default {
-  // Tâche planifiée (wrangler.jsonc) : la veille vidéo du matin
-  async scheduled(evenement, env, ctx) { ctx.waitUntil(veille.quotidien(env)); },
   // Un seul endroit ajoute les en-têtes CORS, avec l'origine de cette demande-là
   async fetch(request, env) {
     const rep = await traiter(request, env);
@@ -1196,7 +935,7 @@ async function traiter(request, env) {
     }
     // Adresse publique pour vérifier que l'API répond
     if (!parts.length || parts[0] === "ping") {
-      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "36", cle: env.API_KEY ? "configurée" : "absente" });
+      return json({ ok: true, message: "baptsrlbt-api en ligne", version: "37", cle: env.API_KEY ? "configurée" : "absente" });
     }
 
     try {

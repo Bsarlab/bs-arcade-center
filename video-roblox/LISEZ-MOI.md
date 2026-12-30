@@ -1,4 +1,6 @@
-# Tourner une vidéo de la Veille vidéo dans Roblox Studio
+# Tourner une vidéo dans Roblox Studio
+
+L'outil Veille vidéo a été retiré le 30/12/2026 : ses fiches restent dans la base, sa voix de synthèse n'existe plus.
 
 Entrées : la fiche de tournage (table D1 `veille_idees`, `json.scripts[]`, ou texte collé) et la voix `.wav` (bouton « Créer la voix »).
 Sortie : MP4 1080×1920, sous-titres mot à mot, musique et bruitages fabriqués par le script.

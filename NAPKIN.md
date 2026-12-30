@@ -50,32 +50,14 @@ Carnet de bord du site baptsrlbt.fr (dépôt Bsarlab/bs-arcade-center) et de son
 3. **[2026-12-14] Chaque « On n'aime pas » vide le catalogue : sous 3 plats possibles, l'outil appelle /assistant (modèles gratuits, 1 024 jetons max)**
    À faire plutôt : demander peu de recettes (3), étapes courtes, n'accepter que les clés d'ING connues, et récupérer les recettes complètes d'une réponse coupée.
 
-## Veille vidéo (api/veille.js + espace/veille.html)
-1. **[2026-12-15] Module séparé, branché par `creerVeille({...})` dans worker.js ; collecte chaque matin par "triggers" (wrangler.jsonc)**
-   À faire plutôt : ajouter une adresse dans le `switch` de `route()` ; les tables `veille_*` se créent toutes seules.
-2. **[2026-12-15] Les modèles Gemini changent de nom souvent et chacun a sa limite gratuite**
-   À faire plutôt : compléter la liste MODELES (ordre de préférence) ou poser la variable GEMINI_TEXTE ; ne jamais envoyer `temperature` (refusé par les modèles récents).
-3. **[2026-12-15] TikTok ne donne que légende, auteur et miniature (oEmbed) ; Gemini ne regarde que les vidéos YouTube publiques**
-   À faire plutôt : laisser saisir vues, durée et texte dit ; la date vient de l'identifiant de la vidéo.
-4. **[2026-12-15] YouTube : 100 recherches gratuites par jour, une par mot-clé actif**
-   À faire plutôt : garder 12 mots-clés au plus et passer par `conso()` avant toute nouvelle recherche.
+## Outils retirés
+1. **[2026-12-30] CHRONOS et la Veille vidéo retirés à la demande de Baptiste (pages, routes /atelier /chronos /veille, tâche du matin)**
+   À faire plutôt : les données restent dans D1 (`chronos_*`, `veille_*`, `atelier_conso`, `gemini_conso`), ne les effacer que sur son accord ; l'ancien code est dans l'historique Git.
+   Vidéos Roblox (hors outil) : suivre `video-roblox/LISEZ-MOI.md`, modèles @zaylento.yt et @jexario (reprendre la mécanique, jamais les histoires), jamais la voix de Baptiste.
 
-5. **[2026-12-15] Un mot-clé très regardé (Roblox) cache tous les autres si on classe seulement par vues**
-   À faire plutôt : garder le mélange par mot-clé de `chargerVideos()` et n'afficher que les mots-clés actifs.
-6. **[2026-12-15] Baptiste veut le style des « fruits IA » (Skibidi Tentafruit) : format `fruits` + `STYLES.fruits`**
-   À faire plutôt : même genre de rendu, mais toujours des personnages et un titre d'émission inventés.
-
-7. **[2026-12-15] Garder une idée lance tout de suite l'écriture du prompt complet (consigne de Baptiste)**
-   À faire plutôt : passer par `ecrire()` (file d'attente, une idée à la fois) ; le prompt pour l'agent Flow se fabrique dans `promptComplet()`, sans nouvel appel à l'IA.
-
-8. **[2026-12-15] Toutes les vidéos sont tournées dans Roblox Studio par Claude à partir de la fiche de tournage**
-   À faire plutôt : suivre `video-roblox/LISEZ-MOI.md` ; scripts de 1 min 30, 3 parties au plus, jamais la voix de Baptiste (synthèse Gemini), ne pas prendre sa souris.
-
-9. **[2026-12-15] Modèle à suivre pour les histoires : TikTok @zaylento.yt (« In this town… »), analysé à la demande de Baptiste**
-   À faire plutôt : `RECETTE_IDEES` et `recetteScript()` dans api/veille.js (formats `ville` et `roblox`) : une règle absurde, 2 min, histoire complète en une vidéo, suite seulement si elle marche. Reprendre la mécanique, jamais ses histoires.
-
-10. **[2026-12-15] Deuxième compte modèle : TikTok @jexario, pour le spectacle et la beauté des décors (personnages inchangés)**
-   À faire plutôt : compléter `COMPTES` et `SPECTACLE_IDEES` dans api/veille.js, `RENDU` dans espace/veille.html, « Décors plus beaux » dans video-roblox/LISEZ-MOI.md. Paysages : `video-roblox/paysage.lua`, testé dans Studio. Les analyses des vidéos de ces comptes entrent seules dans les idées et scripts (`apprisDesComptes()`).
+## Kickoff : tournoi fictif (espace/kickoff.html)
+1. **[2026-12-30] `state.tournoi.fictif` : même tableau que le vrai tournoi, mais tirage au sort, sans aucune note, et `compter:false`**
+   À faire plutôt : le match en direct vit dans `direct` (hors de `state`, que cloudCharger remplace) ; garder une chance sur deux par équipe dans `simulerMatch()`.
 
 ## Animations (anim.js + anim.css, branche refonte)
 1. **[2026-12-14] Couche d'interactions séparée, chargée après site.css et script.js**

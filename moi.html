@@ -196,13 +196,6 @@
     main { position: relative; }
     html.mode-admin main { width: 100%; max-width: none; padding: 0; }
     html.mode-admin .astre-page { display: none !important; }
-    /* Design room : prend tout l'écran, au-dessus du menu */
-    html.mode-design, html.mode-design body { overflow: hidden; }
-    html.mode-design #studio-cadre { position: fixed; inset: 0; z-index: 60; margin: 0; }
-    html.mode-design #studio-cadre iframe { width: 100vw; height: 100vh; height: 100dvh; min-height: 0; border: 0; border-radius: 0; background: #07080B; }
-    html.mode-design #outils-zone { display: none; }
-    html.mode-design .barre-mobile, html.mode-design .entete-mobile, html.mode-design .rail { display: none !important; }
-    html.mode-design .vue[data-vue="outils"] { z-index: 70; }
     .cadre-admin { display: block; width: 100%; height: 100vh; border: 0; background: transparent; color-scheme: dark; }
     @media (max-width: 860px) { html.mode-admin .entete-mobile { display: none !important; } .cadre-admin { height: calc(100dvh - 66px - env(safe-area-inset-bottom)); } }
     .vue { position: relative; z-index: 1; }
@@ -462,8 +455,6 @@
     html.api-occupee .marque .logo, html.api-occupee .entete-mobile .logo { animation: travaille 1s ease-in-out infinite; }
     @keyframes travaille { 50% { filter: drop-shadow(0 0 14px rgba(217,178,111,.8)) brightness(1.25); scale: 1.06; } }
     /* confirmation : la carte se pose avec un liseré laiton ; suppression : elle se replie */
-    #nav-outils button.pret::after, .tuile[data-outil="chronos"].pret::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #D9B26F; box-shadow: 0 0 0 3px rgba(217,178,111,.25); margin-left: auto; animation: travaille 1.2s ease-in-out infinite; }
-    .tuile[data-outil="chronos"].pret::after { position: absolute; top: 16px; left: 16px; }
     .entree.pose { animation: pose .8s cubic-bezier(.2,1.4,.4,1); }
     @keyframes pose { 0% { opacity: 0; transform: translateY(-14px) scale(.96); box-shadow: 0 0 0 2px rgba(217,178,111,.9), 0 0 40px rgba(217,178,111,.35); } 60% { box-shadow: 0 0 0 2px rgba(217,178,111,.7), 0 0 30px rgba(217,178,111,.25); } 100% { box-shadow: 0 0 0 0 rgba(217,178,111,0); } }
     .entree.part { overflow: hidden; transition: height .4s cubic-bezier(.4,0,.2,1), opacity .3s, transform .4s, margin .4s, padding .4s; height: 0 !important; opacity: 0; transform: translateX(40px) scale(.96); margin-block: 0 !important; padding-block: 0 !important; }
@@ -548,7 +539,6 @@
     .sous-nav button:hover { background: rgba(31,35,40,.05); color: var(--texte); }
     .sous-nav button[aria-current="page"] { color: var(--texte); font-weight: 600; background: var(--carte); }
     .sous-nav i { box-shadow: none; }
-    #nav-outils button.pret::after { box-shadow: none; background: var(--signal); }
     @media (max-width: 860px) {
       .barre-mobile { background: var(--carte); border-top: 1px solid var(--bord); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -8px 24px -18px rgba(31,35,40,.3); }
       .barre-mobile button { color: var(--doux); }
@@ -742,27 +732,6 @@
     .fiche-statut { max-width: 420px; }
 
 
-    .fiche-visuels { border-top: 1px solid var(--bord); padding-top: 16px; display: grid; gap: 10px; }
-    .visuels-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .visuels-tete h3 { margin: 0; color: var(--signal); font-size: 13.5px; font-weight: 600; }
-    .visuels { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-    .visuel { position: relative; margin: 0; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--bord); }
-    .visuel img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .visuel .icone-btn { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; background: rgba(255,255,255,.9); border: 1px solid var(--bord); color: var(--texte); }
-    .visuel.manquant::after { content: "Image introuvable"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--doux); }
-    .carte-vignette { width: 100%; height: 96px; object-fit: cover; border-radius: 8px; background: var(--surface); pointer-events: none; }
-    .carte-vignette:not([src]) { visibility: hidden; height: 0; aspect-ratio: auto; }
-    .pioche { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); border: 1px solid var(--bord); border-radius: 18px; padding: 22px; background: var(--carte); color: var(--texte); display: grid; gap: 16px; }
-    .pioche:not([open]) { display: none; }
-    .pioche::backdrop { background: rgba(31,35,40,.4); backdrop-filter: blur(3px); }
-    .pioche-tete { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
-    .pioche-tete h2 { margin: 0 0 4px; font-size: 24px; }
-    .pioche-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; overflow-y: auto; max-height: 60vh; padding: 2px; }
-    .pioche-img { display: grid; gap: 6px; padding: 6px; border-radius: 12px; border: 2px solid transparent; background: var(--surface); cursor: pointer; text-align: left; color: var(--texte); }
-    .pioche-img img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #E9ECEE; }
-    .pioche-img span { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pioche-img[aria-pressed="true"] { border-color: var(--signal); background: #FBEDE9; }
-
     /* ---------- Mot du jour sur l'accueil ---------- */
     .notifs { display: grid; gap: 10px; width: min(860px, 100%); margin: 0 auto 8px; }
     .notifs:empty { display: none; }
@@ -869,7 +838,6 @@
   <symbol id="t-calendrier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
   <symbol id="t-cible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
   <symbol id="t-outil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14.5 4.5a4.5 4.5 0 0 0-5.8 5.8L4 15v5h5l4.7-4.7a4.5 4.5 0 0 0 5.8-5.8l-2.8 2.8-2.9-.6-.6-2.9z"/></symbol>
-  <symbol id="t-chronos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 12c0-1.5 1.6-2.4 2.9-1.6 1.8 1.1 1.5 4-.4 5-2.6 1.4-5.8-.5-6.1-3.4-.4-3.7 3-6.6 6.6-6 4.4.7 6.8 5.4 5.4 9.5"/><path d="M12 12 5.5 6"/><circle cx="5" cy="5.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="t-ballon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.6 2.6-1.4 4.2H9.8L8.4 10.2z"/><path d="M12 3.5v4.1M20.1 9.4l-4.5.8M17.2 19.3l-3-4.9M6.8 19.3l3-4.9M3.9 9.4l4.5.8"/></symbol>
   <symbol id="i-assistant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></symbol>
@@ -996,7 +964,7 @@
             <button type="button" data-type="jeu" aria-pressed="true">Nouveau jeu</button>
             <button type="button" data-type="api" aria-pressed="false">Amélioration de l'API</button>
           </div>
-          <input type="text" id="idee-envie" maxlength="300" placeholder="Une envie ? (entre collègues, 3D, court, avec CHRONOS…)" aria-label="Une envie pour guider l'idée">
+          <input type="text" id="idee-envie" maxlength="300" placeholder="Une envie ? (entre collègues, 3D, court, drôle…)" aria-label="Une envie pour guider l'idée">
           <button class="btn plein" type="submit" id="idee-go">Générer une idée</button>
           <button class="btn" type="button" id="idee-noter">Noter la mienne</button>
         </form>
@@ -1052,7 +1020,7 @@
     </div>
 
     <!-- Outils -->
-    <div class="vue" data-vue="outils"><div id="outils-zone"></div><div class="integre" id="studio-cadre" hidden></div></div>
+    <div class="vue" data-vue="outils"><div id="outils-zone"></div></div>
 
     <!-- Admin du site, en plein écran dans l'espace -->
     <div class="vue" data-vue="admin"><iframe id="cadre-admin" class="cadre-admin" title="Admin du site" allow="clipboard-write; fullscreen"></iframe></div>
@@ -1485,18 +1453,8 @@
     dessinerKanban(); dessinerFiche(ideeVue);
   }
   const colonne = (st) => idees.filter((i) => (i.statut || "a-creuser") === st).sort((a, b) => (a.ordre ?? 1e12) - (b.ordre ?? 1e12) || b.maj - a.maj);
-  // Vignettes des créations CHRONOS (chargées une fois, gardées en mémoire)
-  const vignettes = new Map();
-  function chargerVignettes(racine) {
-    racine.querySelectorAll("img[data-vignette]").forEach((img) => {
-      const id = img.dataset.vignette;
-      if (!vignettes.has(id)) vignettes.set(id, api("GET", "/chronos/img/" + id).then((r) => `data:${r.type};base64,${r.data}`).catch(() => ""));
-      vignettes.get(id).then((u) => { if (u) img.src = u; else img.closest(".visuel, .carte-vignette")?.classList.add("manquant"); });
-    });
-  }
   function dessinerKanban() {
     const z = $("#kanban"); if (!z) return;
-    setTimeout(() => chargerVignettes(z), 0);
     if (!idees) { z.innerHTML = COLONNES.map(() => `<div class="colonne"><div class="squelettes"><i></i><i></i></div></div>`).join(""); return; }
     z.innerHTML = COLONNES.map(([st, nom]) => {
       const l = colonne(st);
@@ -1507,8 +1465,7 @@
             <div class="carte-haut"><span class="carte-type t-${esc(i.type)}">${esc(NOMS_TYPE[i.type] || "Idée")}</span><button type="button" class="icone-btn carte-suppr" data-suppr-carte="${esc(i.id)}" aria-label="Supprimer l'idée ${esc(i.titre)}"><svg><use href="#i-croix"/></svg></button></div>
             <strong>${esc(i.titre)}</strong>
             ${i.resume ? `<p>${esc(i.resume.length > 130 ? i.resume.slice(0, 127) + "…" : i.resume)}</p>` : ""}
-            ${(i.visuels || []).length ? `<img class="carte-vignette" data-vignette="${esc(i.visuels[0].id)}" alt="">` : ""}
-            ${(i.personnages || []).length ? `<small>${i.personnages.length} personnage${i.personnages.length > 1 ? "s" : ""} pour CHRONOS</small>` : ""}
+            ${(i.personnages || []).length ? `<small>${i.personnages.length} personnage${i.personnages.length > 1 ? "s" : ""}</small>` : ""}
           </article>`).join("")}</div>
         <form class="ajout-carte" data-ajout="${st}">
           <input type="text" maxlength="80" placeholder="Ajouter une idée…" aria-label="Ajouter une idée dans ${nom}">
@@ -1521,12 +1478,11 @@
   function dessinerFiche(i) {
     const z = $("#idee-fiche"); if (!z) return;
     z.classList.toggle("vide-fiche", !i && !generation);
-    setTimeout(() => chargerVignettes(z), 0);
     if (generation) { z.innerHTML = `<div class="fiche-attente"><div class="squelettes"><i></i><i></i><i></i></div><p class="aide">L'IA écrit une fiche complète : 10 à 20 secondes.</p></div>`; return; }
-    if (!i) { z.innerHTML = `<div class="fiche-vide"><svg aria-hidden="true"><use href="#t-idee"/></svg><p><strong>Génère une idée, ou ouvre une carte du tableau.</strong> La fiche décrit comment ça marche, ce qu'on pourrait ajouter, les personnages à créer avec CHRONOS et les étapes pour le construire.</p></div>`; return; }
+    if (!i) { z.innerHTML = `<div class="fiche-vide"><svg aria-hidden="true"><use href="#t-idee"/></svg><p><strong>Génère une idée, ou ouvre une carte du tableau.</strong> La fiche décrit comment ça marche, ce qu'on pourrait ajouter, les personnages à créer et les étapes pour le construire.</p></div>`; return; }
     const sections = (i.sections || []).map((x) => `<section class="fiche-bloc"><h3>${esc(x.titre)}</h3><p>${esc(x.texte)}</p></section>`).join("");
-    const persos = (i.personnages || []).length ? `<section class="fiche-persos"><h3>Personnages et visuels à créer avec CHRONOS</h3><div class="persos">${i.personnages.map((x, k) => `
-        <div class="perso"><strong>${esc(x.nom)}</strong><span>${esc(x.description)}</span><button type="button" class="lien-action" data-chronos="${k}">Créer dans CHRONOS</button></div>`).join("")}</div></section>` : "";
+    const persos = (i.personnages || []).length ? `<section class="fiche-persos"><h3>Personnages et visuels à créer</h3><div class="persos">${i.personnages.map((x, k) => `
+        <div class="perso"><strong>${esc(x.nom)}</strong><span>${esc(x.description)}</span><button type="button" class="lien-action" data-prompt="${k}">Copier la description</button></div>`).join("")}</div></section>` : "";
     const etapes = (i.etapes || []).length ? `<section class="fiche-bloc"><h3>Étapes pour le construire</h3><ol>${i.etapes.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></section>` : "";
     const gardee = !!i.gardee;
     z.innerHTML = `
@@ -1538,10 +1494,6 @@
       ${gardee ? `<div class="fiche-statut" role="group" aria-label="Colonne de l'idée">${COLONNES.map(([k, v]) => `<button type="button" data-statut="${k}" aria-pressed="${(i.statut || "a-creuser") === k}">${v}</button>`).join("")}</div>` : ""}
       ${sections ? `<div class="fiche-grille">${sections}</div>` : ""}
       ${persos}
-      <section class="fiche-visuels"><div class="visuels-tete"><h3>Visuels CHRONOS</h3><button type="button" class="lien-action" data-idee-action="piocher">Piocher dans mes créations</button></div>
-        ${(i.visuels || []).length ? `<div class="visuels">${i.visuels.map((v) => `<figure class="visuel"><img data-vignette="${esc(v.id)}" alt="${esc(v.titre)}"><button type="button" class="icone-btn" data-retirer-visuel="${esc(v.id)}" aria-label="Retirer ce visuel"><svg><use href="#i-croix"/></svg></button></figure>`).join("")}</div>`
-          : `<p class="aide">Aucun visuel pour l'instant. Pioche une création, ou ajoute une image depuis CHRONOS avec « Ajouter à une idée ».</p>`}
-      </section>
       ${etapes}
       ${gardee ? `<label class="fiche-notes"><span>Mes notes</span><textarea id="idee-notes" rows="3" placeholder="Ce que tu en penses, ce que tu changerais…">${esc(i.notes || "")}</textarea></label>` : ""}
       <div class="actions fiche-actions">
@@ -1588,7 +1540,7 @@
   $("#idee-generer").addEventListener("click", (e) => {
     const b = e.target.closest("[data-type]"); if (!b) return;
     typeIdee = b.dataset.type; $("#idee-generer").querySelectorAll("[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    $("#idee-envie").placeholder = typeIdee === "api" ? "Une envie ? (un outil pour le sport, automatiser l'admin…)" : "Une envie ? (entre collègues, 3D, court, avec CHRONOS…)";
+    $("#idee-envie").placeholder = typeIdee === "api" ? "Une envie ? (un outil pour le sport, automatiser l'admin…)" : "Une envie ? (entre collègues, 3D, court, drôle…)";
   });
   // « Noter la mienne » : le texte du champ devient une carte (sinon on le demande)
   $("#idee-noter").addEventListener("click", async () => {
@@ -1622,34 +1574,6 @@
   $("#kanban").addEventListener("keydown", (e) => { const c = e.target.closest(".carte-idee"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirCarte(c.dataset.idee); } });
 
 
-  // ----- Pioche : choisir des créations CHRONOS pour l'idée ouverte -----
-  async function ouvrirPioche() {
-    if (!ideeVue?.gardee) return;
-    let d = $("#pioche"); if (!d) { d = document.createElement("dialog"); d.id = "pioche"; d.className = "pioche"; document.body.appendChild(d); }
-    const choisis = new Set((ideeVue.visuels || []).map((v) => v.id));
-    d.innerHTML = `<div class="pioche-tete"><div><h2>Mes créations CHRONOS</h2><p class="aide">Touche une image pour l'ajouter à « ${esc(ideeVue.titre)} » ou l'en retirer.</p></div><button class="icone-btn" type="button" data-fermer-pioche aria-label="Fermer"><svg><use href="#i-croix"/></svg></button></div>
-      <div class="pioche-grille" id="pioche-grille"><div class="squelettes"><i></i><i></i></div></div>
-      <div class="actions"><button class="btn plein" type="button" data-valider-pioche>Valider</button></div>`;
-    d.showModal();
-    let creations = [];
-    try { creations = (await api("GET", "/chronos/creations")).creations || []; } catch (e) { $("#pioche-grille").innerHTML = `<p class="erreur">${esc(e.message)}</p>`; }
-    if (!creations.length && !$("#pioche-grille .erreur")) $("#pioche-grille").innerHTML = `<p class="aide">Pas encore de création synchronisée. Crée une image dans CHRONOS, elle apparaîtra ici.</p>`;
-    else if (creations.length) {
-      $("#pioche-grille").innerHTML = creations.map((c) => `<button type="button" class="pioche-img" data-pioche="${esc(c.id)}" aria-pressed="${choisis.has(c.id)}" title="${esc(c.prompt || c.titre)}"><img data-vignette="${esc(c.id)}" alt="${esc(c.titre)}" loading="lazy"><span>${esc(c.titre || "Création")}</span></button>`).join("");
-      chargerVignettes(d);
-    }
-    d.onclick = async (e) => {
-      const b = e.target.closest("[data-pioche]");
-      if (b) { const id = b.dataset.pioche; choisis.has(id) ? choisis.delete(id) : choisis.add(id); b.setAttribute("aria-pressed", String(choisis.has(id))); return; }
-      if (e.target.closest("[data-fermer-pioche]") || e.target === d) { d.close(); return; }
-      if (e.target.closest("[data-valider-pioche]")) {
-        const anciens = new Map((ideeVue.visuels || []).map((v) => [v.id, v]));
-        const visuels = [...choisis].map((id) => anciens.get(id) || { id, titre: (creations.find((c) => c.id === id) || {}).titre || "Création CHRONOS" });
-        try { const m = await api("PUT", "/idees/" + ideeVue.id, { visuels }); remplacerIdee(m); ideeVue = { ...m, gardee: true }; d.close(); dessinerFiche(ideeVue); dessinerKanban(); toast("Visuels mis à jour", "ok"); }
-        catch (er) { toast(er.message, "erreur"); }
-      }
-    };
-  }
   // ----- Glisser-déposer (souris et doigt) -----
   let glisse = null;
   $("#kanban").addEventListener("pointerdown", (e) => {
@@ -1712,30 +1636,21 @@
     minuterieNotes = setTimeout(async () => { try { remplacerIdee(await api("PUT", "/idees/" + id, { notes })); } catch (er) { toast(er.message, "erreur"); } }, 900);
   });
   $("#idee-fiche").addEventListener("click", async (e) => {
-    const st = e.target.closest("[data-statut]"), act = e.target.closest("[data-idee-action]"), ch = e.target.closest("[data-chronos]");
+    const st = e.target.closest("[data-statut]"), act = e.target.closest("[data-idee-action]"), ch = e.target.closest("[data-prompt]");
     if (st && ideeVue?.gardee) {
       try { const m = await api("PUT", "/idees/" + ideeVue.id, { statut: st.dataset.statut, ordre: -Date.now() % 1e9 }); remplacerIdee(m); ideeVue = { ...m, gardee: true }; dessinerFiche(ideeVue); dessinerKanban(); }
       catch (er) { toast(er.message, "erreur"); }
       return;
     }
     if (ch) {
-      // ouvre CHRONOS avec la description du personnage déjà écrite
-      const p = ideeVue.personnages[+ch.dataset.chronos]; if (!p) return;
+      // la description complète, prête à coller dans un générateur d'images
+      const p = ideeVue.personnages[+ch.dataset.prompt]; if (!p) return;
       const texte = p.prompt || `${p.nom} : ${p.description}`;
-      try { localStorage.setItem("chronos-prompt-attente", texte); } catch {}
-      aller("outils", "chronos");
-      setTimeout(() => { try { $("#studio-cadre iframe")?.contentWindow?.postMessage({ type: "chronos-prompt", texte }, location.origin); } catch {} }, 600);
-      return;
-    }
-    const ret = e.target.closest("[data-retirer-visuel]");
-    if (ret && ideeVue?.gardee) {
-      try { const m = await api("PUT", "/idees/" + ideeVue.id, { visuels: (ideeVue.visuels || []).filter((v) => v.id !== ret.dataset.retirerVisuel) }); remplacerIdee(m); ideeVue = { ...m, gardee: true }; dessinerFiche(ideeVue); dessinerKanban(); }
-      catch (er) { toast(er.message, "erreur"); }
+      try { await navigator.clipboard.writeText(texte); toast("Description copiée", "ok"); } catch { prompt("Copie la description :", texte); }
       return;
     }
     if (!act) return;
     const a = act.dataset.ideeAction;
-    if (a === "piocher") return ouvrirPioche();
     if (a === "fermer") { ideeVue = null; history.replaceState(null, "", "#idees"); dessinerFiche(null); dessinerKanban(); return; }
     if (a === "autre") return genererIdee(false);
     if (a === "detailler") return genererIdee(true);
@@ -1748,7 +1663,7 @@
       // la fiche entière en texte, prête à coller dans une conversation avec Claude
       const i = ideeVue, t = [`# ${i.titre}`, i.fiche ? `_${i.fiche}_` : "", i.resume || "",
         ...(i.sections || []).flatMap((x) => [`## ${x.titre}`, x.texte]),
-        ...((i.personnages || []).length ? ["## Personnages et visuels à créer avec CHRONOS", ...i.personnages.map((x) => `- **${x.nom}** : ${x.description}${x.prompt ? `\n  Prompt CHRONOS : ${x.prompt}` : ""}`)] : []),
+        ...((i.personnages || []).length ? ["## Personnages et visuels à créer", ...i.personnages.map((x) => `- **${x.nom}** : ${x.description}${x.prompt ? `\n  Prompt : ${x.prompt}` : ""}`)] : []),
         ...((i.etapes || []).length ? ["## Étapes pour le construire", ...i.etapes.map((x, k) => `${k + 1}. ${x}`)] : []),
         i.notes ? `## Mes notes\n${i.notes}` : ""].filter(Boolean).join("\n\n");
       try { await navigator.clipboard.writeText(t); toast("Fiche copiée : colle-la dans ta conversation avec Claude", "ok"); }
@@ -1967,13 +1882,11 @@
   // Outils intégrés : des pages complètes rangées dans le dossier espace/ du site
   const INTEGRES = [
     { id: "kickoff", nom: "Kickoff du midi", description: "Équipes équilibrées pour Rocket League, score en direct et stats du midi.", icone: "ballon", couleur: "#4DA3FF", page: "espace/kickoff.html", integre: true },
-    { id: "chronos", nom: "CHRONOS", description: "Ton IA de création d'images : décris, joins un design, CHRONOS le crée et te propose des pistes. Gratuit, en 4B et 9B.", icone: "chronos", couleur: "#D9B26F", page: "espace/chronos.html", integre: true },
     { id: "memo", nom: "MEMO-SYNTH", description: "Une liste de mots, et une fiche claire pour chacun, cherchée sur Wikipédia. Un mot nouveau chaque jour sur l'accueil.", icone: "livre", couleur: "#B8492C", page: "espace/memo.html", integre: true },
-    { id: "veille", nom: "Veille vidéo", description: "Les Shorts et TikTok d'histoires qui montent, ce qui marche, tes idées et tes scripts prêts pour Flow, et le suivi de tes vidéos.", icone: "film", couleur: "#2F5D50", page: "espace/veille.html", integre: true },
     { id: "stats", nom: "Analyse du site", description: "Qui vient sur ton site, d'où, quand, et à quels jeux ils jouent. Mesure anonyme, sans cookie.", icone: "cible", couleur: "#C08A2E", page: "espace/stats.html", integre: true },
     { id: "courses", nom: "Alimentation & sport", description: "Ta semaine de repas à deux, le plein de courses au meilleur prix, et tes séances maison, salle et course.", icone: "repas", couleur: "#8BE15A", page: "espace/forme.html", integre: true },
   ];
-  const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) || nom === "ballon" || nom === "chronos" ? nom : "etoile"}"/></svg>`;
+  const ico = (nom) => `<svg><use href="#t-${ICONES.includes(nom) || nom === "ballon" ? nom : "etoile"}"/></svg>`;
   const outils = () => (infoApi && infoApi.outils) || [];
   const trouverOutilLocal = (id) => INTEGRES.find((o) => o.id === id) || outils().find((o) => o.id === id);
   let entreesCache = {}, enEdition = null, brouillon = null;
@@ -2041,7 +1954,6 @@
   function dessinerOutils(detail) {
     const [id, action] = (detail || "").split("/");
     const zone = $("#outils-zone");
-    $("#studio-cadre").hidden = true; document.documentElement.classList.remove("mode-design");
     if (id === "nouveau") return ouvrirAtelier(null, action);
     if (id) {
       const o = trouverOutilLocal(id);
@@ -2087,17 +1999,9 @@
           <div><div class="fil-ariane" style="margin:0"><button type="button" data-aller="outils">Outils</button><span>/</span><span>${esc(o.nom)}</span></div><h1 style="font-size:clamp(22px,3vw,30px);font-weight:800">${esc(o.nom)}</h1></div>
           <div class="actions"><a class="btn" href="${esc(o.page)}" target="_blank" rel="noopener"><svg><use href="#i-externe"/></svg>Plein écran</a></div>
         </div>
-        ${o.id === "chronos" ? "" : `<iframe title="${esc(o.nom)}" src="${esc(o.page)}?v=${Date.now()}" allow="fullscreen; clipboard-write; local-network-access; local-network; loopback-network"></iframe>`}
+        <iframe title="${esc(o.nom)}" src="${esc(o.page)}?v=${Date.now()}" allow="fullscreen; clipboard-write; local-network-access; local-network; loopback-network"></iframe>
       </div>`;
-    // CHRONOS reste ouvert en arrière-plan : une génération continue même si tu changes de page
-    if (o.id === "chronos") {
-      const garde = $("#studio-cadre");
-      if (!garde.firstElementChild) garde.innerHTML = `<iframe title="CHRONOS" src="${esc(o.page)}?v=${Date.now()}" allow="clipboard-write; fullscreen"></iframe>`;
-      garde.hidden = false; studioPret(false);
-      document.documentElement.classList.add("mode-design");
-    }
   }
-  function studioPret(oui) { document.querySelectorAll('[data-outil="chronos"]').forEach((b) => b.classList.toggle("pret", oui)); }
 
   // ----- Atelier : créer ou modifier un outil -----
   function ouvrirAtelier(outil, modele) {
@@ -2653,12 +2557,6 @@
   if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
   addEventListener("message", (e) => {
-    if (e.origin === location.origin && e.data && e.data.type === "bs-studio") {
-      const visible = vueActuelle === "outils" && !$("#studio-cadre").hidden;
-      if (e.data.action === "quitter") { aller("accueil"); return; }
-      if (!visible) { toast("CHRONOS : " + (e.data.etat === "fini" ? e.data.texte.charAt(0).toLowerCase() + e.data.texte.slice(1) : e.data.texte), e.data.etat === "fini" ? "ok" : "erreur"); if (e.data.etat === "fini") studioPret(true); }
-      return;
-    }
     if (e.origin === location.origin && e.data && e.data.type === "bs-defil") { window.dispatchEvent(new CustomEvent("bs-defilement", { detail: e.data })); return; }
     if (e.origin !== location.origin || !e.data || e.data.type !== "bs-souris") return;
     const b = $("#cadre-admin").getBoundingClientRect();
